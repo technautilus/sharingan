@@ -46,8 +46,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - name: Install Ninja
-        run: apt-get update -q && apt-get install -qy ninja-build
+      - name: Install Ninja and venv
+        run: apt-get update -q && apt-get install -qy ninja-build python3-venv
       - run: python3 tools/check.py page
       # Download it from the page of the run, unpack it and open index.html: it needs no server.
       - uses: actions/upload-artifact@v7

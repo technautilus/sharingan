@@ -7,6 +7,7 @@ const canvas = get("eye"), context = canvas.getContext("2d", { alpha: false });
 
 // The panel of the watch shows 59 pictures a second. A faster screen skips one here and there.
 const LeastMs = 13;
+const SmallMs = 6;         // So much of the time of a picture is for the small pictures.
 const LongestStep = 0.05;  // Seconds: after a pause the eye goes on where it was.
 const ShakeMs = 1200;      // A click alone shakes the watch this long, and
 const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns.
@@ -14,86 +15,147 @@ const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not 
 let engine = null;   // The module of the pack that is shown.
 let pack = "";
 let image = null;
-const modules = {};  // Those that are loaded, by the names of their packs.
+const modules = {};  // Those that are loaded, by their names.
 
 const spoken = (file) => file[0].toUpperCase() + file.slice(1).replaceAll("_", " ");
-const nameOf = (eye) => engine.UTF8ToString(engine._eye_name(eye));
 
-function load(name) {
+function script(name) {
   return modules[name] ??= new Promise((done, failed) => {
-    const script = document.createElement("script");
-    script.src = `pack_${name}.js`;
-    script.onload = () => window[`pack_${name}`]().then(done, failed);
-    script.onerror = () => failed(new Error(`${script.src} is not there`));
-    document.head.append(script);
+    const tag = document.createElement("script");
+    tag.src = `${name}.js`;
+    tag.onload = () => done(window[name]);
+    tag.onerror = () => failed(new Error(`${tag.src} is not there`));
+    document.head.append(tag);
   });
 }
-
-// ------------------------------------------------ The packs and the eyes ------------------------------------------
+const engines = {};
+const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => make());
 
 function button(parent, title, use) {
   const made = document.createElement("button");
-  made.title = title;
+  made.type = "button";
+  if (title) made.title = title;
   made.addEventListener("click", use);
   parent.append(made);
   return made;
 }
 
-async function open(name, eye) {
+// ------------------------------------------------ The packs and the eyes ------------------------------------------
+
+// The eyes in the order of the keys: first those of the pack, each { place, file }, then those that were made here, each
+// { own }. An eye of the pack has its place in the engine, and one that was made gets a new one whenever it is shown.
+let items = [];
+let shown = null;         // The one on the screen.
+const placed = new Map();  // Which eye that was made is at a place.
+
+const Kept = "irisling.eyes.trial";  // The name under which the browser keeps them.
+let made = [];
+
+function keep() {
+  try { localStorage.setItem(Kept, `[${made.map(Own.save).join(",")}]`); } catch { /* Then they live as long as the page. */ }
+}
+function remember() {
+  try {
+    for (const eye of JSON.parse(localStorage.getItem(Kept) ?? "[]")) made.push(Own.read(engine, JSON.stringify(eye)));
+  } catch { /* What another version has kept is no eye here. */ }
+}
+
+const nameOf = (item) => item.own ? item.own.name || "No name" : spoken(item.file);
+const isOwn = (item, eye) => item.own === eye;
+
+function place(item) {
+  if (!item.own) return item.place;
+  Own.give(engine, item.own);
+  const at = engine._own_place();
+  placed.set(at, item.own);
+  return at;
+}
+
+async function open(name, wanted) {
   pack = name;
   for (const tab of get("packs").children) tab.setAttribute("aria-pressed", tab.dataset.pack === name);
   const loaded = await load(name);
   if (pack !== name) return;  // Another one was chosen in the meantime.
+  if (!engine) engine = loaded, remember();
   engine = loaded;
-  const names = Array.from({ length: engine._eye_count() }, (_, i) => nameOf(i));
-  const first = names.includes(eye) ? names.indexOf(eye) : engine._eye_first();
-  engine._eye_open(first, crypto.getRandomValues(new Uint32Array(1))[0]);
+  placed.clear();
+  events.length = 0;
   const size = engine._eye_size();
   if (canvas.width !== size) canvas.width = canvas.height = size;
   image = context.createImageData(size, size);
-  events.length = 0;
-  shown = -1;
 
-  const strip = get("eyes");
-  strip.replaceChildren();
-  strip.hidden = names.length < 2;
-  get("before").hidden = get("after").hidden = get("keys").hidden = names.length < 2;
-  small.length = 0;
-  names.forEach((file, i) => {
-    const made = button(strip, spoken(file), () => go(i));
+  // An eye that was made here stays on the screen: it looks out of the lids of the other pack now.
+  const own = shown?.own;
+  shown = null;
+  list();
+  const item = items.find((one) => own ? isOwn(one, own) : one.file === wanted) ?? items[engine._eye_first()];
+  engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
+  show(item);
+}
+
+// The row of the eyes.
+function list() {
+  const count = engine._eye_count();
+  items = Array.from({ length: count }, (_, i) => ({ place: i, file: engine.UTF8ToString(engine._eye_name(i)) }));
+  for (const own of made) items.push({ own });
+  const row = get("eyes");
+  row.replaceChildren();
+  const alone = items.length < 2;
+  row.hidden = get("before").hidden = get("after").hidden = get("keys").hidden = alone;
+  forgetSmall(row);
+  for (const item of items) {
+    const it = button(row, nameOf(item), () => go(item));
     const picture = document.createElement("canvas");
     picture.width = picture.height = 104;
-    made.append(picture);
-    if (names.length > 1) small.push({ eye: i, picture });
-  });
+    it.append(picture);
+    item.button = it;
+    if (!alone) picturize(row, picture, () => drawItem(item));
+  }
+  const still = shown && items.find((item) => item.own ? isOwn(item, shown.own) : item.file === shown.file);
+  if (still) show(still);
+}
+function drawItem(item) {
+  if (!item.own) return engine._eye_still(item.place);
+  Own.give(engine, item.own);
+  return engine._own_still();
 }
 
-// The way there is that of the key: the shorter one.
-function go(eye) {
-  const count = engine._eye_count(), way = (eye - engine._eye_current() + count) % count;
-  if (way) engine._eye_step(way <= count / 2 ? way : way - count);
+// To another eye, as the right key turns (1) or the left one (-1): without a side, the shorter way.
+function go(item, side = 0) {
+  if (!item || item === shown) return;
+  const way = items.indexOf(item) - items.indexOf(shown), half = items.length / 2;
+  engine._eye_go(place(item), side || (way > 0 === Math.abs(way) <= half ? 1 : -1));
+  show(item);
+}
+function step(eyes) {
+  if (items.length > 1) go(items[(items.indexOf(shown) + eyes + items.length) % items.length], eyes);
+  else engine._eye_go(place(shown), eyes);  // A watch with one eye shows its change all the same.
 }
 
-// The eye that is on the screen now, once it is another one.
-let shown = -1;
-function tell() {
-  const eye = engine._eye_current();
-  if (eye === shown) return;
-  shown = eye;
-  const file = nameOf(eye);
-  get("name").textContent = spoken(file);
-  history.replaceState(null, "", `#${pack}/${file}`);
-  [...get("eyes").children].forEach((made, i) => {
-    made.setAttribute("aria-pressed", i === eye);
-    if (i === eye) made.scrollIntoView({ block: "nearest", inline: "nearest" });
-  });
+function show(item) {
+  shown = item;
+  get("name").textContent = nameOf(item);
+  history.replaceState(null, "", item.own ? `#${pack}` : `#${pack}/${item.file}`);
+  for (const one of items) one.button.setAttribute("aria-pressed", one === item);
+  item.button.scrollIntoView({ block: "nearest", inline: "nearest" });
+  Editor.follow(item.own ?? null);
 }
 
-// The small pictures are drawn by the engine too, one between two pictures of the living eye.
-const small = [];
+// The small pictures are drawn by the engine too, some between two pictures of the living eye. `draw` returns where one is.
+let small = [];
+function picturize(owner, picture, draw) {
+  forgetPicture(picture);
+  small.push({ owner, picture, draw });
+}
+function forgetPicture(picture) {
+  small = small.filter((one) => one.picture !== picture);
+}
+function forgetSmall(owner) {
+  small = small.filter((one) => one.owner !== owner);
+}
 function drawSmall() {
-  const { eye, picture } = small.shift();
-  const size = engine._eye_size(), at = engine._eye_still(eye);
+  const { picture, draw } = small.shift();
+  const size = engine._eye_size(), at = draw();
   const still = new ImageData(new Uint8ClampedArray(engine.HEAPU8.buffer, at, size * size * 4).slice(), size, size);
   const whole = drawSmall.canvas ??= document.createElement("canvas");
   whole.width = whole.height = size;
@@ -153,11 +215,10 @@ function shaking(now) {
   engine._eye_shake(on ? 1 : 0);
 }
 
-const step = (eyes) => engine && engine._eye_count() > 1 && engine._eye_step(eyes);
 get("before").addEventListener("click", () => step(-1));
 get("after").addEventListener("click", () => step(1));
 window.addEventListener("keydown", (event) => {
-  if (event.target.closest("input, select, textarea, dialog") || event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.target.closest?.("input, select, textarea, dialog") || event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.key === "ArrowLeft") step(-1);
   else if (event.key === "ArrowRight") step(1);
   else if (event.key === " " && event.target === canvas && !event.repeat) tap();
@@ -174,21 +235,27 @@ function tap() {
 let last = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  if (!engine || now - last < LeastMs) return;
+  if (!engine || !shown || now - last < LeastMs) return;
   const seconds = Math.min((now - last) / 1000, LongestStep);
   last = now;
   touch(now);
   shaking(now);
+  Editor.frame();
   engine._eye_draw(seconds);
   const at = engine._eye_rgba();
   image.data.set(engine.HEAPU8.subarray(at, at + image.data.length));
   context.putImageData(image, 0, 0);
-  tell();
-  if (small.length && !finger) drawSmall();
+  if (finger) return;
+  for (const from = performance.now(); small.length;) {
+    drawSmall();
+    if (performance.now() - from > SmallMs) break;
+  }
 }
 
-for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));
-[...get("packs").children].forEach((tab, i) => { tab.dataset.pack = PACKS[i]; tab.removeAttribute("title"); });
-const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
-open(PACKS.includes(asked) ? asked : PACKS[0], eye);
-requestAnimationFrame(frame);
+function start() {
+  for (const name of PACKS) button(get("packs"), "", () => open(name)).append(spoken(name));
+  [...get("packs").children].forEach((tab, i) => { tab.dataset.pack = PACKS[i]; });
+  const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
+  open(PACKS.includes(asked) ? asked : PACKS[0], eye);
+  requestAnimationFrame(frame);
+}

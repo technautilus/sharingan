@@ -5,10 +5,13 @@
  */
 #include "eye_api.h"
 #include "engine.h"
+#include "own_eyes.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <memory>
 #include <numbers>
+#include <string>
 #include <vector>
 
 namespace {
@@ -35,6 +38,15 @@ void pose(EyeScreen& screen, float seconds)
     screen.update(seconds);
     for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
     screen.finish();
+}
+
+// The first picture of an eye: it turns in from the one before it in the table. For an eye of the pack that is one of the
+// pack, and in a pack with one eye the same eye, as on the watch.
+void open(EyeScreen& screen, float seconds)
+{
+    own::only_pack(screen.current() < own::pack_size());
+    pose(screen, seconds);
+    own::only_pack(false);
 }
 
 const uint8_t* rgba(const std::vector<uint16_t>& picture)
@@ -79,6 +91,7 @@ std::unique_ptr<EyeScreen> screen;
 std::vector<uint16_t> picture(Pixels);
 Hand hand;
 bool touched = false;
+bool opens   = false;  // Its first picture is still to come.
 
 }  // namespace
 
@@ -92,7 +105,7 @@ float eye_iris()
 }
 int eye_count()
 {
-    return int(designs().size());
+    return own::pack_size();
 }
 int eye_first()
 {
@@ -108,6 +121,7 @@ void eye_open(int eye, uint32_t seed)
     screen  = std::make_unique<EyeScreen>(eye, seed);
     hand    = {};
     touched = false;
+    opens   = true;
 }
 int eye_current()
 {
@@ -115,7 +129,19 @@ int eye_current()
 }
 void eye_step(int eyes)
 {
-    screen->step(eyes);
+    const int count = own::pack_size();
+    if (eyes != 0) eye_go(((screen->current() + eyes) % count + count) % count, eyes);
+}
+void eye_go(int eye, int direction)
+{
+    // The table goes on behind the pack: round its end only the way there differs, and not what is shown. To the same
+    // eye it is once around, as the key of a watch with one eye shows its change too.
+    const int count = int(designs().size()), way = ((eye - screen->current()) % count + count) % count;
+    screen->step(direction > 0 ? (way != 0 ? way : count) : way - count);
+}
+int eye_formed()
+{
+    return screen->figure().formed();
 }
 void eye_touch(int down, int x, int y, uint32_t now)
 {
@@ -135,7 +161,8 @@ int eye_fights()
 void eye_draw(float seconds)
 {
     screen->shake(hand.strength(seconds, touched || !screen->still()));
-    pose(*screen, seconds);
+    opens ? open(*screen, seconds) : pose(*screen, seconds);
+    opens = false;
     draw(*screen, picture);
 }
 const uint16_t* eye_picture()
@@ -149,10 +176,178 @@ const uint8_t* eye_rgba()
 
 const uint8_t* eye_still(int eye)
 {
-    // It turns in from the eye before it, as on the watch, and has come to rest long before it blinks.
+    // It has come to rest long before it blinks.
     const auto other = std::make_unique<EyeScreen>(eye);
-    for (int i = 0; i < 100 && !(i > 0 && other->idle()); ++i) pose(*other, EyeScreen::LongestStep);
+    open(*other, EyeScreen::LongestStep);
+    for (int i = 1; i < 100 && !other->idle(); ++i) pose(*other, EyeScreen::LongestStep);
     static std::vector<uint16_t> still;
     draw(*other, still);
     return rgba(still);
+}
+
+int shelf_size()
+{
+    return int(own::shelf().size());
+}
+const char* shelf_name(int drawing)
+{
+    return own::shelf_file(drawing);
+}
+int shelf_pieces(int drawing)
+{
+    return own::pieces(drawing);
+}
+int shelf_outlines(int drawing, int piece)
+{
+    return int(own::piece(drawing, piece).size());
+}
+int shelf_known(int drawing, int piece)
+{
+    const Contour& mine = own::piece(drawing, piece)[0];
+    for (int i = 0; i <= drawing; ++i) {
+        for (int k = 0; k < (i < drawing ? own::pieces(i) : piece); ++k) {
+            const Contour& other = own::piece(i, k)[0];
+            if (other.points == mine.points && other.radius == mine.radius && other.angle == mine.angle) return 1;
+        }
+    }
+    return 0;
+}
+
+float shelf_angle(int drawing, int piece)
+{
+    return own::piece(drawing, piece)[0].angle;
+}
+
+namespace {
+
+std::string number(double value)
+{
+    char text[32];
+    std::snprintf(text, sizeof text, "%.4g", value);
+    return text;
+}
+std::string hex(Rgb colour)
+{
+    char text[16];
+    std::snprintf(text, sizeof text, "\"#%02x%02x%02x\"", colour.r, colour.g, colour.b);
+    return text;
+}
+// Puts something for each part of a list between commas.
+template <typename List, typename Text>
+std::string listed(const List& list, Text text)
+{
+    std::string all;
+    for (const auto& one : list) all += (all.empty() ? "" : ", ") + text(one);
+    return "[" + all + "]";
+}
+
+}  // namespace
+
+const char* shelf_eye(int drawing)
+{
+    static std::string text;
+    const EyeDesign& eye = own::shelf()[drawing];
+    const std::vector<Stop> three{{0.0f, eye.inner}, {0.55f, eye.middle}, {1.0f, eye.outer}};
+    std::vector<Stop> stops(eye.stops.begin(), eye.stops.end());
+    if (stops.empty()) stops = three;
+    int piece = 0;
+    std::vector<std::pair<int, int>> shapes;  // The number of the piece, and how often it goes around.
+    for (const Contour& contour : eye.contours)
+        if (!contour.hole) shapes.push_back({piece++, contour.repeat});
+    text = std::string("{\"level\": \"") + own_level(int(eye.level)) + "\", \"colours\": " +
+           listed(stops, [](const Stop& stop) { return "[" + number(stop.at) + ", " + hex(stop.colour) + "]"; }) +
+           ", \"shapes\": " + listed(shapes, [&](const auto& shape) {
+               return std::string("{\"from\": \"") + shelf_name(drawing) + "\", \"piece\": " +
+                      std::to_string(shape.first) + ", \"times\": " + std::to_string(shape.second) +
+                      ", \"out\": 0, \"turn\": 0}";
+           }) +
+           ", \"rings\": " + listed(eye.rings, [](const Ring& ring) {
+               return "[" + number(ring.radius / Radius) + ", " + number(ring.width / Radius) + ", " +
+                      number(ring.strength) + "]";
+           }) +
+           ", \"pupil\": " + number(eye.pupil / Radius) + ", \"core\": [" + number(eye.core_in / Radius) + ", " +
+           number(eye.core_out / Radius) + "]}";
+    return text.c_str();
+}
+
+int own_most()
+{
+    return own::MostOutlines;
+}
+int own_levels()
+{
+    return int(Level::Rinnegan) + 1;
+}
+const char* own_level(int level)
+{
+    switch (Level(level)) {
+        case Level::Tomoe: return "Tomoe";
+        case Level::Mangekyo: return "Mangekyo";
+        case Level::Eternal: return "Eternal";
+        case Level::Rinnegan: return "Rinnegan";
+    }
+    return "";
+}
+
+void own_begin(int level, float pupil, float core_in, float core_out)
+{
+    own::begin(Level(level), pupil, core_in, core_out);
+}
+void own_colour(float at, int red, int green, int blue)
+{
+    own::colour(at, {uint8_t(red), uint8_t(green), uint8_t(blue)});
+}
+float own_shape(int drawing, int piece, int times, float out, float turn)
+{
+    return own::shape(drawing, piece, times, out, turn);
+}
+void own_ring(float radius, float width, float strength)
+{
+    own::ring(radius, width, strength);
+}
+int own_place()
+{
+    return own::place();
+}
+const uint8_t* own_still()
+{
+    return eye_still(own::place_still());
+}
+const float* own_outlines(int eye)
+{
+    static std::vector<float> all;
+    const auto contours = designs()[eye].contours;
+    all                 = {float(contours.size())};
+    for (const Contour& contour : contours) {
+        for (const float value : {contour.radius, contour.angle, float(contour.repeat), float(contour.hole)})
+            all.push_back(value);
+        all.insert(all.end(), contour.points, contour.points + 2 * PointsEach);
+    }
+    return all.data();
+}
+
+const char* pack_style()
+{
+    return EYES_TEXT(EYES_STYLE);
+}
+const char* pack_character()
+{
+    return EYES_TEXT(EYES_CHARACTER);
+}
+const char* pack_effects(int eye)
+{
+    static std::string text;
+    text.clear();
+    constexpr std::string_view Names = EYES_TEXT(EYES_EFFECTS);
+    const Effects effects;
+    for (int i = 0; i < Effects::Count; ++i)
+        if (effects[i].fits(designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
+    return text.c_str();
+}
+const char* pack_change()
+{
+    static std::string text;
+    constexpr std::string_view Names = EYES_TEXT(EYES_CHANGES);
+    text = name_in(Names, names_in(Names) - 1);
+    return text.c_str();
 }

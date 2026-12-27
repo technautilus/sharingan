@@ -56,12 +56,18 @@ def previews():
     run(sys.executable, "tools/eyes_preview/sheet.py", OUT / "pictures/poses.png", film)
 
 
-def drawings():
-    """The table of the eyes is what the drawings give, and the drawing tools work."""
+def drawing_python():
+    """A Python with what the drawing tools need."""
     folder = OUT / "drawings"
     run(sys.executable, "-m", "venv", folder)
     python = folder / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     run(python, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", "tools/eyes/requirements.txt")
+    return python
+
+
+def drawings():
+    """The table of the eyes is what the drawings give, and the drawing tools work."""
+    python = drawing_python()
     run(python, "tools/eyes/bake_eyes.py", "--check")
     run(python, "tools/eyes/drawing_test.py")
 
@@ -71,7 +77,7 @@ def emscripten_is_there():
 
 
 def page():
-    """The page with the living eye, and that it shows the pictures that the tests look at."""
+    """The page with the living eye: it shows the pictures that the tests look at, and writes the eyes that it shows."""
     if not emscripten_is_there():
         sys.exit("The page needs Emscripten (emcc): see tools/eyes_web/README.md.")
     run("emcmake", "cmake", "-S", "tools/eyes_web", "-B", OUT / "web", "-G", "Ninja")
@@ -79,6 +85,7 @@ def page():
     run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja")
     run("cmake", "--build", OUT / "web_here")
     run("node", "tools/eyes_web/test/same_pictures.mjs", OUT / "web/page", OUT / "web_here")
+    run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
 
 
 def idf_is_active():

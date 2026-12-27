@@ -25,12 +25,19 @@ elseif("uchiha" IN_LIST packs)
     list(PREPEND packs uchiha)
 endif()
 
+# own_eyes.cpp brings the table of the eyes. The shelf of the editor is every drawing of the repository.
+list(FILTER eyes_engine EXCLUDE REGEX "/eye_designs\\.cpp$")
+file(GLOB shelf CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/../eyes/patterns/*.py")
+list(TRANSFORM shelf REPLACE "^.*/(.*)\\.py$" "\\1")
+list(REMOVE_ITEM shelf __init__)
+list(JOIN shelf "," shelf)
+
 function(add_eye name pack)
-    add_executable(${name} eye_api.cpp ${eyes_engine} ${ARGN})
+    add_executable(${name} eye_api.cpp own_eyes.cpp ${eyes_engine} ${ARGN})
     target_compile_features(${name} PRIVATE cxx_std_20)
     target_compile_options(${name} PRIVATE -Wall -Wextra ${eyes_engine_options})
     target_include_directories(${name} PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${eyes}")
-    target_compile_definitions(${name} PRIVATE EYES_PACK=${pack})
+    target_compile_definitions(${name} PRIVATE EYES_PACK=${pack} EYES_SHELF=${shelf})
 endfunction()
 
 if(NOT EMSCRIPTEN)
@@ -41,14 +48,23 @@ if(NOT EMSCRIPTEN)
 endif()
 
 set(page "${CMAKE_CURRENT_BINARY_DIR}/page")
+get_filename_component(tests "${CMAKE_CURRENT_LIST_DIR}/../../tests" ABSOLUTE)
+# All of a module is in its one script, the machine code too: so it can be read from the disk. Its name is that of the
+# function that makes it. Node is for the tests.
+set(module -O2 --no-entry -sMODULARIZE=1 -sSINGLE_FILE=1 -sENVIRONMENT=web,worker,node -sALLOW_MEMORY_GROWTH=1
+           -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPU8,HEAPF32)
 foreach(pack ${packs})
-    # All of a pack is in its one script, the machine code too: so it can be read from the disk. Its name is that of
-    # the function that makes it. Node is for the test.
     add_eye(pack_${pack} ${pack})
     set_target_properties(pack_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
-    target_link_options(pack_${pack} PRIVATE -O2 --no-entry -sMODULARIZE=1 -sEXPORT_NAME=pack_${pack} -sSINGLE_FILE=1
-                        -sENVIRONMENT=web,node -sALLOW_MEMORY_GROWTH=1 -sFILESYSTEM=0
-                        -sEXPORTED_RUNTIME_METHODS=UTF8ToString,HEAPU8)
+    target_link_options(pack_${pack} PRIVATE ${module} -sEXPORT_NAME=pack_${pack} -sFILESYSTEM=0)
+
+    # The cost sheet of the editor, which the test tests/eye_cost_test.cpp makes. It reads a file.
+    add_eye(cost_${pack} ${pack} cost.cpp)
+    set_target_properties(cost_${pack} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${page}")
+    target_compile_definitions(cost_${pack} PRIVATE COST_MEASURED="/cost_measured.txt")
+    target_link_options(cost_${pack} PRIVATE ${module} -sEXPORT_NAME=cost_${pack}
+                        "SHELL:--embed-file \"${tests}/cost_measured.txt@/cost_measured.txt\"")
+    set_property(TARGET cost_${pack} APPEND PROPERTY LINK_DEPENDS "${tests}/cost_measured.txt")
 endforeach()
 
 file(GLOB files CONFIGURE_DEPENDS "page/*")

@@ -60,10 +60,14 @@ async function play(pack) {
     return all.subarray(0, bytes);
   };
 
-  let pictures = 0, others = 0, most = 0, first = -1;
+  let pictures = 0, others = 0, most = 0, first = -1, key = false;
   for (const [name, ...values] of calls) {
     module[`_${name}`](...values);
+    if (name === "eye_step") key = values[0] !== 0;
     if (name !== "eye_draw") continue;
+    // Both sides have the same eye_api.cpp, so what it leaves out is missing in both.
+    if (key && module._eye_formed()) throw new Error(`${pack}: a key did not start a change`);
+    key = false;
     const here = await picture(), at = module._eye_picture(), there = module.HEAPU8.subarray(at, at + bytes);
     ++pictures;
     if (here.equals(there)) continue;
