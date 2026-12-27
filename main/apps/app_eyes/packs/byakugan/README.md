@@ -175,9 +175,9 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 ## Measured on the watch
 
-**Measured** on 27 December 2026, at commit 6b5ffe76, in one run of the measuring firmware on a C152. Not measured on a C152-V11. Since then each eye has got a habit of its own, its lids do more, and the fight of Neji has been changed, so that it is seen. All of that is **not measured**.
+**Measured** on 28 December 2026, at commit 2089fcc3, in one run of the measuring firmware on a C152. Not measured on a C152-V11. It played the fight of Neji that is seen. The habit that each eye has is in this firmware too, and the log does not say whether one of them came in that time.
 
-No picture was late or torn in its 12 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 21.70 ms, in the tide of the Tenseigan. The least room was left in the three fights of Hinata, which ran wholly at 59: every picture could have borne 2.25 ms more work. 27,839 bytes of the fast memory were left, the largest piece 16,384 bytes, and no table lay outside it but the figure, which this pack keeps in the slow memory.
+No picture was late or torn in its 12 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 21.70 ms, in the tide of the Tenseigan. The least room was left in the three fights of Hinata, which ran wholly at 59: every picture could have borne 2.50 ms more work. 27,831 bytes of the fast memory were left, the largest piece 16,384 bytes, and no table lay outside it but the figure, which this pack keeps in the slow memory.
 
 Before it had a line and a skin it was in time without that line. In two runs on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne then; a pack should have half a millisecond at least:
 
@@ -197,13 +197,13 @@ The cost sheet, `build/eyes_preview/eye_cost_pack_byakugan`, says what the pack 
 | Pixels of the skin around the eye | 163,615 | none | new |
 | Pixels of the line along the lids | 15,184 | none | new |
 | Pixels of the halo, when the Tenseigan glows | 22,354 | 13,664 | 64 % more |
-| Pixels dimmed by the lids, when Hinata is shaken | 15,856 | 9,831 | 61 % more |
-| Lit pixels, as the skin fills the screen | 170,580 | 89,072 | 92 % more |
+| Pixels dimmed by the lids, when Hinata is shaken | 15,856 | 9,819 | 61 % more |
+| Lit pixels, as the skin fills the screen | 170,580 | 89,071 | 92 % more |
 | Strips sent in ten pictures, when the Jōgan is shaken hard | 261 | 205 | 27 % more |
 | Pixels filled with colour, when the Jōgan is shaken hard | 168,978 | 92,290 | 83 % more |
 | Pixels from the table of the fast spin, as nothing turns | none | 30,100 | none |
 | Outlines, when the Tenseigan becomes another eye | 12 | 30 | 60 % less |
-| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,613 | 70 % less |
+| Edges of the outlines in the strips, when the activated Byakugan becomes another eye | 782 | 2,614 | 70 % less |
 | Bytes of the fast memory, for all tables | 124,092 | 131,372 | 7,280 less, as the figure lies in the slow memory |
 
 [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.

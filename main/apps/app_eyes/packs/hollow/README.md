@@ -103,11 +103,11 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_hollow`, says aga
 
 | The largest in one picture | This pack | The watch as it comes | |
 | --- | --- | --- | --- |
-| Lit pixels | 170,580 | 89,072 | **92 % more** |
+| Lit pixels | 170,580 | 89,071 | **92 % more** |
 | Lit rows | 466 | 299 | **56 % more** |
 | Strips sent in ten pictures | 195 | 205 | 5 % less |
 | Pixels of the halo in the night | 0 | 13,664 | none |
-| Pixels dimmed by the lids | 5,479 | 9,831 | 44 % less |
+| Pixels dimmed by the lids | 5,479 | 9,819 | 44 % less |
 | Pixels filled with colour | 48,271 | 92,290 | 48 % less |
 | Outlines | 0 | 30 | none |
 | Fast memory of its tables | 132,336 bytes | 131,372 bytes | 1 % more |

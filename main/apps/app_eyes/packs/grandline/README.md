@@ -144,11 +144,11 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 | --- | --- | --- |
 | Strips sent, in ten pictures | 229 | 205 |
 | Lit rows | 466 | 299 |
-| Lit pixels | 163,730 | 89,072 |
+| Lit pixels | 163,730 | 89,071 |
 | Pixels filled with colour | 74,989 | 92,290 |
 | Pixels of the skin | 163,497 | 0 |
 | Outlines drawn | 4 | 30 |
-| Pixels dimmed by the lids | 9,080 | 9,831 |
+| Pixels dimmed by the lids | 9,080 | 9,819 |
 | Pixels of the halo in the night | 0 | 13,664 |
 | Tables in the fast memory, in bytes | 135,238 | 131,372 |
 
