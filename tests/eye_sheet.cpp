@@ -107,11 +107,14 @@ struct Said {
 };
 using All = std::vector<Said>;
 
-template <typename Type>
-Said said(const Type& number, const char* type, const char* name, const char* text)
+// A file may write a number in another type than its field has, such as an int or a bool for a uint32_t. The place is
+// that of the number in the file: a copy in the type of the field would have none.
+template <typename Type, typename Number>
+Said said(const Number& number, const char* type, const char* name, const char* text)
 {
-    return {&number, std::string("inline constexpr ") + type + " " + name + " = " + written(number) + ";", text, name,
-            written(number) == written(Type{})};
+    const std::string value = written(Type(number));
+    return {&number, std::string("inline constexpr ") + type + " " + name + " = " + value + ";", text, name,
+            value == written(Type{})};
 }
 
 // The list of effects, always in the same order: two files that say the same say it in the same words.
@@ -159,7 +162,7 @@ Said said(const Listed (&list)[count])
 
 }  // namespace sheet
 
-// The numbers as each file of the build sees them: the engine, the pack, and the place 1 to 16 of a line for single
+// The numbers as each file of the build sees them: the engine, the pack, and the place 1 to 32 of a line for single
 // eyes. A place that the pack does not use sees those of the pack. `say` is the name of one of the two macros above.
 #define EYES_SHEET_PLACES(say)                                                                                       \
     namespace pack {                                                                                                 \
@@ -183,19 +186,39 @@ Said said(const Listed (&list)[count])
     EYES_SHEET_PLACE(14, say)                                                                                        \
     EYES_SHEET_PLACE(15, say)                                                                                        \
     EYES_SHEET_PLACE(16, say)                                                                                        \
+    EYES_SHEET_PLACE(17, say)                                                                                        \
+    EYES_SHEET_PLACE(18, say)                                                                                        \
+    EYES_SHEET_PLACE(19, say)                                                                                        \
+    EYES_SHEET_PLACE(20, say)                                                                                        \
+    EYES_SHEET_PLACE(21, say)                                                                                        \
+    EYES_SHEET_PLACE(22, say)                                                                                        \
+    EYES_SHEET_PLACE(23, say)                                                                                        \
+    EYES_SHEET_PLACE(24, say)                                                                                        \
+    EYES_SHEET_PLACE(25, say)                                                                                        \
+    EYES_SHEET_PLACE(26, say)                                                                                        \
+    EYES_SHEET_PLACE(27, say)                                                                                        \
+    EYES_SHEET_PLACE(28, say)                                                                                        \
+    EYES_SHEET_PLACE(29, say)                                                                                        \
+    EYES_SHEET_PLACE(30, say)                                                                                        \
+    EYES_SHEET_PLACE(31, say)                                                                                        \
+    EYES_SHEET_PLACE(32, say)                                                                                        \
     }                                                                                                                \
     inline sheet::All seen_by_engine()                                                                               \
     {                                                                                                                \
         return say();                                                                                                \
     }                                                                                                                \
+    inline constexpr int Places = 33; /* That of the pack, and 32 for single eyes. */                                \
     inline sheet::All seen_by(int place)                                                                             \
     {                                                                                                                \
-        using See                   = sheet::All (*)();                                                              \
-        static constexpr See See_[] = {                                                                              \
+        using See                         = sheet::All (*)();                                                        \
+        static constexpr See See_[Places] = {                                                                        \
             pack::seen,          pack::slot_1::seen,  pack::slot_2::seen,  pack::slot_3::seen,  pack::slot_4::seen,  \
             pack::slot_5::seen,  pack::slot_6::seen,  pack::slot_7::seen,  pack::slot_8::seen,  pack::slot_9::seen,  \
             pack::slot_10::seen, pack::slot_11::seen, pack::slot_12::seen, pack::slot_13::seen, pack::slot_14::seen, \
-            pack::slot_15::seen, pack::slot_16::seen};                                                               \
+            pack::slot_15::seen, pack::slot_16::seen, pack::slot_17::seen, pack::slot_18::seen, pack::slot_19::seen, \
+            pack::slot_20::seen, pack::slot_21::seen, pack::slot_22::seen, pack::slot_23::seen, pack::slot_24::seen, \
+            pack::slot_25::seen, pack::slot_26::seen, pack::slot_27::seen, pack::slot_28::seen, pack::slot_29::seen, \
+            pack::slot_30::seen, pack::slot_31::seen, pack::slot_32::seen};                                          \
         return See_[place]();                                                                                        \
     }
 #define EYES_SHEET_PLACE(place, say) \
@@ -275,6 +298,7 @@ constexpr std::string_view SingleStyles = EYES_TEXT(EYES_STYLES);
 #else
 constexpr std::string_view SingleStyles = "";
 #endif
+static_assert(characters::All.size() <= characters::Places && styles::All.size() <= styles::Places);
 const Shelf Characters = {"character",
                           "characters/",
                           "EYES_CHARACTER",
