@@ -90,9 +90,9 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_skinned eyes_all_skin eyes_two_skins eyes_drawn eyes_six_eyes eyes_same_styles eyes_three_styles
     eyes_bright_ball eyes_three_sizes eyes_small eyes_smallest eyes_beyond_sizes eyes_same_characters
     eyes_three_characters eyes_short_temper eyes_drawn_back eyes_given_styles eyes_given_characters
-    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers eyes_one_character eyes_leaning
-    eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists eyes_bare eyes_own_changes
-    eyes_tall eyes_skinned_tall
+    eyes_given_lists eyes_given_shaken eyes_given_tall eyes_given_changes eyes_beyond eyes_shaken eyes_fingers
+    eyes_one_character eyes_leaning eyes_faces eyes_many_outlines eyes_scrambled eyes_given_tags eyes_other_tags
+    eyes_own_lists eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -170,6 +170,9 @@ target_compile_options(eyes_beyond PUBLIC "SHELL:-include \"${repo}/tests/eye_be
 # And two that move the lids and the look, with one that does not: see tests/eye_leaning.h.
 target_compile_definitions(eyes_leaning PUBLIC EYES_EFFECTS=Glow,NodOff,Measure)
 target_compile_options(eyes_leaning PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
+# And one that moves the faces of the lids, in a pack with characters that have them: see tests/eye_faces.h.
+target_compile_definitions(eyes_faces PUBLIC EYES_PACK=../../../../tests/packs/faces EYES_EFFECTS=Glow,Moods)
+target_compile_options(eyes_faces PUBLIC "SHELL:-include \"${repo}/tests/eye_faces.h\"")
 foreach(pack ${packs})
     target_compile_definitions(eyes_pack_${pack} PUBLIC EYES_PACK=${pack})
     set(eyes_of_eyes_pack_${pack} ${pack})
@@ -648,6 +651,8 @@ add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 # The lids and the look in an effect.
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
 add_eye_test(effect_effects_test_leaning eyes_leaning effects/effects_test)
+# And the faces of the lids in one.
+add_eye_test(eye_faces_test eyes_faces eye_faces_test)
 add_eye_test(eye_bounds_test_sizes eyes_beyond_sizes eye_bounds_test)
 # Eyes that stand upright, and those that their power may not turn.
 add_eye_test(eye_upright_test eyes_standing eye_upright_test)
