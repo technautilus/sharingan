@@ -29,6 +29,15 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+      # The watch shows what is in version.txt, and the files of the release have the name of the tag.
+      - name: The tag is the version of the firmware
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(cat version.txt)
+          if [ "$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but version.txt says $version, and the watch would show that. Make them the same."
+            exit 1
+          fi
       - name: Build every pack, the page and the files
         env:
           VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('trial-{0}', github.run_number) }}

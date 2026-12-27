@@ -34,7 +34,7 @@
 
 <h2>2. Look at your watch</h2>
 <div class="warning">
-  <p><b>Is it a badge from the WorkOS conference init()?</b> Then stop here. Its flash is laid out differently, and this firmware deletes the profile that is saved on it.</p>
+  <p><b>Is it a badge from the WorkOS conference init()?</b> Then stop here. Its flash is laid out differently. We have not tried whether its profile survives: make a copy first, as <a href="{{REPOSITORY}}#flash">the README</a> says.</p>
   <p><label><input type="checkbox" id="sure"> It is not a conference badge.</label></p>
 </div>
 <p>Your watch loses the firmware that is on it now. M5Stack's own can be <a href="https://docs.m5stack.com/en/guide/restore_factory/stopwatch">put on again</a> at any time. To keep a copy of exactly what you have, see <a href="{{REPOSITORY}}#flash">the README</a>.</p>
@@ -48,7 +48,8 @@
 
 <h2>If the watch is not found</h2>
 <ul>
-  <li>Leave the apps Talk and Monitor on the watch: they use the USB port themselves. And try another cable: some only charge.</li>
+  <li>Try another cable: some only charge.</li>
+  <li>If the watch still has an older firmware with the apps Talk and Monitor, leave them first: they use the USB port themselves.</li>
   <li>Hold the power button for about 2 seconds until the green LED lights, and let go. Then press Install again.</li>
   <li>If you had to do that, press the power button once when the installation is done: the watch may not start by itself.</li>
 </ul>

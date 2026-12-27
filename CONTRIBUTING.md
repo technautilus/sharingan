@@ -33,11 +33,11 @@ cmake -S tests -B build/tests -G Ninja && cmake --build build/tests
 ctest --test-dir build/tests -j 8 --output-on-failure    # as many at a time as your computer has cores
 ```
 
-Three tests of Talk, and the previews that write PNG files, also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
+The previews that write PNG files also need a component: `python3 fetch_repos.py mooncake-ui` fetches it, once. Then run the first line again.
 
-The slowest ones compare thousands of pictures. All of them together take seven minutes on the four cores that GitHub gives them, and about two on twelve that have nothing else to do. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R talk` runs only those with `talk` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
+The slowest ones compare thousands of pictures. All of them together take seven minutes on the four cores that GitHub gives them, and about two on twelve that have nothing else to do. While the computer is busy with other work it can be several times as long, and a single one can take more than a minute. `ctest --test-dir build/tests -R pack` runs only those with `pack` in their name, and `-R _<name>` those of the part `<name>`, in seconds.
 
-To look at a screen instead of testing it, use the previews: `tools/eyes_preview`, `tools/talk_preview` and `tools/monitor_preview`. The commands are at the top of each `CMakeLists.txt`. [`tools/eyes_web`](tools/eyes_web/README.md) shows the living eye in a browser.
+To look at the eye instead of testing it, use the previews of `tools/eyes_preview`. The commands are at the top of its `CMakeLists.txt`. [`tools/eyes_web`](tools/eyes_web/README.md) shows the living eye in a browser.
 
 ## The check of a pull request
 
@@ -67,4 +67,4 @@ It uses all cores. If the computer has other work to do, `CHECK_JOBS=3 python3 t
 
   That changes only the lines that are new since the last commit. Leave the others: some older files, also ones that you may copy, are laid out by hand here and there.
 - A comment says why, or what cannot be seen from the code.
-- Please leave M5Stack's files as they are where you can. That keeps it easy to take over their next version.
+- Change M5Stack's files only where you need to, and do not tidy them on the way. Parts that no app here uses have been removed, so their next version is taken over by hand, and small differences make that easier.

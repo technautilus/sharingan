@@ -76,12 +76,9 @@
 
 ## 其他应用
 
-固件以 M5Stack 的官方固件为基础，启动器和**设置**来自那里，其他官方应用没有保留。另外有两个应用：
+固件以 M5Stack 的官方固件为基础，启动器和**设置**来自那里，其他官方应用没有保留。
 
-- **[Talk](main/apps/app_talk/README.md)**：把手表变成按住说话的 USB 麦克风，电脑不用装驱动。
-- **[Monitor](main/apps/app_monitor/README.md)**：显示 Apple 芯片 Mac 的负载、温度、内存和功耗。还没有在手表上试过。
-
-两个应用的说明目前只有英文。
+以前这里还有两个应用，现在搬到了 [m5stack-stopwatch-addons](https://github.com/yunho7687/m5stack-stopwatch-addons)：Talk 把手表变成按住说话的 USB 麦克风，Monitor 显示 Mac 的负载。
 
 ## 需要什么
 
@@ -89,7 +86,7 @@
 - 一根能传数据的 USB-C 线。
 - [ESP-IDF v5.5.5](https://docs.espressif.com/projects/esp-idf/en/v5.5.5/esp32s3/get-started/index.html)、Python 3.8 或更新版本、Git。要自己画眼睛，需要 Python 3.12。
 
-在 macOS 上编译，每次改动也会在 Linux 上[自动检查](CONTRIBUTING.md#the-check-of-a-pull-request)。Windows 还没有试过。不在 Mac 上编译时，固件里不会包含 Monitor 在 Mac 上需要的小程序。
+在 macOS 上编译，每次改动也会在 Linux 上[自动检查](CONTRIBUTING.md#the-check-of-a-pull-request)。Windows 还没有试过。
 
 ## 编译
 
@@ -126,9 +123,9 @@ idf.py -p PORT flash
 
 原来的设置会保留。不要用 `erase-flash`，它会删掉这些设置。
 
-**WorkOS init() 大会发的胸牌是例外。** 它是同一款手表，但闪存的分区不同，这个固件会格式化胸牌存放个人资料的那一块。只有上面的备份能把它恢复回来。
+**WorkOS init() 大会发的胸牌是例外。** 它是同一款手表，但闪存的分区不同。我们没有试过胸牌里的个人资料能不能保留下来：请先按上面的方法做好备份。
 
-如果找不到手表，按住电源键约 2 秒，直到绿灯亮起再松开，手表就进入下载模式。打开 Talk 或 Monitor 时，USB 口由应用占用，请先退出应用。
+如果找不到手表，按住电源键约 2 秒，直到绿灯亮起再松开，手表就进入下载模式。如果手表里还是旧版固件，请先退出 Talk 和 Monitor：它们自己占用 USB 口。
 
 最简单的退路是 M5Stack 的官方固件：[他们的教程](https://docs.m5stack.com/zh_CN/guide/restore_factory/stopwatch)用 M5Burner 把它重新写进手表，随时都可以，也不需要备份。之后手表就像新的一样，原来的设置不会保留。
 
@@ -144,7 +141,6 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 | 目录 | 内容 |
 | --- | --- |
 | [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Sharingan。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
-| `main/apps/app_talk/`、`app_monitor/` | Talk 和 Monitor，各有自己的 README。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |
 | [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |
@@ -165,8 +161,6 @@ build/eyes_preview/eyes_preview build/eyes_preview/out
 需要 CMake、Ninja、zlib 和支持 C++20 的编译器，不需要 ESP-IDF。去掉 `--target` 会把眼睛的测试也一起编译，时间长得多。
 
 `python3 tools/readme_media/make_media.py` 可以重新生成本页的动画，需要 numpy 和 Pillow，要运行几分钟。
-
-`platformio.ini` 来自 M5Stack 的源码，这个版本没有用它试过。
 
 ## 参与
 

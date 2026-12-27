@@ -3,12 +3,14 @@
 // has saved.
 import { ESPLoader, Transport } from "./esptool-js/bundle.js";
 
-// The USB port of the chip itself. While Talk or Monitor is open, the watch is another device, and not in the list.
+// The USB port of the chip itself. An older firmware had the apps Talk and Monitor: while one of them is open, the watch
+// is another device, and not in the list.
 const Watch = { usbVendorId: 0x303a, usbProductId: 0x1001 };
 
-const NotFound = `Leave the apps Talk and Monitor first: they use the USB port themselves. If the watch is still not in the
-  list, hold its power button for about 2 seconds until the green LED lights, let go, and try again. When that was
-  needed, press the power button once after the installation: the watch may not start by itself.`;
+const NotFound = `If the watch still has an older firmware, leave its apps Talk and Monitor first: they use the USB
+  port themselves. If it is still not in the list, hold its power button for about 2 seconds until the green LED
+  lights, let go, and try again. When that was needed, press the power button once after the installation: the watch
+  may not start by itself.`;
 
 const element = id => document.getElementById(id);
 const log = line => { element("log").textContent += line + "\n"; };

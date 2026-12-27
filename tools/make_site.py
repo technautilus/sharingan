@@ -183,8 +183,9 @@ def write(out, version, packs, build):
                              f"{project['name']} {version}, the pack {pack['pack']}, for the M5Stack StopWatch.\n\n"
                              f"In this folder, with the port of the watch in place of PORT:\n\n    {FLASH_WITH}\n\n"
                              "The watch starts in its launcher: open Sharingan there.\n\n"
-                             "The settings of the watch stay. Do not do this to a badge from the WorkOS conference\n"
-                             "init(): it deletes the profile that is saved on it.\n\n"
+                             "The settings of the watch stay. A badge from the WorkOS conference init() is another case:\n"
+                             "its flash is laid out differently. We have not tried whether its profile survives:\n"
+                             "make a copy of the whole flash first, as the README of the project says.\n\n"
                              f"{project['repository']}\n")
             for file in sorted(licences.iterdir()):
                 package.write(file, f"{name}/licences/{file.name}")

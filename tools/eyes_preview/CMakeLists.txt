@@ -135,9 +135,8 @@ endforeach()
 if(EXISTS "${repo}/components/mooncake-ui/CMakeLists.txt")
     add_subdirectory("${repo}/components/mooncake-ui" mooncake-ui EXCLUDE_FROM_ALL)
     find_package(ZLIB REQUIRED)  # Part of macOS; zlib1g-dev on Debian and Ubuntu.
-    add_executable(eyes_preview main.cpp ../talk_preview/sheet.cpp)
-    target_include_directories(eyes_preview PRIVATE "${repo}/tools/talk_preview" "${repo}/main/assets/fonts"
-                               "${repo}/main/apps/app_talk")
+    add_executable(eyes_preview main.cpp sheet.cpp)
+    target_include_directories(eyes_preview PRIVATE "${repo}/main/assets/fonts")
     target_link_libraries(eyes_preview PRIVATE eyes mcui::core ZLIB::ZLIB)
 else()
     message(NOTICE "Without eyes_preview, which writes PNG files: python3 fetch_repos.py mooncake-ui fetches what it needs.")

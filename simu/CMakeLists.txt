@@ -39,9 +39,6 @@ add_subdirectory(dependencies/mooncake)
 set(MOONCAKE_LOG_BUILD_EXAMPLE OFF)
 add_subdirectory(dependencies/mooncake_log)
 
-# Arduinojson
-add_subdirectory(dependencies/ArduinoJson)
-
 # App layer
 include("${CMAKE_CURRENT_LIST_DIR}/../tools/asset_baker/assets.cmake")
 file(GLOB_RECURSE MY_SRCS
@@ -98,6 +95,5 @@ target_link_libraries(m5gfx_cpp_simulator PUBLIC
     ${SDL2_LIBRARIES}
     mooncake
     mooncake_log
-    ArduinoJson
     pthread
 )

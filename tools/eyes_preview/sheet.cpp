@@ -9,7 +9,6 @@
 #include <mooncake_ui/render/compositor.h>
 #include <mooncake_ui/render/frame_arena.h>
 #include <mooncake_ui/render/software_rasterizer.h>
-#include <view/theme.h>
 #include <zlib.h>
 #include <algorithm>
 #include <array>
@@ -22,7 +21,7 @@ using namespace mcui::render;
 namespace preview {
 namespace {
 
-constexpr int ScreenSize    = talk::theme::ScreenSize;
+constexpr int ScreenSize    = 466;
 constexpr int Gap           = 8;
 constexpr int LabelHeight   = 46;
 constexpr int HeaderHeight  = 32;
