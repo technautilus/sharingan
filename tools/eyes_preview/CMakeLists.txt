@@ -111,9 +111,13 @@ endforeach()
 foreach(library eyes_still eyes_still_all_changes)
     target_compile_definitions(${library} PUBLIC STOPWATCH_EYES_STILL)
 endforeach()
-# One character for all eyes, as with eyes_one_character below: a style is looked at by itself.
+# One character for all eyes, as with eyes_one_character below: a style is looked at by itself. But for cold: its films are
+# compared with those of the pack three_styles, whose eyes have the characters of the watch.
 foreach(style ${styles})
-    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style} EYES_CHARACTER=uchiha)
+    target_compile_definitions(eyes_style_${style} PUBLIC EYES_STYLE=${style})
+    if(NOT style STREQUAL "cold")
+        target_compile_definitions(eyes_style_${style} PUBLIC EYES_CHARACTER=uchiha)
+    endif()
 endforeach()
 foreach(character ${characters})
     target_compile_definitions(eyes_character_${character} PUBLIC EYES_CHARACTER=${character})
