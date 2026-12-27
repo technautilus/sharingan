@@ -6,7 +6,7 @@
 // The eyes, the looks and the characters of a pack as bytes and back (engine/pack/): they are the same, to the last bit. For
 // every pack. With a file behind its name it also asks whether that file, the pack.bin of the pack, holds those of this build.
 #include "apps/app_eyes/engine/pack/json.h"
-#include "apps/app_eyes/engine/pack/reader.h"
+#include "apps/app_eyes/engine/pack/table.h"
 #include "eye_pictures.h"
 #include "tools/eyes_pack/compiled.h"
 #include <fstream>
@@ -251,6 +251,21 @@ void the_file(const char* name)
     same_parts(pack);
     const Compiled now(pack.about);
     need(write(now.pack) == bytes, "the pack is another one than in " + again);
+    // And the table that an engine draws from says of each eye what the build says of it.
+    std::unique_ptr<Room> kept;
+    Table table;
+    need(!table.fill(bytes, [&](std::size_t size) {
+             kept = std::make_unique<Room>(size);
+             return kept->all.get();
+         }), "the table is filled");
+    need(table.eyes().size() == designs().size() && same(table.iris(), styles::All[0].iris_size),
+         "the table has its eyes and the size of its iris");
+    for (std::size_t i = 0; i < table.eyes().size(); ++i) {
+        const EyeDesign &its = table.eyes()[i], &built = designs()[i];
+        const std::string which = "the eye " + std::to_string(i);
+        same_look(*table.look(its), styles::of(built), which + ", its look");
+        same_character(*table.character(its), characters::of(built), which + ", its character");
+    }
     need(!pack.about.title.empty() && !pack.about.tool.empty(), "the file has a title, and says what wrote it");
 }
 
