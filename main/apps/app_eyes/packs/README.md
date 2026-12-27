@@ -78,7 +78,7 @@ cmake -S tools/eyes_preview -B build/preview_sleepy -G Ninja -DEYES_CHARACTER=sl
    python3 tools/eyes/write_packs.py <name>
    ```
 
-   That is `pack.bin`: the eyes of the pack as bytes, with the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h` or these lines change: a test says when it is out of date.
+   That is `pack.bin`: the eyes of the pack as bytes, with their styles, their characters, the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h`, a style or a character that it names, or these lines change: a test says when it is out of date.
 4. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 5. Look at it: film every eye of it, and read its cost sheet.
 6. Write the rest of `README.md`: what is seen, a preview, the build command, and whether it was measured on the watch. Give the pack a line in the table above.

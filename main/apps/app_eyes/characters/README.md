@@ -38,6 +38,8 @@ The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=`
 
 [Make a character](../README.md#make-a-character) says how to make your own, and how to look at one without a watch. When you add one, give it a line in the table and a part of its own below.
 
+The file of a pack has the numbers of its characters too. After a change in a character that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes: a test says when one is out of date.
+
 ## For single eyes
 
 A [pack](../packs/README.md#a-character-for-single-eyes) has one character for its eyes, and may give single eyes another one: `#define EYES_CHARACTERS (still, sarada), (veteran, madara)`. Any character of this folder can be named there.
