@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <type_traits>
 
 namespace eyes {
 
@@ -30,6 +31,10 @@ namespace eyes {
  * between the jumps; harder shaking makes the jumps longer and the stops shorter. When the shaking ends, the look
  * comes back to the middle, the lids narrow to a glare in which the eye glows, and a blink ends it. For a while
  * after that it is more awake.
+ *
+ * Not everybody fights. A character names what its eye does while the watch is shaken, from when on the shaking is
+ * hard for it and what it does then, and how it ends: OnShake, OnShakeHard and AfterShake (engine/kinds/answers.h).
+ * Whoever says nothing is only a little disturbed.
  *
  * Nothing of it is a film. One side decides what comes next: where to look, which pose the lids should take, when
  * to blink. The other side is the body: a jump takes the longer the further it goes, a far one may shut the lid for a
@@ -68,11 +73,12 @@ public:
         behave_as(eye);
     }
     // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
-    // Habits::cast_again after that, nor in a fight: false then, and nothing happens. The films and the tests may ask
-    // for one effect by its number in Effects: it is shown alone then, if the eye can show it.
+    // Habits::cast_again after that, nor in a fight or behind lids that the shaking has shut: false then, and nothing
+    // happens. The films and the tests may ask for one effect by its number in Effects: it is shown alone then, if the
+    // eye can show it.
     bool cast(int8_t effect = Effects::None)
     {
-        if (!feel::Alive || _fight || casting() || _since_cast < _habits->cast_again) return false;
+        if (!feel::Alive || _fight || casting() || hides(_answering) || _since_cast < _habits->cast_again) return false;
         _asked = true;
         _wish  = effect;
         return true;
@@ -101,15 +107,7 @@ public:
             if (_ending) return;
         }
         _shaken = std::clamp(shaken, 0.0f, 1.0f);
-        if (!_fight && _shaken >= _habits->fight_from) {
-            // At once, also in the middle of a blink or of the glare: the lids fly open and the look jumps.
-            _fight = true;
-            _won   = false;
-            plan();
-        } else if (_fight && _shaken < _habits->fight_until) {
-            _fight = false;
-            _won   = true;  // After the jump that is on its way.
-        }
+        answer(_answering, seconds);
         if (_count == 0 || _asked) plan();
         _alert = std::max(_alert - seconds, 0.0f);
         _since_stare += seconds;
@@ -172,6 +170,11 @@ public:
     bool fighting() const
     {
         return _fight;
+    }
+    // It answers to the shaking: it fights, or does what its character does instead.
+    bool answering() const
+    {
+        return _fight || begun(_answering);
     }
     // The first blink of this rest has been: the eye is seen as a whole.
     bool awake() const
@@ -272,6 +275,19 @@ private:
     bool _ending      = false;
     Pose _left{};
     float _end_part   = 0.0f;
+    // The answers to shaking beside the fight. In a build in which every eye fights there is nothing of them.
+    struct Fights {};
+    struct Answering {
+        bool on    = false;  // The watch is shaken,
+        bool hard  = false;  // and hard: from then on until it is over.
+        bool due   = false;  // The answer has not begun: it waits for a blink or the power to end.
+        bool begun = false;
+        bool nods  = false;  // The lids have sunk with a nod, and come up a little.
+        bool over  = false;  // The shaking is over, and the end of the answer has not been shown.
+        Shake now  = Shake::Disturbed;
+        float worn = 0.0f;  // How much of the shaking has got to it: feel::WornIn.
+    };
+    [[no_unique_address]] std::conditional_t<characters::Answers, Answering, Fights> _answering;
 
     // From where everything is now to rest, at an even speed.
     void leave()
@@ -297,6 +313,201 @@ private:
         fresh.wear(*this);
         fresh.behave_as(*this);
         *this = fresh;
+    }
+
+    // The watch is shaken so hard: _shaken.
+    void answer(Fights&, float)
+    {
+        if (!_fight && _shaken >= _habits->fight_from) {
+            fight();
+        } else if (_fight && _shaken < _habits->fight_until) {
+            _fight = false;
+            _won   = true;  // After the jump that is on its way.
+        }
+    }
+    void fight()
+    {
+        // At once, also in the middle of a blink or of the glare: the lids fly open and the look jumps.
+        _fight = true;
+        _won   = false;
+        plan();
+    }
+    void answer(Answering& my, float seconds)
+    {
+        my.worn += _shaken > my.worn ? (_shaken - my.worn) * (1.0f - std::exp(-seconds / feel::WornIn))
+                                     : -std::min(seconds / feel::WornOut, my.worn - _shaken);
+        const bool was = my.on;
+        my.on          = _shaken >= (was ? _habits->fight_until : _habits->fight_from);
+        if (my.on) {
+            my.hard = (was && my.hard) || my.worn >= _habits->hard_from;
+            const Shake now =
+                my.hard && _habits->on_shake_hard != Shake::AsWeak ? _habits->on_shake_hard : _habits->on_shake;
+            if (!was || now != my.now) {
+                my.now  = now;
+                my.over = my.begun = false;
+                my.due             = now != Shake::Fight;
+                if (now == Shake::Fight) return fight();
+                _fight = _won = false;
+            }
+        } else if (was) {
+            // A fight ends after the jump that is on its way. An answer that had no time to begin has no end either.
+            if (_fight)
+                _fight = false, _won = true;
+            else
+                my.over = my.due = my.begun;
+        }
+        // Nobody sees where an answer that is not a fight begins: it lets a blink end, and one that is not moved also
+        // the power.
+        const Act act     = _steps[_at].act;
+        const bool blinks = _blink > 0.0f && !(my.now == Shake::Shut && my.begun);
+        const bool moves  = act == Act::Jump || act == Act::Shut;
+        if (my.due && _count > 0 && !blinks && !moves && !(my.now == Shake::Unmoved && casting())) plan();
+    }
+    static bool begun(const Fights&)
+    {
+        return false;
+    }
+    static bool begun(const Answering& my)
+    {
+        return my.on && my.begun;
+    }
+    // The lids are shut because the watch is shaken. A tap opens them, as it ends everything: a finger is no rest.
+    static bool hides(const Fights&)
+    {
+        return false;
+    }
+    static bool hides(const Answering& my)
+    {
+        return my.now == Shake::Shut && (my.on ? my.begun : my.over);
+    }
+    // What it does next while the watch is shaken, or when that is over. False: nothing of that kind.
+    bool answers(Fights&)
+    {
+        return false;
+    }
+    bool answers(Answering& my)
+    {
+        if (my.over) {
+            my.over = my.due = false;
+            if (my.now == Shake::Shut) {
+                // It opens again when it has been quiet for a while, and is on you.
+                _look = _from = {0.0f, 0.0f};
+                add(Act::Held, feel::ShutOn, {1.0f, 0.0f});
+                add(Act::Wake, 0.0f, {}, Lid::Calm);
+                add(Act::Open, feel::ShutOpen, {1.0f, 0.0f});
+            } else if (_look.x != 0.0f || _look.y != 0.0f) {
+                add(Act::Away, 0.35f, {0.0f, 0.0f});
+            }
+            ends();
+            return true;
+        }
+        if (!my.on) return false;
+        const bool first = !my.begun;
+        my.due = false, my.begun = true;
+        switch (my.now) {
+            case Shake::Shut:
+                if (first) add(Act::Shut, feel::ShutIn, {1.0f, 0.0f});
+                if (first) add(Act::Wake, 0.0f, {}, Lid::Calm);
+                add(Act::Held, 0.1f, {1.0f, 0.0f});
+                break;
+            case Shake::Unmoved:
+                if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                add(Act::See, 0.0f);
+                if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+                add(Act::Lock, 0.1f);
+                break;
+            case Shake::Rocked: {
+                if (!_awake) {
+                    blink(Lid::Calm, Blink::Plain);
+                    break;
+                }
+                add(Act::See, 0.0f);
+                // The lids sink with a nod, come up a little, and sink again.
+                my.nods          = !my.nods;
+                const float gone = std::min(my.worn / _habits->hard_from, 1.0f);
+                const float deep = feel::RockFrom + (feel::RockTo - feel::RockFrom) * gone;
+                sink(my.nods ? deep : deep - feel::RockBack, feel::RockPace);
+                const Look low{0.0f, 0.5f * _style->look_down};
+                const float time = my.nods ? feel::RockDown : feel::RockUp;
+                if (!(_look == low))
+                    add(Act::Away, time, low);
+                else
+                    add(Act::Lock, time);
+                break;
+            }
+            default: {
+                // Disturbed: the look slips, and is held again.
+                if (!_awake) {
+                    blink(Lid::Calm, Blink::Plain);
+                    break;
+                }
+                add(Act::See, 0.0f);
+                sink(feel::SlipLids, _habits->lid_pace);
+                add(Act::Away, 0.16f, other(feel::SlipFar * (0.5f + 0.5f * _shaken)));
+                add(Act::Lock, between(0.12f, 0.30f));
+                break;
+            }
+        }
+        _seen = true;
+        return true;
+    }
+    // The upper lid sinks this part of the way from its rest to shut.
+    void sink(float part, float pace)
+    {
+        _upper_to = _style->upper_rest + (1.0f - _style->upper_rest) * part;
+        _lower_to = _style->lower_rest;
+        _glare_to = 0.0f;
+        _lid_pace = pace;
+    }
+    // What a character does when the shaking is over: AfterShake. The look is on you.
+    void ends()
+    {
+        switch (_habits->after_shake) {
+            case After::Glare:
+                glare();
+                break;
+            case After::SlowBlink:
+                if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                add(Act::Lock, between(0.5f, 0.9f));
+                blink_for(feel::SlowShut, feel::SlowHeld, feel::SlowOpen);
+                add(Act::Wait, 0.8f);
+                break;
+            case After::Gaze:
+                if (_awake) lids(Lid::Calm, _habits->settle_pace);
+                add(Act::Lock, between(_habits->after_from, _habits->after_to));
+                blink_for(feel::SlowShut, feel::SlowHeld, feel::SlowOpen);
+                add(Act::Wait, 0.4f);
+                glance(true);
+                _last = 1;
+                return;
+            case After::Sleep:
+                add(Act::Lock, 0.3f);
+                blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);
+                add(Act::Wait, 0.8f);
+                break;
+            default:
+                add(Act::Lock, between(0.15f, 0.4f));
+                blink();
+                break;
+        }
+        _last = 0;
+    }
+    void blink_for(float shut, float held, float open)
+    {
+        add(Act::Shut, shut, {1.0f, 0.0f});
+        add(Act::Wake, 0.0f, {}, Lid::Calm);
+        add(Act::Held, held, {1.0f, 0.0f});
+        add(Act::Open, open, {1.0f, 0.0f});
+    }
+    // It has found you: the lids narrow, it glows, and a blink ends that.
+    void glare()
+    {
+        lids(Lid::Glare, _habits->glare_pace);
+        add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);
+        add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
+        add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
+        _alert = _habits->alert_time + 4.0f;
+        blink();
     }
 
     void act(const Step& step, float part, bool first)
@@ -533,7 +744,7 @@ private:
             return;
         }
         if (_won) {
-            // One or two last jumps, back to the middle: it has found you. The glare, and a blink that ends it.
+            // One or two last jumps, back to the middle: it has found you.
             _won      = false;
             Look from = _look;
             for (int last = 1 + int(next() & 1); last > 0; --last) {
@@ -542,19 +753,14 @@ private:
             }
             jump(from, {0.0f, 0.0f}, false);
             add(Act::Lock, 0.12f);
-            lids(Lid::Glare, _habits->glare_pace);
-            add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);
-            add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
-            add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
-            _alert = _habits->alert_time + 4.0f;
-            blink();
-            _last = 0;
+            ends();
             return;
         }
         if (_asked) {
             _asked = false;
             return power(true);
         }
+        if (answers(_answering)) return;
         if (spent) {
             // The lids come back slowly. An eye that it has cost much is mostly tired first: they sink. Mostly a
             // blink ends it, a tired eye may need two, and one that is not tired may do without.
