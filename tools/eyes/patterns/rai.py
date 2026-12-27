@@ -13,7 +13,7 @@ LINE = [(0, -50), (1.8, -59), (4.2, -67.9), (9.3, -83.5), (17.7, -98.4), (28.3, 
 EYE = Eye(
     name="宇智波雷",
     about="二级 万花筒 · 能力未公开 (动画)",
-    level="Mangekyo",
+    kind="mangekyo",
     shapes=[(sides(OUTER, INNER), 3), (LineString(spline(LINE)).buffer(1.15, cap_style="flat"), 3)],
     colours=RED,
     rings=[(50, 2.6, 0.9)],

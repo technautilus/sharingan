@@ -3,6 +3,7 @@
 // clang-format off
 #include "../engine/model/eye_design.h"
 #include "../engine/model/eye_order.h"
+#include "../engine/model/words.h"
 #include <algorithm>
 
 namespace eyes {
@@ -21,9 +22,9 @@ constexpr Stop wedge_Stops[] = {{0.0000f, {48, 168, 124}}, {0.8000f, {48, 168, 1
 // Every eye that is drawn, under the name of its file. The pack of a build names those of its watch, in their order:
 // only they and their outlines are built into it, and the others are not used.
 namespace drawn {
-[[maybe_unused]] constexpr EyeDesign bar = {"Bar", Level::Eternal, bar_Shapes, {255, 190, 50}, {252, 185, 48}, {12, 6, 0}, {}, 0.000f, 0.000f, 0.000f, bar_Stops, 2, false};
-[[maybe_unused]] constexpr EyeDesign slit = {"Slit", Level::Mangekyo, slit_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, slit_Stops, 2, true};
-[[maybe_unused]] constexpr EyeDesign wedge = {"Wedge", Level::Mangekyo, wedge_Shapes, {48, 168, 124}, {48, 168, 124}, {8, 34, 28}, {}, 0.000f, 0.000f, 0.000f, wedge_Stops, 1, false};
+[[maybe_unused]] constexpr EyeDesign bar = {"Bar", kind_of("eternal"), true, 0, bar_Shapes, {255, 190, 50}, {252, 185, 48}, {12, 6, 0}, {}, 0.000f, 0.000f, 0.000f, bar_Stops, 2, false};
+[[maybe_unused]] constexpr EyeDesign slit = {"Slit", kind_of("mangekyo"), true, 0, slit_Shapes, {255, 78, 28}, {250, 60, 21}, {14, 2, 2}, {}, 0.000f, 0.000f, 0.000f, slit_Stops, 2, true};
+[[maybe_unused]] constexpr EyeDesign wedge = {"Wedge", kind_of("mangekyo"), true, 0, wedge_Shapes, {48, 168, 124}, {48, 168, 124}, {8, 34, 28}, {}, 0.000f, 0.000f, 0.000f, wedge_Stops, 1, false};
 
 // The compiler stops at the next line if a pack names an eye that is not drawn above: a file of tools/eyes/patterns/
 // that is not there, or one that bake_eyes.py has not put into this table yet.

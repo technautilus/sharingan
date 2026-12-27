@@ -59,9 +59,9 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | What is seen | Part | Whose trait, or what for | Not for |
 | --- | --- | --- | --- |
 | The pattern turns by itself | `Turn` | Tomoe and Mangekyo of the Sharingan | The Byakugan, a slit, an eye with an above and a below. `turns=False` in the drawing keeps it away |
-| Blood runs from the lid | `Blood` | Amaterasu: Itachi and Sasuke. It is bound to their three eyes | Everybody else |
+| Blood runs from the lid | `Blood` | Amaterasu: Itachi and Sasuke. Only eyes with the tag `bleeds` can show it | Everybody else |
 | The picture becomes its negative | `Negative` | Another world: Tsukuyomi, Itachi | An ending for any eye |
-| The rings are pushed out | `RingPush` | The Rinnegan. Only eyes of that level can show it | Eyes with a white |
+| The rings are pushed out | `RingPush` | The Rinnegan. Only eyes without a white can show it | Eyes with a white |
 | The pattern is seen twice | `Afterimage` | Great speed, such as that of Ulquiorra | Calm eyes, eyes without shapes |
 | The iris shines | `Glow` | A power that is seen as light in the story | What every eye does |
 | Comes nearer in two pulls | `Farsight` | Sees far: the Byakugan | |
@@ -180,6 +180,14 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 
 `build/eyes_preview/eye_cost_test` counts what the default asks of the drawing, and fails if that is more than a watch has ever drawn in time. For a pack or a part, `eye_cost_pack_<name>` and the similar programs only report. Put their output into the pull request. [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs) says how to read them.
 
+**The work of the processor, without a watch.** The cost sheet counts edges and pixels, and not what the compiler of the watch makes of the code. `tools/watch_count/count.py` takes the objects of a measuring firmware and runs one eye with one power on a machine that knows the instructions of the chip. It says how many cycles each part of a picture takes, and writes beside each instruction how often it is done. You need ESP-IDF and a C++ compiler, and nothing is installed:
+
+```bash
+python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
+```
+
+Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
+
 ### 5. A run on the watch
 
 The counts of the cost sheet are not times. A change that makes the drawing work differently is measured once on a watch, by a maintainer, before it goes into `main`:
@@ -222,7 +230,7 @@ People and agents work on this repository at the same time. These rules keep the
 
 **Announce changes in shared places early.** Several branches change these: `effects/effects.h`, `changes/changes.h`, the lists in `engine/kinds/style.h` and `engine/kinds/habits.h`, `tests/eye_faults.py`, `tests/cost_measured.txt`, and the guide. New lines at the end merge by themselves in most cases, but two branches may take the same number for a field: whoever joins second takes the next one.
 
-**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp`, run `tools/eyes/bake_eyes.py`, and commit what it writes.
+**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin`, run `tools/eyes/bake_eyes.py`, and commit what it writes: the table, and the file of each pack.
 
 **A large move** is done by a script and not by hand, so that branches can cross it. When the folders of the app got their present form (`cd4cee9`), `tools/move_folders.py` moved the files and changed all paths, and nothing else was in that commit. Every open branch then crossed in four steps:
 

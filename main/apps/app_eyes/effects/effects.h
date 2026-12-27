@@ -25,7 +25,6 @@
 #include <cstdint>
 #include <string_view>
 #include <tuple>
-#include <type_traits>
 
 // The effects that are built, in the order in which the dice pick them, are a list of the pack of the build:
 // EYES_EFFECTS in choice.h. A new effect is included above, and is in the watch of a pack that names it. The test of
@@ -33,27 +32,17 @@
 
 namespace eyes {
 
-// The place of a kind of effect in a roster, or -1.
-template <typename Kind, typename... All>
-constexpr int8_t place_of(const std::tuple<All...>*)
-{
-    const bool is[] = {std::is_same_v<Kind, All>...};
-    for (int8_t i = 0; i < int8_t(sizeof...(All)); ++i)
-        if (is[i]) return i;
-    return -1;
-}
-
 /**
  * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder
  * and its #include above, and its name in the list EYES_EFFECTS of a pack: nothing else changes for it.
  *
  * Here is also decided what one use of the power shows. One effect that the eye can show, and not the same as the
- * last time, if it can show another; one time in FollowOf another one follows it. They never run on top of each other. Only in the last eyes
- * two belong together: what turns in them turns when their rings are pushed out, and never alone. And now and then
- * an effect that closes the power comes at the very end: each of them that the eye can show throws the dice for it,
- * in their order here, and says itself how often it comes: see Effect::closes(). Not after a glow, of which a tenth
- * is still in the picture when the next effect begins: the two would be seen at once, in the heaviest picture that
- * there is.
+ * last time, if it can show another; one time in FollowOf another one follows it. They never run on top of each other,
+ * but for those that belong together: an effect that joins another one begins with it, and never comes alone in an eye
+ * that can show both: see Effect::joins(). And now and then an effect that closes the power comes at the very end: each
+ * of them that the eye can show throws the dice for it, in their order here, and says itself how often it comes: see
+ * Effect::closes(). Not after an effect that glows, of which a tenth is still in the picture when the next one begins:
+ * the two would be seen at once, in the heaviest picture that there is.
  *
  * The life keeps one of these, says when the power is used, and asks for the pose. An effect has a number here: its
  * place in the roster.
@@ -107,23 +96,25 @@ public:
             program.add(wish);
             return program;
         }
-        // In the last eyes a turn alone would hardly be seen: it goes with the push of their rings.
-        constexpr int8_t Rings = place_of<RingPush>(static_cast<Roster*>(nullptr));
-        constexpr int8_t Turns = place_of<Turn>(static_cast<Roster*>(nullptr));
-        constexpr int8_t Glows = place_of<Glow>(static_cast<Roster*>(nullptr));
-        const bool ringed      = fits(Rings);
+        // The effect that each of them comes together with in this eye, or None.
+        std::array<int8_t, Count> with{};
+        for (int8_t i = 0; i < Count; ++i) {
+            const char* joins = (*this)[i].joins();
+            with[i]           = joins != nullptr && fits(named(joins)) ? named(joins) : None;
+        }
         // One of those that the eye can show, but not `avoid`: the dice say which, if there is a choice. None of
         // those that close the power.
         const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
             int count = 0;
             for (int8_t i = 0; i < Count; ++i)
-                if (i != avoid && (*this)[i].closes() == 0 && !(ringed && i == Turns) && fits(i)) can[count++] = i;
+                if (i != avoid && (*this)[i].closes() == 0 && with[i] == None && fits(i)) can[count++] = i;
             return count == 0 ? None : can[count > 1 ? dice.next() % count : 0];
         };
         const auto add = [&](int8_t effect) {
             program.add(effect);
-            if (effect == Rings && fits(Turns)) program.add(Turns, true);
+            for (int8_t i = 0; i < Count; ++i)
+                if (with[i] == effect && fits(i)) program.add(i, true);
         };
         int8_t first = one(fits(last) ? last : None);
         if (first == None) first = one(None);  // It has no other: the same again.
@@ -133,7 +124,8 @@ public:
         const int8_t second = follows ? one(first) : None;
         if (second != None) add(second);
         // What closes it: the first that throws its number.
-        const bool glows = Glows != None && (first == Glows || second == Glows);
+        bool glows = false;
+        for (int i = 0; i < program.count; ++i) glows = glows || (*this)[program.parts[i].effect].glows();
         for (int8_t i = 0; i < Count; ++i) {
             const int of = (*this)[i].closes();
             if (of == 0 || !fits(i) || dice.next() % uint32_t(of) != 0) continue;

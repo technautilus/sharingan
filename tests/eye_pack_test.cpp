@@ -11,6 +11,7 @@
 // test on the computer can say: a pack is measured there before its README calls it measured.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/engine/model/eye_order.h"
+#include "../main/apps/app_eyes/engine/model/words.h"
 #include "eye_pictures.h"
 #include <array>
 #include <cassert>
@@ -40,6 +41,16 @@ void named()
     std::printf("%d %s, and the watch begins with %s\n", count, count == 1 ? "eye" : "eyes", design_file(FirstEye));
 }
 
+// If the pack has kinds, every eye is of one of them: the price of its power and its place among the others hang on that.
+// Its tags are looked at by tools/eyes/bake_eyes.py --check, which can still read the words.
+void of_a_kind()
+{
+    if (names_in(KindWords) == 0) return;
+    for (int eye = 0; eye < int(designs().size()); ++eye)
+        need(designs()[eye].kind < names_in(KindWords), std::string("the eye ") + design_file(eye) +
+             " is of no kind that EYES_KINDS lists: " + std::string(KindWords) + ".");
+}
+
 // Every eye has a power: two effects of the list that it can show first, or it would show the same one every time.
 // And what the lists carry for nothing is told: an effect that no eye of the pack can show, a change that no two of
 // them get.
@@ -49,12 +60,14 @@ void used()
     const auto screen = std::make_unique<EyeScreen>(FirstEye);
     const Effects& effects = screen->life().effects();
     for (int eye = 0; eye < int(all.size()); ++eye) {
-        // As Effects::pick() counts them: where rings are pushed out, a turn only comes together with that.
-        const int8_t rings = effects.named("ring_push"), turn = effects.named("turn");
-        const bool ringed = rings != Effects::None && effects[rings].fits(all[eye]);
-        int first         = 0;
+        // As Effects::pick() counts them: what joins another effect that the eye can show only comes together with that.
+        const auto joins = [&](int8_t effect) {
+            const int8_t other = effects[effect].joins() ? effects.named(effects[effect].joins()) : Effects::None;
+            return other != Effects::None && effects[other].fits(all[eye]);
+        };
+        int first = 0;
         for (int8_t i = 0; i < Effects::Count; ++i)
-            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !(ringed && i == turn);
+            first += effects[i].closes() == 0 && effects[i].fits(all[eye]) && !joins(i);
         need(first >= 2, std::string("EYES_EFFECTS has ") + (first == 0 ? "no effect" : "only one effect") +
                              " that the eye " + design_file(eye) +
                              " can show first. It needs two: with " +
@@ -153,6 +166,7 @@ void living()
 int main()
 {
     named();
+    of_a_kind();
     used();
     keys();
     living();

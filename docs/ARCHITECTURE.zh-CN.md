@@ -19,7 +19,7 @@ flowchart LR
     subgraph content["内容：这块手表显示什么"]
         pack["一个包<br/>packs/name/pack.h"]
         shelves["货架<br/>styles, characters,<br/>effects, changes"]
-        eyes["眼睛的总表<br/>packs/eye_designs.cpp"]
+        eyes["包里的眼睛<br/>packs/name/pack.bin"]
         pack -- 用名字指定 --> shelves
         pack -- 用名字指定 --> eyes
     end
@@ -183,12 +183,12 @@ flowchart TD
     choice --> habits["characters/uchiha.h"]
     choice --> powers["effects/effects.h<br/>效果的清单"]
     choice --> ways["changes/changes.h<br/>变化的清单"]
-    choice --> order["packs/eye_designs.cpp<br/>包里指定的眼睛"]
+    packh -- "EYES_ORDER" --> order["packs/kimetsu/pack.bin<br/>包里指定的眼睛"]
     draw["tools/eyes/patterns/*.py<br/>图案的原稿"] -- "bake_eyes.py，<br/>编译之前手动运行" --> order
     lids & habits & powers & ways & order --> fw(["一个固件"])
 ```
 
-引擎在运行时不打开也不读取包。包里的名字决定编译器处理哪些文件，这些文件里的数字成为程序的一部分。这种方式速度快，但更换包需要重新编译。可由手表直接加载的包文件[正在做](#路线图)。
+包的大部分内容，引擎在运行时不打开也不读取。包里的名字决定编译器处理哪些文件，这些文件里的数字成为程序的一部分。这种方式速度快，但更换包需要重新编译。只有眼睛是数据：编译时把包的文件 `pack.bin` 原样放进固件，应用第一次打开时检查并读取它。[`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) 说明了这个文件的格式。可由手表直接加载的完整的包文件[以后再做](#路线图)。
 
 ### 可修改的内容，以及由哪一步读取
 
@@ -196,7 +196,7 @@ flowchart TD
 
 | 可修改的内容 | 文件，以及 `pack.h` 里的那一行 | 由谁在什么时候读取 |
 | --- | --- | --- |
-| **眼睛的图案和颜色** | `tools/eyes/patterns/<name>.py`，由工具写进 `packs/eye_designs.cpp`。`EYES_ORDER` | *准备：* `Iris` 用颜色、圆环和瞳孔填颜色表；`EyeFigure` 和 `EyeRaster` 取图形的轮廓。看得见的地方是第 1 张，以及第 4 张里光晕的颜色 |
+| **眼睛的图案和颜色** | `tools/eyes/patterns/<name>.py`，由工具写进指定了它的包的 `pack.bin`。`EYES_ORDER` | *准备：* `Iris` 用颜色、圆环和瞳孔填颜色表；`EyeFigure` 和 `EyeRaster` 取图形的轮廓。看得见的地方是第 1 张，以及第 4 张里光晕的颜色 |
 | **图案的正位**（`upright`、`turns`） | 同一份原稿 | *走一步：* `Turntable` 使它回到正位；效果清单跳过会转动它的效果 |
 | **眼睛的形状**（眼形，style）：眼皮的轮廓和停的位置、影子 | `styles/<name>.h`。`EYES_STYLE` | *走一步：* `Life` 读取眼皮平时的位置和目光的范围。*准备：* `Lids` 用轮廓算出边缘。第 2 张 |
 | ……眼白、虹膜外圈的黑线 | 同一个文件 | *准备：* `Iris` 把它们填进虹膜边缘以外的表。第 1 张 |
@@ -215,7 +215,7 @@ flowchart TD
 
 [应用的说明](../main/apps/app_eyes/README.md#the-parts)（英文）用一行说明 `engine/` 里的每个文件。本页提到的名字大多是类名，类在同名的文件里：`EyeScreen` 在 `engine/view/eye_screen.h`。
 
-引擎只包含它自己、标准 C++ 和 `choice.h`。只有两个文件与芯片有关：`engine/view/fast_memory.h` 和 `engine/view/part_times.h`，在电脑上它们不起作用。这条边界由 `tests/folders_test.py` 检查。引擎的设计适用于任何作品的眼睛，目前有以下例外：它按《火影忍者》的四类（`Level`）判断眼睛的种类，`effects/blood.h` 和 `changes/kamui.h` 里写有眼睛的名字。测试里列出了这些例外。包能够定义自己的种类后，例外会被去掉，这项工作正在进行。
+引擎只包含它自己、标准 C++ 和 `choice.h`。只有两个文件与芯片有关：`engine/view/fast_memory.h` 和 `engine/view/part_times.h`，在电脑上它们不起作用。这条边界由 `tests/folders_test.py` 检查。引擎适用于任何作品的眼睛，里面没有任何眼睛或作品的名字，这一点也由同一个测试检查。眼睛的种类和标签是包自己的词：`EYES_KINDS` 和 `EYES_TAGS`，见 [The words of a pack](../main/apps/app_eyes/packs/README.md#the-words-of-a-pack)。
 
 ## 演员
 
@@ -261,7 +261,7 @@ flowchart TD
 
 ## 眼睛的总表
 
-每只眼睛画在一个小的 Python 文件里，`tools/eyes/patterns/<name>.py`：图形写成 SVG 的路径，加上颜色、圆环、瞳孔。`tools/eyes/bake_eyes.py` 把所有原稿变成一个 C++ 文件 `packs/eye_designs.cpp`。每个图形都变成正好 64 个点的轮廓，只存一次，另外记下绕中心重复几次。
+每只眼睛画在一个小的 Python 文件里，`tools/eyes/patterns/<name>.py`：图形写成 SVG 的路径，加上颜色、圆环、瞳孔。`tools/eyes/bake_eyes.py` 把所有原稿变成一个 C++ 文件 `packs/eye_designs.cpp`。每个图形都变成正好 64 个点的轮廓，只存一次，另外记下绕中心重复几次。然后工具从这张总表里，把每个包的眼睛写进它自己的文件 `packs/<name>/pack.bin`，手表显示的是这个文件里的眼睛。总表本身不进固件。
 
 - **总是 64 个点的理由：** 任何图形都可以逐点变成另一个图形。两只眼睛之间的**变化**使用这种方式。
 - **总表放在仓库里、不在每次编译时生成的理由：** 编译固件不需要 Python 的库，而且每次编译得到的轮廓都相同。
@@ -332,9 +332,9 @@ flowchart TD
 
 | | 内容 |
 | --- | --- |
-| **已完成** | 用描述来写效果。包就是一个写名字的文件。引擎和内容分开，边界由测试检查。开销单，以及测量时算出的余量。眼形和性格都成了值，单只眼睛可以单独指定。能回到正位的图案。眼线。肤色的第一版。效果和姿态的上下限。[网页](https://yunho7687.github.io/irisling/?lang=zh)和它的编辑器，有中文、英文和日文。 |
-| **正在做** | **种类和标签：** 包自己定义眼睛的种类，不再使用《火影忍者》的四类（`Level`）。**从字节里读眼睛：** 引擎除了编译进去的表，也从包文件里读取。**肤色：** 用更少的时间画出同样的画面。每只眼睛自己的虹膜大小、竖长的虹膜、黑色以外的图形颜色、虹膜上的高光。**各自的特征：** 用中性的默认值代替宇智波的数字、为单只眼睛指定效果、每只眼睛自己决定图案是否转动、小动作、摇晃时战斗以外的反应（[issue 9](https://github.com/yunho7687/irisling/issues/9)）。 |
-| **以后** | 效果和变化的清单、性格、操作方式也变成数据。然后是**包文件**：一个文件包含整个包，手表不用重新编译就可以加载。`partitions.csv` 里的分区 `packs` 为它保留，目前没有代码读取。之后，做一个从浏览器把这种包装进手表的网页。 |
+| **已完成** | 用描述来写效果。包就是一个写名字的文件。引擎和内容分开，边界由测试检查。开销单，以及测量时算出的余量。眼形和性格都成了值，单只眼睛可以单独指定。能回到正位的图案。眼线。肤色的第一版。效果和姿态的上下限。种类和标签：包用自己的词说明它的眼睛。从字节里读眼睛：手表从包文件里读取眼睛。[网页](https://yunho7687.github.io/irisling/?lang=zh)和它的编辑器，有中文、英文和日文。 |
+| **正在做** | **肤色：** 用更少的时间画出同样的画面。每只眼睛自己的虹膜大小、竖长的虹膜、黑色以外的图形颜色、虹膜上的高光。**各自的特征：** 用中性的默认值代替宇智波的数字、为单只眼睛指定效果、每只眼睛自己决定图案是否转动、小动作、摇晃时战斗以外的反应（[issue 9](https://github.com/yunho7687/irisling/issues/9)）。 |
+| **以后** | 眼形、性格、效果和变化的清单、操作方式也放进包文件。然后是**包文件**：一个文件包含整个包，手表不用重新编译就可以加载。`partitions.csv` 里的分区 `packs` 为它保留，目前没有代码读取。之后，做一个从浏览器把这种包装进手表的网页。 |
 
 ## 词汇表
 

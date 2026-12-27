@@ -48,6 +48,10 @@ public:
     {
         return _described->closes_of;
     }
+    const char* joins() const override
+    {
+        return _described->joins;
+    }
     // As long as the longest of its tracks.
     Times plan(const Cue& cue, Dice& dice) override
     {
@@ -340,17 +344,21 @@ using PlayerOf = std::conditional_t<Described.moves.motion == Motion::None, Play
 /**
  * @brief The class of one description, for the roster, which is a list of classes: `using Glow =
  * play::PlayedAs<effects::glow>;`. A description that the player cannot carry out does not compile.
- * An effect that is for some eyes by their names says so in a class of its own on top of this one, as effects/blood.h
- * does.
  */
 template <const play::Effect& Described>
-class PlayedAs : public PlayerOf<Described> {
+class PlayedAs final : public PlayerOf<Described> {
     static_assert(sound(Described),
                   "This description cannot be played: sound() in engine/play/track.h lists what it must keep.");
 
 public:
     PlayedAs() : PlayerOf<Described>(Described)
     {
+    }
+    // It does if one of its tracks takes the glow anywhere above rest.
+    bool glows() const override
+    {
+        constexpr bool Glows = reach(Described.tracks, Channel::Glow).greatest > 0.0f;
+        return Glows;
     }
 };
 

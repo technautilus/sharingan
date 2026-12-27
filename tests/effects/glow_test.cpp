@@ -26,7 +26,7 @@ constexpr float Gone               = Light.gone;                                
 void way()
 {
     Glow glow;
-    const EyeDesign& eye = eye_of(Level::Tomoe);
+    const EyeDesign& eye = eye_of(kinds::Tomoe);
     float before = 0.0f;
     for (const feel::Power& power : feel::Powers) {
         float longest = 0.0f;
@@ -108,7 +108,7 @@ void picture()
     for (const int which : {2, eye_named("宇智波鼬"), eye_named("佐助 · 永恒"), eye_named("长门 · 斑"), eye_named("桃式 · 金色")}) {
         PosedEye eye(which);
         const EyeDesign& design = designs()[which];
-        const bool ringed       = design.level == Level::Rinnegan;
+        const bool ringed       = !design.white;
         // The colours that the iris has most and least of.
         const int colour[3] = {design.middle.r, design.middle.g, design.middle.b};
         const int strong = int(std::max_element(colour, colour + 3) - colour), weak = int(std::min_element(colour, colour + 3) - colour);
@@ -460,8 +460,8 @@ int main()
 {
     Glow glow;
     for (const EyeDesign& eye : designs()) assert(glow.fits(eye));
-    check(glow, eye_of(Level::Mangekyo));
-    check(glow, eye_of(Level::Rinnegan, false));
+    check(glow, eye_of(kinds::Mangekyo));
+    check(glow, eye_of(kinds::Rinnegan, false));
     way();
     picture();
     follows();

@@ -11,7 +11,7 @@ PART = unary_union([FIN, disc(150, 150, 88.3).intersection(sector(-90, 124))])
 EYE = Eye(
     name="宇智波信",
     about="二级 万花筒 · 遥控做过标记的物体",
-    level="Mangekyo",
+    kind="mangekyo",
     shapes=[(PART, 3)],
     colours=RED,
 )
