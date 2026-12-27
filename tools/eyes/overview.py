@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Puts all eyes with their names on one picture: overview.py <pictures of eyes_preview> <NotoSansSC.ttf> <out.png>"""
+"""Puts all eyes with their names on one picture:
+
+    python tools/eyes/overview.py <pictures of eyes_preview> <NotoSansSC.ttf> <out.png> [pack]
+
+The eyes are those of the watch as it comes, or of the pack that is named. The pictures must come from a build with the
+same pack, without the name of an eye behind the folder. The font is a variable one, and has the letters of the names.
+Needs Pillow beside what requirements.txt names. The README has such a picture; an eye that is added does not need one.
+"""
 
 from pathlib import Path
 import sys
@@ -8,8 +15,10 @@ from PIL import Image, ImageDraw, ImageFont
 
 from bake_eyes import eyes
 
+if len(sys.argv) not in (4, 5):
+    sys.exit(__doc__.strip())
 pictures, font_file, out = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-EYES = eyes()
+EYES = eyes(*sys.argv[4:5])
 SIDE, WIDE, HIGH, COLUMNS = 250, 330, 340, 7
 
 

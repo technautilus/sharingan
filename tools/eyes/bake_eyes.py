@@ -19,11 +19,12 @@ import re
 import sys
 
 import numpy as np
+from shapely.geometry import Point
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
 
-from drawing import LEVELS, Eye, Wrong, stops, three  # noqa: E402
+from drawing import LEVELS, MIDDLE, Eye, Wrong, stops, three  # noqa: E402
 
 ROOT = HERE.parents[1]
 TABLE = ROOT / "main/apps/app_eyes/model/eye_designs.cpp"
@@ -32,6 +33,7 @@ WATCH = "uchiha"  # The pack of the watch as it comes.
 POINTS = 64
 UNIT = 64  # Of a stored point: steps in a pixel.
 SCALE = 233 / 150  # Pixels for one unit of a drawing.
+FAST = 152  # Units from the middle: the picture of a fast turn ends there, two units beyond the rim. See feel::Reach.
 FILE_LETTERS = 31  # Of the name of a file: the table has room for so many.
 # An eye stands in the table under the name of its file. These words mean something else to the compiler.
 WORDS = set("""alignas alignof and and_eq asm auto bitand bitor bool break case catch char char8_t char16_t char32_t class
@@ -156,6 +158,11 @@ def resample(ring):
     return np.array(result)
 
 
+def reach(eye):
+    """How far the shapes of an eye go from the middle, in units of the drawing."""
+    return max((shape.hausdorff_distance(Point(MIDDLE)) for shape, _ in eye.shapes), default=0.0)
+
+
 def contours_of(shape, repeat):
     polygons = [shape] if shape.geom_type == "Polygon" else [g for g in shape.geoms if g.area > 1]
     for polygon in polygons:
@@ -163,7 +170,8 @@ def contours_of(shape, repeat):
             points = (resample(ring) - 150) * SCALE
             x, y = points[:, 0], points[:, 1]
             if np.hypot(x, y).max() >= 270:
-                raise Wrong("a shape reaches too far out: the watch counts up to 511 pixels, with the middle at 233")
+                raise Wrong(f"a shape reaches {np.hypot(x, y).max() / SCALE:.0f} units from the middle: no more than "
+                            f"173 will do, and it should end at {FAST}, as the rim of the iris is at 150")
             cross = x * np.roll(y, -1) - np.roll(x, -1) * y
             area = cross.sum() / 2
             middle = np.array([((x + np.roll(x, -1)) * cross).sum(), ((y + np.roll(y, -1)) * cross).sum()]) / (6 * area)
@@ -266,6 +274,11 @@ def main():
     others = [file for file in files if file not in watch]
     if others:
         print("drawn, and in the watch of a pack that names them:", ", ".join(others))
+    far = [f"{file} ({reach(load(file)):.0f})" for file in others if reach(load(file)) > FAST + 0.5]
+    if far:
+        print(f"beyond {FAST} units from the middle, where a fast turn draws nothing:", ", ".join(far)
+              + ". An eye may do that, and some do. But if eye_change_test finds a wrong picture, let its shapes end there "
+              "first")
     for pack in sorted(file.parent.name for file in PACKS.glob("*/pack.h")):
         missing = [file for file in order(pack) if file not in files]
         if missing:
