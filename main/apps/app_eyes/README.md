@@ -68,7 +68,7 @@ Each kind of thing has its own place, so that you add a file of your own and do 
 | What | Your file | How it gets into the build |
 | --- | --- | --- |
 | An effect of the power | `effects/<name>.h` | Its `#include` and its name in `effects/effects.h`. All effects are built, and the eye picks among them. |
-| A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes are built, and two eyes get the first in the list that is theirs. |
+| A change from one eye to another | `changes/<name>.h` | Its `#include` and its name in `changes/changes.h`. All changes of the list `EYES_CHANGES` are built, and two eyes get the first in it that is theirs. |
 | A shape of the eye | `styles/<name>.h` | Its name in `choice.h`. One style is built. |
 | A character of the eye | `characters/<name>.h` | Its name in `choice.h`. One character is built. |
 | A pattern, which is one more eye | [`tools/eyes/patterns/<name>.py`](../../../tools/eyes/patterns) | One line in [`tools/eyes/order.py`](../../../tools/eyes/order.py). A tool writes `model/eye_designs.cpp` from them. All eyes of the list are built, in its order. |
@@ -160,14 +160,14 @@ A change is three things (`changes/tomoe.h` is the smallest one, and says so):
 | `between(from, to)` | Whether it is the change between these two eyes, and which way it runs then. A change is made for the way from the lesser eye to the greater one, and runs backward for the way back: so going back is what was seen, in a mirror. |
 | `Asks` | What it needs on the screen when a key comes in the middle of another change: nothing, an eye that has its form, or the own pattern of a person. Without that the last change of the list is taken in its place. |
 
-`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two.
+`changes/changes.h` lists the changes, and the first in the list that says it is the change between two eyes is theirs. So a change for a few eyes stands before one for many, and the last one, the rings, is that between any two. Whichever change is the last gets all pairs that nobody else takes.
 
 A change draws nothing, like an effect: `view/eye_figure` and `view/iris` do what its numbers say. What a `Change` cannot say, they cannot do, and a new thing for them to do is a change to the foundation.
 
 ### Add a change
 
 1. Copy `changes/tomoe.h` to `changes/<name>.h`, rename the class, change the numbers, and say in `between()` which eyes it is for.
-2. In `changes/changes.h`, add `#include "<name>.h"` and put the class into `Roster`, before the first one that would take its eyes.
+2. In `changes/changes.h`, add `#include "<name>.h"` and put the class into the list `EYES_CHANGES`, before the first one that would take its eyes. The list can also be given to the compiler, and `changes.h` stays as it is: `-DEYES_CHANGES=<Name>` alone makes yours the change between any two eyes.
 3. Look at it, frame by frame, there and back:
 
    ```bash
