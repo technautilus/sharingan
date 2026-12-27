@@ -1,5 +1,5 @@
 # The largest of everything that the drawing is asked for in one picture, for the watch as it comes, and the tables that
-# lie in its fast memory. A watch has measured this default: no picture is late, and the heaviest is ready 0.8 ms before
+# lie in its fast memory. A watch has measured this default: no picture is late, and the heaviest is ready 0.6 ms before
 # the end of its refresh.
 #
 # eye_cost_test holds a build against these numbers: see "What a part costs" in main/apps/app_eyes/README.md. Do not
