@@ -267,6 +267,8 @@ The app takes a new eye as it comes, by what it is and not by its number:
 
 ### Add an eye
 
+Read [Drawing an eye that people know](ART.md) first: it says which eye to choose, how it is measured from a still, and what makes an eye look deformed. The steps below are how the files are written.
+
 1. Copy `tools/eyes/patterns/example.py` to `tools/eyes/patterns/<name>.py`, and draw your eye there. The name of the file is in small letters and digits, with `_` between words: the previews and the tests call the eye by it. The `name=` in the file is its other name, any text that no other eye has. This is all of the example:
 
    ```python
@@ -342,6 +344,8 @@ The outline is made of arcs (`styles/outline.h`). Each lid has one arc for wide 
 An arc leaves each corner towards its point and never reaches it. Its middle lies at (one corner + 2 × pull × point + other corner) / (2 + 2 × pull), in x and in y: with a pull of 1 that is half way from the line between the corners to the point, with 3 it is three quarters. So for a lid that passes a given height, choose the pull, and work out the point from that.
 
 ### Make a style
+
+The lids are measured from a still like the pattern: [Drawing an eye that people know](ART.md#the-lids) says what to measure.
 
 1. Copy `styles/uchiha.h` to `styles/<name>.h` and change the numbers.
 2. Build with it: `-DEYES_STYLE=<name>`, for the watch and for the computer. A pack can name it too, in its line `EYES_STYLE`: see [The packs](packs/README.md).
@@ -476,7 +480,7 @@ A picture has 16.8 ms. The heaviest one of the watch as it comes is ready less t
 cmake -S tools/eyes_preview -B build/eyes_preview -G Ninja && cmake --build build/eyes_preview
 build/eyes_preview/eye_cost_test                  # the watch as it comes: the pack uchiha
 build/eyes_preview/eye_cost_pack_kimetsu          # a pack
-build/eyes_preview/eye_cost_style_gentle          # a style that waits in the folder, with the character of the watch
+build/eyes_preview/eye_cost_style_cold            # a style that waits in the folder, with the character of the watch
 build/eyes_preview/eye_cost_character_veteran     # a character that waits, with the style of the watch
 build/eyes_preview/eye_cost_all_effects scenes    # all effects, those that wait too, and a sheet for each scene
 build/eyes_preview/eye_cost_all_changes scenes    # the same for the changes

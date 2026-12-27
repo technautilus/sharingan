@@ -26,7 +26,7 @@ No tool has to run for that. The table of the firmware holds every eye of this f
 
 ## Eyes of other series
 
-These are famous eyes of other anime. Each was drawn after stills of its series, so that somebody who has seen the series knows whose eye it is. They are not on the watch as it comes: each series is a pack, and you build with that. The animations show the eye living by itself, at real speed: first the pattern alone, then, after the first blink, the whole eye between its lids.
+These are famous eyes of other anime. Each was drawn after stills of its series, so that somebody who has seen the series knows whose eye it is. They are not on the watch as it comes: each series is a pack, and you build with that. [Drawing an eye that people know](../../../main/apps/app_eyes/ART.md) says how such an eye is made. The animations show the eye living by itself, at real speed: first the pattern alone, then, after the first blink, the whole eye between its lids.
 
 ### Demon Slayer: Kimetsu no Yaiba
 
