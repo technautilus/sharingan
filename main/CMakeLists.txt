@@ -30,11 +30,11 @@ target_include_directories(${COMPONENT_LIB} PRIVATE
     "${CMAKE_CURRENT_LIST_DIR}/apps/common/arc_top_clock"
     "${CMAKE_CURRENT_LIST_DIR}/apps/common/status_bar")
 
-option(STOPWATCH_EYES_PROFILE "Only the app Sharingan, which switches by itself and measures" OFF)
+option(STOPWATCH_EYES_PROFILE "Only the app with the eye, which switches by itself and measures" OFF)
 if(STOPWATCH_EYES_PROFILE)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1)
 endif()
-set(STOPWATCH_EYES_SOAK 0 CACHE STRING "One of the long tests of Sharingan, 1 to 6 (app_eyes/soak.h)")
+set(STOPWATCH_EYES_SOAK 0 CACHE STRING "One of the long tests of the eye, 1 to 6 (app_eyes/soak.h)")
 if(STOPWATCH_EYES_SOAK)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
@@ -65,6 +65,6 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     -Wno-missing-field-initializers
 )
 
-# The firmware is built for debugging. The screen of Sharingan needs full speed for a smooth picture.
+# The firmware is built for debugging. The screen of the eye needs full speed for a smooth picture.
 file(GLOB_RECURSE fast_sources "apps/app_eyes/view/*.cpp")
 set_property(SOURCE ${fast_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)

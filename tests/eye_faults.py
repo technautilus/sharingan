@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Puts one deliberate fault at a time into a copy of the app Sharingan and looks whether a test finds it.
+"""Puts one deliberate fault at a time into a copy of the app with the eye and looks whether a test finds it.
 
     python3 tests/eye_faults.py [name ...]
 

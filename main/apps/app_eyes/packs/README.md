@@ -24,7 +24,7 @@ idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 idf.py -B build/kimetsu -p PORT flash
 ```
 
-The build says in one line what it builds: `Sharingan: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
+The build says in one line what it builds: `Irisling: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
 
 A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 

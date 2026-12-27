@@ -18,7 +18,7 @@
 #include <memory>
 
 /**
- * @brief Sharingan and Rinnegan: the round screen is the eye. The side keys go through them, a tap asks the eye for
+ * @brief The app Irisling: the round screen is the eye. The side keys go through them, a tap asks the eye for
  * its power, and a slide turns it like a wheel. Left alone it blinks and glances, and shaking the watch makes it fight.
  *
  * A picture is drawn and sent in strips behind the line that the panel is reading, so that all of it is first seen in

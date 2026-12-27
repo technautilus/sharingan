@@ -142,7 +142,7 @@ async function start() {
     say("Choose the watch in the list of the browser.");
     try {
       await install(pack);
-      say(`Done. The watch starts in its launcher: open Sharingan there. If the screen stays dark, press the power button
+      say(`Done. The watch starts in its launcher: open Irisling there. If the screen stays dark, press the power button
         once.`, "good");
     } catch (error) {
       log(String(error.cause ?? error));

@@ -119,7 +119,7 @@ esptool.py --chip esp32s3 -p PORT read_flash 0 0x1000000 factory-backup.bin
 idf.py -p PORT flash
 ```
 
-手表开机后先进入启动器，在那里打开 **Sharingan**（写轮眼）：无论编译的是哪个组合包，应用目前都用默认组合包的名字和图标。
+手表开机后先进入启动器，在那里打开 **Irisling**（眼灵）。无论编译的是哪个组合包，应用目前都用默认组合包的图标。
 
 原来的设置会保留。不要用 `erase-flash`，它会删掉这些设置。
 
@@ -140,7 +140,7 @@ esptool.py --chip esp32s3 -p PORT write_flash \
 
 | 目录 | 内容 |
 | --- | --- |
-| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Sharingan。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
+| [`main/apps/app_eyes/`](main/apps/app_eyes) | 眼睛本身，在启动器里叫 Irisling。[它的说明](main/apps/app_eyes/README.md)介绍各个组件，以及怎样添加眼睛、效果、变化、眼形、性格和组合包。 |
 | `main/apps/app_launcher/`、`app_setup/`、`common/` | 启动器、设置，以及各应用共用的部分。 |
 | `main/hal/` | 硬件：显示、触摸、按键、声音、运动传感器、电源。`direct_display.h` 直接快速写屏，画面不撕裂。 |
 | [`main/assets/`](main/assets/README.md) | 字体、图标和开机声音。 |

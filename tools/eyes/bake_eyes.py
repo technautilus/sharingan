@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turns the drawings of the eyes into the outlines of the app Sharingan.
+"""Turns the drawings of the eyes into the outlines of the app.
 
     python tools/eyes/bake_eyes.py            writes main/apps/app_eyes/model/eye_designs.cpp
     python tools/eyes/bake_eyes.py --check    writes nothing, and says whether that file is what the drawings give
