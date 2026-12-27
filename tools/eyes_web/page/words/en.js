@@ -14,6 +14,9 @@ WORDS.en = {
   tapDoes: "its power",
   drag: "Drag",
   dragDoes: "turn it",
+  dragLooks: "it looks at your finger",
+  dragPushes: "push its iris",
+  dragNothing: "it does not look at it",
   keysDo: "next eye",
   shake: "Shake",
   shakeDoes: "hold it to shake harder",
@@ -67,6 +70,7 @@ WORDS.en = {
   uprightOne: "1 way",
   uprightWays: "{n} ways",
   mayTurn: "Its power may turn it",
+  standsStill: "The character of this eye never turns its pattern. It stands as it is drawn.",
 
   // The eye around its pattern.
   around: "The eye around it",
@@ -80,6 +84,7 @@ WORDS.en = {
   upperBend: "Upper bend",
   lowerBend: "Lower bend",
   bend: "Bend",
+  groupIris: "Iris",
   groupWhite: "White",
   groupShadow: "Shadow",
   groupSkin: "Skin",
