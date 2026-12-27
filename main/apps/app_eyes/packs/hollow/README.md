@@ -19,7 +19,7 @@ Two eyes in Bleach with a small iris and a sharp corner, each in a face of its o
 
 **A tap** is what it has been waiting for. The Hollow laughs: his lower lid comes up, the iris shakes in four to six uneven jerks and breaks off, and for a moment only the grin is left. Then the lids fly open and he is there. Grimmjow crouches: his lids sink further, and he shifts on the spot. Then they fly open, and he leaps at you in one go and stays close.
 
-**Shaken weakly,** Grimmjow warns you: his look stays on you or close to it, and then the lids narrow. The Hollow jumps about at once. **Shaken hard,** both fight. The Hollow jumps wildly and hardly glares afterwards. Grimmjow holds each point for longer, and glares for four to six seconds.
+**Shaken weakly,** Grimmjow warns you: he looks at you and does not move, and then his lids narrow for some seconds. The Hollow jumps about at once. **Shaken hard,** both fight. The Hollow jumps wildly and hardly glares afterwards. Grimmjow holds each point for longer, and glares for four to six seconds.
 
 ## Profiles
 

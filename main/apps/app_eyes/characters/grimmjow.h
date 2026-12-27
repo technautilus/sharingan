@@ -40,14 +40,19 @@ inline constexpr float CastHoldFrom = 0.06f;
 inline constexpr float CastHoldTo   = 0.16f;
 inline constexpr int OpenOf         = 0;  // The leap opens the lids: until then they are low.
 inline constexpr int StillOf        = 100;
-inline constexpr float FightFrom    = 0.15f;
-inline constexpr float FightUntil   = 0.08f;
-inline constexpr float FightNear = 0.0f;  // Shaken weakly, the look stays on you, and then the lids narrow: a warning.
-inline constexpr float LockFrom  = 0.16f;
-inline constexpr float LockTo    = 0.42f;
-inline constexpr float GlarePace = 4.0f;
-inline constexpr float GlareFrom = 3.4f;
-inline constexpr float GlareTo   = 5.6f;
+// Shaken weakly he does not move, and then his lids narrow: a warning. Shaken hard he fights.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::Fight;
+inline constexpr float HardFrom    = 0.40f;  // A hand of 1.5 g gets there in under two seconds, one of 1 g does not.
+inline constexpr After AfterShake  = After::Glare;
+inline constexpr float FightFrom   = 0.15f;
+inline constexpr float FightUntil  = 0.08f;
+inline constexpr float FightNear   = 0.0f;
+inline constexpr float LockFrom    = 0.16f;
+inline constexpr float LockTo      = 0.42f;
+inline constexpr float GlarePace   = 4.0f;
+inline constexpr float GlareFrom   = 3.4f;
+inline constexpr float GlareTo     = 5.6f;
 
 // What his power shows: he leaps.
 inline constexpr Listed Effects[] = {{"Pounce"}};

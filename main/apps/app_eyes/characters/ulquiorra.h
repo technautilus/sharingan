@@ -116,8 +116,8 @@ inline constexpr int CastOf         = 1;      // and then one of so many stares 
 inline constexpr float CastAgain    = 0.20f;  // A tap counts again so long after the power has been used.
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
-inline constexpr float FightFrom  = 0.80f;  // From here on the eye fights: only when it is shaken very hard,
-inline constexpr float FightUntil = 0.70f;  // until the shaking is weaker than this.
+inline constexpr float FightFrom  = 0.15f;  // From here on he takes it for shaking,
+inline constexpr float FightUntil = 0.08f;  // until it is weaker than this.
 inline constexpr float LockFrom   = 0.45f;  // The look stays locked on a point this long when the shaking is hardest,
 inline constexpr float LockTo     = 0.60f;  // and this long when it is weakest.
 // Then the jumps go this part of the way to the corners, and all of it when the shaking is hardest.
@@ -128,8 +128,10 @@ inline constexpr float GlareTo   = 1.8f;
 inline constexpr float AlertTime = 0.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
 // What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
+// Shaking does not move him, however hard it is. He looks at you, and when it is over he blinks once, slowly.
+inline constexpr Shake OnShake     = Shake::Unmoved;
+inline constexpr Shake OnShakeHard = Shake::AsWeak;
+inline constexpr After AfterShake  = After::SlowBlink;
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.

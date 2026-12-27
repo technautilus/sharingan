@@ -21,7 +21,7 @@ The eye of Ulquiorra Cifer, an enemy in Bleach, as the anime paints it: as he co
 
 Seldom the second release is also too fast to be followed: then his slit is seen twice for a moment.
 
-**Shaking** does not move him, unless it is very hard.
+**Shaking** does not move him in either form, however hard it is. He looks at you, and when it is over he blinks once, slowly.
 
 ## Profiles
 
@@ -37,7 +37,7 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Habits | Rests on you for long, and the look does not wander: "this eye of mine perceives all". [2] About every ten to fifteen seconds it jumps to a point beside you, holds it for one and a half to two and a half seconds, and jumps back, and the lids stay where they are. He measures: a conclusion from how he judges others. [1] It never drifts: that would be boredom. Few, slow, whole blinks, one at a time: a conclusion. The lids stay half lowered and never open wide; so they are in each still. |
 | A tap | Nothing in the lids shows that he noticed. After a pause comes his power. No mood. |
 | A finger | The iris is not turned. The look follows the finger, slowly and exactly, and is back on you as soon as the finger is gone. A choice. |
-| Shaking | Weakly: unmoved. In his first fight with Ichigo he only takes his hands out of his pockets. [4] Hard: the lids narrow once, and that is all; of the strongest blow he says "That surprised me a little." [2] He comes out of it with scratches. [5] |
+| Shaking | Weakly: unmoved. In his first fight with Ichigo he only takes his hands out of his pockets. [4] Hard: unmoved as well; of the strongest blow he says "That surprised me a little." [2] He comes out of it with scratches. [5] When it is over he blinks once, slowly: a choice. |
 | Effects | `Cero`, as above. Seldom, when it can be drawn: he gives his eye. To report to Aizen he takes out his left eye and crushes it, and its dust shows everybody what he saw. [1] [3] |
 | Never | Wide lids, trembling, a grin, a glare with a light in it, haste, dizziness. No `Glow`: no source shows his eyes shining. No `Afterimage`: before his release no source gives him a speed that is his own. |
 | Not known | How he blinks. Whether anything shows in the eye when he fires a Cero. |
