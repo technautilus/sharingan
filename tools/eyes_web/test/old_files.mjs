@@ -70,8 +70,13 @@ for (const [level, kind, white] of [["Tomoe", "tomoe", true], ["Mangekyo", "mang
   Own.give(engine, still), engine._eye_open(engine._own_place(), 1);
   need(still.character === null && engine._eye_on_finger() !== 0 && !Own.powers(engine, engine._eye_current()).length, "an old eye gets the character of the pack that is open");
 }
+// One of version 3 has a character, and says nothing of what is otherwise than there.
+{
+  const { behaves, ...rest } = JSON.parse(Own.save({ ...Own.from(engine, "itachi", "A"), character: { pack: "gaara", eye: "gaara" } })), three = Own.read(engine, JSON.stringify({ ...rest, version: 3 }));
+  need(three.character.eye === "gaara" && JSON.stringify(three.behaves) === "{}", "a file of version 3 is another eye");
+}
 // Saved again, it is a file of today, and the same eye.
-need(JSON.parse(Own.save(eye)).version === 3 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
+need(JSON.parse(Own.save(eye)).version === 4 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
 // The engine takes it: with its two rings and without a white, as the same drawing in the repository would be.
 Own.give(engine, eye);
 need(engine._own_place() > 0, "the engine has no place for it");
@@ -90,10 +95,10 @@ need(Own.pattern(engine, itachi, "a").includes(`    kind="mangekyo",\n    tags=[
 need(Own.pattern(engine, eye, "a").includes(`    kind="rinnegan",\n    white=False,\n    shapes`), "the pattern has other words");
 
 refused({ level: "Highest" }, "noLevel");
-refused({ version: 4 }, "otherVersion");
+refused({ version: 5 }, "otherVersion");
 refused({ kind: "highest" }, "noKind");
 refused({ white: 1 }, "whiteForm");
 refused({ tags: ["sings"] }, "noTag");
 refused({ tags: "bleeds" }, "noList", "listTags");
-console.log(faults ? `${faults} faults` : "eyes of version 0, 1 and 2 are read as the eyes that they were");
+console.log(faults ? `${faults} faults` : "eyes of version 0 to 3 are read as the eyes that they were");
 process.exit(faults ? 1 : 0);

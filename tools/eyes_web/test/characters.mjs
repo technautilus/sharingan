@@ -26,16 +26,17 @@ const takes = (engine, character) => Own.met(engine, character) || Own.take(engi
 // The place of an eye that was made with this character, beside the same eyes as the one at `order` of the pack.
 const make = (engine, eye, at = -1) => (Own.give(engine, eye), engine._own_order(at), engine._own_place());
 // What is seen of an eye that is tapped, shaken hard and touched, after it has opened out of the one beside it.
-function lives(engine, place) {
+function lives(engine, place, from = 130) {
   const all = createHash("sha256");
   let now = 0;
   engine._eye_open(place, 7);
   for (let i = 0; i < 700; ++i) {
-    if (i === 150 || i === 152) engine._eye_touch(i === 150 ? 1 : 0, 233, 233, now);
-    if (i > 420 && i < 480) engine._eye_touch(i < 478 ? 1 : 0, 233 + (i - 420) * 2, 150, now);
+    // The finger is reported for every picture, or a tap is no tap.
+    if (i > 420 && i < 478) engine._eye_touch(1, 233 + (i - 420) * 2, 150, now);
+    else engine._eye_touch(i >= 150 && i < 154 ? 1 : 0, 233, 233, now);
     if (i === 260) engine._eye_shake(0.9);
     engine._eye_draw(0.017), now += 17;
-    if (i > 130 && i % 12 === 0) all.update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * engine._eye_size() ** 2));
+    if (i > from && i % 12 === 0) all.update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * engine._eye_size() ** 2));
   }
   return all.digest("hex");
 }
@@ -69,15 +70,18 @@ for (const pack of PACKS) {
     const beside = (place + order(pack).length - 1) % order(pack).length, met = JSON.parse(engine.UTF8ToString(engine._change_met(beside, place)));
     if (seen.size > 6 || !Own.changes(engine).some(({ name }) => name === met.name)) continue;
     const change = { like: met.name, ...Object.fromEntries(["pace", "turn", "bounce", "flare", "dark"].map((number) => [number, met[number]])) };
+    // Eternal joins the very shapes of the other eye, and those of a copy are rounded: it is looked at when it has opened.
+    const from = met.name === "Eternal" ? 160 : 130;
     // The lengths of a drawing have 150 units from the middle to the rim, and an eye of the page has three digits: one of the
     // two is what the drawing says.
-    const exact = (value) => Own.round(value * 150, 2) / 150, whole = lives(engine, place);
+    const exact = (value) => Own.round(value * 150, 2) / 150, whole = lives(engine, place, from);
     const drawn = (one) => ({ ...one, pupil: exact(one.pupil), core: one.core.map(exact), rings: one.rings.map(([at, wide, strength]) => [exact(at), exact(wide), strength]) });
     // It opens out of the eye before it in the table of the engine: a copy of the one that stands there in the pack.
     const alike = (as, asBeside) => {
       fresh(engine), takes(engine, character);
-      make(engine, asBeside(Own.from(engine, order(pack)[beside], "Beside", beside)), beside);
-      return lives(engine, make(engine, as({ ...copy, change }), place)) === whole;
+      const other = { ...asBeside(Own.from(engine, order(pack)[beside], "Beside", beside)), character: { pack, eye: order(pack)[beside] } };
+      takes(engine, other.character), make(engine, other, beside);
+      return lives(engine, make(engine, as({ ...copy, change }), place), from) === whole;
     };
     const asItIs = (one) => one;
     need([asItIs, drawn].some((as) => alike(as, asItIs) || alike(as, drawn)), `${pack}: a copy of ${eye} lives otherwise than ${eye}`), ++compared;
@@ -202,8 +206,8 @@ else {
   const text = get("texts").textContent;
   need(/#define EYES_CHARACTER tanjiro\n#define EYES_CHARACTERS \(rengoku, \w+\)/.test(text) && text.includes("#define EYES_EFFECTS ") && !text.includes("inline constexpr Power"), `its pack.h says of its character: ${text.match(/.*EYES_(CHARACTER|EFFECTS).*/g)}`);
   get("files-done").click(), pictures(60);
-  await settle(() => workers.at(-1)?.job?.like);
-  need(Buffer.compare(Buffer.from(workers.at(-1).job.like), Buffer.from(packed({ pack: "kimetsu", eye: "rengoku" }))) === 0, "the cost sheet is counted with another character");
+  await settle(() => workers.at(-1)?.job?.likes?.length);
+  need(Buffer.compare(Buffer.from(workers.at(-1).job.likes[0][1]), Buffer.from(packed({ pack: "kimetsu", eye: "rengoku" }))) === 0, "the cost sheet is counted with another character");
 
   // Nobody.
   await choose("");

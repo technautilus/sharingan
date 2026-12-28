@@ -49,7 +49,7 @@ int main()
         } else if (call == "own_colour") {
             own_colour(float(value[0]), int(value[1]), int(value[2]), int(value[3]));
         } else if (call == "own_shape") {
-            own_shape(int(value[0]), int(value[1]), int(value[2]), float(value[3]), float(value[4]));
+            own_shape(int(value[0]), int(value[1]), int(value[2]), float(value[3]), float(value[4]), int(value[5]));
         } else if (call == "own_ring") {
             own_ring(float(value[0]), float(value[1]), float(value[2]));
         } else if (call == "own_stand") {

@@ -20,8 +20,6 @@ namespace {
 
 constexpr float RimTo     = 229.0f;  // The iris is black from here on.
 constexpr float MiddleAt  = 0.55f;   // Of the radius: the brightest place.
-constexpr float WaveDepth = 0.16f;
-constexpr float WaveLag   = 0.30f;  // The rim is this much of a breath behind the middle.
 constexpr float Spread    = 0.45f;  // Width of the front of new colours, in radii.
 
 float smooth(float part)
@@ -317,13 +315,13 @@ void Iris::lookBeyond()
             }
         }
     _outside   = _ringed ? design.middle : white();
-    _glowing   = heated(design.middle, int(256.0f * feel::GlowHeat));
+    _glowing   = heated(design.middle, int(256.0f * styles::number_of<&Style::glow_heat>(*_style)));
     // Light on a white adds to it: each of red, green and blue goes as much of the way that is left to its most as
     // the light has of it. A white is so light that this alone would hardly show the colour of the halo: so it takes
     // some of that colour, too.
     const auto lit = [](int white, int light) { return uint8_t(white + (255 - white) * light / 255); };
     const Rgb lighter{lit(_outside.r, _glowing.r), lit(_outside.g, _glowing.g), lit(_outside.b, _glowing.b)};
-    _aglow = mixed(lighter, _glowing, int(256.0f * feel::HaloTint));
+    _aglow = mixed(lighter, _glowing, int(256.0f * styles::number_of<&Style::halo_tint>(*_style)));
     const Onward onward(design);
     for (int i = 0; i < int(_beyond.size()); ++i) {
         const float d = distance(Steps + i);
@@ -468,10 +466,13 @@ void Iris::make(int job)
     const bool meets           = Unlined && lined && !bare && has_no_line(*_style);
     const Rgb white_there      = meets ? mixed(_outside, _aglow, _halo) : Rgb{};
     const uint32_t white_light = meets ? uint32_t(256.0f * _light * (whole * (1.0f / 256.0f))) * 255 >> 8 : 0;
+    // The breath of light: so deep, and from one step to the next so much later.
+    const float deep = styles::number_of<&Style::breath_deep>(*_style);
+    const float lag  = styles::number_of<&Style::breath_lag>(*_style) / Radius;
     for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
-            const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
-            light = uint32_t(256.0f * shining * (1.0f - WaveDepth * (0.5f - 0.5f * std::sin(turn))));
+            const float turn = (_phase - (s / StepsEach) * lag) * 2.0f * std::numbers::pi_v<float>;
+            light            = uint32_t(256.0f * shining * (1.0f - deep * (0.5f - 0.5f * std::sin(turn))));
             if (bare && !_ringed) light = uint32_t(256.0f * _light * (whole * (1.0f / 256.0f))), even = true;
             const int piece = s / LightEach, last = std::min(s + LightEach, Steps) - 1;
             const bool lost = taken && s < NearSteps && end(last, FarShift, FarCount) > FarBegin;
@@ -549,6 +550,7 @@ void Iris::make(int job)
     if (outer && !same) _written[half] = now;
     if (outer && whole > 0 && !same) {
         uint32_t piece = uint32_t(256.0f * amount);
+        const int HaloSteps = halo_steps(*_style);
         even           = !_ringed && halo == 0;
         for (int s = Steps; s < AllSteps; ++s) {
             const int i = s - Steps, left = std::max(HaloSteps - i, 0);
@@ -556,8 +558,8 @@ void Iris::make(int job)
                 // Rings are as much lighter in the halo as those in the iris are, where it begins.
                 const float way   = left * (1.0f / HaloSteps);
                 const float shine = (1.0f + (_shine - 1.0f) * way * way) * (Effects::Dims ? _shade : 1.0f);
-                const float turn  = _phase - (s / StepsEach) * (WaveLag / Radius);
-                piece = uint32_t(256.0f * amount * shine * (1.0f - WaveDepth * (0.5f - 0.5f * rough_sine(turn))));
+                const float turn  = _phase - (s / StepsEach) * lag;
+                piece = uint32_t(256.0f * amount * shine * (1.0f - deep * (0.5f - 0.5f * rough_sine(turn))));
                 if (stands(outer_stands, Pieces + i / LightEach, piece)) {
                     s      = std::min(s + LightEach, AllSteps) - 1;
                     far.at = std::max(far.at, end(s, FarShift, FarCount));

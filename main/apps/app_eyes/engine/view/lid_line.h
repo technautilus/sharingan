@@ -24,7 +24,25 @@ constexpr bool has_line(const Style& style)
 }
 // Whether any style of the build has one. A watch without one has nothing of what follows.
 inline constexpr bool Lined = Live || std::any_of(All.begin(), All.end(), has_line);
+
+// Whether the opening of a style ends round, and has no corners. And whether that of any style of the build does: a
+// watch without one has nothing of it.
+constexpr bool is_round(const Style& style)
+{
+    return style.round > 0.0f;
+}
+inline constexpr bool Rounded = Live || std::any_of(All.begin(), All.end(), is_round);
 }  // namespace styles
+
+// Something that only some builds have. In the others it takes no room, and nobody may ask it.
+template <bool Has, typename What>
+struct Only {
+    What its{};
+};
+template <typename What>
+struct Only<false, What> {
+    static inline What its{};
+};
 
 // What the arcs of the lids say at a place, in steps from the top of the screen.
 struct LidPlace {
@@ -56,6 +74,9 @@ struct LidSlopes {
  *
  * Only its outer edge is kept, at the places where the arcs of the lids are asked. It goes straight between them, and
  * its inner edge is that of the lid: a pixel at that edge has as much of the line as it has not of the eye.
+ *
+ * Around an opening that ends round there is no point: the line goes round the end, as wide there as the wider of the
+ * two. At such an end its edge stands upright, and so it is kept for each column there.
  */
 class LidLine {
 public:
@@ -79,6 +100,11 @@ public:
     // For lids that stand in another way: what their arcs say, from the first column of the screen on. The line of the
     // lower one has such a share of its width.
     void make(const Style& style, const LidPlace* lids, const LidSlopes& slopes, float share);
+    // The same around an opening that ends round, for these lids. `ends` are its two ends, and then those of the line.
+    struct End {
+        float x, y;  // A column and a row, in pixels.
+    };
+    void go_round(const Style& style, const Lids& lids, const LidPlace* places, End (&ends)[2], float share);
     // The lids have another style: what was made is of the old one.
     void forget()
     {
@@ -90,6 +116,12 @@ public:
     }
     Edges at(int column) const
     {
+        if constexpr (styles::Rounded) {
+            if (_round.its.has(column)) {
+                const Upright& its = _round.its.columns[column];
+                return {its.upper, its.lower, its.up, its.down};
+            }
+        }
         const Place &here = _places[column / Piece], &next = _places[column / Piece + 1];
         const int part = 2 * (column % Piece) + 1;
         return {here.upper + (next.upper - here.upper) * part / (2 * Piece),
@@ -134,11 +166,27 @@ private:
     std::array<Band, ScreenSize / BandRows + 1> _bands{};
     std::array<uint16_t, Parts + 1>
         _tones{};     // So many parts of a pixel are the line. Not yet in the order of the panel.
+    // The edges in each column by itself, where the line goes round an end: before the one column, and from the other
+    // on.
+    struct Upright {
+        int16_t upper, lower;
+        uint8_t up, down;
+    };
+    struct Round {
+        std::array<Upright, ScreenSize + Piece> columns;
+        int from = 0, to = ScreenSize;
+        bool has(int column) const
+        {
+            return column < from || column >= to;
+        }
+    };
+    [[no_unique_address]] Only<styles::Rounded, Round> _round;
     int _first  = 0;  // The rows with something of it.
     int _last   = 0;
     int _light  = 0;  // Of 256 parts.
     bool _stale = true;
 
+    void find(const LidPlace* lids, int split);
     void add(uint16_t* pixel, int line) const;
     void side(const Lids& lids, bool below, int from, int to, int top, int end, int width, uint16_t* pixels) const;
 };
@@ -156,6 +204,9 @@ struct NoLidLine {
         return 1.0f;
     }
     void make(const Style&, const LidPlace*, const LidSlopes&, float)
+    {
+    }
+    void go_round(const Style&, const Lids&, const LidPlace*, LidLine::End (&)[2], float)
     {
     }
     void forget()

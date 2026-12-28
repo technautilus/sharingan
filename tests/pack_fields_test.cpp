@@ -130,12 +130,16 @@ void tables_are_whole()
     // engine/pack/FORMAT.md has for it, and a name in this list.
     const EyeDesign design{};
     const auto& [name, kind, white, tags, contours, inner, middle, outer, rings, pupil, core_in, core_out, stops,
-                 upright] = design;
+                 upright, inks, lights] = design;
     whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings,
-          pupil, core_in, core_out, stops, upright);
+          pupil, core_in, core_out, stops, upright, inks, lights);
     const Contour contour{};
-    const auto& [points, radius, angle, repeat, hole, pupil_shape] = contour;
-    whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape);
+    const auto& [points, radius, angle, repeat, hole, pupil_shape, ink] = contour;
+    whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape, ink);
+    const Ink one_ink{};
+    const auto& [ink_colour, covers, lit, lit_covers, wave] = one_ink;
+    whole(AnInk, 0, one_ink, ink_colour, covers, lit, lit_covers, wave);
+    begins_alike(AnInk, one_ink);
     const Ring ring{};
     const auto& [ring_radius, width, strength] = ring;
     whole(ARing, 0, ring, ring_radius, width, strength);
@@ -239,9 +243,9 @@ std::string type_in_words(const Field& field)
 }
 
 // The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an
-// eye, a stop, a contour, a ring, looks, characters, effects and changes with all that is in them, in this order. Each
-// line is as this engine has it, or its type is *kept* or *gone*: no field of this engine may have the number of such a
-// line. The page has no table of a look and of a character: it names the files that have them.
+// eye, a stop, a contour, an ink, a ring, looks, characters, effects and changes with all that is in them, in this
+// order. Each line is as this engine has it, or its type is *kept* or *gone*: no field of this engine may have the
+// number of such a line. The page has no table of a look and of a character: it names the files that have them.
 void page_says_the_same(const char* file)
 {
     std::ifstream page(file);
@@ -275,6 +279,7 @@ void page_says_the_same(const char* file)
                                             &AnEye<Eye>,
                                             &AStop,
                                             &AContour,
+                                            &AnInk,
                                             &ARing,
                                             &records[5].values,
                                             &records[6].values,
@@ -324,8 +329,8 @@ int main()
     made_of<Style>(ALook, std::span<const StyleField>(StyleFields));
     made_of<Character>(ACharacter, std::span<const HabitField>(HabitFields));
     page_says_the_same(PACK_PAGE);
-    fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() + LookFields.size() +
-                  CharacterFields.size() + RowFields.size() + ListedFields.size() + NeverFields.size() +
+    fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + InkFields.size() + RingFields.size() +
+                  LookFields.size() + CharacterFields.size() + RowFields.size() + ListedFields.size() + NeverFields.size() +
                   GestureFields.size() + NamedFields.size() + EffectFields.size() + TrackFields.size() +
                   KeyFields.size() + OutFields.size() + ChangeFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);

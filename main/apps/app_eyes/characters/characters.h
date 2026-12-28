@@ -21,6 +21,7 @@
 #include "../engine/model/eye_order.h"
 #include "../engine/kinds/character.h"
 #include "../engine/kinds/habits.h"
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -214,7 +215,7 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // A build that is given characters while it runs: whoever gives them says which one an eye has. This is asked for every
 // eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same
 // character at the same place, for as long as it is the same: by the place the life knows whether the next eye has
-// another one. A watch is built so, too (watch_pack.cpp), unless STOPWATCH_EYES_COMPILED is given.
+// another one. Every watch is built so, too (watch_pack.cpp).
 const Habits& given(const EyeDesign& eye);
 const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power,
 const Shares& given_moves(const EyeDesign& eye);   // what it does by itself,
@@ -232,6 +233,16 @@ constexpr std::array<Habits, sizeof...(place)> all(std::index_sequence<place...>
     return {{Slot<int(place)>...}};
 }
 inline constexpr std::array<Habits, 1 + Beside> All = all(std::make_index_sequence<1 + Beside>{});
+// As styles::number_of(): a constant, if all characters of the build say the same.
+template <auto number>
+constexpr auto number_of(const Habits& habits)
+{
+    if constexpr (!Live &&
+                  std::all_of(All.begin(), All.end(), [](const Habits& one) { return one.*number == All[0].*number; }))
+        return All[0].*number;
+    else
+        return habits.*number;
+}
 
 // The effects of each of them, in the same order: what it shows of its power, and how often (engine/kinds/listed.h).
 // Beside its numbers and not among them, as only who picks an effect asks for it: once for a use of the power.

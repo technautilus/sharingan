@@ -97,28 +97,49 @@ uint16_t place_of(const Style& style, std::vector<Style>& looks)
 }
 
 // The place of the character that an eye has by what was said of it here: like the one at `its`, but for what may turn
-// it and for its own change into the next eye. A new one goes to the end, and there is one for all eyes that have the
-// same.
+// it, for the numbers and the answers that are others, for what a tap shows, and for its own change into the next eye. A new one goes
+// to the end, and there is one for all eyes that have the same.
 class Behaviours {
 public:
     std::vector<pack::Character> all;
 
-    uint16_t of(uint16_t its, bool stays, std::string_view change)
+    // Of an eye of a file, which has the character at `its` there.
+    uint16_t of(uint16_t its, const own::Made& made, std::string_view change)
     {
         if (its >= all.size()) return its;
-        stays = stays && all[its].habits.turns != 0;
-        if (!stays && change.empty()) return its;
-        const auto [at, fresh] = _made.try_emplace({its, stays, std::string(change)}, uint16_t(all.size()));
-        if (fresh) {
-            all.push_back(all[its]);
-            if (stays) all.back().habits.turns = 0;
-            if (!change.empty()) all.back().changes = {&_names.emplace_back(Named{change}), 1};
-        }
-        return at->second;
+        const bool stays = made.stays && all[its].habits.turns != 0;
+        if (!stays && made.numbers.empty() && made.answers.empty() && !made.tap && change.empty()) return its;
+        return add(its, all[its], made, change);
+    }
+    // Of an eye that was made: `base` is the character of its guest, with the list of what a tap shows.
+    uint16_t of(const pack::Character& base, const own::Made& made, std::string_view change)
+    {
+        return add(made.like, base, made, change);
     }
 
 private:
-    std::map<std::tuple<uint16_t, bool, std::string>, uint16_t> _made;
+    uint16_t add(int which, const pack::Character& base, const own::Made& made, std::string_view change)
+    {
+        const bool stays = made.stays && base.habits.turns != 0;
+        const Said said{which, stays, made.numbers, made.answers, made.tap, std::string(change)};
+        const auto [at, fresh] = _made.try_emplace(said, uint16_t(all.size()));
+        if (!fresh) return at->second;
+        pack::Character its = base;
+        its.habits          = made.applied(base.habits);
+        // What the character never does was said of the character as it was.
+        if (!made.numbers.empty() || !made.answers.empty() || made.tap) its.never = {};
+        // Its rows are written anew, of its answers and its lists.
+        if (!made.answers.empty() || made.tap) its.events = {};
+        // In a file a tap shows what the file says, or nothing: the effects of a guest are not in it.
+        if (made.tap && !own::guest(*made.tap)) its.effects = {};
+        if (!change.empty()) its.changes = {&_names.emplace_back(Named{change}), 1};
+        all.push_back(its);
+        return at->second;
+    }
+
+    using Said = std::tuple<int, bool, std::vector<std::pair<int, double>>, std::map<On, Does>, std::optional<int>,
+                            std::string>;
+    std::map<Said, uint16_t> _made;
     std::deque<Named> _names;
 };
 
@@ -167,42 +188,45 @@ public:
     explicit Powers(std::string_view tags) : _tags(tags)
     {
     }
-    // The character of a guest for the file, or for nullptr that of nobody.
-    pack::Character of(const own::Guest* guest)
+    // The character of an eye that was made for the file: that of its guest, or nobody's, with the list of what a tap
+    // shows.
+    pack::Character of(const own::Made& made)
     {
-        if (!guest) return {};
-        pack::Character its = guest->character();
-        its.habits          = guest->habits;
-        const auto& effects = guest->said.effects.effects;
-        const auto tags_of  = [&](const pack::EffectSaid& one) {
-            return own::tags_there(one.tags, guest->said.words.tags, _tags);
-        };
-        // An effect for eyes with a tag that this file does not know is for none of its eyes.
-        const auto kept = [&](std::span<const Listed> list, std::vector<Listed>& to) {
-            for (const Listed& listed : list)
-                for (const pack::EffectSaid& one : effects)
-                    if (listed.effect == one.name && !(tags_of(one) & NoTag)) to.push_back(listed);
-        };
-        std::vector<Row>& rows = _rows.emplace_back(its.events.begin(), its.events.end());
-        for (Row& row : rows) {
-            std::vector<Listed>& list = _lists.emplace_back();
-            kept(row.effects, list), row.effects = list;
-        }
-        for (const pack::EffectSaid& one : effects) {
-            const std::string_view name = one.name;
-            const auto there            = [&](const pack::EffectSaid& other) { return name == other.name; };
-            if (tags_of(one) & NoTag || std::any_of(all.begin(), all.end(), there)) continue;
-            all.push_back(one);
-            all.back().tags = tags_of(one);
-        }
-        its.events = rows;
+        const own::Guest* const like = own::guest(made.like);
+        const own::Guest* const tap  = made.tap ? own::guest(*made.tap) : like;
+        pack::Character its;
+        if (like) its = like->character(), its.habits = like->habits;
+        its.effects  = tap ? list(*tap, tap->character().effects) : std::span<const Listed>();
+        its.events   = {};  // The writer makes them of the lists and the answers.
+        its.gestures = like ? list(*like, like->character().gestures) : std::span<const Listed>();
         return its;
     }
 
 private:
+    // One list of a guest, as far as the file can have it. Its effects are in the file then.
+    std::span<const Listed> list(const own::Guest& guest, std::span<const Listed> said)
+    {
+        const auto& effects = guest.said.effects.effects;
+        const auto tags_of  = [&](const pack::EffectSaid& one) {
+            return own::tags_there(one.tags, guest.said.words.tags, _tags);
+        };
+        std::vector<Listed>& kept = _lists.emplace_back();
+        for (const Listed& listed : said) {
+            for (const pack::EffectSaid& one : effects) {
+                // An effect for eyes with a tag that this file does not know is for none of its eyes.
+                if (listed.effect != one.name || tags_of(one) & NoTag) continue;
+                kept.push_back(listed);
+                const auto there = [&](const pack::EffectSaid& other) { return listed.effect == other.name; };
+                if (std::any_of(all.begin(), all.end(), there)) continue;
+                all.push_back(one);
+                all.back().tags = tags_of(one);
+            }
+        }
+        return kept;
+    }
+
     std::string_view _tags;
     std::deque<std::vector<Listed>> _lists;
-    std::deque<std::vector<Row>> _rows;
 };
 
 // The file that is shown, as the writer wants it. It reads the bytes that the visitor has.
@@ -309,6 +333,11 @@ int character_pack(int eye)
     packed = own::packed_character(eye);
     return int(packed.size());
 }
+int power_pack(int effect)
+{
+    packed = own::packed_power(name_in(EYES_TEXT(EYES_EFFECTS), effect));
+    return int(packed.size());
+}
 const uint8_t* character_bytes()
 {
     return packed.data();
@@ -347,7 +376,6 @@ const char* file_write(int first)
     Behaviours behave;
     Changes changes;
     Powers powers(tags);
-    std::map<int, uint16_t> like;
     std::vector<pack::Eye> eyes;
     for (const Written& one : written) {
         pack::Eye eye;
@@ -356,9 +384,7 @@ const char* file_write(int first)
         eye.id          = one.id;
         eye.look        = place_of(one.made.style, looks);
         // Its changes are for the eyes of its pack: an eye that was made here names its own, or has the quiet one.
-        const auto [at, fresh] = like.try_emplace(one.made.like, uint16_t(behave.all.size()));
-        if (fresh) behave.all.push_back(powers.of(own::guest(one.made.like)));
-        eye.character = behave.of(at->second, one.made.stays, one.made.change ? changes.add(*one.made.change) : "");
+        eye.character = behave.of(powers.of(one.made), one.made, one.made.change ? changes.add(*one.made.change) : "");
         eyes.push_back(eye);
     }
     pack::Pack<pack::Eye> whole;
@@ -393,7 +419,7 @@ const char* file_save()
         eye.design      = one.made.design;
         eye.design.name = one.name.c_str();
         eye.look        = place_of(one.made.style, looks);
-        eye.character = behave.of(eye.character, one.made.stays, one.made.change ? changes.add(*one.made.change) : "");
+        eye.character   = behave.of(eye.character, one.made, one.made.change ? changes.add(*one.made.change) : "");
     }
     if (none && looks.size() == 1) looks.clear();
     whole.eyes  = {shown.eyes.first, eyes};

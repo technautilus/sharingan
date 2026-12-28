@@ -150,7 +150,7 @@ flowchart TD
     A --> B --> C --> D --> E --> F --> G --> H
 ```
 
-1. **Iris, white and pattern.** For each pixel between the lids, the distance from the middle of the eye gives the colour from the table of the iris. The black shapes, for example three tomoe, lie on top. `EyeRaster` calculates how much of each pixel at an edge is covered, so that edges are smooth.
+1. **Iris, white and pattern.** For each pixel between the lids, the distance from the middle of the eye gives the colour from the table of the iris. The black shapes, for example three tomoe, lie on top, and above them the shapes that have a colour, one ink after the other. `EyeRaster` calculates how much of each pixel at an edge is covered, so that edges are smooth.
    The **ball** is not a sheet of its own. When the eye looks to the side, the flat pattern is laid on a ball that has turned (`engine/view/eyeball.h`): points move, and the round iris becomes a narrow oval. The raster asks the ball for the place of each point.
 2. **Lids.** The lids are not painted. They remove the light where they stand and leave the colour of the night, black. Under the upper lid lies a shadow with a clean edge.
 3. **Lid line.** Some styles have a line along the lids. The default watch has none.
@@ -201,7 +201,7 @@ flowchart TD
 
 The watch plays a file. `tools/eyes/write_packs.py` makes `pack.bin` from the names in the pack: its eyes, styles, characters, effects and changes. The build puts this file into the firmware as it is, and the app checks and reads it when it is first opened. [`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) describes it. If the file is older than what it was made from, the build stops and says what to run. What the keys and a finger do is still code (`app_eyes.cpp`), and so is the rule of each change that says for which two eyes it is. Another pack still needs another build: loading one into a watch is [still to come](#the-roadmap).
 
-The older way compiles the numbers of the pack into the engine. `-DSTOPWATCH_EYES_COMPILED=ON` builds a watch in this way, and so does a build that names a style or a character of its own (`-DEYES_STYLE`, `-DEYES_CHARACTER`). It will be removed ([issue 162](https://github.com/yunho7687/irisling/issues/162)).
+The engine of the watch is the same for every pack. `-DEYES_PACK`, `-DEYES_STYLE` and `-DEYES_CHARACTER` only choose the file that goes into the firmware. For a style or a character of its own a build writes such a file itself. The previews and most tests on the computer still compile a pack into the engine.
 
 ### What can be changed, and which step reads it
 
@@ -255,6 +255,7 @@ Most **effects** are values that rise and return. So an effect is a **descriptio
 | `Tight` | -0.2 to 0.2 | The pattern draws together, the rim stays |
 | `Turn` | 12.6 radians to each side | The pattern turns |
 | `Pupil` | -1 to 1 | The pupil gets narrower, or opens to a circle |
+| `Ink1` to `Ink4` | 0 to 1 | The shapes that have this colour light up in another one |
 
 **Why the compiler checks the limits.** `sound()` in `engine/play/track.h` checks a description while the firmware is compiled: whether it ends, stays in the limits, and fits its time. If not, the build stops with a message. A faulty effect does not reach a watch.
 
@@ -270,7 +271,7 @@ A pack names one style for all its eyes with `EYES_STYLE`, and others for single
 
 **What is left out.** The defaults in these lists are nobody's: a plain shape, quiet habits, no trait and no effect. A pack that names no character, or a character that leaves out a number, gets them. What an eye is comes from [its profile](../main/apps/app_eyes/packs/README.md#the-profile-of-an-eye), and its character says that and nothing else.
 
-**What it costs.** A watch that plays its file reads every number through a pointer. By the count of the cycles a picture takes 0.1 to 0.2 ms longer than with constants. In a build with the compiled way and one style every number is a constant in the machine code. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
+**What it costs.** A watch that plays its file reads every number through a pointer. By the count of the cycles a picture takes 0.1 to 0.2 ms longer than with constants. In a program on the computer that is built for one style every number is a constant in the machine code. The line `EYES_WEARS_A_STYLE` in a class selects one or the other. A style is only put on in a picture without lids, so the lids of one eye are never shown with the numbers of another.
 
 The round pattern of all eyes of a pack has one size, because its tables have a fixed size. A style for single eyes can say a smaller iris: the whole eye is then drawn smaller, from its first blink on ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)). A style can also say that its iris is a tall oval: the ball of the whole eye is stretched from above, and the pattern alone stays round ([A tall iris](../main/apps/app_eyes/packs/README.md#a-tall-iris)).
 
@@ -339,7 +340,7 @@ Time can only be measured on a watch. There are two instruments.
 | Making the tables of the colours in two halves (until `e004cf4`) | One core waited for the other. Four jobs, and whoever is free takes the next |
 | Sending every strip in every picture (until `986a9a7`) | A black strip is drawn in 60 µs, but the bus needs up to 370 µs to carry it |
 | A library call for each pair of pixels, a division in a loop | See [the lessons](DEVELOPMENT.md#lessons) |
-| Shapes for highlights and for the negative, or curves for one single effect | They would make every picture heavier, or be of use to one eye only |
+| Shapes for the negative, or curves for one single effect | They would make every picture heavier, or be of use to one eye only |
 | A language for scripts in the firmware; packs that bring code for pixels | Their cost could not be stated, and a foreign file could stop the watch |
 | Text on the watch while the eye is shown | Only the eye is to be shown |
 
@@ -350,8 +351,8 @@ State of December 2026. `git log` has the current state.
 | | What |
 | --- | --- |
 | **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack, with their styles, characters, effects and changes. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. The engine finds the pace of each scene by itself, 59 or an even 30 pictures a second. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | Shapes in other colours than black, highlights on the iris. **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
-| **To come** | The controls in the file of the pack too. The end of the compiled way ([issue 162](https://github.com/yunho7687/irisling/issues/162)). Then **a pack without a new build**: a watch loads the file of another pack. The partition `packs` in `partitions.csv` is for it. The watch already looks there, and nothing writes it yet. A page that puts such a pack on a watch from the browser. |
+| **In work** | Colours and highlights in the editor of the living page ([issue 160](https://github.com/yunho7687/irisling/issues/160)). **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **To come** | The controls in the file of the pack too. The end of the compiled way on the computer ([issue 162](https://github.com/yunho7687/irisling/issues/162)). Then **a pack without a new build**: a watch loads the file of another pack. The partition `packs` in `partitions.csv` is for it. The watch already looks there, and nothing writes it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary
 

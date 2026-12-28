@@ -1,5 +1,5 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-49cabbb8ff0c3736 pack.bin
+7b7951018977efa0 pack.bin
 d5528847a99e6e9c packs/kimetsu/pack.h
 c1fc034e0dd6828f packs/left_out.h
 635526b48735ea70 styles/tanjiro.h
@@ -17,14 +17,14 @@ c83d21023c037337 effects/heartbeat.h
 18b6550f054b7189 effects/beam.h
 de3f39223cea517b changes/kindle.h
 eeae4583e0e6d298 changes/dilate.h
-8543cf8d669c1004 engine/kinds/style.h
+67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-0d4318821c397e76 engine/kinds/habits.h
+99be2efd1f1a62f1 engine/kinds/habits.h
 39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
-277dfb4606a0ee96 engine/play/track.h
-ebf74de3a3d39ef2 engine/model/feel.h
-6efe543964ddea1b engine/model/eye_design.h
+56add14c533814aa engine/play/track.h
+00b7737f8611f74d engine/model/feel.h
+4fe047dda8d59e99 engine/model/eye_design.h
 a8a97b32d9588230 the drawing of tanjiro
 30034c7dccccc721 the drawing of nezuko
 4fd61d6bf8464536 the drawing of rengoku

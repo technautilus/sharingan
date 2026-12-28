@@ -28,7 +28,7 @@ from shapely.geometry import Point, Polygon
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
 
-from drawing import MIDDLE, Eye, Wrong, stops, three  # noqa: E402
+from drawing import MIDDLE, Eye, Ink, Wrong, stops, three  # noqa: E402
 import write_packs  # noqa: E402
 
 ROOT = HERE.parents[1]
@@ -39,6 +39,7 @@ TESTS = ROOT / "tests/packs"  # Packs whose eyes no watch has.
 WATCH = "uchiha"  # The pack of the watch as it comes.
 POINTS = 64
 UNIT = 64  # Of a stored point: steps in a pixel.
+INKS = 4  # That an eye can have: MostInks in engine/model/eye_design.h.
 SCALE = 233 / 150  # Pixels for one unit of a drawing.
 FAST = 152  # Units from the middle: the picture of a fast turn ends there, two units beyond the rim. See feel::Reach.
 FILE_LETTERS = 31  # Of the name of a file: the table has room for so many.
@@ -96,7 +97,19 @@ def load(file, folder=PATTERNS):
             value not in range(256) for colour in given for value in colour):
         raise Wrong("its colours must be three of (red, green, blue), each a whole number up to 255, or a list of "
                     "(distance, colour)")
-    for shape, repeat in eye.shapes:
+    if len(eye.inks) > INKS or any(not isinstance(ink, Ink) for ink in eye.inks):
+        raise Wrong(f"inks is a list of up to {INKS}, each Ink(colour, shapes)")
+    for ink in eye.inks:
+        for colour in (ink.colour, ink.lit):
+            if len(colour) != 3 or any(value not in range(256) for value in colour):
+                raise Wrong("the colour of an ink is (red, green, blue), each a whole number up to 255")
+        if not 0 <= ink.strength <= 1 or not 0 <= ink.lit_strength <= 1:
+            raise Wrong("the strength of an ink goes from 0 to 1")
+        if not 0 <= ink.wave <= 1:
+            raise Wrong("the wave of an ink goes from 0 to 1")
+        if not ink.shapes and not ink.lights:
+            raise Wrong("an ink has a shape or a light at least")
+    for shape, repeat in all_shapes(eye):
         if getattr(shape, "geom_type", None) not in ("Polygon", "MultiPolygon") or shape.is_empty:
             raise Wrong("a shape must have an area: a line gets one from .buffer(half its width)")
         if repeat not in range(1, 256):
@@ -111,7 +124,7 @@ def load(file, folder=PATTERNS):
     if eye.slit is not None:
         if getattr(eye.slit, "geom_type", None) != "Polygon" or eye.slit.is_empty:
             raise Wrong("slit is the shape that is its pupil, in one piece")
-        found = sum(times if is_slit(ring, eye.slit) else 0 for shape, times in eye.shapes for ring, _ in rings_of(shape))
+        found = sum(times if is_slit(ring, eye.slit) else 0 for shape, times in all_shapes(eye) for ring, _ in rings_of(shape))
         if found != 1:
             raise Wrong(f"slit must be one of its shapes, or a hole in one, that is there once: it is there {found} times")
     return eye
@@ -206,9 +219,15 @@ def resample(ring):
     return np.array(result)
 
 
+def all_shapes(eye):
+    """Its black shapes, then those of its inks, and then its lights."""
+    return list(eye.shapes) + [shape for ink in eye.inks for shape in ink.shapes] + [
+        shape for ink in eye.inks for shape in ink.lights]
+
+
 def reach(eye):
     """How far the shapes of an eye go from the middle, in units of the drawing."""
-    return max((shape.hausdorff_distance(Point(MIDDLE)) for shape, _ in eye.shapes), default=0.0)
+    return max((shape.hausdorff_distance(Point(MIDDLE)) for shape, _ in all_shapes(eye)), default=0.0)
 
 
 def rings_of(shape):
@@ -275,20 +294,25 @@ def bake(files, folder=PATTERNS):
             if eye.name in names:
                 raise Wrong(f"another eye is called {eye.name} already")
             names.add(eye.name)
-            contours = []
-            for shape, repeat in eye.shapes:
+            contours, lights = [], []
+            drawn = [(*black, 0, contours) for black in eye.shapes]
+            for part, to in (("shapes", contours), ("lights", lights)):
+                drawn += [(*shape, number, to) for number, ink in enumerate(eye.inks, 1) for shape in getattr(ink, part)]
+            for shape, repeat, ink, to in drawn:
                 for points, radius, angle, times, hole, pupil in contours_of(shape, repeat, eye.slit):
                     key = points.tobytes()
                     if key not in known:
-                        known[key] = f"{file}_P{len(contours)}"
+                        known[key] = f"{file}_P{len(contours) + len(lights)}"
                         values = ", ".join(str(v) for v in points.flatten())
                         lines.append(f"constexpr int16_t {known[key]}[] = {{{values}}};")
-                    contours.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}"
-                                    f"{', true' if pupil else ''}}}")
+                    to.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}"
+                              f"{f', {str(bool(pupil)).lower()}, {ink}' if ink else ', true' if pupil else ''}}}")
         except Wrong as wrong:
             sys.exit(f"{(folder / file).relative_to(folder.parent)}.py: {wrong}")
         if contours:
             lines.append(f"constexpr Contour {file}_Shapes[] = {{{', '.join(contours)}}};")
+        if lights:
+            lines.append(f"constexpr Contour {file}_Lights[] = {{{', '.join(lights)}}};")
         if eye.rings:
             values = ", ".join(f"{{{r * SCALE:.3f}f, {w * SCALE:.3f}f, {s:.2f}f}}" for r, w, s in eye.rings)
             lines.append(f"constexpr Ring {file}_Rings[] = {{{values}}};")
@@ -296,14 +320,26 @@ def bake(files, folder=PATTERNS):
         def braces(colour):
             return "{" + ", ".join(str(v) for v in colour) + "}"
 
+        def lit(ink):  # Said only if it says more than an ink that lights up in white.
+            if (tuple(ink.lit), ink.lit_strength, ink.wave) == ((255, 255, 255), 1, 0):
+                return ""
+            return f", {braces(ink.lit)}, {ink.lit_strength:.2f}f, {ink.wave:.2f}f"
+
         if line := stops(eye.colours):
             values = ", ".join(f"{{{at:.4f}f, {braces(colour)}}}" for at, colour in line)
             lines.append(f"constexpr Stop {file}_Stops[] = {{{values}}};")
+        if eye.inks:
+            values = ", ".join(f"{{{braces(ink.colour)}, {ink.strength:.2f}f{lit(ink)}}}" for ink in eye.inks)
+            lines.append(f"constexpr Ink {file}_Inks[] = {{{values}}};")
         rgb = ", ".join(braces(colour) for colour in three(eye.colours))
         # What an eye leaves out is not said, so its line is as long as it was before there was more to say.
-        more = f", {file}_Stops" if line else ", {}" if eye.upright else ""
-        if eye.upright:
+        more = f", {file}_Stops" if line else ", {}" if eye.upright or eye.inks else ""
+        if eye.upright or eye.inks:
             more += f", {eye.upright}"
+        if eye.inks:
+            more += f", {file}_Inks"
+        if lights:
+            more += f", {file}_Lights"
         entries.append(f'[[maybe_unused]] constexpr EyeDesign {file} = {{"{eye.name}", {words(eye)}, '
                        f'{f"{file}_Shapes" if contours else "{}"}, {rgb}, '
                        f'{f"{file}_Rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '

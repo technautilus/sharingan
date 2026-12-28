@@ -3,20 +3,20 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The effects of a pack, as numbers: the same whether the build has them or the file brings them.
+// What a pack shows, as sums: the life of each eye, each effect that it can show, a finger and a hand that shakes, and
+// the changes between its eyes.
 //
-//     own_effects_films_kimetsu
-//     own_effects_films_given_kimetsu main/apps/app_eyes/packs/kimetsu/pack.bin
+//     pictures_of_a_file main/apps/app_eyes/packs/kimetsu/pack.bin
+//     pictures_compiled_kimetsu
 //
-// The first is the build of a pack. The second is a build whose pack names no effect: all that its eyes show and how
-// they behave comes from the file that it is given, as on the watch. Both print a line for
-// the life of each eye, with the effects that it has begun, and one for the pictures of each effect that the eye can
-// show. The tests own_effects_* compare the lines: a file shows the same on every watch.
+// The first plays any file, as the watch does: its engine has nothing of what an eye shows. The second is a build into
+// which a pack is compiled. Both print the same lines. They are kept in tests/pictures/, one file for each pack, and
+// tests/pictures.py compares them and writes them. One bit in one pixel makes another sum.
 #include "eye_pictures.h"
 #include <array>
 #include <cinttypes>
 #include <cstring>
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 #include "../main/apps/app_eyes/pack_file.h"
 #include <fstream>
 #include <iterator>
@@ -24,7 +24,7 @@
 
 using namespace eyes;
 
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 namespace {
 std::vector<uint32_t> bytes_of_file;  // At a multiple of 4, as a file has to lie.
 }
@@ -45,7 +45,7 @@ struct Sum {
     }
 };
 // Every number of a pose, but for how tall and how large the eye is: only some builds have those two, and the pictures
-// show them.
+// show them. The inks count where one is lit: so an eye that has none keeps the sum that it had before there were any.
 void add(Sum& sum, const Pose& pose)
 {
     const std::array numbers{pose.look.x,      pose.look.y,     pose.upper,   pose.lower,        pose.glare,
@@ -53,9 +53,17 @@ void add(Sum& sum, const Pose& pose)
                              pose.tight,       pose.split,      pose.turn,    pose.glow,         pose.smile,
                              pose.slant,       pose.dim,        pose.dark,    pose.pupil,        pose.negative.from,
                              pose.negative.to, pose.blood.from, pose.blood.to};
-    static_assert(sizeof(Pose) == (numbers.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
-                  "a new number of the pose is missing in this list");
+    const std::array inks{pose.ink1, pose.ink2, pose.ink3, pose.ink4};
+    static_assert(
+        sizeof(Pose) == (numbers.size() + inks.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
+        "a new number of the pose is missing in these lists");
     sum.add(numbers.data(), sizeof numbers);
+    if (inks != std::array{0.0f, 0.0f, 0.0f, 0.0f}) sum.add(inks.data(), sizeof inks);
+}
+
+void add(Sum& sum, const Picture& picture)
+{
+    sum.add(picture.data(), picture.size() * sizeof picture[0]);
 }
 
 // An effect has here the name that the lists of the characters have for it.
@@ -97,16 +105,21 @@ struct Shown {
     void next(Picture* picture = nullptr)
     {
         screen->touch(false, 0, 0, now), now += 17;
-        if (picture)
-            draw(*screen, *picture);
-        else
-            screen->update(Refresh);
+        look(picture);
+    }
+    // All pictures are prepared, as the next one builds on that, and few of them are drawn.
+    void look(Picture* picture)
+    {
+        if (picture) return draw(*screen, *picture);
+        screen->update(Refresh);
+        for (int half = 0; half < EyeScreen::Halves; ++half) screen->prepare(half);
+        screen->finish();
     }
 };
 
 // Each effect that the eye can show, alone, from the moment in which it is asked for it. Every twelfth picture is
 // drawn.
-void pictures(int eye)
+void powers(int eye)
 {
     const Effects effects;
     Picture picture;
@@ -121,18 +134,73 @@ void pictures(int eye)
         for (int i = 0; i < 240; ++i) {
             seen = seen || !screen.life().effects()[which].over();
             shown.next(i % 12 == 0 ? &picture : nullptr);
-            if (i % 12 == 0) all.add(picture.data(), picture.size() * sizeof picture[0]);
+            if (i % 12 == 0) add(all, picture);
         }
         need(seen, "the wish is seen in the pictures");
         std::printf("%s, %s: pictures %016" PRIx64 "\n", designs()[eye].name, named(effects, which).c_str(), all.value);
     }
 }
 
+// A finger that goes round and lets go, two taps, and a hand that shakes the watch, weakly and hard.
+void touched(int eye)
+{
+    Shown shown{std::make_unique<EyeScreen>(eye)};
+    Picture picture;
+    Sum all;
+    for (int i = 0; i < 200; ++i) shown.next();
+    for (int i = 0; i < 560; ++i) {
+        const bool drag = i < 90, tap = i == 200 || i == 201 || i == 230 || i == 231;
+        const int x = drag ? 233 + i : 300, y = drag ? 380 - 3 * i : 200;
+        shown.screen->shake(i >= 300 && i < 340 ? 0.3f : i >= 400 && i < 480 ? 1.0f : 0.0f);
+        shown.screen->touch(drag || tap, x, y, shown.now), shown.now += 17;
+        shown.look(i % 8 == 0 ? &picture : nullptr);
+        if (i % 8 == 0) add(all, picture);
+    }
+    std::printf("%s, touched and shaken: pictures %016" PRIx64 "\n", designs()[eye].name, all.value);
+}
+
+// Which change every two eyes have.
+void chosen(int eye)
+{
+    std::printf("%s, into the others:", designs()[eye].name);
+    for (const EyeDesign& other : designs()) {
+        if (&other == &designs()[eye]) continue;
+        const changes::Pick pick    = changes::between(designs()[eye], other);
+        const std::string_view name = changes::name_of(pick.change);
+        std::printf(" %.*s%s/%d/%g", int(name.size()), name.data(), pick.backward ? "<" : "", int(pick.needs),
+                    double(pick.change.turn));
+    }
+    std::puts("");
+}
+
+// The key to the next eye, the key back, and one key in the middle of another.
+void keys(int eye)
+{
+    Shown shown{std::make_unique<EyeScreen>(eye)};
+    EyeScreen& screen = *shown.screen;
+    Picture picture;
+    Sum all;
+    const auto run = [&](int many) {
+        for (int i = 0; i < many; ++i) {
+            shown.next(i % 4 == 0 ? &picture : nullptr);
+            if (i % 4 == 0) add(all, picture);
+        }
+    };
+    for (int i = 0; i < 200; ++i) shown.next();
+    screen.step(1), run(130);
+    screen.step(-1), run(130);
+    screen.step(1), run(9);
+    screen.step(1), run(5);
+    screen.step(-1), run(130);
+    need(screen.figure().resting(), "every change is over after two seconds");
+    std::printf("%s, keys: pictures %016" PRIx64 "\n", designs()[eye].name, all.value);
+}
+
 }  // namespace
 
 int main([[maybe_unused]] int count, [[maybe_unused]] char** arguments)
 {
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
     static_assert(Effects::Built == 0, "this build has no effect of its own");
     need(count == 2, "it is given the file of a pack");
     std::ifstream file(arguments[1], std::ios::binary);
@@ -141,6 +209,6 @@ int main([[maybe_unused]] int count, [[maybe_unused]] char** arguments)
     bytes_of_file.resize((bytes.size() + 3) / 4);
     std::memcpy(bytes_of_file.data(), bytes.data(), bytes.size());
 #endif
-    for (int eye = 0; eye < int(designs().size()); ++eye) life(eye), pictures(eye);
+    for (int eye = 0; eye < int(designs().size()); ++eye) life(eye), powers(eye), touched(eye), chosen(eye), keys(eye);
     return 0;
 }

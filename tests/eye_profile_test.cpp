@@ -7,9 +7,10 @@
 // on. It is built for a whole pack and for its parts (STOPWATCH_EYES_PROFILE_FROM and _TO), and asks each of them for
 // exactly its share of the changes and of the scenes: so the logs of the parts together are that of the whole pack.
 // In a pack whose eyes have several styles it must measure one eye of each, and say so. Which eyes those are is written
-// down for each such build (PICKED, in tools/eyes_preview/CMakeLists.txt).
-// The keys are played with pictures at both paces, two of them late: the log must count those two and no other.
-// The times in such a log mean nothing here: nothing is drawn, and only a watch can measure.
+// down for each such build (PICKED, in tools/eyes_preview/CMakeLists.txt). The engine is that of the watch, for the
+// file of any pack, or one into which the pack is compiled. The keys are played with pictures at both paces, two of
+// them late: the log must count those two and no other. The times in such a log mean nothing here: nothing is drawn,
+// and only a watch can measure.
 #undef NDEBUG
 #include "../main/apps/app_eyes/engine/view/eye_screen.h"
 // From here on only: the library of the eyes is built without it.
@@ -78,7 +79,8 @@ Log run(const char* file)
         const int from = screen->current(), key = profile->step(now);
         if (std::ftell(stdout) != said_before) ++reports, place = 0;
         screen->step(key);
-        if (key != 0 && int(log.changes.size()) < 2 * ProfilePart::Count) log.changes.push_back({from, screen->current()});
+        if (key != 0 && int(log.changes.size()) < 2 * ProfilePart::count())
+            log.changes.push_back({from, screen->current()});
         const long before = std::ftell(stdout);
         profile->done(now, 1234, [] { return 5678; });
         if (after > 0) ++after;
@@ -109,6 +111,12 @@ Log run(const char* file)
     return log;
 }
 
+// The name of the file of an eye: the engine for the file of any pack does not know it.
+std::string_view file_of(int eye)
+{
+    return eyes::name_in(eyes::Says.order, eye);
+}
+
 #ifdef PICKED
 // "<eye>:<style> <eye>:<style>", by the names of their files, with a * behind the eye whose heaviest scenes are played
 // more than once.
@@ -126,7 +134,7 @@ std::vector<Picked> picked()
         const bool often  = word[colon - 1] == '*';
         const auto file   = word.substr(0, colon - often);
         int eye           = 0;
-        while (file != eyes::design_file(eye)) assert(++eye < int(eyes::designs().size()));
+        while (file != file_of(eye)) assert(++eye < int(eyes::designs().size()));
         all.push_back({eye, often, word.substr(colon + 1)});
     }
     return all;
@@ -151,13 +159,15 @@ std::vector<std::pair<int, std::string>> scenes_of_all()
     } else {
         for (const std::string name : {"sasuke_eternal", "nagato", "indra"})
             for (int i = 0; i < int(all.size()); ++i)
-                if (name == eyes::design_file(i)) measured.push_back(i);
+                if (name == file_of(i)) measured.push_back(i);
         assert(measured.size() == 3);
     }
     often = measured[0];
 #endif
     // Of these no two uses are the same: the fight, and what glows.
-    const std::set<std::string> heavy{"fight", "glow", "cero", "chakra_surge", "tide", "omen"};
+    // An effect of a file is called by its class, as ChakraSurge is.
+    const std::set<std::string> heavy{"fight", "glow", "cero",        "chakra_surge", "tide", "omen",
+                                      "Glow",  "Cero", "ChakraSurge", "Tide",         "Omen"};
     std::vector<std::pair<int, std::string>> scenes;
     const Effects effects;
     for (const int eye : measured) {
@@ -185,7 +195,7 @@ int main(int count, char** arguments)
     // Its share of the scenes, in the order of the whole run, as often as there.
     std::vector<std::string> expected, played;
     for (const auto& [eye, scene] : scenes_of_all())
-        if (eye >= ProfilePart::First && eye <= ProfilePart::Last) expected.push_back(scene);
+        if (eye >= ProfilePart::First && eye <= ProfilePart::last()) expected.push_back(scene);
     for (const std::string& line : log.lines)
         if (line.starts_with("POWER ")) played.push_back(line.substr(0, line.find(": frames=")));
     for (const auto& scene : played) std::fprintf(stderr, "%s\n", scene.c_str());
@@ -210,7 +220,7 @@ int main(int count, char** arguments)
     // run begins with the eye of the watch.
     const int first = ProfilePart::Given ? ProfilePart::First : eyes::FirstEye;
     Changes forward, back;
-    for (int i = 0; i < ProfilePart::Count; ++i) {
+    for (int i = 0; i < ProfilePart::count(); ++i) {
         const int from = (first + i) % eyes, to = (from + 1) % eyes;
         forward.push_back({from, to});
         back.insert(back.begin(), {to, from});
@@ -231,13 +241,14 @@ int main(int count, char** arguments)
         return found[0];
     };
     const std::string only =
-        ", only the eyes " + std::to_string(ProfilePart::First + 1) + " to " + std::to_string(ProfilePart::Last + 1);
+        ", only the eyes " + std::to_string(ProfilePart::First + 1) + " to " + std::to_string(ProfilePart::last() + 1);
     for (const char* line : {"STACK of the other core: 1234 ", "STACK of the main task: 5678 ", "ALL "})
         assert(sums(line).ends_with(only) == ProfilePart::Given);
     assert(lines_with("only the eyes") == (ProfilePart::Given ? 4 : 0));
     if (ProfilePart::Given) {
         assert(log.lines[0].starts_with("PART only the eyes " + std::to_string(ProfilePart::First + 1) + " to " +
-                                        std::to_string(ProfilePart::Last + 1) + " of " + std::to_string(eyes) + " of the pack "));
+                                        std::to_string(ProfilePart::last() + 1) + " of " + std::to_string(eyes) +
+                                        " of the pack "));
         assert(log.seconds < Longest);
     }
     // Late is a picture by its own pace. The first one after a line has none before it, and does not count.
@@ -258,7 +269,7 @@ int main(int count, char** arguments)
     }
     assert(lines_with(" late=1 ") == 2);
     assert(sums("ALL ").find(" late=2 slow=" + std::to_string(slows) + " ") != std::string::npos);
-    std::fprintf(stderr, "%d of %d eyes, %d scenes, about %d seconds on a watch\n", ProfilePart::Count, eyes,
+    std::fprintf(stderr, "%d of %d eyes, %d scenes, about %d seconds on a watch\n", ProfilePart::count(), eyes,
                  int(played.size()), log.seconds);
     return 0;
 }

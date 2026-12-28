@@ -19,9 +19,9 @@ def read(file):
     eye = bake_eyes.load(file)
     line = stops(eye.colours) or list(zip((0, MIDDLE_AT, 1), eye.colours))
     return {
-        "outlines": [[float(radius), float(angle), repeat, int(hole), *points.flatten().tolist()]
+        "outlines": [[float(radius), float(angle), repeat, int(hole), int(pupil), *points.flatten().tolist()]
                      for shape, times in eye.shapes
-                     for points, radius, angle, repeat, hole, _ in bake_eyes.contours_of(shape, times)],
+                     for points, radius, angle, repeat, hole, pupil in bake_eyes.contours_of(shape, times, eye.slit)],
         "colours": [[at, *colour] for at, colour in line],
         "rings": [[radius / RIM, width / RIM, strength] for radius, width, strength in eye.rings],
         "words": [eye.kind, eye.white, *eye.tags],

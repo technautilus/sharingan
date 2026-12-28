@@ -1,5 +1,5 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-691ac897c9670159 pack.bin
+0cfa4e5912096587 pack.bin
 9835f46796cc16e6 packs/byakugan/pack.h
 c1fc034e0dd6828f packs/left_out.h
 a6594979e47f23b5 styles/byakugan.h
@@ -22,14 +22,14 @@ b0386ced9eb7f5ee effects/pang.h
 de3f39223cea517b changes/kindle.h
 6b1e9f566ffd7687 changes/surface.h
 1edb10097559bbb5 changes/bloom.h
-8543cf8d669c1004 engine/kinds/style.h
+67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-0d4318821c397e76 engine/kinds/habits.h
+99be2efd1f1a62f1 engine/kinds/habits.h
 39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
-277dfb4606a0ee96 engine/play/track.h
-ebf74de3a3d39ef2 engine/model/feel.h
-6efe543964ddea1b engine/model/eye_design.h
+56add14c533814aa engine/play/track.h
+00b7737f8611f74d engine/model/feel.h
+4fe047dda8d59e99 engine/model/eye_design.h
 1c4ac39cb74487eb the drawing of byakugan
 f6f06369690cd1a9 the drawing of byakugan_active
 ccc160360005dc7e the drawing of tenseigan

@@ -103,7 +103,7 @@ The same person as `imu_shadow`, now with a face. Both share one character and o
 
 ## What is missing
 
-- The slit of light across the iris of Mihawk, and the white dot in the red of Imu: an eye has no highlights yet.
+- The slit of light across the iris of Mihawk, and the white dot in the red of Imu: the drawings do not have them yet. [Lights](../../README.md#lights) can draw both.
 - The second line below the lower lid of Mihawk, and the lashes of Imu.
 - The grey white in the corner of Imu's eye, beside the yellow: the ball of an eye has one colour.
 - The shadow of Imu is smaller than it should be, as this eye is nearly all iris. A style can now give a single eye a smaller iris than the pack has. With a larger one for the pack, and smaller ones for the other two eyes, the shadow could grow. That is not done yet.

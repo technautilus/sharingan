@@ -14,8 +14,10 @@ const Editor = (() => {
   let skinWas = null;   // The skin that was taken off, until another eye is here: its numbers, as restyle() takes them.
 
   function follow(own) {
-    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null, skinWas = null;
+    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null, skinWas = null, before = [], after = [], behaviour.forget();
     eye = own;
+    was = own ? JSON.stringify(own) : "";
+    drawSteps();
     write(get("edit"), own ? "edit" : visitor ? "changeEye" : "makeOwn");
     // An eye of a file is saved with that file, and has shapes that no other file knows.
     for (const id of ["save", "load", "request"]) get(id).hidden = !!visitor;
@@ -41,10 +43,41 @@ const Editor = (() => {
   }
   let waiting = 0;
   function kept() {
+    record();
     if (visitor) return Visitor.touch();
     clearTimeout(waiting);
     waiting = setTimeout(keep, 300);
   }
+
+  // Every state of the eye before the one that is seen, and those that were taken back. What a hand does in one go, as
+  // moving a slider, is one step.
+  let before = [], after = [], was = "", last = 0;
+  const Go = 600, MostSteps = 200;  // Milliseconds.
+  function record() {
+    const now = JSON.stringify(eye), time = performance.now();
+    if (now === was) return;
+    if (time - last > Go || !before.length) before.push(was), before.splice(0, before.length - MostSteps);
+    was = now, last = time, after = [];
+    drawSteps();
+  }
+  function step(from, to) {
+    if (!from.length) return;
+    to.push(was), was = from.pop(), last = 0;
+    for (const name of Object.keys(eye)) delete eye[name];
+    Object.assign(eye, JSON.parse(was));
+    shelfFor = "", played = null, skinWas = null;
+    draw(), rewrite(get("name")), rewrite(shown.button), sayLike(), change(), drawSteps();
+  }
+  const drawSteps = () => { get("step-back").disabled = !before.length, get("step-on").disabled = !after.length; };
+  get("step-back").addEventListener("click", () => step(before, after));
+  get("step-on").addEventListener("click", () => step(after, before));
+  window.addEventListener("keydown", (event) => {
+    if (!editing || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "z") return;
+    if (event.target.closest?.("dialog, input:not([type=range]):not([type=checkbox]):not([type=color])")) return;
+    event.preventDefault();
+    if (event.shiftKey) step(after, before);
+    else step(before, after);
+  });
 
   // Before every picture. A change waits until the one before it has its shapes: so a slider that moves on and on is
   // seen all the way, and not only at its end.
@@ -52,6 +85,8 @@ const Editor = (() => {
     if (changed && eye && engine._eye_formed()) tell();
     if (played && engine._eye_formed()) play(seconds);
     if (posedOld && editing) drawPosed();
+    if (editing && !changed && !played) behaviour.frame(seconds);
+    else behaviour.wait();
   }
   function tell() {
     changed = false;
@@ -59,7 +94,7 @@ const Editor = (() => {
     engine._eye_go(place(shown), 1);
     sayFinger();  // Its pattern may turn now, or no longer.
     sync();
-    if (editing) drawStands(), drawChanges();  // It may go with another one now.
+    if (editing) drawStands(), drawChanges(), behaviour.sayTap();  // It may go with another one now.
     const picture = shown.button.querySelector("canvas");
     picturize(get("eyes"), picture, () => drawItem(shown.own ? shown : items[0]));
   }
@@ -135,6 +170,7 @@ const Editor = (() => {
     drawStands();
     drawAround();
     drawCharacter();
+    behaviour.draw();
     drawChanges();
   }
   // Its character says whether its pattern may turn at all.
@@ -224,9 +260,16 @@ const Editor = (() => {
         chip.replaceChildren();
         picture(row, chip, now);
       };
-      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => { now.times = value; }), String);
+      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => {
+        now.times = value;
+        // One that goes around more than once is no pupil.
+        if (value > 1) delete now.pupil;
+        if (get("opens").hidden !== !Own.canOpen(engine, now)) opens(get("opens"), now);
+      }), String);
       slider(controls, "furtherOut", [-1, 1, 0.01], () => now.out, set((value) => { now.out = value; }), signed);
       slider(controls, "angle", [-180, 180, 1], () => now.turn, set((value) => { now.turn = value; }), (value) => `${value}°`);
+      const part = document.createElement("div");
+      part.id = "opens", controls.append(part), opens(part, now);
       const line = document.createElement("div");
       line.className = "line";
       const swap = button(line, "", () => { shelfFor = shelfFor === "swap" ? "" : "swap"; draw(); });
@@ -236,6 +279,21 @@ const Editor = (() => {
       controls.append(line);
     }
     drawShelf();
+  }
+
+  // The tick that says which of its shapes is the pupil. It is there for a shape that can be it, and one at most is.
+  function opens(part, now) {
+    const label = document.createElement("label"), tick = document.createElement("input");
+    const says = document.createElement("span"), note = document.createElement("p");
+    part.hidden = !Own.canOpen(engine, now), label.className = "tick", note.className = "quiet";
+    tick.type = "checkbox", tick.checked = !!now.pupil, note.hidden = !now.pupil;
+    write(says, Own.outlines(engine, now) > 1 ? "holeIsPupil" : "isPupil"), write(note, "pupilMoves");
+    tick.onchange = () => {
+      for (const one of eye.shapes) delete one.pupil;
+      if (tick.checked) now.pupil = true;
+      note.hidden = !now.pupil, change();
+    };
+    label.append(tick, " ", says), part.replaceChildren(label, note);
   }
 
   // Every black piece of every drawing of the repository, and of the file that is open, each once.
@@ -254,7 +312,7 @@ const Editor = (() => {
       });
     });
   }
-  function take(one) {
+  function take({ pupil, ...one }) {
     const room = Own.room(engine, eye, shelfFor === "swap" ? eye.shapes[shape] : undefined);
     const times = Math.min(one.times, Math.floor(room / Own.outlines(engine, one)));
     if (times < 1) return complain(["noRoom", { most: engine._own_most() }]);
@@ -362,7 +420,7 @@ const Editor = (() => {
     };
     const number = (to, field, name = () => fieldName(field), i = -1) => {
       const [least, most] = i < 0 ? [field.least, field.greatest] : field.pull;
-      const step = 10 ** Math.round(Math.log10((most - least) / 100)), digits = Math.max(-Math.log10(step), 0);
+      const step = field.type === "count" ? 1 : 10 ** Math.round(Math.log10((most - least) / 100)), digits = Math.max(-Math.log10(step), 0);
       const control = slider(to, name, [least, most, step], () => i < 0 ? now(field.name) : now(field.name)[i], (value) => {
         const all = now(field.name), from = i < 0 ? all : all[i];
         const set = (part) => Own.round(from + (value - from) * part, digits);
@@ -392,7 +450,7 @@ const Editor = (() => {
       return label;
     };
     const one = (to, field) => {
-      if (field.type === "number") number(to, field);
+      if (field.type === "number" || field.type === "count") number(to, field);
       if (field.type === "colour") colour(to, field);
       if (field.type === "flag") explain(tick(to, () => fieldName(field), now(field.name), (on) => restyle([[field.name, on]])), field);
     };
@@ -538,9 +596,11 @@ const Editor = (() => {
     const own = eye, [name, file] = value.split("/");
     if (name) await load(name);
     if (eye !== own) return;
-    eye.character = name ? { pack: name, eye: file } : null;
-    drawCharacter(), sayLike(), change();
+    eye.character = name ? { pack: name, eye: file } : null, eye.behaves = {};
+    drawCharacter(), behaviour.draw(), sayLike(), change();
   });
+
+  const behaviour = makeBehaviour({ slider, change, eye: () => eye });
 
   // ---------------------------------------------- How it comes and goes --------------------------------------------
 
@@ -682,8 +742,8 @@ const Editor = (() => {
     texts.replaceChildren();
     if (bad) return;
     const from = eye.character && ready[eye.character.pack], like = from ? Own.told(from, eye.character) : null;
-    if (!like) write(get("file-wrong"), "characterMissing");
-    else if (like.every && Own.powers(engine, engine._eye_current()).length < 2) write(get("file-wrong"), "onePower");
+    if (!like && !Object.keys(eye.behaves).length) write(get("file-wrong"), "characterMissing");
+    else if (like?.every && !eye.behaves.tap && Own.powers(engine, engine._eye_current()).length < 2) write(get("file-wrong"), "onePower");
     const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file, like);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
                                 [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, like)],
@@ -730,6 +790,8 @@ const Editor = (() => {
       const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
       const { character } = own, from = character && PACKS.includes(character.pack) ? await load(character.pack) : null;
       if (character && !(from && Own.told(from, character))) throw Own.trouble("noCharacter");
+      const { tap } = own.behaves, has = tap?.pack && PACKS.includes(tap.pack) ? await load(tap.pack) : null;
+      if (tap?.pack && !(has && Own.packed(has, tap))) throw Own.trouble("noPower");
       if (home !== pack) await open(home);
       complain(""), begin(own);
     } catch (error) { complain(error.words ?? (() => error.message)); }

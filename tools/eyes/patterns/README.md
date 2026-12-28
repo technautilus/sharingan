@@ -156,3 +156,5 @@ They came with the app, and were made by Yunho Ding. For those with a star the s
 [`nova.py`](nova.py) draws the compass rose of [the Nova pack](../../../main/apps/app_eyes/packs/nova/README.md). Four curved strokes frame four long points and four short ones.
 
 [`example.py`](example.py) is not on the watch. It is the smallest eye there can be, one blade three times around a pupil, and a good file to copy.
+
+[`plain_shapes.py`](plain_shapes.py) is no eye of anybody, but a shelf: a square, a dot, a bar and a highlight, for eyes that are put together from what is there.

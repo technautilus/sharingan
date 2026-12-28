@@ -16,10 +16,10 @@ namespace eyes {
 
 /**
  * @brief Tears of blood: what an eye sheds that has paid for its power. The blood wells up along the lower lid, and
- * two streaks of it run down into the night, as far as the rim of the screen: first the one nearer to the outer
- * corner, then the one nearer to the inner corner.
+ * streaks of it run down into the night, as far as the rim of the screen: first the one furthest to the right, and last
+ * the one furthest to the left. The style says how many they are, one to four, where they stand, and in which colour.
  *
- * It is painted like a cel: one flat dark red with a clean edge. A line of the night stays between the lid and the
+ * It is painted like a cel: one flat colour with a clean edge. A line of the night stays between the lid and the
  * blood, so that the edge of the lid is as clean a line as without it. It hangs from the lid and goes with it; the
  * streaks stand where they are, each in its own columns. So a strip of the night below the eye that a streak runs
  * through is the same in every picture: through() says so, and such a strip is drawn and sent once. Only the strips
@@ -29,7 +29,11 @@ namespace eyes {
  */
 class Tears {
 public:
-    static constexpr int Streaks = 2;
+    // So many has a style of the build at most.
+    static constexpr int Streaks =
+        styles::Live ? 4 : std::max_element(styles::All.begin(), styles::All.end(), [](const Style& a, const Style& b) {
+                               return a.blood_streaks < b.blood_streaks;
+                           })->blood_streaks;
 
     // Once for a picture, when the lids have their pose over the whole screen: how far the blood has come. None of
     // it is no blood.
@@ -59,8 +63,18 @@ private:
         float middle, half;
         float from, to;
     };
-    // The streak nearer to the inner corner is the thinner one, and breaks loose later.
-    static constexpr std::array<Streak, Streaks> Runs = {{{-1.12f, 0.13f, 0.30f, 1.00f}, {1.42f, 0.17f, 0.14f, 0.80f}}};
+    // The one furthest to the left breaks loose last. Those between are between the two in everything.
+    static constexpr auto runs_of = [](const Style& style) {
+        std::array<Streak, Streaks> runs{};
+        for (int i = 0; i < style.blood_streaks; ++i) {
+            const float part   = style.blood_streaks > 1 ? float(i) / float(style.blood_streaks - 1) : 1.0f;
+            const auto between = [part](float left, float right) { return left * (1.0f - part) + right * part; };
+            runs[i]            = {between(style.blood_left, style.blood_right),
+                                  0.5f * between(style.blood_left_wide, style.blood_right_wide), between(0.30f, 0.14f),
+                                  between(1.00f, 0.80f)};
+        }
+        return runs;
+    };
     static constexpr float Welled  = 0.14f;  // In this first part of its way the blood wells up along the lid.
     static constexpr float Slow    = 0.35f;  // A streak breaks loose at this part of the speed that it has in the end.
     static constexpr float LidLine = 3.0f;   // Pixels of the night between the lid and the blood.
@@ -72,48 +86,68 @@ private:
     };
     static constexpr Bow Inner = {0.30f, 0.26f};
     static constexpr Bow Outer = {0.16f, 0.22f};
-    // Dark, and more brown than the red of the iris: it must not glow.
-    static constexpr Rgb Colour = {126, 10, 14};
 
     // The columns of each streak, from one and before another, and those of all the blood.
     struct Span {
         int from, to;
     };
-    static constexpr auto Around = [](float radius) {
+    struct Streams {
+        std::array<Streak, Streaks> runs;
+        std::array<Span, Streaks> spans;
+        int count;
+    };
+    static constexpr auto streams_of = [](const Style& style, float radius) {
         const auto column = [radius](float radii) {
             return std::clamp(int(Radius + radii * radius + 0.5f), 0, ScreenSize);
         };
-        std::array<Span, Streaks> spans{};
-        for (int i = 0; i < Streaks; ++i)
-            spans[i] = {column(Runs[i].middle - Runs[i].half), column(Runs[i].middle + Runs[i].half)};
-        return spans;
+        Streams all{runs_of(style), {}, style.blood_streaks};
+        for (int i = 0; i < all.count; ++i)
+            all.spans[i] = {column(all.runs[i].middle - all.runs[i].half),
+                            column(all.runs[i].middle + all.runs[i].half)};
+        return all;
     };
-    static constexpr std::array<Span, Streaks> Spans = Around(IrisRadius);
-    // An eye with a size of its own bleeds in radii of its own iris, as its lids are: nearer to the middle, in
-    // columns that are among those of the pack. The streaks of each style of the build, and what the eye that
-    // bleeds now has: it is the eye of the lids that set() was given.
-    static constexpr auto SpansOf = [] {
-        std::array<std::array<Span, Streaks>, std::tuple_size_v<decltype(styles::All)>> all{};
-        for (std::size_t i = 0; i < all.size(); ++i) {
-            all[i] = Around(IrisRadius * (1.0f + styles::larger(styles::All[i], styles::All[0])));
-        }
+    // The streaks of each style of the build. An eye with a size of its own bleeds in radii of its own iris, as its
+    // lids are.
+    static constexpr auto StreamsOf = [] {
+        std::array<Streams, std::tuple_size_v<decltype(styles::All)>> all{};
+        for (std::size_t i = 0; i < all.size(); ++i)
+            all[i] = streams_of(styles::All[i], IrisRadius * (1.0f + styles::larger(styles::All[i], styles::All[0])));
         return all;
     }();
+    static constexpr const Streams& First = StreamsOf[0];
+    static constexpr bool OneForAll = !styles::Live && !styles::Sized && styles::Alike<&Style::blood_streaks> &&
+                                      styles::Alike<&Style::blood_left> && styles::Alike<&Style::blood_left_wide> &&
+                                      styles::Alike<&Style::blood_right> && styles::Alike<&Style::blood_right_wide>;
     float irisRadius() const
     {
         if constexpr (styles::Sized) return styles::iris_radius(_lids->style());
         return IrisRadius;
     }
-    // A style that comes while the eye runs is none of those of the build: its streaks are counted when they are asked for.
-    decltype(auto) streaks() const
+    // Those of the eye that bleeds now: it is the eye of the lids that set() was given. A style that comes while the
+    // eye runs is none of those of the build: its streaks are counted when they are asked for.
+    decltype(auto) streams() const
     {
-        if constexpr (styles::Live) return Around(irisRadius());
-        else return (SpansOf[&_lids->style() - styles::All.data()]);
+        if constexpr (styles::Live)
+            return streams_of(_lids->style(), irisRadius());
+        else if constexpr (OneForAll)
+            return (First);
+        else
+            return (StreamsOf[&_lids->style() - styles::All.data()]);
     }
     static constexpr int Beside =
         int(std::max(Inner.along, Outer.along) * IrisRadius) + 1;  // Columns of a bow at most.
-    static constexpr int From = std::max(Spans[0].from - Beside, 0);
-    static constexpr int To   = std::min(Spans[Streaks - 1].to + Beside, ScreenSize);
+    // The columns that any style of the build has blood in.
+    static constexpr int From = [] {
+        int from = styles::Live ? 0 : ScreenSize;
+        for (const Streams& all : StreamsOf) from = std::min(from, std::max(all.spans[0].from - Beside, 0));
+        return from;
+    }();
+    static constexpr int To = [] {
+        int to = styles::Live ? ScreenSize : 0;
+        for (const Streams& all : StreamsOf)
+            to = std::max(to, std::min(all.spans[all.count - 1].to + Beside, ScreenSize));
+        return to;
+    }();
 
     // The blood of a column: from a row to a row, in steps of Lids::Sub from the top of the screen.
     struct Column {
@@ -126,16 +160,37 @@ private:
         int16_t whole_to;     // and before this row.
     };
     // The colour with 0..Lids::Sub parts of its light, as the panel gets it: for the pixels that an edge runs through.
-    static constexpr std::array<uint16_t, Lids::Sub + 1> Tones = [] {
-        std::array<uint16_t, Lids::Sub + 1> tones{};
+    using Tones                    = std::array<uint16_t, Lids::Sub + 1>;
+    static constexpr auto tones_of = [](Rgb colour) {
+        Tones tones{};
         for (int part = 0; part <= Lids::Sub; ++part) {
-            const int r = Colour.r * part / Lids::Sub >> 3, g = Colour.g * part / Lids::Sub >> 2,
-                      b = Colour.b * part / Lids::Sub >> 3;
+            const int r = colour.r * part / Lids::Sub >> 3, g = colour.g * part / Lids::Sub >> 2,
+                      b = colour.b * part / Lids::Sub >> 3;
             const int c = r << 11 | g << 5 | b;
             tones[part] = uint16_t((c & 0xFF) << 8 | c >> 8);
         }
         return tones;
-    }();
+    };
+    // All styles of the build have one colour of it: then its tones are a constant.
+    static constexpr bool OneColour =
+        !styles::Live && std::all_of(styles::All.begin(), styles::All.end(), [](const Style& one) {
+            const Rgb a = one.blood_colour, b = styles::All[0].blood_colour;
+            return a.r == b.r && a.g == b.g && a.b == b.b;
+        });
+    struct OneTone {
+        static constexpr Tones all = tones_of(styles::All[0].blood_colour);
+        static void set(Rgb)
+        {
+        }
+    };
+    struct OwnTones {
+        Tones all{};
+        void set(Rgb colour)
+        {
+            all = tones_of(colour);
+        }
+    };
+    [[no_unique_address]] std::conditional_t<OneColour, OneTone, OwnTones> _tones;
 
     std::array<Column, To - From> _columns{};
     std::array<Run, Streaks> _runs{};
