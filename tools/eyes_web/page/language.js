@@ -87,6 +87,9 @@ const seriesName = (name) => inLanguage(NAMES[name]?.series) ?? spoken(name);
 // A number of a style: its name on a control, and what it is.
 const fieldName = ({ name }) => WORDS[Language.now].fields[name]?.[0] ?? spoken(name);
 const fieldText = ({ name, text }) => WORDS[Language.now].fields[name]?.[1] ?? text;
+// A change by its name in the code: its name on a button, and what is seen. One of a file may be called anything.
+const changeName = (name) => WORDS[Language.now].changes[name]?.[0] ?? name;
+const changeText = (name) => WORDS[Language.now].changes[name]?.[1] ?? "";
 const countName = (name) => WORDS[Language.now].counts[name] ?? name;
 // An eye by its drawing: a name is the same in every pack that has the eye.
 const eyeName = (file) =>

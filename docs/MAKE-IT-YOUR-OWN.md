@@ -13,7 +13,7 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin, glow, blood | a **style** | `styles/<name>.h` | In the editor, or [by hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
 | [How it behaves](#how-it-behaves): blinking, glancing, staring | a **character** | `characters/<name>.h` | [By hand](../main/apps/app_eyes/README.md#make-a-character) | No: numbers |
 | [Its powers](#its-powers): what a tap shows | an **effect** | `effects/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-an-effect) | Mostly no: a description in numbers |
-| [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
+| [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | In the editor, for one eye. Or [by hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
 | [All of it together](#a-pack-puts-it-together), also different for single eyes | a **pack** | `packs/<name>/pack.h` | In the editor for one eye, or [by hand](../main/apps/app_eyes/packs/README.md#make-a-pack) | No: names |
 
 None of these is required. A pack may consist of two lines that choose other eyes and another character from those that exist. What a pack leaves out is nobody's: a plain shape, quiet habits, no effect. It is never taken from another pack.
@@ -66,7 +66,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 - In the editor a skin goes to the rim in one tone. By hand it can fade before that.
 - A lid is one arc. A lid with a corner is not possible yet.
-- A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
+- A skin still takes much time on the watch: a scene that is too heavy has 30 pictures a second and not 59. The engine sees to that by itself: [the pace](ARCHITECTURE.md#the-pace).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
 - Nothing that stands still can be drawn on the skin, such as marks or veins.
 - The faces can be seen on the sheet of the poses only. The life of an eye does not use them yet.
@@ -101,7 +101,7 @@ For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#mak
 
 **What it is.** How the old eye becomes the new one after a key is pressed.
 
-**How.** By hand: numbers for the spin, the blur and the colours, and one short function that says for which two eyes it is. [Add a change](../main/apps/app_eyes/README.md#add-a-change) has the steps, and [the changes](../main/apps/app_eyes/changes/README.md) shows the existing ones. A pack names its changes in `EYES_CHANGES`. A single eye can have its own, by a line in its character: [Its own change into the next eye](../main/apps/app_eyes/README.md#its-own-change-into-the-next-eye).
+**How.** For one eye in the editor of the [living page](https://yunho7687.github.io/irisling/), under *How it comes and goes*: choose one of the changes, and set its duration, its turn and its light. A pack file that you save there has it. Or make a new one by hand: numbers for the spin, the blur and the colours, and one short function that says for which two eyes it is. [Add a change](../main/apps/app_eyes/README.md#add-a-change) has the steps, and [the changes](../main/apps/app_eyes/changes/README.md) shows the existing ones. A pack names its changes in `EYES_CHANGES`. A single eye can have its own, by a line in its character: [Its own change into the next eye](../main/apps/app_eyes/README.md#its-own-change-into-the-next-eye).
 
 <a name="a-pack-puts-it-together"></a>
 

@@ -92,8 +92,25 @@ WORDS.zh = {
   slowSkin: "手表绘制肤色需要多得多的时间。由此带来的影响见本栏末尾的统计。",
   asInPack: "恢复为包的设置",
 
+  // 怎样变成下一只眼睛，又怎样变回来。
+  comes: "怎样变来变去",
+  quiet: "安静",
+  quietText: "瞳孔张开，再收拢。花纹不转动。",
+  asInFile: "按文件",
+  fileNames: "文件为这只眼睛指定的变化：{names}。",
+  fileNamesNone: "文件没有单独为这只眼睛指定变化。",
+  pace: "时长",
+  changeTurn: "转动",
+  changeBounce: "转过头",
+  changeFlare: "变亮",
+  changeDark: "变暗",
+  seconds: "{n} 秒",
+  changeTheirs: "与“{eye}”之间是“{change}”：由那只眼睛指定，它先选。",
+  changeNot: "与“{eye}”之间是“{change}”：所选的变化不适用于这两只眼睛。",
+
   save: "保存",
   open: "打开",
+  savedWrong: "已保存。但当前打开的包不接受这只眼睛：{reason}",
   delete: "删除",
   deleteSure: "再次点击以删除",
 
@@ -101,7 +118,7 @@ WORDS.zh = {
   wholeSheet: "完整的开销单",
   counting: "正在计算\u2026",
   counted: "{verdict}（已计算 {part}）",
-  heavier: "绘制这只眼睛的开销大于实测过的默认手表。因此，编辑器生成的眼睛包让手表在发动力量和战斗时每秒显示 30 帧，其余时候 59 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
+  heavier: "绘制这只眼睛的开销大于实测过的默认手表。如果某个场景无法达到每秒 59 帧，手表会自动改为稳定的每秒 30 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
   notHeavierYet: "到目前为止，开销不大于实测过的默认手表。",
   notHeavier: "开销不大于默认手表。默认手表已经实测，没有一帧迟到。",
   isNew: "新增",
@@ -158,6 +175,8 @@ WORDS.zh = {
   noStyle: "文件里的眼形不对。",
   styleUnknown: "眼形中有一个本网页没有的数：“{name}”。",
   styleValue: "眼形里的“{name}”不对。",
+  noChange: "这个网页没有这只眼睛的变化。",
+  changeValue: "变化里的“{name}”必须是不小于 0 的数。",
   outlineWhole: "眼皮的轮廓不完整。",
   tooMany: "这只眼睛的图形太多，手表无法显示。",
 
@@ -170,8 +189,9 @@ WORDS.zh = {
   packUnread: "浏览器无法读取这个文件。",
   packStyle: "其中一种眼形违反了规则。{reason}",
   packWent: "网页已切换到最适合这个文件的包“{pack}”。",
-  packFrom: "来自文件：眼睛、种类和标签、眼形、性格、力量。来自包“{pack}”：变化。",
-  packFromOld: "来自文件：眼睛、种类和标签、眼形、性格。来自包“{pack}”：力量和变化。",
+  packFrom: "来自文件：眼睛、种类和标签、眼形、性格、力量、变化。",
+  packFromOld: "来自文件：眼睛、种类和标签、眼形、性格、变化。来自包“{pack}”：力量。",
+  packQuiet: "文件没有指定变化，它的眼睛使用安静的变化。",
   packNoTitle: "没有标题的包",
   packAuthor: "作者：{author}",
   packLicence: "许可：{licence}",
@@ -180,6 +200,7 @@ WORDS.zh = {
   manyEyes: "眼睛超过 200 只。",
   manyOutlines: "这些眼睛的不同轮廓超过 1000 个。",
   manyStyles: "连同包的眼形在内，不同的眼形超过 17 种。",
+  manyChanges: "这些眼睛的变化超过 16 种。",
   savePack: "保存为包文件",
   packTitle: "包的标题",
   yourName: "作者",
@@ -199,8 +220,37 @@ WORDS.zh = {
   packUnsaved: "当前打开的文件有未保存的修改。请先保存或关闭它。",
   packOfFile: "文件包含它的全部眼睛（{n} 只），修改过的与现在显示的相同。性格仍用文件中的。",
   creditsKept: "文件中会写入以下来源：它原有的，以及你所用图形的原稿的。",
-  eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。包含它们的包需要在 pack.h 中写上 EYES_AT_30 这一行。这样，手表在发动力量和战斗时每秒显示 30 帧，其余时候 59 帧。",
-  eyesAt30: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。文件要求手表在发动力量和战斗时每秒显示 30 帧。此时动作没有那么流畅，但节奏均匀。本网页始终以 59 帧显示。",
+  eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。如果某个场景无法达到每秒 59 帧，手表会自动改为稳定的每秒 30 帧。本网页始终以 59 帧显示。",
+
+  // main/apps/app_eyes/changes/ 里的变化：[按钮上的名字，看到的样子]。
+  changes: {
+    Tomoe: ["勾玉",
+      "花纹缓缓转动，每个新的形状从旧的形状中分出来。"],
+    Awakening: ["开眼",
+      "形状聚拢、旋转，再甩开成新的花纹。"],
+    Eternal: ["融合",
+      "花纹不变，另一只眼睛多出的形状从边缘转进来，与它合在一起。"],
+    Ripples: ["波纹",
+      "波纹从瞳孔向外扩散，把旧的眼睛推出边缘。"],
+    Waves: ["水波",
+      "波纹从瞳孔向外扩散，把旧的眼睛推出边缘。花纹不转动。"],
+    Rings: ["圆环",
+      "花纹越转越快，只剩下圆环，新的花纹再从圆环中出现。"],
+    Kamui: ["漩涡",
+      "花纹旋进瞳孔，新的花纹再旋出来。"],
+    Snap: ["翻折",
+      "每个形状翻折成新的形状，稍稍过头，再弹回来。"],
+    Dilate: ["瞳孔放大",
+      "瞳孔放大到虹膜只剩一圈细边，再收拢到新的眼睛上。"],
+    NewPupil: ["新瞳孔",
+      "中间的形状变成新的样子，新的颜色向边缘扩散。花纹不转动。"],
+    Surface: ["浮现",
+      "花纹在原处从虹膜中浮现出来。花纹不转动。"],
+    Bloom: ["绽放",
+      "旧的花纹沉入虹膜，新的花纹从瞳孔中长出来。花纹不转动。"],
+    Kindle: ["点亮",
+      "虹膜的光熄灭，新的眼睛在黑暗中亮起来。花纹不转动。"],
+  },
 
   counts: {
     "strips sent in ten pictures": "十帧里发送的条数",
@@ -289,7 +339,6 @@ WORDS.zh = {
     fold_away: ["眼褶距离", "眼褶在上眼线上方多远，跟着上眼皮一起动"],
     fold_in: ["眼褶内端", "眼褶在离内眼角多远的地方结束"],
     fold_out: ["眼褶外端", "眼褶在离外眼角多远的地方结束"],
-    even_30: ["稳定的 30 帧", "开启后，这只眼睛的一切动作都是每秒 30 帧：给平静时在 59 帧下也来不及画完的眼睛用"],
     breath_time: ["光的呼吸", "虹膜的光变强又变弱一次要多少秒"],
     breath_deep: ["呼吸的深浅", "呼吸时光会少掉多少：0 就是一直一样亮"],
     breath_lag: ["呼吸的先后", "虹膜边缘比中间晚多少，按一次呼吸的几分之几算：小于 0 就是边缘先"],
@@ -411,6 +460,50 @@ WORDS.zh = {
       "眼睛的文件名只能用小写字母、数字和 _；中心部分要先写小的距离，再写大的。",
     "the stops go from the middle, 0, to the rim, 1, each further out than the last":
       "眼睛的颜色要从 0 排到 1，一个比一个靠外。",
+    "HoldFrom and HoldTo are 0.1 or more: an eye that rests for no time never gets on":
+      "眼睛在两次动作之间至少要停 0.1 秒。",
+    "AwayMost is more than AwayOf: it is what that grows to. 0 if it does not grow":
+      "越久没人碰，眼睛越容易觉得无聊。它的最大次数必须大于起始次数，或者为 0。",
+    "GlanceOf, AwayOf or AwayMost, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on you and blinks":
+      "瞥视、无聊、凝视、发光和小动作加起来，每 100 次最多 90 次。",
+    "QuickOf, SlowOf and HalfOf are 100 together at most":
+      "快眨、慢眨和半眨加起来，每 100 次最多 100 次。",
+    "BriefOf and LongOf are 100 together at most":
+      "短停留和长停留加起来，每 100 次最多 100 次。",
+    "OpenOf and StillOf are 100 together at most":
+      "使用力量时，睁大眼睛和眼皮不动加起来，每 100 次最多 100 次。",
+    "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom":
+      "最短的一次眨眼太短，可能看不到眼睛闭上。",
+    "FightUntil is less than FightFrom, or a fight would begin and end in every picture":
+      "结束战斗的摇晃必须比开始战斗的摇晃弱。",
+    "TapWaitFrom is TapWaitTo at most":
+      "点按后最短的等待不能比最长的等待更长。",
+    "an eye that lets you wait after a tap shows at once that it has felt it: FingerTight is 0.01 or more":
+      "点按后要等一会儿的眼睛，手指按下时花纹必须收紧至少 0.01。",
+    "BlinkEvery is more than twice BlinkSpread and a blink, or two of them would run into each other":
+      "定时眨眼的间隔太短，两次眨眼会重叠。",
+    "BlinkBefore and AsideBefore are 4 together at most":
+      "使用力量之前，眨眼和看向旁边加起来，每 4 次最多 4 次。",
+    "AfterFrom is AfterTo at most":
+      "摇晃之后，最短的时间不能比最长的时间更长。",
+    "OnShake names an answer: AsWeak is only for OnShakeHard":
+      "对轻微摇晃的反应不能写成“与轻微摇晃相同”。",
+    "AfterShake names an end: AsWeak is only for AfterShakeHard":
+      "轻微摇晃之后的动作不能写成“与轻微摇晃相同”。",
+    "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
+      "眼皮倾斜成担心的样子，但这只眼睛的担心程度为 0。",
+    "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
+      "眼皮倾斜成生气的样子，但这只眼睛的生气程度为 0。",
+    "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
+      "眼睛平时带着微笑，但它的微笑程度为 0。",
+    "OnShake names an answer: KnockedOut is only for OnShakeHard":
+      "只有用力摇晃才能让眼睛晕过去。",
+    "KnockOut names a sign":
+      "用力摇晃会晕过去的眼睛，必须有一个晕倒时显示的符号。",
+    "the shapes of an eye have more edges than an iris of this size has room for":
+      "有一只眼睛的图形太多或锯齿太多，它的虹膜放不下。",
+    "an effect is over after 30 seconds at most, also for the slowest eye of the pack":
+      "对包中最慢的眼睛来说，有一个力量效果超过 30 秒。",
     "a contour lies less than 270 from the middle of the eye":
       "有一个图形离眼睛中心太远。",
     "the rings go outward, each by 1 or more":

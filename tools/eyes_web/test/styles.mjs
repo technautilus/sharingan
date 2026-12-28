@@ -64,6 +64,12 @@ function dressed(engine, odd) {
   need(!Own.wrong(engine, eye), `a skin is refused: ${Own.wrong(engine, eye)}`);
   return { eye, kept, of: fields.length };
 }
+// And it comes and goes in another way than its pack has it: one that every two eyes can have, as a watch with one eye asks.
+function moved(engine, eye, i) {
+  const all = Own.changes(engine).filter(({ every }) => every);
+  eye.change = { like: all[i % all.length].name };
+  return eye;
+}
 
 // ---------------------------------------------------- Written --------------------------------------------------------
 
@@ -71,9 +77,12 @@ const engineOf = (pack) => require(join(page, `pack_${pack}.js`))();
 
 async function write(pack, i) {
   const engine = await engineOf(pack), { eye, kept, of } = dressed(engine, i % 2);
+  moved(engine, eye, i);
   need(kept <= of / 3, `${pack}: the build would refuse most of the numbers: ${kept} of ${of}`);
   need(Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), `${pack}: another eye after saving and opening it`);
   const style = Own.style(engine, eye, Name), line = Own.pack(engine, eye, Name, 0).match(/^#define EYES_STYLES .*$/m)?.[0];
+  const change = Own.pack(engine, eye, Name, 0).match(/^#define EYES_CHANGES .*$/m)?.[0];
+  need(change === `#define EYES_CHANGES ${eye.change.like}`, `${pack}: the pack does not name the change ${eye.change.like}: ${change}`);
   need(style && line === `#define EYES_STYLES (${Name}, ${Name})`, `${pack}: the pack does not name the style: ${line}`);
   // The eye itself is a drawing of the pack: what the drawing tool makes of a new one is looked at in written_files.mjs.
   const to = join(folder, pack), file = engine.UTF8ToString(engine._eye_name(0)), from = (at) => relative(at, to).replaceAll("\\", "/");
@@ -86,6 +95,8 @@ async function write(pack, i) {
 #undef EYES_MEASURED
 #undef EYES_CHARACTERS
 #undef EYES_STYLES
+#undef EYES_CHANGES
+${change}
 #define EYES_ORDER ${file}
 ${line?.replace(`(${Name}, ${Name})`, `(${from(join(app, "styles"))}/${Name}, ${file})`)}
 `);
@@ -130,7 +141,31 @@ async function refusals() {
   need(whole !== least, "a smaller iris is not seen on the picture with the points");
   need(drawn([["iris_size", size * 1.3]]) === whole, "an iris that is too large for the pack is drawn so");
   need(drawn([["iris_size", size * 0.4]]) === least, "an iris that is too small is drawn so");
-  const file = JSON.parse(Own.save(eye()));
+  // Its change: one that every two eyes can have goes into the pack, and of other numbers it only says which they are.
+  const lineWith = (change) => Own.pack(engine, { ...eye(), change }, Name, 0).match(/(?:^\/\/.*\n)*^#define EYES_CHANGES .*$/m)[0];
+  const usual = Own.changes(engine).find(({ name }) => name === "Kindle");
+  need(lineWith(null).endsWith("EYES_CHANGES Dilate") && lineWith({ like: "Kindle" }).endsWith("EYES_CHANGES Kindle"), "the pack has another change than the eye");
+  need(lineWith({ like: "Kindle", turn: 90, dark: 0.5 }).includes("turn 90 degrees, dark 0.5."), `the pack does not say the numbers: ${lineWith({ like: "Kindle", turn: 90, dark: 0.5 })}`);
+  need(lineWith({ like: "Ripples" }).endsWith("EYES_CHANGES Dilate") && lineWith({ like: "Ripples" }).includes("comes and goes with Ripples"), "a watch of one eye gets a change that needs another one");
+  const own = { ...eye(), change: { like: "Kindle" } }, said = (number, value) => Own.move(engine, own, number, value);
+  need(!said("pace", 9) && own.change.pace === 9 && Own.moves(engine, own).pace === 9 && Own.moves(engine, own).dark === usual.dark, "a number of its change is not taken");
+  const longer = [4, 9].map((pace) => (said("pace", pace), Own.lasts(engine, own)));
+  need(longer[0] > longer[1] && longer[1] > 0.3 && longer[0] <= 4, `a change with a pace of 4 and of 9 lasts ${longer} seconds`);
+  need(!said("pace", usual.pace) && !("pace" in own.change), "a number that is the usual one is said all the same");
+  need(said("pace", 1) === "a change is at rest after 4 seconds at most" && !("pace" in own.change), "a change that takes too long is taken");
+  need(said("pace", 40).startsWith("its pace must be"), "a pace of 40 is taken");
+  const file = JSON.parse(Own.save({ ...eye(), change: { like: "Dilate", turn: 45, flare: 0.5 } }));
+  need(Own.save(Own.read(engine, JSON.stringify(file))) === Own.save({ ...eye(), change: file.change }), "the change of an eye is another one after saving and opening it");
+  need(Own.read(engine, JSON.stringify({ ...file, change: undefined })).change === null, "a file from before there were changes in it has one");
+  const strange = (change, words) => {
+    try {
+      Own.read(engine, JSON.stringify({ ...file, change }));
+      need(false, `taken: ${JSON.stringify(change)}`);
+    } catch (error) { need(error.message.includes(words), `${JSON.stringify(change)} gives: ${error.message}`); }
+  };
+  strange({}, "noChange"), strange("Kindle", "noChange"), strange({ like: "Mine" }, "noChange"), strange({ like: "constructor" }, "noChange");
+  strange({ like: "Kindle", pace: "9" }, "changeValue"), strange({ like: "Kindle", dark: -1 }, "changeValue"), strange({ like: "Kindle", dark: null }, "changeValue");
+  strange({ like: "Kindle", dark: 1.5 }, "dark must be"), strange({ like: "Kindle", pace: 1 }, "after 4 seconds");
   const refused = (style, words) => {
     try {
       Own.read(engine, JSON.stringify({ ...file, style }));
@@ -187,8 +222,8 @@ async function look(pack, i) {
   compare(`${pack} with styles that can change, and without`, await pictures(`scene_${pack}`, calls), await pictures(`plain_${pack}`, calls));
 
   // The eye twice, as the first picture turns in from the one before it: on a watch that has it alone, from itself.
-  const made = [], { eye } = dressed(engine, i % 2);
-  const told = new Proxy(engine, { get: (its, name) => typeof name === "string" && /^_own_(begin|colour|shape|ring|stand|style)$/.test(name) ?
+  const made = [], eye = moved(engine, dressed(engine, i % 2).eye, i);
+  const told = new Proxy(engine, { get: (its, name) => typeof name === "string" && /^_own_(begin|colour|shape|ring|stand|style|change)$/.test(name) ?
     (...values) => (made.push([name.slice(1), ...values]), its[name](...values)) : its[name] });
   for (let k = 0; k < 2; ++k) Own.give(told, eye), made.push(["own_place"]);
   const at = count + 1, live = scene(1, [...made, ["eye_open", at, Seed]], (step) => step ? ["eye_go", at, step] : ["eye_step", 0]);

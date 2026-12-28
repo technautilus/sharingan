@@ -19,6 +19,7 @@
 // eye_styles_test: the tests eye_characters_same and eye_characters_alike_*.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "effects/by_hand.h"
+#include "../main/apps/app_eyes/engine/kinds/habit_limits.h"
 #include "eye_habit_ranges.h"
 #include "eye_pictures.h"
 #include <cmath>
@@ -100,7 +101,8 @@ void characters_are_complete()
          "the build has the character of the pack and those that the pack names beside it");
     for (const Habits& habits : characters::All) {
         need(outside(habits).empty(), "every character of the build is in its ranges: " + outside(habits));
-        need(broken(habits, Refresh).empty(), "the numbers of every character of the build go together: " + broken(habits, Refresh));
+        const char* const why = broken(habits);
+        need(!why, std::string("the numbers of every character of the build go together: ") + (why ? why : ""));
     }
     for (int eye = 0; eye < int(designs().size()); ++eye) {
         need(&habits_of(eye) == &characters::All[characters::Worn_by.of[eye]], "an eye has the character that the pack gives it");

@@ -83,6 +83,7 @@ const isOwn = (item, eye) => item.own === eye;
 function place(item) {
   if (!item.own) return item.place;
   Own.give(engine, item.own);
+  engine._own_order(items.indexOf(item));
   const at = engine._own_place();
   placed.set(at, item.own);
   return at;
@@ -106,14 +107,31 @@ async function open(name, wanted, file = null) {
   if (canvas.width !== size) canvas.width = canvas.height = size;
   image = context.createImageData(size, size);
 
-  // An eye that was made here stays on the screen: it looks out of the lids of the other pack now.
-  const own = shown?.own;
+  // An eye that was made here stays on the screen, but if another one is wanted: it looks out of the lids of the other pack now.
+  const own = wanted ? null : shown?.own;
   shown = null;
   list();
   const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
 }
+
+// The address has the pack and the eye, #pack/eye, and opens the page there. Another one that is put into the open page
+// leads there too, and one that leads nowhere goes away again.
+const sayAddress = () => history.replaceState(null, "", shown.own || visitor ? `#${pack}` : `#${pack}/${shown.file}`);
+function asked() {
+  try {
+    const [name, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
+    return PACKS.includes(name) ? { name, eye } : null;
+  } catch { return null; }  // It has a % that stands for no letter.
+}
+window.addEventListener("hashchange", () => {
+  const to = asked();
+  if (to && (to.name !== pack || visitor)) return open(to.name, to.eye);
+  const item = to && items.find((one) => !one.own && one.file === to.eye);
+  if (item && item !== shown) go(item);
+  else if (shown) sayAddress();
+});
 
 // The row of the eyes.
 function list() {
@@ -161,7 +179,7 @@ function show(item) {
   shown = item;
   sayFinger();
   write(get("name"), () => nameOf(item));
-  history.replaceState(null, "", item.own || visitor ? `#${pack}` : `#${pack}/${item.file}`);
+  sayAddress();
   // Who it is stands on the page of its pack. An eye that was made here has no line there, and one from a file is somebody else.
   const told = !visitor && NAMES[pack]?.told[item.file];
   get("who").hidden = !told;
@@ -315,7 +333,7 @@ function frame(now) {
   last = now;
   touch(now);
   shaking(now);
-  Editor.frame();
+  Editor.frame(seconds);
   engine._eye_draw(seconds);
   showShaking(seconds);
   const at = engine._eye_rgba();
@@ -355,7 +373,7 @@ function start() {
     write(tab, () => packName(name));
     tab.dataset.pack = name;
   }
-  const [asked, eye] = decodeURIComponent(location.hash.slice(1)).split("/");
-  open(PACKS.includes(asked) ? asked : PACKS[0], eye);
+  const { name, eye } = asked() ?? { name: PACKS[0] };
+  open(name, eye);
   requestAnimationFrame(frame);
 }

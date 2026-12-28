@@ -21,7 +21,7 @@
 // The outline comes before them, and is not in the list: it is two corners and seven arcs.
 //
 // A new number is a new line, at the end and with the next number of the table: its own number of the engine is the one
-// that means "as before", and no file of styles/ has to change.
+// that means "as before", and no file of styles/ has to change. The number 74 is gone: no new line gets it.
 #define EYES_AS_WRITTEN(value) value
 #define EYES_OF_SCREEN(pixels) ((pixels) / ::eyes::Radius)  // A file says pixels of the screen, the value parts of its radius.
 #define EYES_STYLE_NUMBERS(number)                                                                                     \
@@ -135,8 +135,6 @@
            "The fold ends so far before the inner corner")                                                             \
     number(73, float, fold_out, FoldOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                      \
            "The fold ends so far before the outer corner")                                                             \
-    number(74, bool, even_30, Even30, false, EYES_AS_WRITTEN, None, 0.0f, 1.0f,                                        \
-           "On: 30 pictures a second in all that this eye does, for one whose calm pictures are late at 59")           \
     number(75, float, breath_time, BreathTime, 5.2f, EYES_AS_WRITTEN, Seconds, 0.5f, 60.0f,                            \
            "The light of the iris swells and fades once in this time")                                                 \
     number(76, float, breath_deep, BreathDeep, 0.16f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \

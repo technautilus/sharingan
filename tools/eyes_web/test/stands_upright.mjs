@@ -65,6 +65,7 @@ for (const pack of packs) {
       return [Math.round(middle + far * Math.cos(angle)), Math.round(middle + far * Math.sin(angle))];
     };
     run(1.2, round);
+    for (let waited = 0; Number.isNaN(lies()) && waited < 15; ++waited) run(0.3, () => round(1));  // It may shut just then.
     const held = lies();
     run(2.5);
     // An eye that looks far aside just then has its bar in the shade of its lid: wait until it is seen again.

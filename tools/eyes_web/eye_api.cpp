@@ -46,6 +46,7 @@ void pose(EyeScreen& screen, float seconds)
 void open(EyeScreen& screen, float seconds)
 {
     own::only_pack(screen.current() < own::pack_size());
+    own::meet(screen.current(), screen.current());
     pose(screen, seconds);
     own::only_pack(false);
 }
@@ -151,6 +152,7 @@ void eye_go(int eye, int direction)
     // The table goes on behind the pack: round its end only the way there differs, and not what is shown. To the same
     // eye it is once around, as the key of a watch with one eye shows its change too.
     const int count = int(designs().size()), way = ((eye - screen->current()) % count + count) % count;
+    own::meet(screen->current(), eye);
     screen->step(direction > 0 ? (way != 0 ? way : count) : way - count);
 }
 int eye_formed()
@@ -365,6 +367,27 @@ void own_behave(int eye, int turns)
     own::behave_as(eye);
     if (turns == 0) own::stay();
 }
+void own_order(int place)
+{
+    own::order(place);
+}
+void own_change(int which, float pace, float turn, float bounce, float flare, float dark)
+{
+    own::change(which, {pace, turn, bounce, flare, dark});
+}
+const char* own_change_wrong()
+{
+    const char* const wrong = own::change_wrong();
+    return wrong ? wrong : "";
+}
+float own_change_seconds()
+{
+    return own::change_seconds();
+}
+void own_change_now()
+{
+    own::change_now(screen->current());
+}
 void own_style(int field, float first, float second, float third)
 {
     own::write(own::style(), field, {first, second, third});
@@ -378,6 +401,10 @@ const char* own_style_wrong(int all)
 int own_place()
 {
     return own::place();
+}
+int own_aside()
+{
+    return own::place_still();
 }
 const uint8_t* own_still()
 {
@@ -449,10 +476,38 @@ const char* pack_effects(int eye)
         if (effects.shows(i, designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
     return text.c_str();
 }
-const char* pack_change()
+
+const char* change_list()
+{
+    static const std::string text = [] {
+        std::string all;
+        for (int i = 0; i < own::every_change(); ++i) {
+            const OwnChange& one = own::change_of(i);
+            const Change& how    = one.how;
+            all += (i ? ", " : "") + ("{\"name\": \"" + std::string(one.name)) + "\", \"pace\": " + number(how.pace) +
+                   ", \"turn\": " + number(how.turn * 180.0f / std::numbers::pi_v<float>) +
+                   ", \"bounce\": " + number(how.bounce) + ", \"flare\": " + number(how.flare) +
+                   ", \"dark\": " + number(how.dark) +
+                   ", \"every\": " + (needs_of(how) == Needs::Nothing ? "true" : "false") + "}";
+        }
+        return "[" + all + "]";
+    }();
+    return text.c_str();
+}
+int change_can(int which, int eye, int other)
+{
+    return own::can_change(which, eye, other);
+}
+const char* change_met(int eye, int other)
 {
     static std::string text;
-    constexpr std::string_view Names = EYES_TEXT(EYES_CHANGES);
-    text = name_in(Names, names_in(Names) - 1);
+    const own::Met met = own::met(eye, other);
+    text               = "{\"name\": \"" + met.name + "\", \"whose\": " + std::to_string(int(met.whose)) + "}";
+    return text.c_str();
+}
+const char* change_names(int eye)
+{
+    static std::string text;
+    text = own::changes_of(eye);
     return text.c_str();
 }
