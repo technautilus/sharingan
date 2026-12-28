@@ -113,6 +113,7 @@ WORDS.en = {
 
   save: "Save",
   open: "Open",
+  savedWrong: "The eye is saved. The pack that is open refuses it: {reason}",
   delete: "Delete",
   deleteSure: "Click again to delete",
 

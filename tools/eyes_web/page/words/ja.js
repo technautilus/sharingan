@@ -110,6 +110,7 @@ WORDS.ja = {
 
   save: "保存",
   open: "開く",
+  savedWrong: "保存しました。ただし、いま開いているパックはこの目を受け付けません：{reason}",
   delete: "削除",
   deleteSure: "もう一度押すと削除",
 

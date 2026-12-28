@@ -110,6 +110,7 @@ WORDS.zh = {
 
   save: "保存",
   open: "打开",
+  savedWrong: "已保存。但当前打开的包不接受这只眼睛：{reason}",
   delete: "删除",
   deleteSure: "再次点击以删除",
 

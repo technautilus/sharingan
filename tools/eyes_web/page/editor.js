@@ -11,9 +11,10 @@ const Editor = (() => {
   const MostStops = 24;
   let pose = "rest", posedOld = false;  // The lids that are shown and dragged, and whether their picture is an old one.
   let refused = "";     // What the build would say against the style of the eye as it is.
+  let skinWas = null;   // The skin that was taken off, until another eye is here: its numbers, as restyle() takes them.
 
   function follow(own) {
-    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null;
+    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null, skinWas = null;
     eye = own;
     write(get("edit"), own ? "edit" : visitor ? "changeEye" : "makeOwn");
     // An eye of a file is saved with that file, and has shapes that no other file knows.
@@ -32,8 +33,9 @@ const Editor = (() => {
 
   // Something of the eye is another now.
   function change() {
-    changed = true;
+    changed = posedOld = true;
     eye.pack = pack;
+    complain("");  // It was about the eye before.
     kept();
     Cost.ask();
   }
@@ -416,7 +418,11 @@ const Editor = (() => {
       }
       const to = group(name);
       const skin = (value) => [[Skin.colour, value], ...Skin.ends.map((end) => [end, SkinTo])];
-      tick(to, "skinToRim", has, (on) => restyle(on ? skin("#c89878") : [[Skin.colour, "#000000"], ...Skin.ends.map((end) => [end, 0])]));
+      tick(to, "skinToRim", has, (on) => {
+        if (on) return restyle(skinWas ?? skin("#c89878"));
+        skinWas = [Skin.colour, ...Skin.ends].map((name) => [name, now(name)]);
+        return restyle([[Skin.colour, "#000000"], ...Skin.ends.map((end) => [end, 0])]);
+      });
       if (!has) continue;
       colour(to, its.find((field) => field.name === Skin.colour), skin);
       const slow = document.createElement("p");
@@ -447,8 +453,13 @@ const Editor = (() => {
       return [...[0, 1].map((i) => Own.round(((2 + 2 * pull) * to[i] - a[i] - b[i]) / (2 * pull), 3)), pull];
     };
     const points = [];
+    // A point can lie beyond the round picture, as that of a lid which is wide open. It is shown and held at the edge then.
+    const seen = ([x, y]) => {
+      const far = Math.hypot(x, y) * iris() / 0.48;
+      return far > 1 ? [x / far, y / far] : [x, y];
+    };
     const put = () => points.forEach(({ handle, at }) => {
-      const [x, y] = at();
+      const [x, y] = seen(at());
       handle.style.left = `${(0.5 + x * iris()) * 100}%`, handle.style.top = `${(0.5 + y * iris()) * 100}%`;
     });
     const point = (field, kind, at, set) => {
@@ -465,7 +476,7 @@ const Editor = (() => {
       handle.addEventListener("pointerdown", (event) => {
         handle.setPointerCapture(event.pointerId);
         about(field);
-        held = { x: event.clientX, y: event.clientY, at: at(), moved: false };
+        held = { x: event.clientX, y: event.clientY, at: seen(at()), moved: false };
       });
       handle.addEventListener("pointermove", (event) => {
         if (!held || !event.buttons) return;
@@ -481,7 +492,7 @@ const Editor = (() => {
         const way = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[event.key];
         if (!way) return;
         event.stopPropagation(), event.preventDefault();
-        move(at().map((value, i) => value + way[i])), change();
+        move(seen(at()).map((value, i) => value + way[i])), change();
       });
     };
     for (const field of fields.filter(({ type }) => type === "point"))
@@ -663,6 +674,8 @@ const Editor = (() => {
   get("save").addEventListener("click", () => {
     eye.pack = pack;  // As it is seen now.
     download(`${Own.fileName(eye)}.eye.json`, Own.save(eye), "application/json");
+    const reason = Own.wrong(engine, eye);
+    complain(reason && ["savedWrong", { reason: [reason] }]);
   });
   get("load").addEventListener("click", () => get("file").click());
   get("file").addEventListener("change", async (event) => {
@@ -673,8 +686,7 @@ const Editor = (() => {
       if (file.size > 100000) throw Own.trouble("notSaved");
       // It is read by the pack in which it was made, and shown there: the rest of its style is that of this pack.
       const text = await file.text(), home = PACKS.includes(Own.packOf(text)) ? Own.packOf(text) : pack, its = await load(home);
-      const own = Own.read(its, text), words = Own.wrong(its, own);
-      if (words) throw Own.trouble(words);
+      const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
       if (home !== pack) await open(home);
       complain(""), begin(own);
     } catch (error) { complain(error.words ?? (() => error.message)); }
