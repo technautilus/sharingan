@@ -271,7 +271,7 @@ foreach(library eyes_given_styles eyes_given_characters eyes_given_lists eyes_gi
 endforeach()
 # The build that is given the file of gestures has its eyes and its effects, and no character that makes a gesture.
 target_compile_definitions(eyes_given_gestures PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
-                           EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato,sasuke,madara)
+                           EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato,sasuke,madara,sarada)
 target_compile_options(eyes_given_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
