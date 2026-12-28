@@ -35,10 +35,10 @@ add_small_test(eye_opening_test)
 add_small_test(eye_rhythm_test)
 add_small_test(eye_shaking_test)
 add_small_test(turntable_test)
-# The file of the pack on the watch.
+# The file of the pack on a watch with STOPWATCH_EYES_COMPILED.
 add_small_test(watch_pack_test "${repo}/main/apps/app_eyes/watch_pack.cpp")
 target_include_directories(watch_pack_test PRIVATE chip "${repo}")
-# And with STOPWATCH_EYES_FROM_FILE: the styles and the characters of the file, too.
+# And on the watch as it comes: the styles and the characters of the file, too.
 add_executable(watch_pack_test_from_file watch_pack_test.cpp "${repo}/main/apps/app_eyes/watch_pack.cpp")
 target_compile_features(watch_pack_test_from_file PRIVATE cxx_std_20)
 target_compile_options(watch_pack_test_from_file PRIVATE -Wall -Wextra)
@@ -52,7 +52,7 @@ target_compile_options(watch_partition_test PRIVATE -Wall -Wextra -fsanitize=add
 target_link_options(watch_partition_test PRIVATE -fsanitize=address)
 target_compile_definitions(watch_partition_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 target_include_directories(watch_partition_test PRIVATE "${repo}/main" chip "${repo}")
-foreach(places both erased torn none)
+foreach(places both erased torn none empty old)
     add_test(NAME watch_partition_test_${places}
              COMMAND watch_partition_test "${repo}/main/apps/app_eyes/packs/gaara/pack.bin"
                      "${repo}/main/apps/app_eyes/packs/kimetsu/pack.bin" ${places})

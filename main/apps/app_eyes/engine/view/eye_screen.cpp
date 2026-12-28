@@ -161,7 +161,7 @@ void EyeScreen::move(float seconds)
         const auto [x, y] = _wheel.place();
         _life.touch({_wheel.touched(), _wheel.held(), {x, y}});
     }
-    const bool rest = idle();
+    const bool rest = idle() || lives_on();
     _life.update(seconds, rest, _shaken);
     sign(_shown, rest);
     _pose   = held(_life.pose());  // All that is drawn is drawn from this one.

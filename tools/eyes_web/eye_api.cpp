@@ -5,6 +5,7 @@
  */
 #include "eye_api.h"
 #include "engine.h"
+#include "own_character.h"
 #include "own_eyes.h"
 #include "own_style.h"
 #include <algorithm>
@@ -367,6 +368,10 @@ void own_behave(int eye, int turns)
     own::behave_as(eye);
     if (turns == 0) own::stay();
 }
+void own_character(int guest)
+{
+    own::be_like(guest);
+}
 void own_order(int place)
 {
     own::order(place);
@@ -472,8 +477,27 @@ const char* pack_effects(int eye)
     text.clear();
     constexpr std::string_view Names = EYES_TEXT(EYES_EFFECTS);
     const Effects effects;
-    for (int i = 0; i < Effects::Built; ++i)  // Those of a file have no name here, and no pack.h can name them.
-        if (effects.shows(i, designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
+    for (int i = 0; i < Effects::Count; ++i) {
+        // One that is not of the pack came with the character of the eye, and is called as its file is.
+        if (!effects.shows(i, designs()[eye])) continue;
+        text += (text.empty() ? "" : ", ") + std::string(i < Effects::Built ? name_in(Names, i) : effects[i].name());
+    }
+    return text.c_str();
+}
+
+const char* pack_order()
+{
+    return EYES_TEXT(EYES_ORDER);
+}
+const char* character_told(int eye)
+{
+    static std::string text;
+    text = own::told_character(eye);
+    return text.c_str();
+}
+const char* character_fields()
+{
+    static const std::string text = own::character_fields();
     return text.c_str();
 }
 

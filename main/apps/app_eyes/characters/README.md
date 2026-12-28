@@ -69,7 +69,7 @@ The folder keeps the name until it is given another one, and `-DEYES_CHARACTER=`
 
 [Make a character](../README.md#make-a-character) says how to make your own, and how to look at one without a watch. When you add one, give it a line in the table and a part of its own below.
 
-The file of a pack has the numbers of its characters too. After a change in a character that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes: a test says when one is out of date.
+The file of a pack has the numbers of its characters too. After a change in a character that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` and the `pack.sources` that it writes: a build stops at a file that is out of date.
 
 ## For single eyes
 

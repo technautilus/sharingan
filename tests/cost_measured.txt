@@ -36,25 +36,26 @@ count pixels of blood
 count pixels of the negative
 count points in the table of the fast spin
 count pixels from the table of the fast spin
+count outlines left out for want of room
 
 # The largest of each count in pictures that are alike, in the order of the lines above, and what they are like.
-most 178 134 38070 40860 39383 10369 15 1306 5024 1756 9778 0 0 0 0 0 0 0 0 0 0 at rest
-most 135 183 48957 40930 39398 10556 10 819 2367 0 9769 0 0 0 0 13664 0 0 0 0 1 at rest, with a glow
-most 102 133 37412 40815 23591 4456 30 2614 9304 1756 9770 0 0 0 0 0 0 0 0 0 2 at rest, with outlines drawn twice
-most 115 168 38288 38181 36097 5514 12 1076 3774 0 9763 0 0 0 0 10551 0 0 0 0 3 at rest, with a glow and outlines drawn twice
-most 123 130 33140 39389 22752 4456 9 707 1962 732 9759 0 0 0 0 0 0 170580 0 0 4 at rest, with a negative
-most 123 124 32115 38737 22470 864 6 644 3023 0 9736 0 0 0 0 0 0 170580 0 0 6 at rest, with outlines drawn twice and a negative
-most 144 260 39389 36552 21331 2336 15 1302 4629 732 9747 0 0 0 0 0 10405 0 0 0 8 at rest, with blood
-most 95 132 25804 36552 21331 1900 30 2605 9266 732 9745 0 0 0 0 0 1943 0 0 0 10 at rest, with outlines drawn twice and blood
-most 205 296 89071 92290 91196 10375 15 1302 5852 1666 9819 0 0 0 0 0 0 0 0 0 0 alive
-most 205 299 87489 88298 88298 10408 12 1060 4466 618 9774 0 0 0 0 13616 0 0 0 0 1 alive, with a glow
-most 202 292 85583 90683 37984 4456 24 2152 7617 972 9791 0 0 0 0 0 0 0 0 0 2 alive, with outlines drawn twice
-most 161 246 54733 62797 59413 5604 18 1409 3667 0 9558 0 0 0 0 9768 0 0 0 0 3 alive, with a glow and outlines drawn twice
-most 171 220 57825 69789 33140 4452 9 707 2621 0 9566 0 0 0 0 0 0 170580 0 0 4 alive, with a negative
-most 123 118 26082 32716 19366 2264 18 1416 3586 0 9565 0 0 0 0 0 0 170580 0 0 6 alive, with outlines drawn twice and a negative
-most 145 258 31623 35256 20134 4456 12 1068 3906 0 9731 0 0 0 0 0 11014 0 0 0 8 alive, with blood
-most 135 202 61765 64174 64174 10234 15 1294 5844 1664 9748 0 0 0 0 0 0 0 1200 30100 0 in a change
-most 135 205 60274 65062 64142 8499 30 2584 11695 1666 9774 0 0 0 0 0 0 0 0 0 2 in a change, with outlines drawn twice
+most 178 134 38070 40860 39383 10369 15 1306 5024 1756 9778 0 0 0 0 0 0 0 0 0 0 0 at rest
+most 135 183 48957 40930 39398 10556 10 819 2367 0 9769 0 0 0 0 13664 0 0 0 0 0 1 at rest, with a glow
+most 102 133 37412 40815 23591 4456 30 2614 9304 1756 9770 0 0 0 0 0 0 0 0 0 0 2 at rest, with outlines drawn twice
+most 115 168 38288 38181 36097 5514 12 1076 3774 0 9763 0 0 0 0 10551 0 0 0 0 0 3 at rest, with a glow and outlines drawn twice
+most 123 130 33140 39389 22752 4456 9 707 1962 732 9759 0 0 0 0 0 0 170580 0 0 0 4 at rest, with a negative
+most 123 124 32115 38737 22470 864 6 644 3023 0 9736 0 0 0 0 0 0 170580 0 0 0 6 at rest, with outlines drawn twice and a negative
+most 144 260 39389 36552 21331 2336 15 1302 4629 732 9747 0 0 0 0 0 10405 0 0 0 0 8 at rest, with blood
+most 95 132 25804 36552 21331 1900 30 2605 9266 732 9745 0 0 0 0 0 1943 0 0 0 0 10 at rest, with outlines drawn twice and blood
+most 205 296 89071 92290 91196 10375 15 1302 5852 1666 9819 0 0 0 0 0 0 0 0 0 0 0 alive
+most 205 299 87489 88298 88298 10408 12 1060 4466 618 9774 0 0 0 0 13616 0 0 0 0 0 1 alive, with a glow
+most 202 292 85583 90683 37984 4456 24 2152 7617 972 9791 0 0 0 0 0 0 0 0 0 0 2 alive, with outlines drawn twice
+most 161 246 54733 62797 59413 5604 18 1409 3667 0 9558 0 0 0 0 9768 0 0 0 0 0 3 alive, with a glow and outlines drawn twice
+most 171 220 57825 69789 33140 4452 9 707 2621 0 9566 0 0 0 0 0 0 170580 0 0 0 4 alive, with a negative
+most 123 118 26082 32716 19366 2264 18 1416 3586 0 9565 0 0 0 0 0 0 170580 0 0 0 6 alive, with outlines drawn twice and a negative
+most 145 258 31623 35256 20134 4456 12 1068 3906 0 9731 0 0 0 0 0 11014 0 0 0 0 8 alive, with blood
+most 135 202 61765 64174 64174 10234 15 1294 5844 1664 9748 0 0 0 0 0 0 0 1200 30100 0 0 in a change
+most 135 205 60274 65062 64142 8499 30 2584 11695 1666 9774 0 0 0 0 0 0 0 0 0 0 2 in a change, with outlines drawn twice
 
 # Bytes of the fast memory, as the computer counts them: a pointer is larger there than on the watch.
 table 40816 iris

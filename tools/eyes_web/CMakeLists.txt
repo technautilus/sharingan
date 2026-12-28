@@ -51,7 +51,7 @@ list(JOIN every_change "," every_change)
 # With LIVE as an option behind its sources an eye can have a style and a character that the pack does not name.
 function(add_eye name pack)
     cmake_parse_arguments(eye "LIVE" "" "" ${ARGN})
-    add_executable(${name} eye_api.cpp own_eyes.cpp own_style.cpp ${eyes_engine} ${eye_UNPARSED_ARGUMENTS})
+    add_executable(${name} eye_api.cpp own_character.cpp own_eyes.cpp own_style.cpp ${eyes_engine} ${eye_UNPARSED_ARGUMENTS})
     if(eye_LIVE)
         target_compile_definitions(${name} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE EYES_ORDER_GIVEN)
     endif()

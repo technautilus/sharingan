@@ -20,7 +20,7 @@ Irisling is an engine and its packs. The **engine** draws an eye, any eye, and m
 
 You make a new pack, or change one, or add a part that a pack can name.
 
-- **It may touch** content only: the folder of the pack, your drawings in `tools/eyes/patterns/`, your files in `styles/`, `characters/`, `effects/` and `changes/` with their tests and their entries on the pages, one `#include` each in `effects/effects.h` and `changes/changes.h`, the table `packs/eye_designs.cpp` and the `pack.bin` of the pack, which one tool writes, and the list of eyes in the READMEs with its pictures in `docs/images/eyes/`, which another tool writes.
+- **It may touch** content only: the folder of the pack, your drawings in `tools/eyes/patterns/`, your files in `styles/`, `characters/`, `effects/` and `changes/` with their tests and their entries on the pages, one `#include` each in `effects/effects.h` and `changes/changes.h`, the table `packs/eye_designs.cpp` and the `pack.bin` and `pack.sources` of the pack, which tools write, and the list of eyes in the READMEs with its pictures in `docs/images/eyes/`, which another tool writes.
 - **It does not touch** `engine/`, and not `packs/uchiha/`, the watch that everybody gets. [`tests/folders_test.py`](tests/folders_test.py) holds the border: the engine may not name anything of your pack.
 - **What proves it:** the tests with the name of your pack pass. The pack has a page that says [who each eye is](#what-an-eye-is-reviewed-by), what is seen, what is missing, and whether a watch has measured it. The pull request has what the [cost sheet](main/apps/app_eyes/README.md#what-a-part-costs) says, and a picture or a GIF. You need no watch.
 
@@ -47,8 +47,8 @@ You give packs something new to say: a field of an eye, a number of a style or o
 
 - **It may touch** `engine/`, its tests, the tools that write or show the new thing, and the guide.
 - **It does not** name an eye or a series, and does not change how the default looks.
-- **The rule:** a pack that does not use the new thing pays nothing for it, and stays the same picture for picture. So the new thing has a default that means "as before".
-- **What proves it:** the films of the default are the same before and after. The objects of the default firmware are compared. Deliberate faults in the new code are found by its tests. And a maintainer makes a measuring run on a watch: you do not need one, only say that it is open. [How a change is proven](docs/DEVELOPMENT.md#how-a-change-is-proven) has the commands.
+- **The rule:** a pack that does not use the new thing stays the same picture for picture. So the new thing has a default that means "as before". But every watch has the code of it, so the pull request says what it costs every watch, in time and in fast memory.
+- **What proves it:** the films of the default are the same before and after. The cycles of the default and its fast memory are counted before and after. Deliberate faults in the new code are found by its tests. And a maintainer makes a measuring run on a watch: you do not need one, only say that it is open. [How a change is proven](docs/DEVELOPMENT.md#how-a-change-is-proven) has the commands.
 
 *An example: the line along the lids (`3c0038d`). It is a new part of the drawing, `engine/view/lid_line.cpp`, and ten numbers of a style that are all zero or black if a style does not say them. With it came a test of its own and deliberate faults. The pictures of the default stayed the same.*
 
@@ -70,7 +70,7 @@ Six kinds of things can be added. Five are parts, each a file of its own: an eye
 - Put a picture or a GIF of it into the pull request, made with the preview tool: the guide has the commands. A watch is not needed for that.
 - Leave `main/apps/app_eyes/packs/uchiha/pack.h` as it is, whatever you add: it says what the watch of everybody has. Your part waits in its folder until a pack names it, and a pack of your own is the place for that.
 - The previews and the tests on the computer find your file by themselves, and test it from then on.
-- An eye asks for `main/apps/app_eyes/packs/eye_designs.cpp` in the same commit, made by `tools/eyes/bake_eyes.py`, which also writes the `pack.bin` of the packs. In a merge conflict in one of these files, run it again and take neither side.
+- An eye asks for `main/apps/app_eyes/packs/eye_designs.cpp` in the same commit, made by `tools/eyes/bake_eyes.py`, which also writes the `pack.bin` of the packs. In a merge conflict in one of these files, take either side, run it again, and then `tools/eyes/write_packs.py`.
 - If a shape of your eye is made from somebody's drawing, it keeps the licence of that drawing. Name the drawing, its author and its licence in [CREDITS.md](main/apps/app_eyes/CREDITS.md).
 - You do not have to film the pictures of the README again, but its list of eyes has to know yours: see [the kinds of pull request](#a-pack-or-something-for-one).
 

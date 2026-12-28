@@ -6,9 +6,11 @@
 // Plays a scene on this computer: it reads calls of ../eye_api.h, one in a line, and writes every picture that is drawn.
 // same_pictures.mjs, which knows the scene, makes the same calls in the page's own module.
 #include "../eye_api.h"
+#include "../own_character.h"
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include <vector>
 
 int main()
 {
@@ -17,6 +19,20 @@ int main()
         double value[6] = {};
         int count       = 0;
         std::cin >> count;
+#ifdef EYES_CHARACTERS_LIVE
+        // The character of an eye, byte for byte.
+        if (call == "guest_take") {
+            std::vector<uint8_t> bytes(count);
+            for (int i = 0, byte = 0; i < count && std::cin >> byte; ++i) bytes[i] = uint8_t(byte);
+            if (eyes::own::take_guest(bytes) < 0) return 1;
+            continue;
+        }
+        if (call == "own_character") {
+            std::cin >> value[0];
+            own_character(int(value[0]));
+            continue;
+        }
+#endif
         for (int i = 0; i < count && i < 6; ++i) std::cin >> value[i];
         if (call == "eye_open") {
             eye_open(int(value[0]), uint32_t(value[1]));
