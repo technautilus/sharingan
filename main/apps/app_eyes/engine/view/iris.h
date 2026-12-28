@@ -25,11 +25,12 @@ namespace eyes {
  * The tables go on beyond the rim, as far as the corner of the screen. There is the black night, until the eye is seen
  * as a whole: then the white of the eye lies there, painted like a cel: one even tone from a sharp edge at the iris to
  * the lids, without a pattern of thresholds. The soft dark rim of the iris is then one clean black line. An eye
- * without a white has no line either: its rings go on to the corners. The colour of the white and the width of the line are
- * those of the style that the iris wears.
+ * without a white has no line either: its rings go on to the corners. The colour of the white and the width of the line
+ * are those of the style that the iris wears.
  *
  * An eye that glows has its halo here too: the light of the iris around it, strongest at the rim and gone within
- * feel::HaloReach radii. A white takes the colour of the iris from it, and rings are lighter in it, as the iris is.
+ * the HaloReach of its style. A white takes the colour of the iris from it, and rings are lighter in it, as the iris
+ * is.
  *
  * The colours themselves are kept for every quarter of a pixel of the distance. A frame mixes and lights them there,
  * and writes each result to all the places of the tables that lie at that distance.
@@ -91,9 +92,9 @@ public:
     void glow(float part)
     {
         part   = std::clamp(part, 0.0f, 1.0f);
-        _heat  = int(256.0f * feel::GlowHeat * part);
-        _shine = 1.0f + feel::GlowLight * part;
-        _halo  = int(256.0f * feel::HaloLight * part);
+        _heat  = int(256.0f * styles::number_of<&Style::glow_heat>(*_style) * part);
+        _shine = 1.0f + styles::number_of<&Style::glow_light>(*_style) * part;
+        _halo  = int(256.0f * styles::number_of<&Style::halo_light>(*_style) * part);
     }
     // And how much of its light the iris has lost, 0..1: that of all of it, and that of the part over which the dark
     // has run from the pupil, 1 up to the rim. Only in a build with an effect that does it: Effects::Dims.
@@ -125,7 +126,7 @@ public:
     static constexpr auto rim_end = [](float size) { return (Radius * size + 3.0f) * (Radius * size + 3.0f); };
     float evenFrom() const
     {
-        EYES_FROM_SIZE float HaloEnd = Radius * pattern_size() * (1.0f + feel::HaloReach) + 1.0f;
+        const float HaloEnd = Radius * pattern_size() * (1.0f + styles::number_of<&Style::halo_reach>(*_style)) + 1.0f;
         EYES_FROM_SIZE float RimEnd  = rim_end(pattern_size());
         return _halo > 0 ? HaloEnd * HaloEnd : RimEnd;
     }
@@ -197,15 +198,19 @@ private:
         return int64_t(all_steps(size) + 1) * (all_steps(size) + 1) * square_factor(size) < INT32_MAX;
     };
     static_assert(has_room(SmallestSize) && has_room(LargestSize));
-    static constexpr int HaloSteps = int(feel::HaloReach * Steps);  // From the rim to where the halo ends.
+    // From the rim to where the halo ends.
+    static constexpr int halo_steps(const Style& style)
+    {
+        return int(styles::number_of<&Style::halo_reach>(style) * Steps);
+    }
     // So large may an iris be: styles::PackSizeMost of the screen, which is said beside the table of fields
     // (engine/kinds/style.h) and may not promise more than there is room for.
-    static_assert(!feel::Alive || Steps + HaloSteps < all_steps(LargestSize),
-                  "The IrisSize of the style of the pack is too large. The light around the iris has to end before the "
-                  "corner of the screen: 0.76 is the largest IrisSize.");
-    static_assert(Steps + HaloSteps < int(330.0f * StepsEach / styles::PackSizeMost) + 1,
+    static constexpr int MostHalo =
+        int(styles::HaloMost / styles::PackSizeMost * Steps) - Steps;  // Of the largest iris.
+    static_assert(Steps + MostHalo < int(330.0f * StepsEach / styles::PackSizeMost) + 1,
                   "styles::PackSizeMost is a larger iris than the light around it has room for.");
-    static_assert(int64_t(HaloSteps) * HaloSteps * 256 < INT32_MAX);
+    static_assert(int64_t(2 * Steps) * (2 * Steps) * 256 < INT32_MAX,
+                  "the greatest HaloReach, 2, is not too large to count");
 
     struct Tints {
         std::array<Rgb, Steps> base;
@@ -320,6 +325,12 @@ private:
     Rgb base(int step) const;
     // The dark that runs over the iris: up to this step, and softly so over the last of them.
     static constexpr int DuskSteps = 64;
+
+public:
+    // The same in radii of the iris.
+    static constexpr float Dusk = float(DuskSteps) / float(Steps);
+
+private:
     static_assert(256 % DuskSteps == 0);
     int _night   = 0;
     float _shade = 1.0f;  // Of the light of the iris this part is left.

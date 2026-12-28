@@ -104,6 +104,15 @@ public:
     {
         const LidPlace &here = _asked[column / Piece], &next = _asked[column / Piece + 1];
         const Column& lid    = _columns[column];
+        if constexpr (styles::Rounded) {
+            // At a round end no edge goes straight through a piece: this says where it begins and ends, and has a gap
+            // that sends everybody to ask the columns.
+            if (is_round(column)) {
+                const LidLine::Slant its = below ? _line.slant(column, true, here.lower, next.lower, lid.down)
+                                                 : _line.slant(column, false, here.upper, next.upper, lid.up);
+                return {its.start, its.rise, 0, -1};
+            }
+        }
         return below ? _line.slant(column, true, here.lower, next.lower, lid.down)
                      : _line.slant(column, false, here.upper, next.upper, lid.up);
     }
@@ -127,6 +136,28 @@ public:
     float larger() const
     {
         return _pose.larger;
+    }
+    // An opening without corners ends round. There its edges stand upright, and each column is one by itself: before
+    // the one of these, and from the other on.
+    int round_from() const
+    {
+        if constexpr (styles::Rounded) return _round.its.from;
+        return 0;
+    }
+    int round_to() const
+    {
+        if constexpr (styles::Rounded) return _round.its.to;
+        return ScreenSize;
+    }
+    bool is_round(int column) const
+    {
+        return styles::Rounded && (column < round_from() || column >= round_to());
+    }
+    // Its two ends, or those of the line around it.
+    using Ends = LidLine::End[2];
+    const Ends& ends() const
+    {
+        return _round.its.ends;
     }
     // Wide open: the lids stand clear of the round iris that rests in the middle, and so does the shadow.
     bool wide() const
@@ -212,6 +243,11 @@ private:
     int _to    = 0;
     int _first = 0;  // Only the rows between these may have light.
     int _last  = 0;
+    struct Round {
+        int from = 0, to = ScreenSize;
+        LidLine::End ends[2]{};
+    };
+    [[no_unique_address]] Only<styles::Rounded, Round> _round;
     [[no_unique_address]] std::conditional_t<styles::Lined, LidLine, NoLidLine> _line;
 };
 

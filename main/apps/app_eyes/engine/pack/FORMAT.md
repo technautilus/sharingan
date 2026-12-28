@@ -165,6 +165,8 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
 | 14 | keys | u16 | The most keys of one track. |
 | 15 | outs | u16 | The most outs of one track. |
 | 16 | changes | u16 | How many changes. |
+| 17 | inks | u16 | The most inks of one eye. |
+| 18 | lights | u16 | The most lights of one eye. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
 36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, an iris of 0.76, 32 effects, 4
@@ -212,8 +214,8 @@ An eye:
 | 10 | core | f32 × 2 | length of an eye | The ring that keeps its colour above the shapes, from and to. |
 | 11 | look | u16 | | Its place in the looks of the pack. 0, the default: the first one, which is that of the pack. Any other must be there. |
 | 12 | character | u16 | | The same for the characters of the pack. |
-| 13 | inks | *kept* | | The colours of its shapes, a list. An ink: field 1 `colour` (u8 × 3), field 2 `strength` (f32, parts of one; 1, the default, lets nothing of the iris through). |
-| 14 | lights | *kept* | | Highlights that stay in place, a list. |
+| 13 | inks | list | | The colours of those of its shapes that are not black, up to four: see below. |
+| 14 | lights | list | | Its shapes that do not turn with the pattern, as a highlight: contours, each with an ink, and none of them the pupil. With them an eye has 36 shapes at most. An engine from before the lights leaves them out. |
 | 15 | opened | *kept* | | A second outline for its pupil, when it is open. Without one it opens to a circle. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
 | 17 | turns | *gone* | | Was once 0 for an eye that its power may not turn. A reader skips it, and no writer writes it: whether a pattern turns is said by the character, in its field `turns`, and that counts also in a file that has both. |
@@ -238,10 +240,18 @@ room, and one of a test, with 36 shapes, six tenths:
 | 3 | angle | f32 | radians | Where, clockwise from the right. |
 | 4 | repeat | u8 | | How often it is repeated around the middle. 1 is the default. |
 | 5 | hole | u8 | | 1: it takes away from the shape around it. |
-| 6 | ink | *kept* | | The place of its ink in the inks of its eye, counted from 1, as u8. 0, the default, is black. |
+| 6 | ink | u8 | | The place of its ink in the inks of its eye, counted from 1. 0, the default, is black. An eye with an ink that it does not have is refused, and an engine from before the inks shows the shape in black. |
 | 7 | share | *kept* | | Its share of the turn of the pattern. |
 | 8 | turning | *kept* | | A turn of its own. |
 | 9 | pupil | u8 | | 1: it is the pupil, which an effect may narrow and open. |
+
+An ink. Its shapes lie above the black ones and above the core, and those of a later ink above those of an earlier one. A hole takes
+only from the shapes of its own ink:
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | colour | u8 × 3 | | The colour of its shapes. |
+| 2 | strength | f32 | parts of one | How much of what lies below they cover. 1, the default, lets nothing through. |
 
 A ring. Each is at least one length of an eye further out than the one before:
 
@@ -271,6 +281,7 @@ writer writes it, and nothing else gets the number.
 |---|---|
 | a number (`float`) | f32 |
 | a flag (`bool`) | u8: 0 or 1 |
+| a count (`uint8_t`), 85 | u8 |
 | a colour (`Rgb`) | u8 × 3 |
 | a corner, 1 and 2 | f32 × 2: to the right, and down |
 | an arc, 3 to 9 and 55 to 58 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
@@ -278,6 +289,21 @@ writer writes it, and nothing else gets the number.
 The first look, that of the pack, has the largest `iris_size`: from 0.27 to 0.76. Above that the light around the iris has no
 room before the corner of the screen, and below it the engine has too little for the edges of an eye. Another look has the
 same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_eye` is 1).
+
+The light around the iris ends before the tables of its colours do, which are made for the first look: the `iris_size` of the
+first look times 1 + the `halo_reach` of any look is 1.406 at most. And the streaks of blood of a look, `blood_streaks` from
+`blood_left` to `blood_right`, have 0.3 radii of the iris or more between them. A reader refuses a pack that breaks one of
+the two.
+
+| Fields of a look | What |
+|---|---|
+| 75 to 77 | The breath of light: its time in seconds, how deep it is (0: none), and how much later it comes at the rim, in parts of a breath |
+| 78 to 83 | The glow and its halo: the light and the heat of the iris, the light and the tint on the white, how far the halo reaches, and what of it is left in the night |
+| 84 to 89 | What runs down from an eye that bleeds: the colour, how many streaks, and the middle and the width of the outer two |
+| 90 | How round the opening ends: 0 has two corners, 1 has none |
+
+A line that goes round such an end has no point beyond it: a reader refuses a look whose `round` is above 0 and whose
+`tip_in`, `tip_out` or `tip_out_drop` is not 0.
 
 ### characters (7)
 
@@ -293,7 +319,7 @@ A character is refused, with the reason, if its numbers do not go together: `bro
 [`habit_limits.h`](../kinds/habit_limits.h) is the list, and the tests ask the same of the characters of this repository. For
 example, `hold_from` and `hold_to` are 0.1 or more, because an eye that never rests would never come to its next picture.
 
-These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 181:
+These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 183:
 
 | Field | What |
 |---|---|
@@ -502,7 +528,7 @@ never shown on others.
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
 file lies in a place from its first byte on, with nothing before it.
 
-The watch looks there when the app is opened for the first time. A build with `-DSTOPWATCH_EYES_COMPILED=ON` does not.
+The watch looks there when the app is opened for the first time.
 
 1. The file in the first place is shown, if it is sound.
 2. Else the file in the second place, if that is sound.
@@ -510,7 +536,7 @@ The watch looks there when the app is opened for the first time. A build with `-
 
 - A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
 - The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
-  `characters`: else its eyes would wear those of the pack in the firmware.
+  `characters`: else its eyes would wear what the engine has for nobody.
 - Its effects and its changes come from the file too. See below.
 - The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
 
@@ -528,13 +554,13 @@ was built with.
 - **What has run on a watch.** The measuring firmware, last on 28 December 2026 at 4b04d215, with the default pack and
   with `byakugan`, which has a larger iris: the looks, the characters, the effects and the changes of the file, and no
   picture torn or late. A file in the partition has not run on a watch yet.
-- **The compiled way is still there.** A build with `-DSTOPWATCH_EYES_COMPILED=ON`, or with a style or a character of its
-  own, checks the looks and the characters of the file and shows those that were compiled with it. It does not play the
-  effects and the changes of a file either, and it takes only a file with as many eyes as its pack has. The living page
-  plays all of a file.
-- **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
-  list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
-  `common`.
+- **The compiled way is still there on the computer.** The previews and most tests are built for one pack. They check the
+  looks and the characters of the file and show those that were compiled with them. They do not play the effects and the
+  changes of a file either, and take only a file with as many eyes as their pack has. The living page and the watch play
+  all of a file.
+- **The rules of the changes.** They are still compiled, and the watch has those of every change in `changes/`. The words
+  that they ask for are looked up in the file, so a file may list any words. A change by a name that the build does not
+  have goes only to eyes that name it, and to all if it is `common`.
 - **The names.** Nothing looks up an eye by its name. An effect or a change that is for some eyes only asks for a kind
   or a tag: `effects/blood.h` for the tag `bleeds`, and `changes/kamui.h` for the tag `kamui`.
 - **The seed of the life** is not in the file: it belongs to the device.
