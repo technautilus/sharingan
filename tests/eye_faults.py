@@ -588,6 +588,8 @@ OWN_TABLES = {"-DEYES_PACK=../../../../tests/packs/standing": "tests/packs/stand
               "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp"}
 # The pack of tests/CMakeLists.txt that is broken in every way.
 BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
+# An iris that meets its white without a line.
+NO_LINE = ["-DEYES_STYLE=plain"]
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
@@ -780,6 +782,8 @@ ELSEWHERE = {
     "an eye without a pupil has no rest while one would move": ((FIGURE_H, "return shape.from.share > 0.0f || shape.to.share > 0.0f;", "return true || shape.bare;"), "eye_pupils_test", PUPILS),
     "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyWidens || play::has_pupil(eye));", ";"), "eye_pupils_test", PUPILS),
     "two effects turn a pupil inside out": ((POSE, "pose.pupil = PupilBounds.hold(pose.pupil);", ""), "eye_pupils_test", PUPILS),
+    "an iris without a line ends black before its white": ((IRIS, "if (s >= RimStep && meets && _line", "if (false && _line"), "eye_style_test", NO_LINE),
+    "the white begins a pixel too late where no line is": ((IRIS, "if (!_ringed && has_no_line(*_style)) part = 1.0f;", ""), "eye_style_test", NO_LINE),
     "a smile of an effect does not reach the lids": ((LIFE, "const float smile  = _lean.smile +", "const float smile  = 0.0f +"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
