@@ -64,8 +64,9 @@ void numbers()
     }
 }
 
-// Ten minutes of each kind of eye. Before its first blink it is only a pattern, and nobody can guess the moment.
-// Then it lives: every pose is one that the drawing can draw, it blinks, and it comes back to you again and again.
+// Ten minutes of each kind of eye. Before its first blink it is only a pattern, and nobody can guess the moment. One
+// that never blinks is there at once. Then it lives: every pose is one that the drawing can draw, it blinks, and it
+// comes back to you again and again.
 void living()
 {
     int fewest = 1 << 30;
@@ -90,7 +91,10 @@ void living()
                 awake += life.awake();
                 on += life.awake() && (on_you(pose) || at_home(pose));
             }
-            assert(first >= f::FirstFrom && first <= f::FirstTo + 2.0f * Refresh);
+            if (characters::never_blinks(life.habits()))
+                assert(first <= 2.0f * Refresh);
+            else
+                assert(first >= f::FirstFrom && first <= f::FirstTo + 2.0f * Refresh);
             fewest = std::min(fewest, blinks);
             least  = std::min(least, float(on) / awake);
         }

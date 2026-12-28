@@ -131,6 +131,11 @@ public:
             end(seconds);
             if (_ending) return;
         }
+        // No blink opens an eye that never blinks: it is there at once, and its lids come into sight from wide open.
+        if (characters::Unblinking && !_awake && characters::never_blinks(*_habits)) {
+            _awake = _seen = true;
+            aim(Lid::Calm, _habits->settle_pace);
+        }
         _shaken = std::clamp(shaken, 0.0f, 1.0f);
         if (_shaken >= _habits->fight_from) come(_alone);
         answer(_answering, seconds);

@@ -96,6 +96,65 @@ void never()
     }
 }
 
+// No blink opens it either. It is there as soon as it rests, and not only a pattern for some seconds: when it comes,
+// and after a key.
+void comes()
+{
+    const EyeDesign& eye = designs()[eye_named("shisui")];
+    Life life(1);
+    life.be(eye);
+    for (int time = 0; time < 3; ++time) {
+        float lit = 0.0f;
+        for (int picture = 0; picture < 200; ++picture) {
+            life.update(Refresh, true);
+            const Pose pose = life.pose();
+            need(life.awake(), "an eye that never blinks is awake at once");
+            need(pose.upper < 0.95f, "and no lid shuts over it");
+            need(pose.white >= lit, "its white comes");
+            lit = pose.white;
+            if (picture * Refresh > feel::WhiteIn + 2.0f * Refresh) need(lit == 1.0f, "and is there soon");
+        }
+        while (!life.quiet()) life.update(Refresh, false);
+    }
+}
+
+// A finger that turns its pattern leaves it what it is. In a fast spin only the pattern can be drawn, and when that
+// gets slower the eye is there again, without a blink. Any other eye is only a pattern under such a finger.
+void under_a_finger()
+{
+    for (const bool never : {true, false}) {
+        EyeScreen screen(eye_named(never ? "shisui" : "three_tomoe"));
+        uint32_t now = 1000;
+        float angle = 0.0f, turned = 0.0f;
+        const auto run = [&](float seconds, float speed, auto each) {
+            for (float time = 0.0f; time < seconds; time += Refresh) {
+                angle += speed * Refresh;
+                screen.touch(speed != 0.0f, 233 + int(150.0f * std::cos(angle)), 233 + int(150.0f * std::sin(angle)),
+                             now += 17);
+                screen.update(Refresh);
+                turned = std::max(turned, std::fabs(screen.speed()));
+                each(time, screen.life().pose());
+            }
+        };
+        run(12.0f, 0.0f, [](float, const Pose&) {});
+        need(screen.life().pose().white == 1.0f, "it is there before the finger comes");
+        run(2.0f, 3.0f, [&](float time, const Pose& pose) {
+            if (never) need(pose.white == 1.0f && pose.upper < 0.95f, "a finger turns the whole eye");
+            if (!never && time > 1.0f)
+                need(pose.white == 0.0f, "a finger turns only the pattern of an eye that blinks");
+        });
+        need(turned > 1.0f, "the finger has turned it");
+        if (!never) continue;
+        run(1.0f, 15.0f, [&](float time, const Pose& pose) {
+            if (time > 0.6f) need(pose.white == 0.0f, "a fast spin shows the pattern alone");
+        });
+        run(1.5f, 3.0f, [&](float time, const Pose& pose) {
+            need(pose.upper < 0.95f, "no blink ends it");
+            if (time > 1.0f) need(pose.white == 1.0f, "when it is slower the eye is there again");
+        });
+    }
+}
+
 int count(const char* name, uint32_t seed, float seconds)
 {
     Watched eye(name, seed);
@@ -141,6 +200,8 @@ int main()
     static_assert(characters::Beats);
     like_a_clock();
     never();
+    comes();
+    under_a_finger();
     seldom();
     no_ends();
     std::puts("ok");
