@@ -751,50 +751,119 @@ A character must keep this, and the test says which of it yours does not:
 - Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
 
-**What it does when the watch is shaken** is said by three names. They are listed in [`engine/kinds/answers.h`](engine/kinds/answers.h), and what is common to all of them is in `Life::answers()`.
+#### What it does when something happens
 
-| Line | Names |
+A character says in one table what it does at each event: the table `Events`. A row is an event, one answer, and for some answers a list of effects.
+
+```cpp
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Snicker"}}},            // Now and then he snickers by himself.
+    {On::Tap,             Does::Power,   {{"Laugh", 3}, {"Glow"}}},  // A tap: mostly a laugh, sometimes a glow.
+    {On::ShakeLight,      Does::Gesture},                           // Shaken weakly he snickers all the time,
+    {On::ShakeHard,       Does::Fight},                             // shaken hard he fights,
+    {On::AfterShakeLight, Does::Blink},                             // and then he blinks.
+};
+// clang-format on
+```
+
+An event without a row is answered as by the character of the pack, and if that has no row for it either, as by nobody. The events, the answers that each may have, and what nobody does:
+
+| Event | When | Answers | Nobody |
+| --- | --- | --- | --- |
+| `On::Rest` | Nobody touches it | `Gesture`, `Nothing` | `Nothing` |
+| `On::Tap` | A tap | `Power`, `Look` | `Look` |
+| `On::Finger` | A finger is held on an eye that [does not turn](#the-finger-and-who-turns) | `Look`, `Push`, `Nothing` | `Look` |
+| `On::AfterFinger` | That finger has gone | `Blink`, `Power`, `Nothing` | `Nothing` |
+| `On::ShakeLight` | It is shaken | `Disturbed`, `Fight`, `Unmoved`, `Rocked`, `Shut`, `Dizzy`, `Gesture` | `Disturbed` |
+| `On::AfterShakeLight` | That is over | `Blink`, `SlowBlink`, `Glare`, `Gaze`, `Sleep`, `Gesture`, `Power` | `Blink` |
+| `On::ShakeHard` | It is shaken hard: from `HardFrom` on | Those of `ShakeLight`, and `KnockedOut`, `AsLight` | `AsLight` |
+| `On::AfterShakeHard` | Hard shaking is over | Those of `AfterShakeLight`, and `AsLight` | `AsLight` |
+
+Only `Power` and `Gesture` take a list: [The effects of a character](#the-effects-of-a-character), [Gestures](#gestures). The compiler refuses an answer that its event cannot have, an event that stands there twice, and a list beside another answer. How often, how long and how hard stay numbers of their own: `GestureOf`, `CastEvery`, `HardFrom`, `AfterFrom`. The two lines with `clang-format` keep the table in columns. All of it is in [`engine/kinds/events.h`](engine/kinds/events.h).
+
+Four things cannot be said yet, and the compiler says so too:
+
+- One character has one list of effects and one list of gestures. A gesture without a list has that of the first row that has one.
+- `Power` when shaking is over shows the first effect of `On::Tap`, alone, and the row names just that one.
+- `Power` when the finger has gone takes no list: it shows the effects of the tap.
+- An eye that has effects shows them at a tap: `Look` is only for an eye without any.
+
+A file of your own from before this table is rewritten by `python3 tools/eyes/to_events.py <file>`. It changes how the lines are written, and nothing of the eye.
+
+**What it does when the watch is shaken.** What is common to all answers is in `Life::answers()`.
+
+| Answer while it is shaken | |
 | --- | --- |
-| `OnShake` | `Shake::Disturbed`: the look slips a little and the lids sink a little. `Fight`: the lids are wide open and the look jumps from point to point. `Unmoved`: it looks at you and nothing moves. `Rocked`: the lids sink, nod by nod. `Shut`: the lids shut until it is over. `Dizzy`: the look swims in a circle, and a sign turns in the place of the pattern. `Gesture`: it looks at you and makes its [gestures](#gestures), one after another: a laugh, for example |
-| `OnShakeHard` | One of these again, or `Shake::AsWeak`, which is the default. `KnockedOut`: for a moment another sign stands in the eye, and then it goes on as in weak shaking |
-| `AfterShake` | `After::Blink`: one blink. `Glare`: narrowed lids that glow, and more awake for a while. `SlowBlink`: one slow blink. `Gaze`: a long look, a slow blink, and it looks away. `Sleep`: the lids sink shut for some seconds. `Gesture`: one of the [gestures](#gestures) of this character, a grin for example. `Power`: it uses its power, and shows its signature |
-| `AfterShakeHard` | One of these again, for the end of hard shaking, or `After::AsWeak`, which is the default. So an eye can stay calm after weak shaking and glare after hard shaking |
+| `Does::Disturbed` | The look slips a little and the lids sink a little |
+| `Does::Fight` | The lids are wide open and the look jumps from point to point |
+| `Does::Unmoved` | It looks at you and nothing moves |
+| `Does::Rocked` | The lids sink, nod by nod |
+| `Does::Shut` | The lids shut until it is over |
+| `Does::Dizzy` | The look swims in a circle, and a sign turns in the place of the pattern |
+| `Does::Gesture` | It looks at you and makes its [gestures](#gestures), one after another: a laugh, for example |
+| `Does::KnockedOut` | For a moment another sign stands in the eye, and then it goes on as in weak shaking. Only for `On::ShakeHard` |
+| `Does::AsLight` | The same as for weak shaking. Only for `On::ShakeHard` |
+
+| Answer when it is over | |
+| --- | --- |
+| `Does::Blink` | One blink |
+| `Does::SlowBlink` | One slow blink |
+| `Does::Glare` | Narrowed lids that glow, and more awake for a while |
+| `Does::Gaze` | A long look, a slow blink, and it looks away |
+| `Does::Sleep` | The lids sink shut for some seconds |
+| `Does::Gesture` | One of the [gestures](#gestures) of this character, a grin for example |
+| `Does::Power` | It uses its power, and shows its signature |
+| `Does::AsLight` | The same as after weak shaking. Only for `On::AfterShakeHard`. So an eye can stay calm after weak shaking and glare after hard shaking |
 
 ![Five eyes that are shaken for the same three and a half seconds: one fights and glares, one is a little disturbed, one is not moved, one is rocked to sleep, one shuts until it is over](../../../docs/images/shaking.gif)
 
 The yellow line at the top shows how long the watch is shaken: hard, and weakly for the eye that is rocked.
 
 ```cpp
-inline constexpr Shake OnShake     = Shake::Unmoved;  // Weak shaking does not move it.
-inline constexpr Shake OnShakeHard = Shake::Shut;     // At hard shaking it shuts the eye until that is over,
-inline constexpr After AfterShake  = After::Gaze;     // and then looks at you
-inline constexpr float AfterFrom   = 4.0f;            // for four seconds
-inline constexpr float AfterTo     = 6.0f;            // to six.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Unmoved},  // Weak shaking does not move it.
+    {On::ShakeHard,       Does::Shut},     // At hard shaking it shuts the eye until that is over,
+    {On::AfterShakeLight, Does::Gaze},     // and then looks at you
+};
+// clang-format on
+inline constexpr float AfterFrom = 4.0f;  // for four seconds
+inline constexpr float AfterTo   = 6.0f;  // to six.
 ```
 
-**An eye that makes gestures while it is shaken** has `Shake::Gesture`, for `OnShake`, for `OnShakeHard` or for both, and a list [`Gestures`](#gestures). It looks at you and makes one, waits until nothing of it is left and a moment longer, and makes the next. When the shaking is over it ends the one that it is making, and then does what `AfterShake` says. If hard shaking has another answer, that comes at once. If it has the same one, a gesture that is on is broken off when the shaking gets hard, and the next one begins: so hard shaking is seen at once, also in the middle of a long gesture. Weak shaking lets a gesture end.
+**An eye that makes gestures while it is shaken** has `Does::Gesture` for `On::ShakeLight`, for `On::ShakeHard` or for both, and one [list of gestures](#gestures). It looks at you and makes one, waits until nothing of it is left and a moment longer, and makes the next. When the shaking is over it ends the one that it is making, and then does what the row of `On::AfterShakeLight` or `On::AfterShakeHard` says. If hard shaking has another answer, that comes at once. If it has the same one, a gesture that is on is broken off when the shaking gets hard, and the next one begins: so hard shaking is seen at once, also in the middle of a long gesture. Weak shaking lets a gesture end.
 
 ![The Hollow in Ichigo twice: shaken weakly on the left he laughs again and again, into one corner and into the other, and shaken hard on the right he fights and laughs once when it is over](../../../docs/images/gesture-while-shaken.gif)
 
 The Hollow of the pack [`hollow`](packs/hollow/README.md) says it. *Left, shaken weakly; right, shaken hard.*
 
 ```cpp
-inline constexpr Shake OnShake        = Shake::Gesture;  // He likes it, and laughs.
-inline constexpr Shake OnShakeHard    = Shake::Fight;
-inline constexpr After AfterShake     = After::Blink;
-inline constexpr After AfterShakeHard = After::Gesture;  // Then he laughs once, when it is over.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Gesture, {{"Snicker"}}},  // He likes it, and laughs.
+    {On::ShakeHard,       Does::Fight},
+    {On::AfterShakeLight, Does::Blink},
+    {On::AfterShakeHard,  Does::Gesture},                 // Then he laughs once, when it is over.
+};
+// clang-format on
 ```
 
-**An eye that answers with its power** has `After::Power`, for `AfterShake`, for `AfterShakeHard` or for both. A moment after the shaking it uses its power as after a tap, with the stare before it, and that counts for `CastEvery`. It always shows the first name of its list `Effects`, alone, also if a tap mostly shows another. If anything comes in that moment, a tap, a key, a finger or more shaking, that goes first. It blinks if `Effects` is `every` or `none`, if its drawing cannot show that effect, or if its last power is less than `CastAgain` ago.
+**An eye that answers with its power** has `Does::Power` for `On::AfterShakeLight`, for `On::AfterShakeHard` or for both. A moment after the shaking it uses its power as after a tap, with the stare before it, and that counts for `CastEvery`. It always shows its signature, the first name in the row of `On::Tap`, alone, also if a tap mostly shows another. The row names that effect too. If anything comes in that moment, a tap, a key, a finger or more shaking, that goes first. It blinks if it has no signature (`every`, or no effect at all; the row has no list then), if its drawing cannot show that effect, or if its last power is less than `CastAgain` ago.
 
 ![Mihawk, shaken weakly and then hard: after the weak shaking he blinks slowly, after the hard one his lids narrow and the iris thrusts forward once](../../../docs/images/power-after-shaking.gif)
 
 Mihawk of the pack [`grandline`](packs/grandline/README.md) says it for hard shaking.
 
 ```cpp
-inline constexpr Shake OnShake        = Shake::Unmoved;    // Nothing moves him.
-inline constexpr After AfterShake     = After::SlowBlink;  // After weak shaking one slow blink,
-inline constexpr After AfterShakeHard = After::Power;      // after hard shaking his one cut.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"HawkStrike"}}},
+    {On::ShakeLight,      Does::Unmoved},                  // Nothing moves him.
+    {On::AfterShakeLight, Does::SlowBlink},                // After weak shaking one slow blink,
+    {On::AfterShakeHard,  Does::Power, {{"HawkStrike"}}},  // after hard shaking his one cut.
+};
+// clang-format on
 ```
 
 **A fight in a round eye** needs more than in a long one. The look goes as far as `LookWide`, `FightUp` and `FightDown` of the style say, and in an eye that is hardly longer than its iris that is little: it jumps as often as that of the watch, and nobody sees it. Four numbers make it larger. All of them are off by default.
@@ -833,7 +902,7 @@ The parts are from the sheet of the eye, which calls a fight hardly seen below 2
 
 ![Three eyes that are shaken hard: the lids of the first spring open once, the rings of the second are drawn in further with each blow, the pattern of the third is drawn in and let go with each blow](../../../docs/images/spring-and-blows.gif)
 
-The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`; the second has 0.09 and 0.25 for the blows, the third 0.12 and 0. They are an example, and not the characters that these eyes have. A blow is as long as a stop in a fight, `LockFrom` to `LockTo`, and never shorter than 0.26 seconds: the engine sets this beat. The single strokes of the hand cannot be told apart when the shaking is as hard as can be.
+The first eye has 0.9 and 0.45 for the lids, and a glare after hard shaking; the second has 0.09 and 0.25 for the blows, the third 0.12 and 0. They are an example, and not the characters that these eyes have. A blow is as long as a stop in a fight, `LockFrom` to `LockTo`, and never shorter than 0.26 seconds: the engine sets this beat. The single strokes of the hand cannot be told apart when the shaking is as hard as can be.
 
 **The lids can slant** while the watch is shaken: down to the inner corner in anger, up in worry. All three numbers are 0 by default, and the lids stay level.
 
@@ -845,7 +914,7 @@ The first eye has 0.9 and 0.45 for the lids, and `AfterShakeHard = After::Glare`
 
 ![Three eyes that are shaken for the same time: the lids of the first are a little angry at rest and wholly in the fight, those of the second are worried while it is dizzy, and the third fights with angry lids and then grins](../../../docs/images/slant-and-grin.gif)
 
-The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the second `WorryMost` 0.6 and `ShakenSlant` -0.5, the third `AngerMost` 1, `FightSlant` 0.7 and `AfterShake = After::Gesture`. They are an example, and not the characters that these eyes have. Without `AngerMost` or `WorryMost` nothing is seen, and the tests refuse such a character. An effect that moves the face goes on from where the lids stand, and has them wholly where it says 1. A key, a tap or a finger ends the slant of the shaking. The lids are level under a finger, and `RestSlant` comes back behind the first blink after it.
+The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the second `WorryMost` 0.6 and `ShakenSlant` -0.5, the third `AngerMost` 1, `FightSlant` 0.7 and a gesture when the shaking is over. They are an example, and not the characters that these eyes have. Without `AngerMost` or `WorryMost` nothing is seen, and the tests refuse such a character. An effect that moves the face goes on from where the lids stand, and has them wholly where it says 1. A key, a tap or a finger ends the slant of the shaking. The lids are level under a finger, and `RestSlant` comes back behind the first blink after it.
 
 **The lids can smile at rest.** `RestSmile` is the part of `SmileMost` that is there when nothing happens, 0 by default.
 
@@ -875,40 +944,47 @@ The first eye has `AngerMost` 0.8, `FightSlant` 1 and `RestSlant` 0.5, the secon
 Shaken weakly, Naruto's look swims. Shaken hard, a spiral turns in his eye and in Nova, both are knocked out for a moment with an X, and the spiral slows down when the shaking is over. Tanjiro fights, and is gone for half a second. The lines for the first:
 
 ```cpp
-inline constexpr Shake OnShake     = Shake::Dizzy;
-inline constexpr Shake OnShakeHard = Shake::KnockedOut;
-inline constexpr After AfterShake  = After::Blink;
-inline constexpr float HardFrom    = 0.72f;  // The spiral stands in the eye from 0.38 on: it needs its time before the X.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Dizzy},
+    {On::ShakeHard,       Does::KnockedOut},
+    {On::AfterShakeLight, Does::Blink},
+};
+// clang-format on
+inline constexpr float HardFrom = 0.72f;  // The spiral stands in the eye from 0.38 on: it needs its time before the X.
 ```
 
 An eye is knocked out only after what it did before has been seen for 0.7 seconds, and not again within three seconds. While a sign is there a key, a tap and a finger work as ever: a key turns the sign into the next eye, a finger has the pattern back in less than half a second, and a tap waits for a blink that has begun, less than half a second. Not every eye suits a sign: an X makes a proud character ridiculous. The page of the pack says why an eye has one. In an eye whose rings go on to the corners the spiral and the X stand among the rings, and the dot in an eye of one colour.
 
-A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. The tests refuse a file that says how its eye fights and does not name `OnShake`, and a pack whose character does not name it. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. Only an eye whose pattern [does not turn](#the-finger-and-who-turns) finishes its answer first, and then looks at the finger. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
+A character that says nothing is `Disturbed` and blinks once: a fight is a trait, and only who has it says so. The tests refuse a file that says how its eye fights and has no row for `On::ShakeLight`, and a pack whose character does not name it. `FightFrom` and `FightUntil` say for every answer from when to when the eye takes the watch for shaken. Hard is not a single strong stroke: the eye counts how much of the shaking has got to it, which rises within a second and falls in three, and `HardFrom` is a mark on that. Once the shaking has been hard, the eye stays with that answer until it is over, however uneven the hand is. A key, a tap or a finger ends every answer at once. Only an eye whose pattern [does not turn](#the-finger-and-who-turns) finishes its answer first, and then looks at the finger. The marks and times that all characters share stand together in [`engine/model/feel.h`](engine/model/feel.h), below *What counts as shaking*.
 
 #### The finger, and who turns
 
 <img src="../../../docs/images/finger-answers.gif" width="699" alt="A finger comes down at the left of three eyes, slides below the middle to the right and goes: the pattern of the first turns with it and only the pattern is left, the second looks at the finger, and the iris of the third is pushed along and springs back">
 
-*The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third has `OnFinger = Finger::Push`.*
+*The same finger on three eyes. The first has `Turns = true`. The second leaves everything out. The third is pushed: `{On::Finger, Does::Push}`.*
 
 `Turns = true` lets the pattern turn: a finger turns it like a heavy record, and its power and a change may turn it too: a change only if both of its eyes turn. Of all characters of the folder only those that were made for the Sharingan say so, and `curious`: the maker of [`nova`](packs/nova/README.md) lets that eye turn. Who leaves the line out does not turn: an effect that turns the pattern further than a tremble is not for that eye, also when it is on its list.
 
-An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is `OnFinger`:
+An eye that does not turn stays alive under the finger. It feels it at once, and its pattern draws together a little. What it does then is the row of `On::Finger`:
 
-| `OnFinger` | |
+| Answer to a finger | |
 | --- | --- |
-| `Finger::Look` | It looks at the finger and goes with it. So does an eye that says nothing. |
-| `Finger::Push` | The finger pushes the iris along, wherever it is put down. |
-| `Finger::Nothing` | The eye goes on with what it does. |
+| `Does::Look` | It looks at the finger and goes with it. So does an eye that says nothing. |
+| `Does::Push` | The finger pushes the iris along, wherever it is put down. |
+| `Does::Nothing` | The eye goes on with what it does. |
 
 ```cpp
-inline constexpr Finger OnFinger   = Finger::Push;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Finger,      Does::Push},
+    {On::AfterFinger, Does::Blink},  // It blinks when the finger has gone. Or it uses its power then: Does::Power.
+};
+// clang-format on
 inline constexpr float FingerPace  = 40.0f;   // How fast it goes with the finger: at 40 it is there at once, at 2 slowly.
 inline constexpr float FingerBack  = 20.0f;   // How fast it comes back.
 inline constexpr float FingerFar   = 1.0f;    // How far it goes at most, of the way that the eye looks.
 inline constexpr float FingerTight = 0.015f;  // How much the pattern draws together under the finger.
-inline constexpr bool FingerBlinks = true;    // It blinks when the finger has gone.
-inline constexpr bool FingerCasts  = false;   // Or it uses its power then.
 ```
 
 A tap is a tap for every eye. A finger that stays or slides ends the power, unless the eye does not mind it (`Nothing`). An eye that answers to shaking ends that first. Keep `FingerTight` above 0 with `Nothing`: it is all that shows that the watch has felt the finger.
@@ -966,18 +1042,22 @@ Each is 0 to 1, and 0 for a character that leaves it out: its lids have no face,
 
 *Two eyes of the pack `example`, tapped again and again. The left one has the character `restless`, which shows whatever the pack has: a glow, or a turn and a glow. The right one has `still`, whose list has one name: it glows and does nothing else.*
 
-What an eye shows of its power belongs to whom the eye belongs to. `EYES_EFFECTS` of a pack says which effects are built. The list `Effects` in the file of a character says which of them are its own, and how often each comes:
+What an eye shows of its power belongs to whom the eye belongs to. `EYES_EFFECTS` of a pack says which effects are built. The row of `On::Tap` in the file of a character says which of them are its own, and how often each comes:
 
 ```cpp
-inline constexpr Listed Effects[] = {{"HawkStrike", 6}, {"Clench"}, {.effect = "Negative", .closes_of = 10}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"HawkStrike", 6}, {"Clench"}, {.effect = "Negative", .closes_of = 10}}},
+};
+// clang-format on
 ```
 
 - The names are those of `EYES_EFFECTS`. An eye shows nothing that is not on the list of its character, also not after another effect, together with one, or at the end.
 - The second number is the share: here `HawkStrike` begins a use of the power six times as often as `Clench`. Without a number it is 1.
-- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. No two eyes of a pack should have the same one. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) prints it, and names the eyes that share one. `{{"every"}}` and `{{"none"}}` have no signature.
+- The first name is the signature: what people know this eye by. The place says it, and not the share, because a signature may be the rare one. No two eyes of a pack should have the same one. [The sheet of the eye](packs/README.md#the-sheet-of-an-eye) prints it, and names the eyes that share one. `{{"every"}}` has no signature.
 - An effect comes twice running only if its share is larger than that of another one on the list. So with equal shares an eye never shows the same twice running, unless it has only one.
 - An effect that closes the power, `Negative` or `Blood`, comes one time in so many as its own file says. `closes_of` says another number for this character: 1 is every time. Such an effect does not come after one that glows. Alone on a list, it is all that the eye shows.
-- `{{"none"}}` is no effect: a tap only makes the eye look at you. All the rest of the answer stays: the wait (`TapWaitFrom`), a blink before or after it, and the lid that hangs goes up. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a list has that of the character of its pack, and if there is none either, no effect.
+- `{On::Tap, Does::Look}` is no effect: a tap only makes the eye look at you. All the rest of the answer stays: the wait (`TapWaitFrom`), a blink before or after it, and the lid that hangs goes up. `{{"every"}}` is every effect of the pack that the eye can show, each as often as the others: that is how the eyes of a pack come to look alike. A character without a row for the tap has that of the character of its pack, and if there is none either, no effect. A row has room for twelve.
 - What an eye cannot show stays away as before: a turn of a pattern without shapes, or an effect that asks for a tag which the eye does not carry.
 
 An effect that a list names and the pack does not build is left out, so that a character of the folder can be tried on in any watch. For a pack that is a mistake, and `eye_pack_test_<name>` names it. The list lies in [`engine/kinds/listed.h`](engine/kinds/listed.h). It costs a picture nothing: it is read once for a use of the power.
@@ -999,7 +1079,7 @@ inline constexpr float BlinkSpread = 0.0f;  // each so much sooner or later at m
 
 - **Seldom.** Lower `BlinkOf`, or let the rests take longer with `HoldFrom` and `HoldTo`.
 - **Like a clock.** The beat goes on, whatever the eye does. A blink that would come into its power or a fight is left out, and the next one is on the beat again.
-- **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. No blink opens such an eye: it is there as soon as it comes, with its lids and its white, and not a pattern for some seconds. While a finger turns its pattern slowly it stays whole, and it is only a pattern in a fast spin and in a change. An answer to shaking that is a blink (`AfterShake`) stays too, and so does `FingerBlinks`.
+- **Never.** `BlinkOf`, `BlinkEnds`, `BlinkBefore` and `BlinkAfterPower` 0, and `BlinkDip` 0 for the small blink at the start of a far jump. This is only for a character whose source says so, such as Gaara, who does not sleep. Any other eye that never blinks looks like a picture. No blink opens such an eye: it is there as soon as it comes, with its lids and its white, and not a pattern for some seconds. While a finger turns its pattern slowly it stays whole, and it is only a pattern in a fast spin and in a change. An answer that is a blink, after shaking or after a finger, stays too.
 - When something ends without a blink, the lids go back to their rest by themselves.
 
 #### An eye that gets bored
@@ -1053,17 +1133,22 @@ inline constexpr float LiftAtPower = 0.0f;
 
 *Two eyes of the tests, and nobody touches them. The left one nods off and starts up. The lid of the right one sinks and comes back slowly.*
 
-A gesture is something small that an eye does by itself, without a tap: a nod, a twitch, a look at the floor. It is an effect like any other, a file in `effects/`, and it can move the lids and the look (`Upper`, `Lower`, `LookX`, `LookY` in [`engine/play/track.h`](engine/play/track.h)). The list `Gestures` in the file of a character says which ones are its own:
+A gesture is something small that an eye does by itself, without a tap: a nod, a twitch, a look at the floor. It is an effect like any other, a file in `effects/`, and it can move the lids and the look (`Upper`, `Lower`, `LookX`, `LookY` in [`engine/play/track.h`](engine/play/track.h)). The row of `On::Rest` in the file of a character says which ones are its own:
 
 ```cpp
 inline constexpr int GestureOf      = 10;     // Of a hundred things that it does next, so many are a gesture.
 inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many seconds after the last one.
-inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
+
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest, Does::Gesture, {{"NodOff", 3}, {"Twitch"}}},
+};
+// clang-format on
 ```
 
-- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and with `OnShake = Shake::Gesture` or the same for `OnShakeHard` one after another for as long as it is shaken. It lets the last one end. `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
-- The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
-- The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
+- All three belong together. Without the row, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `Does::Gesture` for `On::AfterShakeLight` or `On::AfterShakeHard` it makes one of its list when shaking is over, and with the same for `On::ShakeLight` or `On::ShakeHard` one after another for as long as it is shaken. It lets the last one end. If it is to show them only there, the list stands in the first of those rows and `GestureOf` stays 0. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as for the effects of a tap. `{{"every"}}` and `closes_of` are not for this list.
+- The same effect may stand in both lists. An eye whose tap shows `{{"every"}}` shows a gesture of the pack with its power too.
 - A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
 - A tap, a key, a finger or shaking ends it, unless the answer to the shaking is a gesture itself. The tap is answered at once: if the power begins with an effect, that one waits until the gesture has gone.
 - A gesture that turns the pattern is not for an eye whose character does not say `Turns = true`.

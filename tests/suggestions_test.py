@@ -14,7 +14,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "main/apps/app_eyes"
 PAGE = ROOT / "docs/DEVELOPMENT.md"
-LISTS = {"Powers", "Effects", "Gestures", "Changes", "Never"}
+LISTS = {"Powers", "Changes", "Never"}
 NOBODY = ("", "No eye yet")  # What the last column says where no eye does it.
 
 
@@ -29,14 +29,19 @@ def names():
     number = re.compile(r"number\(\d+, [\w:]+, \w+, (\w+),")
     of_habits = set(number.findall((APP / "engine/kinds/habits.h").read_text(encoding="utf-8")))
     of_styles = set(number.findall((APP / "engine/kinds/style.h").read_text(encoding="utf-8")))
-    answers = {f"{kind}::{word}" for kind, words in re.findall(r"enum class (\w+)[^{]*\{([^}]*)\}",
-                                                              code(APP / "engine/kinds/answers.h"))
-               for word in re.findall(r"\b([A-Z]\w*)", words)}
+    answers = {f"{kind}::{word}" for kind in ("On", "Does")
+               for word in re.findall(r"\b([A-Z]\w*)", re.search(rf"enum class {kind}\b[^{{]*\{{([^}}]*)\}}",
+                                                                  code(APP / "engine/kinds/events.h"))[1])}
     effects = {name for path in (APP / "effects").glob("*.h")
                for name in re.findall(r"^(?:struct|class|using|inline constexpr \w+) (\w+)", code(path), re.M)}
     track = re.search(r"enum class Channel[^{]*\{([^}]*)\}", code(APP / "engine/play/track.h"))
     channels = set(re.findall(r"\b([A-Z]\w*)", track[1])) if track else set()
     return of_habits, of_styles, answers, effects, channels
+
+
+def answered(text):
+    """The table of a character, as {event: (answer, what stands beside it)}."""
+    return {on: (does, rest) for on, does, rest in re.findall(r"^    \{On::(\w+),\s*Does::(\w+)(.*)$", text, re.M)}
 
 
 def rows(text):
@@ -57,6 +62,8 @@ def wrong(row, known):
     of_habits, of_styles, answers, effects, channels = known
     where = f'{kind}, "{seen}"'
     asked = re.findall(r"`([A-Z]\w*(?:::\w+)?)`", lines)
+    # An event with its answer, and one with some effects of which an eye has one at the least.
+    events = re.findall(r"`On::(\w+)`(?: `Does::(\w+)`)?([^,`]*(?:`[A-Z]\w*`(?:, | or )?)*)", lines)
     for name in asked:
         if name not in of_habits | of_styles | LISTS | answers | effects | channels:
             yield f"{where}: nothing is called {name}"
@@ -78,11 +85,13 @@ def wrong(row, known):
         for name in asked:
             if name in numbers and (name in said) == (name in left_out):
                 yield f"{where}: {eye} {'says' if name in said else 'does not say'} {name}"
-            if name in answers and not re.search(rf"\b{name}\b", text):
-                yield f"{where}: {eye} does not answer with {name}"
-        shown = [name for name in asked if name in effects]
-        if shown and not any(f'"{name}"' in text for name in shown):
-            yield f"{where}: {eye} has none of {', '.join(shown)}"
+        table = answered(text)
+        for on, does, rest in events:
+            if on not in table or does and table[on][0] != does:
+                yield f"{where}: {eye} does not answer to {on}{' with ' + does if does else ''}"
+            shown = [name for name in re.findall(r"`(\w+)`", rest) if name in effects]
+            if on in table and shown and not any(f'"{name}"' in table[on][1] for name in shown):
+                yield f"{where}: {eye} has none of {', '.join(shown)} for {on}"
 
 
 def main():
@@ -92,8 +101,9 @@ def main():
     faults = [fault for row in found for fault in wrong(row, known)]
     # The test itself: a row with a fault of each kind is refused.
     for fault in (("a name", "`HoldsFrom` 1", "makima"), ("an eye", "`HoldFrom` 1", "`nobody_at_all`"),
-                  ("a line", "`BlinkOf` 0", "`makima`"), ("an answer", "`OnShake` `Shake::Dizzy`", "`makima`"),
-                  ("an effect", "`Effects` with `Strike`", "`makima`"), ("one too many", "no `HoldFrom`", "`makima`"),
+                  ("a line", "`BlinkOf` 0", "`makima`"), ("an answer", "`On::ShakeLight` `Does::Dizzy`", "`makima`"),
+                  ("an event", "`On::Rest` with `Strike`", "`makima`"), ("an effect", "`On::Tap` with `Strike`", "`makima`"),
+                  ("one too many", "no `HoldFrom`", "`makima`"),
                   ("no eye", "`HoldFrom` 1", "")):
         if not list(wrong(("the test", *fault), known)):
             faults.append(f"this test does not find a wrong row: {fault[0]}")

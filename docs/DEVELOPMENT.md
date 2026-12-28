@@ -11,7 +11,7 @@ An eye is a character. How it blinks, looks, answers a tap and shows its power c
 This applies to people and to AI agents. An AI agent that is asked for an eye tends to copy the nearest pack. The result has the pattern of one character and the behaviour of another. So the order of work is fixed:
 
 1. **Material.** Look for the series, the scenes and stills, and open them. Whoever has no access asks for it.
-2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*. In the file of the character the signature is the first name of the list `Effects`, also when another effect comes more often.
+2. **Profile.** Write down who it is, its signature, its habits, its answers to a tap, a finger and shaking, whether its pattern turns, and what it never does. Each answer has a source, or says *not known*. In the file of the character the signature is the first name in the row of `On::Tap`, also when another effect comes more often.
 3. **Questions.** Show the profile to the person who wants the eye. Stop and ask when the character is not clear, the sources disagree, a trait has no source, or the eye is that person's own invention.
 4. **Numbers and code.**
 
@@ -53,7 +53,7 @@ Fifteen kinds of people, what we suggest for each, and which line says it. It is
 - With `AwayOf` the look goes aside and down. The lids sink with it only if the style says `UpperBored`.
 - `QuickOf`, `SlowOf` and `HalfOf` together are 100 at most.
 - `GlanceOf`, `AwayOf` (or `AwayMost`, if there is one), `StareOf`, `EmberOf` and `GestureOf` together are 90 at most, and the eye has to look at you, or at its `HomeX` and `HomeY`, for half of its time.
-- A gesture needs the list `Gestures` and `GestureOf`. An effect that a list names has to be among the `EYES_EFFECTS` of the pack too.
+- A gesture needs the row of `On::Rest` and `GestureOf`. An effect that a list names has to be among the `EYES_EFFECTS` of the pack too.
 - A smile, a laugh, worry and anger need `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost`: without them the lids stay level.
 
 | If the person is | See |
@@ -85,7 +85,7 @@ For example Makima and Itachi.
 | Hardly looks aside, and is never bored | `GlanceOf` 3 to 10, `AwayOf` 0, `StareOf` 0 | `makima` |
 | A tap does not startle: the lids stay | `OpenOf` 0, `StillOf` 100 | `makima` |
 | Lets you wait before the power comes | `TapWaitFrom` 0.3 to 0.6, `TapWaitTo` 0.5 to 1 | `gaara` |
-| Shaken: not moved, one slow blink afterwards | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `makima` |
+| Shaken: not moved, one slow blink afterwards | `On::ShakeLight` `Does::Unmoved`, `On::AfterShakeLight` `Does::SlowBlink` | `makima` |
 
 **Rather not:** wide lids, trembling, `Heartbeat`, a glare.
 
@@ -98,10 +98,10 @@ For example Madara and Grimmjow.
 | Lids half lowered at rest | `Droop` 0.2 to 0.45, `AlertTime` 1.5 to 3: [A lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs) | `madara` |
 | A tap does not startle: the lid goes up only with the power, or not at all | `LiftAtTap` 0, and `LiftAtPower` 0 for "not at all" | `momoshiki_gold` |
 | Looks aside slowly, and stays there | `JumpEach` 0.06 to 0.1, `SideLockFrom` 1 to 1.5, `SideLockTo` 2 to 3 | `madara` |
-| Light shaking is beneath him, hard shaking is a fight | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `madara`, `grimmjow` |
-| Then the lids close slowly to a long glare | `AfterShakeHard` `After::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
+| Light shaking is beneath him, hard shaking is a fight | `On::ShakeLight` `Does::Unmoved`, `On::ShakeHard` `Does::Fight` | `madara`, `grimmjow` |
+| Then the lids close slowly to a long glare | `On::AfterShakeHard` `Does::Glare`, `GlarePace` 3 to 5, `GlareFrom` 2 to 4, `GlareTo` 3 to 6 | `madara` |
 | The lids rise slowly with pleasure for the power | `OpenOf` 80 to 100, `StillOf` 0 to 20, `SnapPace` 3 to 6 | `madara` |
-| One heavy thrust | An effect of one push in the list `Effects`: `Pounce` is the one of a big cat | `grimmjow` |
+| One heavy thrust | `On::Tap` with an effect of one push: `Pounce` is the one of a big cat | `grimmjow` |
 | Smiles at rest, from above | `SmileMost` with `RestSmile`: together 0.15 is just seen, 0.4 is a clear smile | `naruto`, who is glad and not proud |
 
 **Rather not:** dizziness, an X in the eye, fast blinks, worry.
@@ -115,10 +115,10 @@ For example Naruto and Rengoku.
 | Fast blinks, often two in a row | `QuickOf` 50 to 80, `TwiceOf` 3 to 6, `LidShut` 0.05 to 0.06 | `naruto` |
 | Looks about, and never rests for long | `GlanceOf` 40 to 70, `HoldFrom` 0.6 to 1.2, `HoldTo` 2 to 4 | `naruto` |
 | Glad of a tap: the lids fly open | `OpenOf` 100, `StillOf` 0, `OpenLeast` 0.6 to 0.9, `SnapPace` 60 to 120 | `naruto`, `rengoku` |
-| A grin, and a laugh with shut lids | `SmileMost` 0.7 to 1, `LaughMost` 1, `Effects` with `Grin` | `naruto` |
-| Beams at you by himself | `Gestures` with `Cheer`, `GestureOf` 10 to 20, `GestureEvery` 15 to 40 | `naruto` |
-| Shaken: gets dizzy, and is knocked out | `OnShake` `Shake::Dizzy`, `OnShakeHard` `Shake::KnockedOut` | `naruto` |
-| Or fights at the lightest shaking, and beams when it is over | `OnShake` `Shake::Fight`, `FightFrom` 0.06 to 0.1, `AfterShake` `After::Gesture` with a list `Gestures` | `rengoku` |
+| A grin, and a laugh with shut lids | `SmileMost` 0.7 to 1, `LaughMost` 1, `On::Tap` with `Grin` | `naruto` |
+| Beams at you by himself | `On::Rest` with `Cheer`, `GestureOf` 10 to 20, `GestureEvery` 15 to 40 | `naruto` |
+| Shaken: gets dizzy, and is knocked out | `On::ShakeLight` `Does::Dizzy`, `On::ShakeHard` `Does::KnockedOut` | `naruto` |
+| Or fights at the lightest shaking, and beams when it is over | `On::ShakeLight` `Does::Fight`, `FightFrom` 0.06 to 0.1, `On::AfterShakeLight` `Does::Gesture` | `rengoku` |
 
 **Rather not:** a long, cold stare, half-shut lids, waiting.
 
@@ -132,8 +132,8 @@ For example Tanjiro and Sakura.
 | Short looks aside, and always back to you | `AwayOf` 0, `SideTo` 0.4 to 0.6, `SideLockTo` 0.5 to 0.8 | `tanjiro` |
 | A clear change at a tap: the lids open | `OpenOf` 100, `StillOf` 0, `OpenLeast` 0.7 to 0.9 | `tanjiro`, `sakura` |
 | Or they narrow a little, and the eye is focused | `OpenOf` 0, `StillOf` 0, `NarrowWeak` 0.2 to 0.4, `NarrowStrong` 0.2 to 0.4 | No eye yet |
-| Worries about somebody, and is relieved | `WorryMost` 0.5 to 1, `SmileMost` 0.3 to 0.6, `Gestures` with `Concern` | `sakura` |
-| Shaken: fights with worried lids, and gets dizzy when it is hard | `OnShake` `Shake::Fight`, `FightSlant` -1 to -0.4, `OnShakeHard` `Shake::Dizzy` | `sakura` |
+| Worries about somebody, and is relieved | `WorryMost` 0.5 to 1, `SmileMost` 0.3 to 0.6, `On::Rest` with `Concern` | `sakura` |
+| Shaken: fights with worried lids, and gets dizzy when it is hard | `On::ShakeLight` `Does::Fight`, `FightSlant` -1 to -0.4, `On::ShakeHard` `Does::Dizzy` | `sakura` |
 | Afterwards no menace: a short look without a light | `GlareGlow` 0, `GlareLight` 0, `GlareTo` 1 to 1.8 | `tanjiro` |
 
 **Rather not:** `Negative`, `Blood`, `KillingIntent`, a long glare.
@@ -149,8 +149,8 @@ For example Hinata, and Sasuke as a boy.
 | Looks to all sides, and never for long | `GlanceOf` 45 to 60, `SideLockFrom` 0.1 to 0.25, `SideLockTo` 0.3 to 0.6 | `sasuke_boy` |
 | Is never quite still | `TinyJump` 0.03 to 0.08, `TinyFrom` 0.15 to 0.4 | `hinata`, `sasuke_boy` |
 | A tap startles: the lids fly up | `OpenOf` 80 to 100, `StillOf` 0 to 20, `SnapPace` 80 to 120 | `sasuke_boy` |
-| A finger pushes the look aside | `OnFinger` `Finger::Push`, `FingerFar` 0.4 to 0.7 | `hinata` |
-| Dizzy at light shaking | `OnShake` `Shake::Dizzy`, `FightFrom` 0.08 to 0.13 | `hinata` |
+| A finger pushes the look aside | `On::Finger` `Does::Push`, `FingerFar` 0.4 to 0.7 | `hinata` |
+| Dizzy at light shaking | `On::ShakeLight` `Does::Dizzy`, `FightFrom` 0.08 to 0.13 | `hinata` |
 | Never uses the power without being asked | `StareOf` 0 | `hinata` |
 
 **Rather not:** a stare, a glare, a fight that is won.
@@ -165,9 +165,9 @@ For example Nezuko.
 | Slow blinks that open late | `SlowOf` 30 to 50, `LidOpen` 0.35 to 0.6 | `nezuko` |
 | Drifts off, and comes back late | `AwayOf` 20 to 45, `AwayHeldFrom` 1.5 to 3, `AwayHeldTo` 3 to 5 | `nezuko` |
 | Heavy lids also between the blinks | `Droop` 0.2 to 0.4, `AlertTime` 1.5 to 3 | No eye yet |
-| Nods off, and starts up again | `Gestures` with an effect that lowers `Upper`, `GestureOf` 10 to 20. The one of the picture is only in [the tests](../tests/eye_leaning.h) | No eye yet |
+| Nods off, and starts up again | `On::Rest` with an effect that lowers `Upper`, `GestureOf` 10 to 20. The one of the picture is only in [the tests](../tests/eye_leaning.h) | No eye yet |
 | Torn awake by a tap | `OpenOf` 100, `StillOf` 0, `SnapPace` 80 to 100 | `nezuko` |
-| Shaken: rocked to sleep | `OnShake` `Shake::Rocked`, `AfterShake` `After::Sleep` | `nezuko` |
+| Shaken: rocked to sleep | `On::ShakeLight` `Does::Rocked`, `On::AfterShakeLight` `Does::Sleep` | `nezuko` |
 
 **Rather not:** menace, a hard glare, a long look at you.
 
@@ -182,7 +182,7 @@ For example Nova and Urashiki.
 | No two blinks alike | `BlinkVaries` 0.25 to 0.4, `QuickOf` 25 to 40, `HalfOf` 20 to 35 | `curious`, `urashiki` |
 | Surprised by a tap, now and then or every time | `OpenOf` 40 to 100, `StillOf` 0 to 20, `SnapPace` 80 to 100 | `curious` |
 | Plays with the power by itself, out of a stare | `StareOf` 8 to 20, `CastEvery` 20 to 40, `CastOf` 1 to 2 | `curious` |
-| A small joke when nobody asks | `Gestures` with an effect of its own, `GestureOf` 10 to 20 | `naruto` |
+| A small joke when nobody asks | `On::Rest` with an effect of its own, `GestureOf` 10 to 20 | `naruto` |
 | Gets bored, and more so the longer nobody comes | `AwayOf` 0 to 10, `AwayMost` 25 to 40, `BoredAfter` 60 to 300. `AwayOf` alone is the same at every hour | `urashiki` |
 
 **Rather not:** long rests, slow lids, `KillingIntent`.
@@ -196,11 +196,11 @@ For example Orochimaru and Mihawk.
 | Waits for a long time without a blink | `HoldFrom` 6 to 9, `HoldTo` 12 to 18, `LongOf` 20 to 40, `LongTo` 20 to 30 | `orochimaru`, `hawk` |
 | Is quite still while it waits | `TinyJump` 0.004 to 0.01, `TinyFrom` 2 to 3 | `orochimaru`, `hawk` |
 | Waits once more before it strikes | `CastHoldFrom` 0.7 to 1.2, `CastHoldTo` 1.5 to 2.5 | `orochimaru`, `hawk` |
-| Then strikes at once | `Effects` with `Strike`, `HawkStrike` or `Pounce` | `orochimaru`, `hawk`, `grimmjow` |
-| Follows a finger slowly, as something that moves | `OnFinger` `Finger::Look`, `FingerPace` 2 to 4 | `orochimaru`, `hawk` |
-| Shaken: keeps its eye on you, and the lids spring open when it is hard | `OnShake` `Shake::Unmoved`, `SpringOpen` 0.6 to 0.9 | `orochimaru` |
-| Answers hard shaking with its power, when it is over | `AfterShakeHard` `After::Power` | `hawk` |
-| Enjoys it, with narrowed lids | `SmileMost` 0.2 to 0.4, `Gestures` with `Relish` | `orochimaru` |
+| Then strikes at once | `On::Tap` with `Strike`, `HawkStrike` or `Pounce` | `orochimaru`, `hawk`, `grimmjow` |
+| Follows a finger slowly, as something that moves | `On::Finger` `Does::Look`, `FingerPace` 2 to 4 | `orochimaru`, `hawk` |
+| Shaken: keeps its eye on you, and the lids spring open when it is hard | `On::ShakeLight` `Does::Unmoved`, `SpringOpen` 0.6 to 0.9 | `orochimaru` |
+| Answers hard shaking with its power, when it is over | `On::AfterShakeHard` `Does::Power` | `hawk` |
+| Enjoys it, with narrowed lids | `SmileMost` 0.2 to 0.4, `On::Rest` with `Relish` | `orochimaru` |
 | A slit that narrows and opens | `slit=` in the drawing, and an effect with `Pupil`: [The pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil) | None yet |
 
 **Rather not:** restless looks, two blinks in a row, `Heartbeat`.
@@ -215,8 +215,8 @@ For example Ulquiorra.
 | Slow blinks, all much alike | `SlowOf` 40 to 60, `QuickOf` 0, `BlinkVaries` 0.05 to 0.1 | `ulquiorra` |
 | Is quite still while it rests | `TinyJump` 0 to 0.008, `TinyFrom` 2 to 3 | `ulquiorra` |
 | Has no face | Leave out `SmileMost`, `LaughMost`, `WorryMost` and `AngerMost` | `ulquiorra` |
-| Shaken: not moved, also when it is hard | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `ulquiorra` |
-| Takes no notice of a finger | `OnFinger` `Finger::Nothing` | `ulquiorra_segunda` |
+| Shaken: not moved, also when it is hard | `On::ShakeLight` `Does::Unmoved`, `On::AfterShakeLight` `Does::SlowBlink` | `ulquiorra` |
+| Takes no notice of a finger | `On::Finger` `Does::Nothing` | `ulquiorra_segunda` |
 | The light goes out of the iris | An effect with `Dark` or `Dim`: [The light that goes out](../main/apps/app_eyes/README.md#the-lids-and-the-look), such as `Eclipse` | `ulquiorra_segunda` |
 
 **Rather not:** trembling, a grin, a glare, a gesture that shows a feeling.
@@ -232,9 +232,9 @@ For example Sasuke when he leaves the village, and Naruto with the Nine-Tails.
 | No blink before the answer | `BlinkBefore` 0, `AsideBefore` 0 | `kyuubi` |
 | Rage that is held back: the iris trembles | `TinyJump` 0.02 to 0.03, `TinyFrom` 0.08 to 0.12 | `kyuubi` |
 | Angry lids at rest, and more so in a fight | `AngerMost` 0.8 to 1, `RestSlant` 0.2 to 0.5, `FightSlant` 1 | `kyuubi` |
-| Light shaking is enough for a fight | `OnShake` `Shake::Fight`, `FightFrom` 0.06 to 0.12 | `kyuubi`, `sasuke_leaving` |
-| Then a glare at once | `AfterShake` `After::Glare`, `GlarePace` 12 to 18 | `kyuubi`, `sasuke_leaving` |
-| Sneers now and then | `SmileMost` 0.4 to 0.6 with angry lids, `Gestures` with `Sneer` | `kyuubi` |
+| Light shaking is enough for a fight | `On::ShakeLight` `Does::Fight`, `FightFrom` 0.06 to 0.12 | `kyuubi`, `sasuke_leaving` |
+| Then a glare at once | `On::AfterShakeLight` `Does::Glare`, `GlarePace` 12 to 18 | `kyuubi`, `sasuke_leaving` |
+| Sneers now and then | `SmileMost` 0.4 to 0.6 with angry lids, `On::Rest` with `Sneer` | `kyuubi` |
 
 **Rather not:** soft blinks, dizziness, a smile with level lids.
 
@@ -248,9 +248,9 @@ For example the Hollow in Ichigo.
 | Sudden, far jumps of the look | `GlanceOf` 50 to 70, `SideFrom` 0.7 to 0.9, `SideTo` 1, `SideLockFrom` 0.05 to 0.15 | `hollow_ichigo` |
 | Never rests | `HoldFrom` 0.4 to 0.8, `HoldTo` 1.5 to 2.5, `TinyJump` 0.05 to 0.08 | `hollow_ichigo` |
 | Is suddenly there, close and wide open | `StareOf` 20 to 30, `StareEvery` 5 to 10, `StareNear` 0.04 to 0.06, `SnapPace` 80 to 110 | `hollow_ichigo` |
-| Shakes with laughter | `Effects` with `Laugh` | `hollow_ichigo` |
-| Shaken hard: jumps at once, and into the corners | `OnShakeHard` `Shake::Fight`, `FightFrom` 0.08 to 0.13, `FightNear` 0.8 to 1 | `hollow_ichigo` |
-| Laughs for as long as it is shaken weakly | `OnShake` `Shake::Gesture` with a list `Gestures`, `OnShakeHard` `Shake::Fight` | `hollow_ichigo` |
+| Shakes with laughter | `On::Tap` with `Laugh` | `hollow_ichigo` |
+| Shaken hard: jumps at once, and into the corners | `On::ShakeHard` `Does::Fight`, `FightFrom` 0.08 to 0.13, `FightNear` 0.8 to 1 | `hollow_ichigo` |
+| Laughs for as long as it is shaken weakly | `On::ShakeLight` `Does::Gesture`, `On::ShakeHard` `Does::Fight` | `hollow_ichigo` |
 
 **Rather not:** a regular rhythm, rest, soft lids.
 
@@ -267,7 +267,7 @@ For example Nagato and Kakashi.
 | After the power there is none for a while | `CastAgain` 1.5 to 3 | `nagato` |
 | The lids sink after the power | `Powers`, with `true` at the end of each line | `nezuko` |
 | Heavy lids at rest, and too tired to lift them for the power | `Droop` 0.15 to 0.4, `LiftAtTap` 0, `LiftAtPower` 0 | `kakashi` |
-| Lets shaking happen | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` | `nagato`, `kakashi` |
+| Lets shaking happen | `On::ShakeLight` `Does::Unmoved`, `On::AfterShakeLight` `Does::SlowBlink` | `nagato`, `kakashi` |
 
 **Rather not:** haste, wide lids, double blinks.
 
@@ -280,12 +280,12 @@ For example Gaara.
 | Never blinks. Only if a source says so | `BlinkOf` 0, `BlinkEnds` 0, `BlinkBefore` 0, `BlinkAfterPower` 0, `BlinkDip` 0 | `gaara` |
 | Or blinks seldom, and so fast that it is hardly seen | `HoldFrom` 6 to 10, `HoldTo` 12 to 18, `QuickOf` 30 to 100, `LidShut` 0.035 to 0.045 | `hawk` |
 | Lids that never sink | `HalfOf` 0, `AwayOf` 0, and no `Droop` | `gaara` |
-| Closes in slowly on you | `Effects` with `SandCoffin` or `KillingIntent` | `gaara`, `orochimaru` |
-| Sits awake at night, and looks up | `Gestures` with `MoonGaze`, `GestureOf` 20 to 40 | `gaara` |
-| Feels a finger, and does not look at it | `OnFinger` `Finger::Nothing`, `FingerTight` 0.05 to 0.1 | `gaara` |
+| Closes in slowly on you | `On::Tap` with `SandCoffin` or `KillingIntent` | `gaara`, `orochimaru` |
+| Sits awake at night, and looks up | `On::Rest` with `MoonGaze`, `GestureOf` 20 to 40 | `gaara` |
+| Feels a finger, and does not look at it | `On::Finger` `Does::Nothing`, `FingerTight` 0.05 to 0.1 | `gaara` |
 | Stays awake for long after shaking | `AlertTime` 20 to 40 | `gaara` |
 
-**Rather not:** half-shut lids, boredom, `After::Sleep`.
+**Rather not:** half-shut lids, boredom, `Does::Sleep`.
 
 #### Exact, disciplined
 
@@ -297,7 +297,7 @@ For example Neji, and Sasuke with the Eternal Mangekyo.
 | Looks at you and at nothing else | `GlanceOf` 0, `AwayOf` 0 | `neji` |
 | Reads you, and comes a little nearer | `StareOf` 30 to 50, `StareEvery` 10 to 20, `StareNear` 0.04 to 0.06 | `neji` |
 | Nothing around the power is left to chance | `PaceVaries` 0 to 0.03, `StillOf` 100 | `neji` |
-| Shaken: nothing, and short, exact jumps when it is hard | `OnShake` `Shake::Unmoved`, `OnShakeHard` `Shake::Fight` | `neji`, `sasuke_eternal` |
+| Shaken: nothing, and short, exact jumps when it is hard | `On::ShakeLight` `Does::Unmoved`, `On::ShakeHard` `Does::Fight` | `neji`, `sasuke_eternal` |
 | Blinks like a clock | `BlinkEvery` 3 to 8: [When it blinks](../main/apps/app_eyes/README.md#when-it-blinks) | No eye yet |
 | Looks to the place of a tap | `TapLook` 0.6 to 1 | `sasuke_team`, `shin` |
 
@@ -316,18 +316,18 @@ For example Kaguya, Muzan and Momoshiki.
 | Looks past you, always in the same way | `AwayOf` 90, `AwayFrom` and `AwayTo` nearly the same | `muzan` |
 | Its look rests on another place, and comes to you when it likes | `HomeX` and `HomeY` other than 0: [where the look rests](../main/apps/app_eyes/README.md#the-answer-to-a-tap-and-where-the-look-rests) | No eye yet |
 | Comes to you softly at a tap | `TapComes` 0.3 to 0.6 | `orochimaru` |
-| Shaken: not moved, and then a long look | `OnShake` `Shake::Unmoved`, `AfterShake` `After::Gaze` | `kaguya`, `muzan` |
+| Shaken: not moved, and then a long look | `On::ShakeLight` `Does::Unmoved`, `On::AfterShakeLight` `Does::Gaze` | `kaguya`, `muzan` |
 | Gives hard blows back: the pattern is pushed out | `BlowTight` -0.15 to -0.08 | `momoshiki_gold` |
 
 **Rather not:** small, nervous movements, fast blinks, a face.
 
 #### For every kind
 
-- **A signature.** The first name of the list `Effects` is what people know this eye by, and it belongs to nobody else in the pack. [Whose trait it is](#whose-trait-it-is) says what the effects of the shelf stand for. If none fits, write [one of its own](../main/apps/app_eyes/README.md#add-an-effect), or `{{"none"}}`.
-- **Something small by itself.** A [gesture](../main/apps/app_eyes/README.md#gestures) says more about a person than another number: `GestureOf`, `GestureEvery` and the list `Gestures`.
+- **A signature.** The first name in the row of `On::Tap` is what people know this eye by, and it belongs to nobody else in the pack. [Whose trait it is](#whose-trait-it-is) says what the effects of the shelf stand for. If none fits, write [one of its own](../main/apps/app_eyes/README.md#add-an-effect), or say `{On::Tap, Does::Look}`.
+- **Something small by itself.** A [gesture](../main/apps/app_eyes/README.md#gestures) says more about a person than another number: `GestureOf`, `GestureEvery` and the row of `On::Rest`.
 - **What it never does.** The list [`Never`](../main/apps/app_eyes/README.md#what-it-never-does), so that the sheet can hold the eye to it. Take it from the line *Never* of the profile, and not from the *Rather not* above.
-- **A finger.** The pattern turns only with `Turns = true`, which is the trait of the Sharingan. Any other eye says `OnFinger`: it looks at the finger, is pushed by it, or takes no notice.
-- **Shaking.** Every character names `OnShake`. A fight is a trait, and so are the answer to hard shaking (`OnShakeHard`), what comes when it is over (`AfterShake`, `AfterShakeHard`), and how far the lids slant meanwhile (`FightSlant`, `ShakenSlant`, `RestSlant`, which do nothing without `AngerMost` or `WorryMost`). `Shake::Disturbed` with `After::Blink` is nobody's trait. An X in the eye suits only somebody whom it does not make ridiculous. [All of it](../main/apps/app_eyes/README.md#make-a-character).
+- **A finger.** The pattern turns only with `Turns = true`, which is the trait of the Sharingan. Any other eye has a row for `On::Finger`: it looks at the finger, is pushed by it, or takes no notice.
+- **Shaking.** Every character has a row for `On::ShakeLight`. A fight is a trait, and so are the answer to hard shaking (`On::ShakeHard`), what comes when it is over (`On::AfterShakeLight`, `On::AfterShakeHard`), and how far the lids slant meanwhile (`FightSlant`, `ShakenSlant`, `RestSlant`, which do nothing without `AngerMost` or `WorryMost`). `Does::Disturbed`, and `Does::Blink` when it is over, is nobody's trait. An X in the eye suits only somebody whom it does not make ridiculous. [All of it](../main/apps/app_eyes/README.md#what-it-does-when-something-happens).
 - **Light.** A glare that glows (`GlareGlow`, `GlareLight`) and a glow by itself (`EmberOf`) are the Uchiha's. Leave them out unless a source shows a light in the eye.
 - **What the power costs.** `Powers` has a line for each of the four kinds of eye. For a person who is of no such kind write the same line four times, as `makima` does.
 
@@ -406,7 +406,7 @@ An example: Makima of *Chainsaw Man*. Her [profile](../main/apps/app_eyes/packs/
 | What the source says | What it means for the eye | What it became |
 | --- | --- | --- |
 | "Usually quiet and stoic", and an "extremely stoic and calm demeanor" while she kills. [Slashfilm on episode 9](https://www.slashfilm.com/1129269/chainsaw-man-episode-9-finally-unleashes-makimas-power/) | She rests on you, blinks seldom and slowly, and a tap does not startle her. That she blinks seldom is a conclusion: no source says how she blinks, and her profile lists it as not known. | `HoldFrom` 6, `HoldTo` 12, `SlowOf` 30, `GlanceOf` 3, `OpenOf` 0, `StillOf` 100 |
-| Shot on the way to Kyoto, she survives, and "she denies getting shot at all". [List of episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Slashfilm | Shaking does not move her. | `OnShake` `Shake::Unmoved`, `AfterShake` `After::SlowBlink` |
+| Shot on the way to Kyoto, she survives, and "she denies getting shot at all". [List of episodes](https://en.wikipedia.org/wiki/List_of_Chainsaw_Man_episodes), Slashfilm | Shaking does not move her. | `On::ShakeLight` `Does::Unmoved`, `On::AfterShakeLight` `Does::SlowBlink` |
 | She has prisoners recite names and makes signs with her hands. Far away her enemies are crushed, and the prisoners fall dead "one by one". The same two pages | Her signature is a grip: the rings draw in around the pupil in steps, and nothing else moves. There is no light in the scene. | An effect of her own with the channel `Tight`, not made yet. `EmberOf` 0 and `GlareLight` 0 |
 
 The heart of the file, without the numbers of pace:
@@ -427,13 +427,18 @@ inline constexpr int TwiceOf      = 1000;   // and never two in a row.
 inline constexpr int OpenOf       = 0;      // A tap does not move her lids.
 inline constexpr int StillOf      = 100;
 inline constexpr float GlareLight = 0.0f;   // No light, also not when the lids narrow.
-inline constexpr Shake OnShake    = Shake::Unmoved;     // Shaking does not move her,
-inline constexpr After AfterShake = After::SlowBlink;   // and after it she blinks once, slowly.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"every"}}},
+    {On::ShakeLight,      Does::Unmoved},    // Shaking does not move her,
+    {On::AfterShakeLight, Does::SlowBlink},  // and after it she blinks once, slowly.
+};
+// clang-format on
 
 }  // namespace eyes::feel
 ```
 
-`count` gives 5.3 blinks and 0.1 glances aside in a minute for the whole file. The grip is still missing, so her list of effects is `{{"every"}}`: what her pack has, until the effect is made. A character that is finished names its own.
+`count` gives 5.3 blinks and 0.1 glances aside in a minute for the whole file. The grip is still missing, so her tap shows `every` effect: what her pack has, until the effect is made. A character that is finished names its own.
 
 ## How a change is proven
 
@@ -499,7 +504,7 @@ python3 tests/eye_faults.py "the lids cut the resting iris"
 python3 tools/watch_count/count.py build/measure sasuke_eternal Glow     # the folder of the build, an eye, and a power or "fight"
 ```
 
-For `fight` take an eye that fights at once when the watch is shaken, such as `indra`. One whose character is not moved by that (`OnShake`) only shows its pattern.
+For `fight` take an eye that fights at once when the watch is shaken, such as `indra`. One whose character is not moved by that only shows its pattern.
 
 Use it to compare two builds, and to find the instructions that cost. It leaves out the waiting for the slow memory: where it was compared, for the edges and the pixels of the outlines, a watch took up to a fifth more. So its number is a count and not a measurement, and the run on the watch still has the last word. An instruction that it does not know yet stops it, with the place: add it in `machine.cpp`.
 

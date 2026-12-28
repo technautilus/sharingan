@@ -143,7 +143,7 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 | --- | --- | --- |
 | The signatures | Not built. A tap shows one of the four effects of the pack, in every eye. | An effect for each, and a list of effects for single eyes. |
 | The effects that the profiles call wrong | `Afterimage`, `Heartbeat` and `Negative` are still in the list of the pack. | The same list. |
-| A finger | No eye turns. Each looks at the finger and goes with it: that is Tanjiro's answer, and not that of the others. | `OnFinger` in the characters of Nezuko, Rengoku and Muzan. |
+| A finger | No eye turns. Each looks at the finger and goes with it: that is Tanjiro's answer, and not that of the others. | The row of `On::Finger` in the characters of Nezuko, Rengoku and Muzan. |
 
 ## What it names
 
