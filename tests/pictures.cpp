@@ -15,7 +15,7 @@
 #include "eye_pictures.h"
 #include <cinttypes>
 #include <cstring>
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 #include "../main/apps/app_eyes/pack_file.h"
 #include <fstream>
 #include <iterator>
@@ -23,7 +23,7 @@
 
 using namespace eyes;
 
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 namespace {
 std::vector<uint32_t> bytes_of_file;  // At a multiple of 4, as a file has to lie.
 }
@@ -197,7 +197,7 @@ void keys(int eye)
 
 int main([[maybe_unused]] int count, [[maybe_unused]] char** arguments)
 {
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
     static_assert(Effects::Built == 0, "this build has no effect of its own");
     need(count == 2, "it is given the file of a pack");
     std::ifstream file(arguments[1], std::ios::binary);

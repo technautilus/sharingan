@@ -400,19 +400,3 @@ void AppEyes::setBrightness(int brightness)
     _shown_brightness = brightness;
     GetHAL().setBackLightBrightness(brightness);
 }
-
-// How large the tables are that the eye puts into the fast memory, for tools/fast_memory.py: it reads the sizes of
-// these in the map file of the build. Nobody uses them, so the linker leaves them out, and the watch has nothing of
-// them. One byte stands for a table that this build does not have there.
-#define EYES_FAST_TABLE(name, table) \
-    char eyes_fast_table_##name[EyeScreen::TableSizes[table] > 0 ? EyeScreen::TableSizes[table] : 1]
-EYES_FAST_TABLE(iris, EyeScreen::IrisTable);
-EYES_FAST_TABLE(outlines, EyeScreen::OutlinesTable);
-EYES_FAST_TABLE(places, EyeScreen::PlacesTable);
-EYES_FAST_TABLE(shades, EyeScreen::ShadesTable);
-EYES_FAST_TABLE(figure, EyeScreen::FigureTable);
-EYES_FAST_TABLE(lids, EyeScreen::LidsTable);
-EYES_FAST_TABLE(halo, EyeScreen::HaloTable);
-EYES_FAST_TABLE(skin, EyeScreen::SkinTable);
-#undef EYES_FAST_TABLE
-static_assert(EyeScreen::Tables == 8, "A new table in the fast memory needs a line above");

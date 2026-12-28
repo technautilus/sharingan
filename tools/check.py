@@ -278,7 +278,7 @@ def drawing_calls(objects):
     return sorted(found)
 
 
-def build_firmware(name, profile="OFF", soak=0, pack="", compiled="OFF"):
+def build_firmware(name, profile="OFF", soak=0, pack="", style=""):
     """Builds one variant and stops at a warning. All share a folder: only main/ differs, and is compiled again."""
     if not idf_is_active():
         sys.exit("The firmware needs a shell where ESP-IDF v5.5.5 is active.")
@@ -286,7 +286,7 @@ def build_firmware(name, profile="OFF", soak=0, pack="", compiled="OFF"):
     environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "It does not build?" in docs/FLASH.md.
     command = ["python", os.path.join(environment["IDF_PATH"], "tools/idf.py"), "-B", str(FIRMWARE),
                f"-DSDKCONFIG={FIRMWARE / 'sdkconfig'}", "-DIDF_TARGET=esp32s3", f"-DSTOPWATCH_EYES_PROFILE={profile}",
-               f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DSTOPWATCH_EYES_COMPILED={compiled}", f"-DEYES_PACK={pack}", "build"]
+               f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DEYES_PACK={pack}", f"-DEYES_STYLE={style}", "build"]
     print("+", *command, flush=True)
     warnings = []
     with subprocess.Popen(command, cwd=ROOT, env=environment, text=True, encoding="utf-8", errors="replace",
@@ -305,13 +305,13 @@ def build_firmware(name, profile="OFF", soak=0, pack="", compiled="OFF"):
 
 
 def firmware():
-    """The firmware as it is, the one that measures, the one whose eyes are compiled, and that of every pack, without a
-    warning."""
+    """The firmware as it is, the one that measures, one with a style in place of that of its pack, and that of every pack,
+    without a warning."""
     run(sys.executable, "fetch_repos.py")
     shutil.rmtree(FIRMWARE, ignore_errors=True)  # A file that is not compiled again does not show its warnings.
     build_firmware("default")
     build_firmware("STOPWATCH_EYES_PROFILE", profile="ON")
-    build_firmware("STOPWATCH_EYES_COMPILED", compiled="ON")
+    build_firmware("EYES_STYLE=cold", style="cold")
     for pack in sorted(file.parent.name for file in PACKS.glob("*/pack.h")):
         if pack != WATCH:  # That one is the firmware as it is.
             build_firmware(f"EYES_PACK={pack}", pack=pack)

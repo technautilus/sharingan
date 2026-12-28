@@ -499,7 +499,7 @@ never shown on others.
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
 file lies in a place from its first byte on, with nothing before it.
 
-The watch looks there when the app is opened for the first time. A build with `-DSTOPWATCH_EYES_COMPILED=ON` does not.
+The watch looks there when the app is opened for the first time.
 
 1. The file in the first place is shown, if it is sound.
 2. Else the file in the second place, if that is sound.
@@ -507,7 +507,7 @@ The watch looks there when the app is opened for the first time. A build with `-
 
 - A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
 - The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
-  `characters`: else its eyes would wear those of the pack in the firmware.
+  `characters`: else its eyes would wear what the engine has for nobody.
 - Its effects and its changes come from the file too. See below.
 - The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
 
@@ -525,13 +525,11 @@ was built with.
 - **What has run on a watch.** The measuring firmware, last on 28 December 2026 at 4b04d215, with the default pack and
   with `byakugan`, which has a larger iris: the looks, the characters, the effects and the changes of the file, and no
   picture torn or late. A file in the partition has not run on a watch yet.
-- **The compiled way is still there.** A build with `-DSTOPWATCH_EYES_COMPILED=ON`, or with a style or a character of its
-  own, checks the looks and the characters of the file and shows those that were compiled with it. It does not play the
-  effects and the changes of a file either, and it takes only a file with as many eyes as its pack has. The living page
-  does not play the changes of a file yet.
-- **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
+- **The compiled way is still there on the computer.** The previews and most tests are built for one pack. They check the
+  looks and the characters of the file and show those that were compiled with them. They do not play the effects and the
+  changes of a file either, and take only a file with as many eyes as their pack has. The living page does not play the
+  changes of a file yet.
+- **The rules of the changes.** They are still compiled, and the watch has those of every change in `changes/`. The words that they ask for are looked up in the file, so a file may
   list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
   `common`.
-- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
-  eyes by it: `effects/blood.h` and `changes/kamui.h`.
 - **The seed of the life** is not in the file: it belongs to the device.

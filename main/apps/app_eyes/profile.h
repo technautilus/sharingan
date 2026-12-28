@@ -7,9 +7,12 @@
 // Only with -DSTOPWATCH_EYES_PROFILE=ON: presses the keys by itself and prints the times of every change, and then of
 // the power of the eye and of a fight. The long tests in soak.h measure in the same way.
 #ifdef STOPWATCH_EYES_PROFILE
+#include "engine/model/names.h"
 #include "engine/model/room.h"
+#include "engine/pack/fields.h"
 #include "engine/view/eye_screen.h"
 #include "engine/view/part_times.h"
+#include "pack_says.h"
 #include "profile_part.h"
 #include <esp_timer.h>
 #include <algorithm>
@@ -297,7 +300,7 @@ private:
     // from its first eye to the one behind its last, and back. So the parts of a pack have each change once.
     static int eyeCount()
     {
-        return ProfilePart::Given ? ProfilePart::Count : int(designs().size());
+        return ProfilePart::count();
     }
     // Through all eyes and back, and sixteen quick presses after that.
     static int allPresses()
@@ -366,16 +369,16 @@ private:
     // it comes has too many: its pack names those that are measured, in EYES_MEASURED. A pack with many eyes that names
     // none is measured in its first and its last eye. If its eyes have several styles, it is measured in one eye of
     // each: see one_of_each().
-    static constexpr int MostEyes = 4;
-    static_assert(names_in(MeasuredEyes) <= MostEyes, "EYES_MEASURED names more than four eyes");
+    static constexpr int MostEyes = MostMeasured;
     // A part of a pack (profile_part.h) is chosen from in the same way.
     // What glows and the fight in the first of these eyes are the heaviest scenes, and no two uses of the power are
     // the same: they are played so many times. In a part only if this eye is in it, as in a run of the whole pack.
     static constexpr int Times = 3;
 
-    using Eyes = std::array<int, std::max(MostEyes, 1 + styles::Beside)>;
+    static_assert(pack::MostLooks >= MostEyes && pack::MostEyes <= 256);
+    using Eyes = std::array<uint8_t, pack::MostLooks>;
     Eyes _eyes{};         // Their numbers in the designs.
-    int _eye_count = -1;  // Not chosen yet.
+    int8_t _eye_count = -1;  // Not chosen yet.
     struct At {
         int eye    = 0;  // Which of them,
         int effect = 0;  // its number in the effects, or their count for the fight,
@@ -400,17 +403,18 @@ private:
     static int one_of_each(int first, int count, Eyes& eyes)
     {
         const auto all = designs();
-        std::array<bool, 1 + styles::Beside> has{};
+        std::array<bool, pack::MostLooks> has{};
         int found      = 0;
         const auto add = [&](int eye) {
-            if (!std::exchange(has[styles::Worn_by.of[eye]], true)) eyes[found++] = eye;
+            if (!std::exchange(has[style_of(eye)], true)) eyes[found++] = uint8_t(eye);
         };
-        for (int i = 0; i < names_in(MeasuredEyes); ++i)
-            if (const int eye = place_in(Order, name_in(MeasuredEyes, i)); eye >= first && eye < first + count) add(eye);
+        for (int i = 0; i < names_in(Says.measured); ++i)
+            if (const int eye = place_in(Says.order, name_in(Says.measured, i)); eye >= first && eye < first + count)
+                add(eye);
         for (int style = 0; style < int(has.size()); ++style) {
             int most = 0, heaviest = -1;
             for (int eye = first; eye < first + count; ++eye) {
-                if (styles::Worn_by.of[eye] != style) continue;
+                if (style_of(eye) != style) continue;
                 int outlines = 0;
                 for (const Contour& contour : all[eye].contours) outlines += contour.repeat;
                 if (heaviest < 0 || outlines > most) most = outlines, heaviest = eye;
@@ -419,53 +423,54 @@ private:
         }
         return found > 1 ? found : 0;
     }
-    // The name of the file of a style, by its place in styles::All.
-    static std::string_view style_named([[maybe_unused]] int place)
+    // The place of the style of an eye in those of its pack, in which that of the pack is the first.
+    static int style_of(int eye)
     {
-        std::string_view name = EYES_TEXT(EYES_STYLE);
-#ifdef EYES_STYLES
+        return int(&styles::of(designs()[eye]) - &styles::of_pack());
+    }
+    // The name of the file of a style, by its place.
+    static std::string_view style_named(int place)
+    {
+        std::string_view name = Says.style;
         if (place > 0) {
-            name = EYES_TEXT(EYES_STYLES);
+            name = Says.styles;
             for (; place > 0; --place) name.remove_prefix(name.find('(') + 1);
             name = name_in(name, 0);
         }
-#endif
         return name.substr(name.rfind('/') + 1);  // A style of the tests lies elsewhere.
     }
     // The first eye that a run of the whole pack is measured in.
     static int first_of_all()
     {
-        if constexpr (styles::Beside > 0) {
-            Eyes eyes{};
-            if (int(designs().size()) > MostEyes && one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];
-        }
-        return int(designs().size()) > MostEyes && !MeasuredEyes.empty() ? place_in(Order, name_in(MeasuredEyes, 0)) : 0;
+        if (int(designs().size()) <= MostEyes) return 0;
+        Eyes eyes{};
+        if (one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];
+        return Says.measured.empty() ? 0 : place_in(Says.order, name_in(Says.measured, 0));
     }
     void choose()
     {
         const auto all  = designs();
         const int eyes  = int(all.size());
-        const int count = ProfilePart::Given ? ProfilePart::Count : eyes;
+        const int count = ProfilePart::count();
         _eye_count      = 0;
-        if constexpr (styles::Beside > 0)
-            if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);
+        if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);
         if (count <= MostEyes) {
-            for (int i = 0; i < count; ++i) _eyes[_eye_count++] = ProfilePart::First + i;
+            for (int i = 0; i < count; ++i) _eyes[_eye_count++] = uint8_t(ProfilePart::First + i);
         } else if (_eye_count == 0) {
-            for (int i = 0; i < names_in(MeasuredEyes); ++i) {
-                const int eye = place_in(Order, name_in(MeasuredEyes, i));
-                if (!ProfilePart::Given || ProfilePart::has(eye)) _eyes[_eye_count++] = eye;
+            for (int i = 0; i < names_in(Says.measured); ++i) {
+                const int eye = place_in(Says.order, name_in(Says.measured, i));
+                if (ProfilePart::has(eye)) _eyes[_eye_count++] = uint8_t(eye);
             }
             if (_eye_count == 0) {
-                _eyes      = {ProfilePart::First, ProfilePart::First + count - 1};
+                _eyes      = {uint8_t(ProfilePart::First), uint8_t(ProfilePart::last())};
                 _eye_count = 2;
             }
         }
         std::printf("SCENES in %d of %d eyes:", _eye_count, eyes);
         for (int i = 0; i < _eye_count; ++i) {
             std::printf("%s %s", i > 0 ? "," : "", all[_eyes[i]].name);
-            if constexpr (styles::Beside > 0) {
-                const std::string_view style = style_named(styles::Worn_by.of[_eyes[i]]);
+            if (!Says.styles.empty()) {
+                const std::string_view style = style_named(style_of(_eyes[i]));
                 std::printf(" (style %.*s)", int(style.size()), style.data());
             }
         }

@@ -98,6 +98,7 @@ Paths in this table are below `main/apps/app_eyes/`. The app has three places, a
 | | `packs/` | One folder for each pack, with the pack as bytes in `pack.bin`, what these were made from in `pack.sources`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table, in a `pack.bin` or in a `pack.sources` |
 | **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h`, `take_words.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
 | | `profile.h`, `soak.h` | The measuring firmware and the long tests. Only built when asked for | |
+| | `pack_bytes.cpp`, `pack_says.cpp` | The only two files of a firmware that know its pack: its bytes, and its names for the measuring firmware | |
 | **Door** | `choice.h`, `choice.cmake` | What the pack of a build names comes into the engine here, and nowhere else | |
 
 `tests/folders_test.py` guards the boundary: the engine includes only itself, standard C++ and `choice.h`, knows nothing of the chip, and names no eye and no series. An effect and a change say in letters which kind or tag they ask for, and never with `kind_of()`: that number is only right for the pack of the build.
@@ -168,7 +169,7 @@ python3 tools/watch_count/count.py build/measure sasuke_eternal Glow            
 python3 tools/fast_memory.py build/kimetsu build                                 # what a pack takes of the fast memory, beside the default
 ```
 
-If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which the numbers of the pack are compiled and not read from its file; it will be removed. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
+If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The options `-DEYES_PACK`, `-DEYES_STYLE` and `-DEYES_CHARACTER` only choose the file that the firmware plays: its engine is the same for every pack. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
 
 **When a command fails**, look for its message in [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) before you change anything: what it most likely is, and what to do.
 

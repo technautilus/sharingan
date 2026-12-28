@@ -10,6 +10,8 @@
 //   cmake --build build/eyes_preview --target eye_tables_test && build/eyes_preview/eye_tables_test
 #undef NDEBUG
 #include "apps/app_eyes/engine/view/eye_screen.h"
+#include "apps/app_eyes/pack_file.h"
+#include "apps/app_eyes/pack_sizes.h"
 #include <cassert>
 #include <cstdio>
 #include <memory>
@@ -45,7 +47,10 @@ int main()
 
     // Every table that is asked for is one that the build says it has, under the name that the log has for it, and the
     // other way round.
-    constexpr auto Sizes = EyeScreen::TableSizes;
+    const auto Sizes = EyeScreen::tables_at(pattern_size());
+    // A firmware works them out when it is built, from the bytes of its file (app_eyes/pack_bytes.cpp).
+    assert(Sizes == EyeScreen::tables_at(pack::iris_said(pack_bytes())));
+    const bool figure_in_fast = Sizes[EyeScreen::FigureTable] > 0;
     std::size_t said = 0, taken = 0;
     for (const std::size_t size : Sizes) said += size > 0, taken += size > 0 ? fast_taken(size) : 0;
     assert(asked.size() == said);
@@ -66,11 +71,11 @@ int main()
                (table == EyeScreen::SkinTable && !styles::Skinned));
 
     // The figure goes when there is too little room for it, and only then.
-    const std::size_t rest = taken - (EyeScreen::FigureInFast ? fast_taken(sizeof(EyeFigure)) : 0);
-    assert(EyeScreen::FigureInFast == (rest + fast_taken(sizeof(EyeFigure)) <= EyeScreen::MostTaken));
+    const std::size_t rest = taken - (figure_in_fast ? fast_taken(sizeof(EyeFigure)) : 0);
+    assert(figure_in_fast == (rest + fast_taken(sizeof(EyeFigure)) <= EyeScreen::MostTaken));
 #ifdef FIGURE_IN_FAST
-    assert(EyeScreen::FigureInFast == FIGURE_IN_FAST);
+    assert(figure_in_fast == FIGURE_IN_FAST);
 #endif
     std::printf("%zu tables take %zu bytes of the fast memory, and the figure lies in the %s one\n", said, taken,
-                EyeScreen::FigureInFast ? "fast" : "slow");
+                figure_in_fast ? "fast" : "slow");
 }

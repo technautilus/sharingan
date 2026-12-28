@@ -711,11 +711,11 @@ ELSEWHERE = {
     "a dark ball in a light skin has the white of the pack": ((IRIS, "design.middle : white();", "design.middle : styles::All[0].white;"), "eye_styles_test", SIX_EYES),
     "the styles of a pack are not looked at when its eyes are measured": ((PROFILE, "if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);", ";"), "eye_profile_test", SKINS_MEASURED),
     "an eye of the watch as it comes is not measured before others of its style": ((PROFILE, "eye >= first && eye < first + count) add(eye);", "false) add(eye);"), "eye_profile_test", STYLES_REST),
-    "two eyes of one style are measured": ((PROFILE, "if (!std::exchange(has[styles::Worn_by.of[eye]], true)) eyes", "eyes"), "eye_profile_test", SKINS_MEASURED),
+    "two eyes of one style are measured": ((PROFILE, "if (!std::exchange(has[style_of(eye)], true)) eyes", "eyes"), "eye_profile_test", SKINS_MEASURED),
     "of each style the first eye is measured, and not the heaviest": ((PROFILE, "heaviest < 0 || outlines > most", "heaviest < 0"), "eye_profile_test", SIX_EYES),
     "of two eyes that are as heavy the last is measured": ((PROFILE, "outlines > most", "outlines >= most"), "eye_profile_test", SIX_EYES),
     "an outline that is repeated counts once": ((PROFILE, "outlines += contour.repeat;", "++outlines;"), "eye_profile_test", SIX_EYES),
-    "the log names the style of another eye": ((PROFILE, "style_named(styles::Worn_by.of[_eyes[i]])", "style_named(styles::Worn_by.of[i])"), "eye_profile_test", SIX_EYES),
+    "the log names the style of another eye": ((PROFILE, "style_named(style_of(_eyes[i]))", "style_named(style_of(i))"), "eye_profile_test", SIX_EYES),
     "a part measures eyes that are not in it": ((PROFILE, "one_of_each(ProfilePart::First, count, _eyes)", "one_of_each(0, count, _eyes)"), "eye_profile_test", STYLES_REST),
     "a part does not know the first eye of a run of the whole pack": ((PROFILE, "one_of_each(0, int(designs().size()), eyes) > 0) return eyes[0];", "false) return eyes[0];"), "eye_profile_test", SIX_EYES_PART),
     "the keys count a picture at 30 as late": ((PROFILE, "late += came_late(f);", "late += f.gap > period * 1.3f;"), "eye_profile_test", SIX_EYES),
@@ -904,7 +904,7 @@ ELSEWHERE.update({
     "the engine asks for a kind of eye by its word": ((SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, whole ? pose.blood : Flow{});\n    if (is_kind(eye, kind_of(\"eternal\"))) return;"), "folders_test", []),
     "a comment of the engine speaks of one series": ((IRIS, "// An eye without a white is", "// A Rinnegan is"), "folders_test", []),
     "a comment of the engine has a word that is not Latin": ((IRIS, "// An eye without a white is", "// 轮回眼 is"), "folders_test", []),
-    "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Order, name_in(MeasuredEyes, 0))", 'place_in(Order, "nagato")'), "folders_test", []),
+    "the measuring firmware chooses an eye by itself": (("profile.h", "place_in(Says.order, name_in(Says.measured, 0))", 'place_in(Says.order, "nagato")'), "folders_test", []),
     "an effect asks for an eye by its name": ((BLOOD, '"bleeds"', '"itachi"'), "folders_test", []),
 })
 
@@ -1050,7 +1050,8 @@ def attempt(name):
 
     def found(test, objects):
         program = f"{copy}/{Path(test).name}"
-        compiled(["c++", *flags, f"{copy}/tests/{test}.cpp", *objects, "-o", program])
+        says = [f"{app}/pack_says.cpp"] if test == "eye_profile_test" else []
+        compiled(["c++", *flags, f"{copy}/tests/{test}.cpp", *says, *objects, "-o", program])
         log = [f"{program}.log"] if test == "eye_profile_test" else []
         return subprocess.run([program, *log], capture_output=True).returncode != 0
 

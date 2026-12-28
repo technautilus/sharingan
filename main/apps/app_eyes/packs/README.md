@@ -26,11 +26,11 @@ idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 idf.py -B build/kimetsu -p PORT flash
 ```
 
-The build says in one line what it builds: `Irisling: the pack kimetsu`, and whether its eyes are those of the file or compiled. A name that is no pack stops it, with the list of the packs that there are.
+The build says in one line what it builds: `Irisling: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
 
 A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 
-Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). Such a build has the styles, the characters and the effects compiled into it, because the file of the pack does not have the one that you name. The options work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
+Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). The file of the pack does not have what you name, so the build writes a file of its own into its folder, with a C++ compiler of your computer. The options work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
 
 ```bash
 idf.py -B build/sleepy -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=sleepy build

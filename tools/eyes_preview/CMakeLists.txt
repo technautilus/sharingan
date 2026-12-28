@@ -245,12 +245,10 @@ foreach(pack same_characters three_characters own_lists own_changes bare shaken 
 endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
-# One engine for the file of any pack, which its program is given by its name. It has nothing of what the eyes show: no
-# effect, one style and one character, which are nobody's (tests/pictures.cpp). It has every change, in an order that is
-# that of no pack: which eyes a change is for is still said by its code, and all else about it by the file.
-target_compile_definitions(eyes_of_a_file PUBLIC EYES_PACK=../../../../tests/packs/bare EYES_STYLES_LIVE
-                           EYES_CHARACTERS_LIVE EYES_FILE_BY_NAME
-                           EYES_CHANGES=Snap,Kamui,Rings,Dilate,NewPupil,Bloom,Kindle,Eternal,Awakening,Tomoe,Waves,Ripples,Surface)
+# The engine of the watch, for the file of any pack. Its program is given the file by its name (tests/pictures.cpp), or
+# has it in it.
+eyes_of_any_file(of_any_file)
+target_compile_definitions(eyes_of_a_file PUBLIC ${of_any_file})
 # The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
 target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
 target_compile_definitions(eyes_curious_turning PUBLIC EYES_CHARACTER=../../../../tests/eye_curious_turning)
@@ -389,6 +387,9 @@ add_eye_test(eye_pack_test eyes eye_pack_test)
 add_eye_test(eye_tables_test eyes eye_tables_test)
 foreach(pack ${packs})
     add_eye_test(eye_tables_test_${pack} eyes_pack_${pack} eye_tables_test)
+    # And in the engine of the watch, which makes them when it has read the file.
+    add_eye_test(eye_tables_test_of_a_file_${pack} eyes_of_a_file eye_tables_test)
+    target_link_libraries(eye_tables_test_of_a_file_${pack} PRIVATE bytes_of_${pack})
     add_eye_test(eye_pack_test_${pack} eyes_pack_${pack} eye_pack_test)
     # The outlines in a fast change, for the eyes of the pack, and what is picked from its effects.
     add_eye_test(eye_change_test_${pack} eyes_pack_${pack} eye_change_test)
@@ -502,7 +503,7 @@ add_test(NAME pack_lived_test COMMAND pack_lived_test "${file_of_${watch}}" "${f
 # What the measuring firmware plays, for a whole pack and for its parts: the parts together are the whole. And which
 # numbers a build takes for a part.
 function(add_profile_test name library)
-    add_executable(${name} "${repo}/tests/eye_profile_test.cpp")
+    add_executable(${name} "${repo}/tests/eye_profile_test.cpp" "${eyes}/pack_says.cpp")
     target_link_libraries(${name} PRIVATE ${library})
     target_include_directories(${name} PRIVATE "${repo}/tests/chip")
     target_compile_definitions(${name} PRIVATE ${ARGN})
@@ -562,6 +563,17 @@ add_profile_test(eye_profile_test_byakugan eyes_pack_byakugan "PICKED=\"${wake} 
 add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 1 2 "${wake}")
 add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 3 4 "${others}")
 add_picked_test(eye_profile_test_byakugan eyes_pack_byakugan 4 4 "jogan:jogan")
+# And with the engine of the watch, for the file of any pack: of that build only pack_says.cpp knows the pack.
+function(add_profile_test_of_a_file name pack)
+    add_profile_test(eye_profile_test_of_a_file_${name} eyes_of_a_file EYES_PACK=${pack} ${ARGN})
+    target_link_libraries(eye_profile_test_of_a_file_${name} PRIVATE bytes_of_${pack})
+endfunction()
+add_profile_test_of_a_file(uchiha uchiha)
+add_profile_test_of_a_file(uchiha_15_27 uchiha STOPWATCH_EYES_PROFILE_FROM=15 STOPWATCH_EYES_PROFILE_TO=27)
+add_profile_test_of_a_file(byakugan byakugan "PICKED=\"${wake} ${others}\"")
+add_profile_test_of_a_file(byakugan_3_4 byakugan "PICKED=\"${others}\"" STOPWATCH_EYES_PROFILE_FROM=3
+                           STOPWATCH_EYES_PROFILE_TO=4)
+add_profile_test_of_a_file(example example "PICKED=\"three_tomoe*:round example:round sasuke_eternal:dark\"")
 foreach(test eye_spin_test eye_rest_test eye_change_test eye_screen_test eye_iris_test)
     add_eye_test(${test} eyes_one_character ${test})
     add_eye_test(${test}_still eyes_still ${test})

@@ -81,7 +81,7 @@ private:
     X(movnez_s) X(movt) X(movt_s) X(msub_s) X(mul16s) X(mul16u) X(mul_s) X(mula_aa_ll) X(mull) X(mulsh) X(muluh) X(neg) \
     X(neg_s) X(nop) X(nsa) X(nsau) X(oeq_s) X(ole_s) X(olt_s) X(or) X(quos) X(quou) X(rems) X(remu) X(retw) X(rfr) X(rsr_acclo) \
     X(rsr_lbeg) X(rsr_lcount) X(rsr_lend) X(s16i) X(s32i) X(s8i) X(salt) X(saltu) X(sext) X(sll) X(slli) X(sra) X(srai) \
-    X(src) X(srl) X(srli) X(ssai) X(ssi) X(ssl) X(ssr) X(sub) X(sub_s) X(subx2) X(subx4) X(subx8) X(trunc_s) X(ueq_s) \
+    X(src) X(srl) X(srli) X(ssa8b) X(ssa8l) X(ssai) X(ssi) X(ssl) X(ssr) X(sub) X(sub_s) X(subx2) X(subx4) X(subx8) X(trunc_s) X(ueq_s) \
     X(ufloat_s) X(ule_s) X(ult_s) X(utrunc_s) X(wfr) X(wsr_acclo) X(wsr_lbeg) X(wsr_lcount) X(wsr_lend) X(xor)
 #define NAME(name) I_##name,
 enum Instruction : uint8_t { INSTRUCTIONS(NAME) I_count };
@@ -128,6 +128,7 @@ public:
     }
     void tell(const char* listing, const char* out)
     {
+        if (_counted.empty()) stop("no picture was drawn: the pack in the firmware is not the one that is asked for");
         const double pictures = std::max<double>(double(_counted.size()), 1.0);
         std::printf("%d pictures, their pixels %016llx\n", int(_counted.size()), (unsigned long long)(_pixels));
         std::printf(
@@ -375,8 +376,9 @@ private:
         const bool stores = s.what == I_s32i || s.what == I_s16i || s.what == I_s8i || s.what == I_ssi;
         const bool target = !stores && !(s.what >= I_ball && s.what <= I_bt) && s.what != I_entry && s.what != I_loop &&
                             s.what != I_loopgtz && s.what != I_loopnez && s.what != I_callx8 && s.what != I_jx &&
-                            s.what != I_ssl && s.what != I_ssr && s.what != I_mula_aa_ll && s.what != I_madd_s &&
-                            s.what != I_msub_s && !(s.what >= I_wsr_acclo && s.what <= I_wsr_lend);
+                            s.what != I_ssl && s.what != I_ssr && s.what != I_ssa8b && s.what != I_ssa8l &&
+                            s.what != I_mula_aa_ll && s.what != I_madd_s && s.what != I_msub_s &&
+                            !(s.what >= I_wsr_acclo && s.what <= I_wsr_lend);
         for (int i = target ? 1 : 0; i < 4; ++i) {
             if (s.kinds[i] == 'a') _cycle = std::max(_cycle, when[v[i]]);
             if (s.kinds[i] == 'f') _cycle = std::max(_cycle, _f_when[v[i]]);
@@ -428,6 +430,8 @@ private:
             case I_srai: set(uint32_t(i32(x) >> y)); break;
             case I_ssl: _shift = 32 - (a[d] & 31); break;
             case I_ssr: _shift = a[d] & 31; break;
+            case I_ssa8b: _shift = 32 - 8 * (a[d] & 3); break;
+            case I_ssa8l: _shift = 8 * (a[d] & 3); break;
             case I_ssai: _shift = uint32_t(d); break;
             case I_sll: set(uint32_t(uint64_t(a[x]) << (32 - _shift))); break;
             case I_srl: set(uint32_t(uint64_t(a[x]) >> _shift)); break;

@@ -140,13 +140,13 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 | `example`, `naruto` | 12,931 and 12,915 |
 | `chainsaw`, `espada`, `orochimaru` | 12,283 |
 
-The normal firmware of the default leaves 24,779 bytes. With `-DSTOPWATCH_EYES_COMPILED=ON` it leaves 39,279.
+The normal firmware of the default leaves 24,779 bytes.
 
 **In the engine,** in this order:
 
 1. `make_fast()` is for what a loop reads for every pixel or edge. Everything else takes `make_slow()`, and never a plain `new` for a large table: [Fast memory](ARCHITECTURE.md#fast-memory) says why.
 2. Code with `FAST_CODE` takes the same memory as a table, byte for byte. Code that only some packs need stays in the flash first. It gets `FAST_CODE` when a watch has shown that it is needed.
-3. A new table in the fast memory gets a line in `EyeScreen::TableSizes` and one at the end of `app_eyes.cpp`. Without them the count does not know it, and `eye_tables_test` fails.
+3. A new table in the fast memory gets a line in `EyeScreen::tables_at` and one at the end of `pack_bytes.cpp`. Without them the count does not know it, and `eye_tables_test` fails.
 4. The figure (20 KB) goes first. It is read once for each outline of a picture and never for a pixel, so a build whose tables would take more than `EyeScreen::MostTaken` keeps it in the slow memory by itself. Of the packs `byakugan`, `kimetsu` and `nova` do. On a watch its pictures took 0.12 to 0.14 ms more to prepare than before it did, with all else that had changed in between.
 5. **The stack of the other core** is 5 KB of the same memory. The way down to `EyeFigure::polar()` takes the most of it: a fast turn, with the 2 KB in which `EyeRaster::turnOutlines()` keeps the points of one outline. A large local array in a function of the drawing takes from it without a word. The line `STACK of the other core` of a measuring run says what was left: it must not fall below 1 KB.
 6. If the figure is not enough: `_soft` and `_lifted` in `Iris` (4 KB) are read only while colours are made anew, and are the next to try.

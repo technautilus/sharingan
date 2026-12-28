@@ -43,25 +43,14 @@ if(STOPWATCH_EYES_SOAK)
 endif()
 
 # What the eye of this watch is: -DEYES_PACK=<name>, or one style or character alone. See apps/app_eyes/choice.cmake.
+# These only choose the file that it plays. The engine is that for the file of any pack: another pack compiles nothing of
+# it again.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/choice.cmake")
 eyes_choice(eyes_chosen eyes_built)
-# Its styles, characters, effects and changes are those of the file of its pack. The older way compiles them into the
-# engine. It stays behind this option until issue 162 is through. A style or a character that the build names itself is
-# not in that file: so such a build has them compiled, too.
-option(STOPWATCH_EYES_COMPILED "Irisling: the styles, characters, effects and changes are compiled, and not read from the file of the pack" OFF)
-if(STOPWATCH_EYES_COMPILED OR EYES_STYLE OR EYES_CHARACTER)
-    set(eyes_way "Its eyes are compiled.")
-else()
-    set(eyes_way "Its eyes are those of its file, pack.bin.")
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
-endif()
-string(REGEX REPLACE "[.]$" "" eyes_built "${eyes_built}")
-string(APPEND eyes_built ". ${eyes_way}")
+eyes_of_any_file(eyes_engine)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_engine})
 message(STATUS "${eyes_built}")
 if(eyes_chosen)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_chosen})
-endif()
-if(eyes_chosen OR STOPWATCH_EYES_COMPILED)
     # The build folder remembers a choice: so every build of it says what it builds.
     add_custom_target(eyes_built ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_built}" VERBATIM)
 endif()
@@ -70,9 +59,13 @@ if(EYES_PACK)
     set(eyes_pack "${EYES_PACK}")
 endif()
 idf_build_get_property(EYES_PYTHON PYTHON)
-eyes_pack_file(eyes_file "${eyes_pack}")
-eyes_pack_source("${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp" "${eyes_file}")
-target_sources(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp")
+eyes_pack_file(eyes_file "${eyes_pack}" "${EYES_STYLE}" "${EYES_CHARACTER}")
+set(eyes_bytes "${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp")
+eyes_pack_source("${eyes_bytes}" "${eyes_file}")
+# Two files alone know the pack: one has its bytes in it, and one its names, for the measuring firmware.
+set_source_files_properties("apps/app_eyes/pack_bytes.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "EYES_BYTES=\"${eyes_bytes}\"" OBJECT_DEPENDS "${eyes_bytes}")
+set_source_files_properties("apps/app_eyes/pack_says.cpp" PROPERTIES COMPILE_DEFINITIONS "${eyes_chosen}")
 # And which of its eyes the measuring firmware measures. See apps/app_eyes/profile.cmake.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/profile.cmake")
 eyes_part(eyes_part_given eyes_part_says)
