@@ -61,6 +61,7 @@ const Visitor = (() => {
       title: title(file),
       lines: [...went ? [() => word("packWent", { pack: packName(home) })] : [],
               () => word(file.effects === null ? "packFromOld" : "packFrom", { pack: packName(home) }),
+              ...file.changes === null ? ["packQuiet"] : [],
               ...author ? [["packAuthor", { author }]] : [], ...licence ? [["packLicence", { licence }]] : [],
               ["packEyes", { n: eyes.length }]],
       credits,

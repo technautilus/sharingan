@@ -18,6 +18,7 @@
 #include <deque>
 #include <map>
 #include <string>
+#include <tuple>
 #include <vector>
 
 namespace {
@@ -95,15 +96,67 @@ uint16_t place_of(const Style& style, std::vector<Style>& looks)
     return uint16_t(looks.size() - 1);
 }
 
-// The place of the character of an eye whose pattern nothing turns, if it has the one at `its` in all else. A new one
-// goes to the end, and there is one for all eyes that have it: `still` keeps the places.
-uint16_t still_of(uint16_t its, std::vector<pack::Character>& all, std::map<uint16_t, uint16_t>& still)
-{
-    if (its >= all.size() || all[its].habits.turns == 0) return its;
-    const auto [at, fresh] = still.try_emplace(its, uint16_t(all.size()));
-    if (fresh) all.push_back(all[its]), all.back().habits.turns = 0;
-    return at->second;
-}
+// The place of the character that an eye has by what was said of it here: like the one at `its`, but for what may turn
+// it and for its own change into the next eye. A new one goes to the end, and there is one for all eyes that have the
+// same.
+class Behaviours {
+public:
+    std::vector<pack::Character> all;
+
+    uint16_t of(uint16_t its, bool stays, std::string_view change)
+    {
+        if (its >= all.size()) return its;
+        stays = stays && all[its].habits.turns != 0;
+        if (!stays && change.empty()) return its;
+        const auto [at, fresh] = _made.try_emplace({its, stays, std::string(change)}, uint16_t(all.size()));
+        if (fresh) {
+            all.push_back(all[its]);
+            if (stays) all.back().habits.turns = 0;
+            if (!change.empty()) all.back().changes = {&_names.emplace_back(Named{change}), 1};
+        }
+        return at->second;
+    }
+
+private:
+    std::map<std::tuple<uint16_t, bool, std::string>, uint16_t> _made;
+    std::deque<Named> _names;
+};
+
+// The changes that a file will have: those that it has, and those that eyes have got here. One that is there already is
+// not written again, and one with other numbers gets another name.
+class Changes {
+public:
+    std::vector<OwnChange> all;
+
+    std::string_view add(const OwnChange& change)
+    {
+        std::string name(change.name);
+        for (int i = 2;; ++i) {
+            const auto its =
+                std::find_if(all.begin(), all.end(), [&](const OwnChange& one) { return one.name == name; });
+            if (its == all.end()) break;
+            if (same(*its, change)) return its->name;
+            name = std::string(change.name) + " " + std::to_string(i);
+        }
+        all.push_back({_names.emplace_back(name), change.how});
+        return all.back().name;
+    }
+
+private:
+    // By the numbers that a file has of them.
+    static bool same(const OwnChange& one, const OwnChange& other)
+    {
+        const auto at = [](const OwnChange& change, int place) {
+            return reinterpret_cast<const std::byte*>(&change) + place;
+        };
+        return std::all_of(pack::ChangeFields.begin(), pack::ChangeFields.end(), [&](const pack::Field& field) {
+            if (field.held != pack::Held::Same || field.place == offsetof(OwnChange, asked)) return true;
+            const std::size_t size = field.count * (field.type == pack::Type::F32 ? sizeof(float) : sizeof(uint8_t));
+            return std::equal(at(one, field.place), at(one, field.place) + size, at(other, field.place));
+        });
+    }
+    std::deque<std::string> _names;
+};
 
 // The word for the heavy scenes in a file with eyes that were made here. That of the pack stands for eyes that a watch
 // has drawn, and nobody has measured these: so their heavy scenes have at least the even 30.
@@ -169,6 +222,7 @@ const char* file_open(int size)
              line("characters", std::to_string(characters.characters.size())) +
              line("effects", effects.at_30 == pack::NoWordAt30 ? "null" : std::to_string(effects.effects.size())) +
              line("at_30", effects.at_30 == pack::NoWordAt30 ? "null" : std::to_string(effects.at_30)) +
+             line("changes", changes.said() ? std::to_string(changes.changes.size()) : "null") +
              line("style", quoted(against)) + line("first", std::to_string(eyes.first)) +
              line("eyes", "[" + its + "]") + "}";
     return answer.c_str();
@@ -236,8 +290,10 @@ const char* file_write(int first)
     std::vector<pack::Character::Word> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back({word});
-    std::vector<pack::Character> behave{{characters::All[0], lists.effects, never, lists.gestures, lists.changes}};
-    std::map<uint16_t, uint16_t> still;
+    // Its changes are for the eyes of the pack: an eye that was made here names its own, or has the quiet one.
+    Behaviours behave;
+    behave.all = {{characters::All[0], lists.effects, never, lists.gestures, {}}};
+    Changes changes;
     std::vector<pack::Eye> eyes;
     for (const Written& one : written) {
         pack::Eye eye;
@@ -245,7 +301,7 @@ const char* file_write(int first)
         eye.design.name = one.name.c_str();
         eye.id          = one.id;
         eye.look        = place_of(one.made.style, looks);
-        if (one.made.stays) eye.character = still_of(0, behave, still);
+        eye.character   = behave.of(0, one.made.stays, one.made.change ? changes.add(*one.made.change) : "");
         eyes.push_back(eye);
     }
     const auto list = [](std::string_view words) {
@@ -258,7 +314,8 @@ const char* file_write(int first)
     whole.words      = {kinds, tags};
     whole.eyes       = {uint16_t(first), eyes};
     whole.looks      = {looks};
-    whole.characters = {behave};
+    whole.characters      = {behave.all};
+    whole.changes.changes = changes.all;
     const pack::EffectsOfBuild effects;
     whole.effects       = effects.record();
     whole.effects.at_30 = made_at_30(whole.effects.at_30);
@@ -278,19 +335,22 @@ const char* file_save()
     // A file without styles has that of the engine, and says so only if one of its eyes needs another beside it.
     const bool none = looks.empty();
     if (none) looks.push_back(own::pack_style());
-    std::vector<pack::Character> behave(shown.characters.characters.begin(), shown.characters.characters.end());
-    std::map<uint16_t, uint16_t> still;
+    Behaviours behave;
+    behave.all.assign(shown.characters.characters.begin(), shown.characters.characters.end());
+    Changes changes;
+    changes.all.assign(shown.changes.changes.begin(), shown.changes.changes.end());
     for (const Written& one : written) {
         pack::Eye& eye  = eyes[one.place];
         eye.design      = one.made.design;
         eye.design.name = one.name.c_str();
         eye.look        = place_of(one.made.style, looks);
-        if (one.made.stays) eye.character = still_of(eye.character, behave, still);
+        eye.character = behave.of(eye.character, one.made.stays, one.made.change ? changes.add(*one.made.change) : "");
     }
     if (none && looks.size() == 1) looks.clear();
     whole.eyes  = {shown.eyes.first, eyes};
     whole.looks = {looks};
-    whole.characters = {behave};
+    whole.characters      = {behave.all};
+    whole.changes.changes = changes.all;
     if (!written.empty()) whole.effects.at_30 = made_at_30(whole.effects.at_30);  // Without effects it has no word.
     return sent(whole);
 }

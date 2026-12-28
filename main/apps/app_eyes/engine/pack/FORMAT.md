@@ -522,8 +522,8 @@ was built with.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
   does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
   built with. The run named above played the effects of the file, too.
-- **Only a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON` plays the changes of a file.** The watch of today and the living page
-  check them, and show those that they were built with. This has not run on a watch yet.
+- **The watch of today does not play the changes of a file.** It checks them, and shows those that it was built with. The
+  living page plays them, and so does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The second has not run on a watch yet.
 - **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
   list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
   `common`.
