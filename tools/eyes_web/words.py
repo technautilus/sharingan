@@ -11,6 +11,8 @@ English one, and `missing` tells the test which these are.
 From the same page it has who the eyes are, under "On the living page": in one sentence each what makes an eye known, what
 it never does, and how it takes being shaken. A pack without that table, or an eye without a line in it, has none.
 
+From its pack.h it has the powers that the module of the pack can show. The editor offers those of all packs.
+
 From the file of each pack, pack.bin, it has the size of the iris and the words: by these the page finds the pack in
 which the file of a visitor can be shown. It has the credits of the drawings, for a file that the page writes. And it has
 the name that each drawing has in such a file, from the table that tools/eyes/bake_eyes.py writes.
@@ -54,6 +56,13 @@ def said_by(pack):
     return {"iris": struct.unpack("<f", found[2, 9])[0], "kinds": found[3, 1].decode(), "tags": found[3, 2].decode()}
 
 
+def powers_of(pack):
+    """The effects that the module of a pack has, by the line EYES_EFFECTS of its pack.h."""
+    text = re.sub(r"//.*|\\\\\n", "", (PACKS / pack / "pack.h").read_text(encoding="utf-8"))
+    line = re.search(r"^#define EYES_EFFECTS\s+(.*)$", text, re.MULTILINE)
+    return [name.strip() for name in line[1].split(",")] if line else []
+
+
 TOLD = "On the living page"
 WHAT = {"Signature": "signature", "Never": "never", "Shaken": "shaken"}  # The lines of an eye, and their names in the page.
 
@@ -95,7 +104,7 @@ def main():
                     "eyes": {eye.file: dict(zip(LANGUAGES, eye.names)) for eye in pack.eyes},
                     "missing": {language: pack.english[column] + pack.nameless
                                 for language, column in zip(LANGUAGES, COLUMNS)},
-                    "told": told(name, [eye.file for eye in pack.eyes]), **said_by(name)}
+                    "told": told(name, [eye.file for eye in pack.eyes]), "powers": powers_of(name), **said_by(name)}
              for name, pack in packs.items()}
     # A language that the tables do not know comes after those.
     files = sorted((HERE / "page/words").glob("*.js"), key=lambda file: ((*LANGUAGES, file.stem).index(file.stem), file.stem))

@@ -28,6 +28,8 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 #include "own_character.h"
 #include "own_eyes.h"
 #include "own_style.h"
+#include "engine/kinds/habit_limits.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <numbers>
@@ -82,6 +84,18 @@ int first_way()
 {
     return int(ways.size()) - int(rooms.size());
 }
+// The character of an eye that was made, before anything of it was said to be another: that of its guest or of the eye
+// of the file for which it stands, or nobody's.
+const Habits& character_of(const Made& made)
+{
+    static constexpr Habits Engine{};
+#ifdef EYES_CHARACTERS_LIVE
+    if (const Guest* const like = guest(made.like)) return like->habits;
+#endif
+    if (!visitor || visitor->table.characters().empty()) return Engine;
+    if (made.behaves_as < 0) return visitor->table.characters()[0].habits;
+    return visitor->table.character(visitor->table.eyes()[made.behaves_as])->habits;
+}
 // Its name says whose it is: a file may have one that is called like it.
 void put_change(int room, const std::optional<OwnChange>& change)
 {
@@ -96,12 +110,9 @@ int put(int room)
     rooms[room].style           = drawable(rooms[room].style);
     EyeDesign& eye              = table()[pack_size() + room];
     eye                         = rooms[room].design;
-    // Until it stays, it has the character that it stands for.
-    const bool stays   = std::exchange(rooms[room].stays, false);
-    Habits habits      = characters::of(eye);
-    rooms[room].could  = habits.turns != 0;
-    habits.turns       = 0;
-    rooms[room].habits = habits, rooms[room].stays = stays;
+    const Habits& its           = character_of(rooms[room]);
+    rooms[room].could           = its.turns != 0;
+    rooms[room].habits          = rooms[room].applied(its);
     put_change(room, std::exchange(rooms[room].change, std::nullopt));
     return pack_size() + room;
 }
@@ -202,8 +213,7 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
     static constexpr Habits Engine{};
     const int made = own::place_of(eye) - own::pack_size();
     const bool here = made >= 0 && made < int(own::rooms.size());
-    if (here && own::rooms[made].stays) return own::rooms[made].habits;
-    if (const own::Guest* const like = here ? own::guest(own::rooms[made].like) : nullptr) return like->habits;
+    if (here) return own::rooms[made].own() ? own::rooms[made].habits : own::character_of(own::rooms[made]);
     if (made >= 0 && !own::visitor) return Engine;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->table.characters()[its].habits;
@@ -213,6 +223,10 @@ const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
 {
     static constexpr Shares Nothing{};
     const int made = own::room_of(own::place_of(eye));
+    if (made >= 0 && own::rooms[made].tap) {
+        const own::Guest* const shows = own::guest(*own::rooms[made].tap);
+        return shows ? shows->shares : Nothing;
+    }
     if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr) return like->shares;
     if (made >= 0 && !own::visitor) return Nothing;
     const int its = own::character_in_file(eye);
@@ -389,6 +403,34 @@ void be_like(int guest)
 void stay()
 {
     making.stays = true;
+}
+void behave(int number, double value)
+{
+    auto& all     = making.numbers;
+    const auto at = std::lower_bound(all.begin(), all.end(), std::pair{number, -HUGE_VAL});
+    if (at != all.end() && at->first == number)
+        at->second = value;
+    else
+        all.insert(at, {number, value});
+}
+void tap_shows(int guest)
+{
+    making.tap = guest;
+}
+Habits Made::applied(Habits to) const
+{
+    if (stays) to.turns = 0;
+    for (const auto& [number, value] : numbers) write_number(to, number, value);
+    return to;
+}
+Habits behaviour()
+{
+    return making.applied(character_of(making));
+}
+const char* behaviour_wrong()
+{
+    const Habits its = behaviour();
+    return broken(its);
 }
 bool could_turn(int eye)
 {
