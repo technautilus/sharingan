@@ -48,28 +48,27 @@
 
 // The numbers and lists that the table of the events gives (engine/kinds/events.h). No file writes them beside it.
 #define EYES_NOT_WRITTEN(Name) same_place(Name, ::eyes::characters::Name)
-#define EYES_ONLY_THE_TABLE                                                                              \
-    (EYES_NOT_WRITTEN(OnShake) && EYES_NOT_WRITTEN(OnShakeHard) && EYES_NOT_WRITTEN(AfterShake) &&       \
-     EYES_NOT_WRITTEN(AfterShakeHard) && EYES_NOT_WRITTEN(OnFinger) && EYES_NOT_WRITTEN(FingerBlinks) && \
-     EYES_NOT_WRITTEN(FingerCasts) && EYES_NOT_WRITTEN(Effects) && EYES_NOT_WRITTEN(Gestures))
+#define EYES_ONLY_THE_TABLE                                                                       \
+    (EYES_NOT_WRITTEN(Effects) && EYES_NOT_WRITTEN(Gestures) && EYES_NOT_WRITTEN(FingerBlinks) && \
+     EYES_NOT_WRITTEN(FingerCasts))
 
 // What the table and the lists of names must keep, wherever a character writes one.
-#define EYES_LISTED_WELL                                                                                             \
-    static_assert(EYES_ONLY_THE_TABLE,                                                                               \
-                  "A character says OnShake, AfterShake, OnFinger, Effects, Gestures or another line that is now a " \
-                  "row of its table Events: python3 tools/eyes/to_events.py <file> rewrites it");                    \
-    static_assert(sound_events(Events),                                                                              \
-                  "The table Events of a character has an event twice, an answer that its event "                    \
-                  "cannot have, or effects beside an answer that shows none");                                       \
-    static_assert(one_list_each(To),                                                                                 \
-                  "Two rows of the table Events of a character have other gestures, or a power "                     \
-                  "that is not that of the tap: no eye can do that yet (README.md of the app)");                     \
-    static_assert(sound_list(To.effects()),                                                                          \
-                  "The effects of the tap of a character name one twice, or beside \"every\" or "                    \
-                  "\"none\", or have a share that is not 1 to 100");                                                 \
-    static_assert(sound_gestures(To.gestures()),                                                                     \
-                  "The gestures of a character name one twice, or beside \"none\", or say "                          \
-                  "\"every\" or closes_of, or have a share that is not 1 to 100");                                   \
+#define EYES_LISTED_WELL                                                                                     \
+    static_assert(EYES_ONLY_THE_TABLE,                                                                       \
+                  "A character says Effects, Gestures, FingerBlinks or FingerCasts, each of which is now a " \
+                  "row of its table Events: python3 tools/eyes/to_events.py <file> rewrites it");            \
+    static_assert(sound_events(Events),                                                                      \
+                  "The table Events of a character has an event twice, an answer that its event "            \
+                  "cannot have, or effects beside an answer that shows none");                               \
+    static_assert(one_list_each(To),                                                                         \
+                  "Two rows of the table Events of a character have other gestures, or a power "             \
+                  "that is not that of the tap: no eye can do that yet (README.md of the app)");             \
+    static_assert(sound_list(To.effects()),                                                                  \
+                  "The effects of the tap of a character name one twice, or beside \"every\" or "            \
+                  "\"none\", or have a share that is not 1 to 100");                                         \
+    static_assert(sound_gestures(To.gestures()),                                                             \
+                  "The gestures of a character name one twice, or beside \"none\", or say "                  \
+                  "\"every\" or closes_of, or have a share that is not 1 to 100");                           \
     static_assert(sound_list(Changes), "The list Changes of a character names a change twice, or beside \"none\"")
 
 namespace eyes::characters {
@@ -94,6 +93,7 @@ constexpr bool same_place(const Said& said, const Own& own)
 }
 // The lists of a character that the file of a pack has too, with the names: for the tools that write one.
 struct Lists {
+    std::array<Row, EventCount> events;
     std::span<const Listed> effects;
     std::span<const std::string_view> never;
     std::span<const Listed> gestures;
@@ -120,7 +120,7 @@ EYES_LISTED_WELL;
 inline constexpr std::string_view NotBuilt     = not_built(To.effects(), To.gestures(), EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
-inline constexpr Lists Said = {To.effects(), Never, gestures_said(To.gestures()), changes_said(Changes)};
+inline constexpr Lists Said = {To.rows(), To.effects(), Never, gestures_said(To.gestures()), changes_said(Changes)};
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
@@ -289,9 +289,9 @@ inline constexpr std::array<Lists, 1 + Beside> AllLists = all_lists(std::make_in
 // has nothing of the other answers (engine/model/life.h).
 constexpr bool only_fights(const Habits& habits)
 {
-    return habits.on_shake == Shake::Fight && habits.after_shake == After::Glare &&
-           (habits.after_shake_hard == After::AsWeak || habits.after_shake_hard == After::Glare) &&
-           (habits.on_shake_hard == Shake::AsWeak || habits.on_shake_hard == Shake::Fight);
+    return habits[On::ShakeLight] == Does::Fight && habits[On::AfterShakeLight] == Does::Glare &&
+           (habits[On::AfterShakeHard] == Does::AsLight || habits[On::AfterShakeHard] == Does::Glare) &&
+           (habits[On::ShakeHard] == Does::AsLight || habits[On::ShakeHard] == Does::Fight);
 }
 constexpr bool only_fight()
 {
@@ -305,8 +305,8 @@ inline constexpr bool Answers = Live || !only_fight();
 constexpr bool some_sign()
 {
     for (const Habits& habits : All)
-        if (habits.on_shake == Shake::Dizzy || habits.on_shake_hard == Shake::Dizzy ||
-            habits.on_shake_hard == Shake::KnockedOut)
+        if (habits[On::ShakeLight] == Does::Dizzy || habits[On::ShakeHard] == Does::Dizzy ||
+            habits[On::ShakeHard] == Does::KnockedOut)
             return true;
     return false;
 }
@@ -333,8 +333,8 @@ inline constexpr bool Feels = Live || one_feels();
 // Whether this one makes gestures while the watch is shaken, or when that is over.
 constexpr bool shaken_gestures(const Habits& habits)
 {
-    return habits.on_shake == Shake::Gesture || habits.on_shake_hard == Shake::Gesture ||
-           habits.after_shake == After::Gesture || habits.after_shake_hard == After::Gesture;
+    return habits[On::ShakeLight] == Does::Gesture || habits[On::ShakeHard] == Does::Gesture ||
+           habits[On::AfterShakeLight] == Does::Gesture || habits[On::AfterShakeHard] == Does::Gesture;
 }
 // Whether some eye of the build makes a gesture, by itself or for shaking. If not, the build has nothing of it.
 constexpr bool one_moves()
@@ -350,7 +350,7 @@ inline constexpr bool Gesture = Live || one_moves();
 constexpr bool one_strikes()
 {
     for (const Habits& habits : All)
-        if (habits.after_shake == After::Power || habits.after_shake_hard == After::Power) return true;
+        if (habits[On::AfterShakeLight] == Does::Power || habits[On::AfterShakeHard] == Does::Power) return true;
     return false;
 }
 inline constexpr bool Strikes = Live || one_strikes();

@@ -135,7 +135,7 @@ inline constexpr float WornOut = 3.0f;  // and all of it is gone after this one.
 // second: in about two seconds.
 inline constexpr float DroopPace = 1.8f;
 
-// The answers to shaking that are no fight (engine/kinds/answers.h), in seconds and as parts of a way.
+// The answers to shaking that are no fight (engine/kinds/events.h), in seconds and as parts of a way.
 inline constexpr float SlipFar  = 0.15f;  // Disturbed: the look slips so far of its way at most,
 inline constexpr float SlipLids = 0.12f;  // and the upper lid sinks this part of the way from its rest to shut.
 inline constexpr float BlowLeast = 0.26f;  // Unmoved: a blow on the pattern follows the last one so soon at most,

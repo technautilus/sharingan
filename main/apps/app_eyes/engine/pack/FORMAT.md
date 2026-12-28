@@ -1,6 +1,6 @@
 # The pack file: what it promises, and how it is written
 
-**This is a draft of version 1.0 until the first release.** Until then a value may still change its form, and a file
+**This is a draft of version 2 until the first release.** Until then a value may still change its form, and a file
 may have to be written again. One thing holds from now on: a number, once given, is never used for something else.
 This page keeps the list of all numbers, also of those that are only kept for something. Whoever needs a new one takes
 it here first.
@@ -40,7 +40,7 @@ platform); that a pack is in time on a device; new vocabulary without a new engi
 | At | Type | What |
 |---|---|---|
 | 0 | 4 bytes | The mark: `45 59 45 50` ("EYEP"). |
-| 4 | u16 | Major version: 1. A reader refuses a higher one. |
+| 4 | u16 | Major version: 2. A reader refuses a higher one. Version 1 is read too: [what was different](#before-version-2). |
 | 6 | u16 | Minor version: 0. A reader accepts a higher one and skips what it does not know. |
 | 8 | u32 | Length of the whole file in bytes, the head included. A multiple of 4. |
 | 12 | u32 | CRC-32 (the one of zlib) of all bytes from 24 to the end. |
@@ -102,7 +102,7 @@ Rules for a reader:
 
 - A field with an unknown number is skipped. A field with a known number and another type than the table says makes
   the pack unsound.
-- A field that is missing has the default of the table, which for every field after version 1.0 means "as before".
+- A field that is missing has the default of the table, which for every field after version 1 means "as before".
 - Every length is checked against what is left of the record before it is used, every count against `sizes`, every
   number against the range of its table, and every `f32` must be finite. An unsound pack is refused as a whole,
   with the record and the field named. The engine then shows what it had before.
@@ -133,7 +133,7 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
   in the table of fields says which. (Today some are pixels of a screen of 466: `RimLine`, `HaloBeyond`.)
 - **Times:** seconds. **Amounts:** parts of one. **Colours:** 8 bits each, sRGB.
 
-## The records of version 1.0
+## The records
 
 ### about (1)
 
@@ -286,7 +286,7 @@ same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_ey
 | 1 | characters | list | The character of the pack, and then those that single eyes have: at least one. |
 
 A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a number is an f32, a count (`uint32_t`) a u32,
-a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
+a flag a u8, and a sign of [`events.h`](../kinds/events.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
 A character is refused, with the reason, if its numbers do not go together: `broken()` in
@@ -298,18 +298,25 @@ These numbers of a character are kept for what is in work (issue 9). The next fr
 | Field | What |
 |---|---|
 | 120 to 139 | More of what shaking does |
-| 154 to 159 | More lists |
+| 155 to 159 | More lists |
 
-Beside its numbers a character has four lists:
+Beside its numbers a character has three lists:
 
 | Field | Name | Type | What |
 |---|---|---|---|
-| 150 | effects | list | What its power shows, and how often each. Without one it shows none, as an eye of which nothing is said. |
 | 151 | never | list | What its eye never does: words for people and for a check. The engine does not read them. |
-| 152 | gestures | list | What it does by itself now and then or after shaking, and how often each. Without one it makes no gesture. An engine from before this list does not know it, and the eye makes none. |
 | 153 | changes | list | Its own changes into the next eye, in the order in which they are asked. Without one the list of the engine that shows the file decides. An engine from before this list does not know it, and does the same. |
+| 154 | events | list | What it does at each event, in the order of the events and each once. An event that is left out is answered as by nobody. The writer leaves out none. |
 
-An effect on its list:
+An event on its list:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | on | u8 | The event: 0 rest, 1 a tap, 2 a finger, 3 when that has gone, 4 light shaking, 5 when that is over, 6 hard shaking, 7 when that is over. |
+| 2 | does | u8 | The answer: the number of `Does` in [`events.h`](../kinds/events.h). `EveryAnswer` there says which answers an event may have, and any other is refused. |
+| 3 | effects | list | Beside a power and gestures, what it shows. A list beside another answer is refused, and so is `every` or `closes_of` beside gestures. Gestures have the list of the first event that has one, until an engine can do more. |
+
+An effect on the list of an event:
 
 | Field | Name | Type | What |
 |---|---|---|---|
@@ -322,13 +329,6 @@ A word of what it never does:
 | Field | Name | Type | What |
 |---|---|---|---|
 | 1 | word | text | One of [these words](../../README.md#what-it-never-does), or the name of an effect or of a change. |
-
-A gesture on its list:
-
-| Field | Name | Type | What |
-|---|---|---|---|
-| 1 | effect | text | The name of an effect. `none` is no gesture, and stands alone on its list. `every` is refused. |
-| 2 | share | u16 | It comes so many times as often as a gesture with 1, the default. At most 100. |
 
 A change on its list:
 
@@ -345,6 +345,31 @@ counts, and of a change the first.
 
 A field that a look or a character leaves out has the engine's own number, which is in the same line of those two files. The
 writer leaves out none.
+
+#### Before version 2
+
+A file of version 1 has no list of events, and these fields in its place. A reader makes the same of them. Nobody writes
+them any more, and their numbers are never given again. The numbers of the answers are those of `ShakenBefore`, `OverBefore`
+and `FingerBefore` in [`fields.h`](fields.h).
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 110 | on_shake | u32 | What it does in light shaking. |
+| 111 | on_shake_hard | u32 | In hard shaking. |
+| 112 | after_shake | u32 | When light shaking is over. |
+| 124 | after_shake_hard | u32 | When hard shaking is over. |
+| 150 | effects | list | What its power shows at a tap: a list of effects, as above. After shaking comes the first of them. |
+| 152 | gestures | list | Its gestures, at rest and with shaking. |
+| 161 | on_finger | u32 | What it does under a finger. |
+| 166 | finger_blinks | u32 | 1 if it blinks when the finger has gone. |
+| 167 | finger_casts | u32 | 1 if it uses its power then. |
+
+A gesture on that list:
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | effect | text | The name of an effect. `none` is no gesture, and stands alone on its list. `every` is refused. |
+| 2 | share | u16 | It comes so many times as often as a gesture with 1, the default. At most 100. |
 
 ### effects (8)
 

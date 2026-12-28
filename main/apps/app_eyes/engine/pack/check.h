@@ -153,7 +153,8 @@ inline bool is_text(std::span<const uint8_t> text)
 
 inline constexpr std::array<uint8_t, 4> Mark = {0x45, 0x59, 0x45, 0x50};  // EYEP
 inline constexpr std::size_t HeadBytes = 24, RecordBytes = 8;
-inline constexpr uint16_t Major = 1, Minor = 0;
+// What is written. Version 1 is read too: it said what a character does at each event in nine fields (Field::before).
+inline constexpr uint16_t Major = 2, Minor = 0, FirstMajor = 1;
 // What the head says of the words that a pack needs: those of its effects, and 0 without that record.
 inline constexpr uint32_t Vocabulary   = play::Vocabulary;
 inline constexpr uint16_t Needed     = 1;  // The mark of a record.
@@ -379,7 +380,7 @@ private:
         if (reinterpret_cast<std::uintptr_t>(_bytes.data()) % 4 != 0) return wrong(Wrong::Address);
         if (_bytes.size() < HeadBytes) return wrong(Wrong::Length);
         if (!std::equal(Mark.begin(), Mark.end(), _bytes.begin())) return wrong(Wrong::Mark);
-        if (number(4, 2) != Major) return wrong(Wrong::Version);
+        if (number(4, 2) < FirstMajor || number(4, 2) > Major) return wrong(Wrong::Version);
         // What lies behind the file is not of it: it may stand at the beginning of a larger place.
         _end = number(8, 4);
         if (_end < HeadBytes || _end > _bytes.size() || _end % 4 != 0) return wrong(Wrong::Length);
@@ -465,7 +466,10 @@ private:
         name(nullptr);
         if (_at != _end) return wrong(Wrong::Length);
         _end = outside;
-        return !table.holds || table.holds(to) || wrong(Wrong::Rule, table.rule);
+        if (table.holds && !table.holds(to)) return wrong(Wrong::Rule, table.rule);
+        // Without a room its lists have a length and nothing else.
+        if (_room && table.settle) table.settle(to);
+        return true;
     }
     void name(const Field* field)
     {

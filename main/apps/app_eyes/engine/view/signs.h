@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "../kinds/answers.h"
+#include "../kinds/events.h"
 #include "../model/eye_design.h"
 #include <array>
 #include <cstddef>
@@ -12,7 +12,7 @@
 #include <span>
 
 /**
- * @brief What may stand in the place of the pattern for a while (Sign in engine/kinds/answers.h): outlines like those
+ * @brief What may stand in the place of the pattern for a while (Sign in engine/kinds/events.h): outlines like those
  * of every eye, and colours made of those of the eye itself. A build in which no eye shows a sign has nothing of this.
  *
  * The compiler works the outlines out, so they lie in the flash like the contours of the eyes.

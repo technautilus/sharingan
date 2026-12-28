@@ -1,5 +1,5 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-7a62283b70e6fd8f pack.bin
+49cabbb8ff0c3736 pack.bin
 d5528847a99e6e9c packs/kimetsu/pack.h
 c1fc034e0dd6828f packs/left_out.h
 635526b48735ea70 styles/tanjiro.h
@@ -19,8 +19,8 @@ de3f39223cea517b changes/kindle.h
 eeae4583e0e6d298 changes/dilate.h
 8543cf8d669c1004 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-93f099e22fcda6b8 engine/kinds/habits.h
-eefdb3cad086bebb engine/kinds/events.h
+0d4318821c397e76 engine/kinds/habits.h
+39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 277dfb4606a0ee96 engine/play/track.h
 ebf74de3a3d39ef2 engine/model/feel.h
