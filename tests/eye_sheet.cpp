@@ -143,12 +143,6 @@ Said said(const Number& number, const char* type, const char* name, const char* 
 }
 
 // Its answers: engine/kinds/events.h.
-constexpr std::string_view EventNames[] = {
-    "Rest", "Tap", "Finger", "AfterFinger", "ShakeLight", "AfterShakeLight", "ShakeHard", "AfterShakeHard"};
-constexpr std::string_view AnswerNames[] = {"Nothing", "Look",   "Gesture", "Power", "Blink",      "SlowBlink",
-                                            "Glare",   "Gaze",   "Sleep",   "Push",  "Disturbed",  "Fight",
-                                            "Unmoved", "Rocked", "Shut",    "Dizzy", "KnockedOut", "AsLight"};
-static_assert(std::size(EventNames) == std::size_t(EventCount) && std::size(AnswerNames) == std::size(EveryAnswer));
 std::string row(On on, const std::string& does, const std::string& effects = "")
 {
     return "{On::" + std::string(EventNames[int(on)]) + ", Does::" + does +

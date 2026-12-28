@@ -66,6 +66,16 @@ int main()
     assert(habits.after_shake == After::Blink && habits.after_shake_hard == After::AsWeak);
     assert(of_pack.after_shake_hard == After::Power && of_pack.on_shake_hard == Shake::AsWeak);
 
+    // And back.
+    for (int i = 0; i < EventCount; ++i)
+        for (const Possible& one : EveryAnswer) {
+            const On on = On(i);
+            if (!possible(on, one.does)) continue;
+            const Answered all = Nobody.with(std::array{Event{on, one.does, {{"Beat"}}}});
+            assert(answer_of(answering(Habits{}, all), on, on == On::Tap && one.does == Does::Power,
+                             on == On::Rest && one.does == Does::Gesture) == one.does);
+        }
+
     // Refused: an event twice, an answer that its event cannot have, and effects beside an answer that shows none.
     assert(sound(OfPack) && sound(OfOne));
     assert(!sound({{On::Tap, Does::Look}, {On::Rest, Does::Nothing}, {On::Tap, Does::Power, {{"Beat"}}}}));

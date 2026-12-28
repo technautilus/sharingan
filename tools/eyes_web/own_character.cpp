@@ -77,6 +77,13 @@ constexpr InFile InFiles[] = {
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
 };
+// Whether a file says it in its table of the events, and not as a number.
+bool in_table(const HabitField& field)
+{
+    constexpr std::string_view Given[] = {"on_shake",  "on_shake_hard", "after_shake", "after_shake_hard",
+                                          "on_finger", "finger_blinks", "finger_casts"};
+    return std::any_of(std::begin(Given), std::end(Given), [&](std::string_view one) { return one == field.name; });
+}
 const InFile* in_file(const HabitField& field)
 {
     for (const InFile& one : InFiles)
@@ -151,6 +158,23 @@ std::string told_character(int eye)
         if (!in_file(field)) continue;
         numbers += (numbers.empty() ? "" : ", ") + quoted(field.name) + ": " + number(number_in(its, field));
     }
+    // The rows of its table that are not those of nobody.
+    std::string events;
+    const std::vector<Listed> shows = by_name(lists.effects), moves = by_name(lists.gestures);
+    for (int i = 0; i < EventCount; ++i) {
+        const On on     = On(i);
+        const Does does = answer_of(its, on, !shows.empty(), !moves.empty());
+        if (does == Nobody[on].does) continue;
+        // Each list stands once, and beside the power after shaking its one effect.
+        const bool after                 = on == On::AfterShakeLight || on == On::AfterShakeHard;
+        const std::vector<Listed> of_row = on == On::Rest  ? moves
+                                           : on == On::Tap ? shows
+                                           : after && does == Does::Power && !shows.empty()
+                                               ? std::vector{Listed{shows[0].effect}}
+                                               : std::vector<Listed>{};
+        events += (events.empty() ? "" : ", ") + ("{\"on\": " + quoted(EventNames[i])) +
+                  ", \"does\": " + quoted(AnswerNames[int(does)]) + ", \"list\": " + list(of_row) + "}";
+    }
     const auto row = [](const Power& power) {
         return "[" + number(power.open) + ", " + number(power.strain) + ", " + number(power.pace) + ", " +
                (power.tires ? "true" : "false") + "]";
@@ -181,9 +205,9 @@ std::string told_character(int eye)
 #endif
     return "{\"file\": " + quoted(named) + ", \"base\": " + quoted(EYES_TEXT(EYES_CHARACTER)) +
            ", \"power\": " + row(its.power(baked_designs()[eye].kind)) + ", \"powers\": [" + powers +
-           "], \"effects\": " + list(lists.effects) + ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" +
-           never + "], \"numbers\": {" + numbers + "}, \"builds\": [" + pack + "], \"changes\": [" + changes +
-           "], \"goes\": " + (own ? "true" : "false") +
+           "], \"events\": [" + events + "], \"effects\": " + list(lists.effects) +
+           ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" + never + "], \"numbers\": {" + numbers +
+           "}, \"builds\": [" + pack + "], \"changes\": [" + changes + "], \"goes\": " + (own ? "true" : "false") +
            ", \"every\": " + (lists.effects[0].effect == EveryEffect ? "true" : "false") + "}";
 }
 
@@ -198,8 +222,9 @@ std::string character_fields()
         all += (all.empty() ? "{\"number\": " : ",\n{\"number\": ") + std::to_string(field.number) +
                ", \"name\": " + quoted(field.name) + ", \"file\": " + quoted(file->name) +
                ", \"type\": " + quoted(file->type) + ", \"unit\": " + quoted(Units[int(field.unit)]) +
-               ", \"least\": " + number(field.least) + ", \"greatest\": " + number(field.greatest) +
-               ", \"usual\": " + number(number_in(Nobody, field)) + ", \"text\": " + quoted(field.text) + "}";
+               ", \"row\": " + (in_table(field) ? "true" : "false") + ", \"least\": " + number(field.least) +
+               ", \"greatest\": " + number(field.greatest) + ", \"usual\": " + number(number_in(Nobody, field)) +
+               ", \"text\": " + quoted(field.text) + "}";
     }
     return "[" + all + "]";
 }

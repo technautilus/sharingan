@@ -405,9 +405,7 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
   // main/apps/app_eyes/characters/<file>.h: how it behaves, or "" if a file that is there says it: that of its character, or
   // characters/plain.h. `like` is what told() says of its character.
   const Answers = {
-    Shake: ["Disturbed", "Fight", "Unmoved", "Rocked", "Shut", "AsWeak", "Dizzy", "KnockedOut", "Gesture"],
-    After: ["Blink", "Glare", "SlowBlink", "Gaze", "Sleep", "AsWeak", "Gesture", "Power"],
-    Sign: ["None", "Spiral", "Cross", "Pinpoint"], Finger: ["Look", "Push", "Nothing"],
+    Sign: ["None", "Spiral", "Cross", "Pinpoint"],
   };
   // The powers of a character are said for each kind of its own pack, and this eye may have another place among those here.
   const costs = (engine, eye, { powers }) => powers[Math.min(kinds(engine).indexOf(eye.kind) >>> 0, powers.length - 1)];
@@ -416,10 +414,10 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
     if (!like || (!like.goes && (eye.turns || !like.numbers.turns) && same(costs(engine, eye, like), like.power))) return "";
     const numbers = { ...like.numbers, ...eye.turns ? {} : { turns: 0 } };
     const written = (type, value) => type === "float" ? float(value) : type in Answers ? `${type}::${Answers[type][value]}` : value;
-    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual }) => numbers[name] !== usual)
+    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual, row }) => !row && numbers[name] !== usual)
       .map(({ name, file, type, text }) => `// ${text}.\ninline constexpr ${type === "uint32_t" ? "int" : type} ${file} = ${written(type, numbers[name])};\n`);
-    const list = (name, all) => all.length ? `inline constexpr Listed ${name}[] = {${all.map(({ effect, share, closes_of }) =>
-      `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}};\n` : "";
+    const list = (all) => all.length ? `, {${all.map(({ effect, share, closes_of }) =>
+      `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}}` : "";
     return `#pragma once
 // ${line(eye.name) || file}: how this eye behaves, made in the editor of tools/eyes_web. It began as ${like.file}.h, and says all that is not as
 // in plain.h. README.md says how a character works.
@@ -432,9 +430,13 @@ namespace eyes::feel {
 inline constexpr Power Powers[] = {
 ${like.powers.map(() => `    {${like.power.map((value) => typeof value === "number" ? float(value) : value).join(", ")}},\n`).join("")}};
 
-${lines.join("")}
-// What its power shows, and what it does by itself.
-${list("Effects", like.effects)}${list("Gestures", like.gestures)}${like.never.length ? `
+${lines.join("")}${like.events.length ? `
+// What it does when something happens: ../engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+${like.events.map((row) => `    {On::${row.on}, Does::${row.does}${list(row.list)}},\n`).join("")}};
+// clang-format on
+` : ""}${like.never.length ? `
 // What it never does.
 inline constexpr std::string_view Never[] = {${like.never.map((word) => `"${word}"`).join(", ")}};
 ` : ""}

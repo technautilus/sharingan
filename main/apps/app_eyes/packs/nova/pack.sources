@@ -9,8 +9,8 @@ ac76f088a81af96f effects/glow.h
 7c2a6f2e116d061f changes/rings.h
 8543cf8d669c1004 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-6dbb2f3260bfc3fb engine/kinds/habits.h
-29cfd9b197430f6e engine/kinds/events.h
+93f099e22fcda6b8 engine/kinds/habits.h
+eefdb3cad086bebb engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 277dfb4606a0ee96 engine/play/track.h
 ebf74de3a3d39ef2 engine/model/feel.h

@@ -9,7 +9,9 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <iterator>
 #include <span>
+#include <string_view>
 
 // What follows what: the one table in which a character says how it answers. A row is an event, one answer, and the
 // effects that belong to it, with their shares (listed.h):
@@ -63,6 +65,13 @@ enum class Does : uint32_t {
     AsLight = 17,     // The same as for light shaking, or after it.
 };
 
+// What a file calls them, by their numbers.
+inline constexpr std::string_view EventNames[] = {
+    "Rest", "Tap", "Finger", "AfterFinger", "ShakeLight", "AfterShakeLight", "ShakeHard", "AfterShakeHard"};
+inline constexpr std::string_view AnswerNames[] = {"Nothing", "Look",   "Gesture", "Power", "Blink",      "SlowBlink",
+                                                   "Glare",   "Gaze",   "Sleep",   "Push",  "Disturbed",  "Fight",
+                                                   "Unmoved", "Rocked", "Shut",    "Dizzy", "KnockedOut", "AsLight"};
+
 // What an answer takes with it: effects, or a sign.
 enum class Takes : uint8_t { Nothing, Effects, Sign };
 
@@ -100,6 +109,7 @@ inline constexpr Possible EveryAnswer[] = {
     {Does::KnockedOut, Takes::Sign, bits({On::ShakeHard})},
     {Does::AsLight, Takes::Nothing, bits({On::ShakeHard, On::AfterShakeHard})},
 };
+static_assert(std::size(EventNames) == EventCount && std::size(AnswerNames) == std::size(EveryAnswer));
 constexpr bool possible(On on, Does does)
 {
     for (const Possible& one : EveryAnswer)
