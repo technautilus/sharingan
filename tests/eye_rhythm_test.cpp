@@ -51,7 +51,7 @@ void steady()
     }
     for (const double start : {60e6, 0.66 * Hour, 1.1 * Hour, 1.19 * Hour}) {
         Watch watch(start);
-        watch.signals      = false;
+        watch.signals = false;
         watch.run(10, {});
         const double begin = watch.now;
         watch.run(900, {});
@@ -60,84 +60,124 @@ void steady()
     }
 }
 
-// Work that is too much in the fast part of a change: two refreshes for each picture, evenly, up to its end.
-void slower()
+// Work that is too much for a refresh: two for each picture, evenly, from there up to the end of the scene, and none is
+// torn, up to nearly two refreshes of work. On the way there a sudden jump makes one picture late at most, and work
+// that grows over some pictures none.
+void settles()
 {
-    Watch watch;
-    watch.run(20, {});
-    const Work much{.before = 6000, .strip = 480, .fast = true};
-    watch.run(4, much);
-    watch.reset();
-    watch.run(20, much);
-    assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.rhythm.refreshes() == 2);
-    assert(watch.steps == 40 && watch.least == 2 && watch.most == 2);
-    // It keeps that also when a picture is less work, and goes back at the end of the fast part.
-    watch.run(5, {.fast = true});
-    assert(watch.rhythm.refreshes() == 2);
-    watch.run(2, {});
-    assert(watch.rhythm.refreshes() == 1);
-    // A single picture that is too much work changes nothing.
-    watch.run(10, {.fast = true});
-    watch.run(1, much);
-    watch.run(5, {.fast = true});
-    assert(watch.rhythm.refreshes() == 1);
-}
-
-// A scene at 30: from its first picture to its last each has two refreshes, whether it is much work or little, and none
-// is torn or late, up to nearly two refreshes of work. The same scene without that is late, and with the strips far
-// behind the reading line it tears.
-void at_30()
-{
-    int late = 0, torn = 0;
-    for (const int before : {4000, 6000, 9000}) {
-        for (int strip = 300; before + 30 * strip <= 31000; strip += 20) {
-            for (const bool at_30 : {false, true}) {
-                Watch watch;
-                watch.run(20, {});
-                watch.reset();
-                const Work heavy{.before = before, .strip = strip, .at_30 = at_30}, light{.at_30 = at_30};
-                for (int i = 0; i < 60; ++i) watch.picture(i % 20 == 19 ? light : heavy);
-                if (!at_30) {
-                    late += watch.late, torn += watch.torn;
-                    continue;
+    int runs = 0, late = 0;
+    for (const bool grows : {false, true}) {
+        for (const int start : {170, 440}) {
+            for (const int before : {2000, 4000, 6000, 9000}) {
+                for (int strip = 100; before + 30 * strip <= 31000; strip += 10) {
+                    Watch watch;
+                    const Work light{.strip = start}, heavy{.before = before, .strip = strip, .scene = true};
+                    watch.run(20, light);
+                    watch.reset();
+                    for (int i = 0; i < 100; ++i) {
+                        Work work = heavy;
+                        if (grows && i < 20) {
+                            work.before = light.before + (before - light.before) * i / 20;
+                            work.strip  = start + (strip - start) * i / 20;
+                        }
+                        watch.picture(work);
+                    }
+                    ++runs, late += watch.late;
+                    assert(watch.torn == 0 && watch.late <= !grows && watch.early == 0);
+                    const int pace = watch.rhythm.refreshes();
+                    // What it costs: the keys, the work, and the bus, which is slower than a quick strip.
+                    const double cost = 200 + before + 30 * std::max(double(strip), Watch::SendTime);
+                    if (cost < Period - 300) assert(pace == 1);
+                    if (cost > Period + 300) assert(pace == 2);
+                    // From here to the end of the scene the pace stays, also when a part of it is little work.
+                    watch.reset();
+                    for (int i = 0; i < 300; ++i) {
+                        const bool little = i / 40 % 2 == 1;
+                        watch.picture(little ? Work{.scene = true} : heavy);
+                        assert(watch.rhythm.refreshes() == pace);
+                    }
+                    assert(watch.torn == 0 && watch.late == 0 && watch.early == 0);
+                    assert(watch.steps == 300 * pace && watch.least == pace && watch.most == pace);
+                    // Behind it the pictures come in every refresh again.
+                    watch.run(1, {});
+                    watch.reset();
+                    watch.run(40, {});
+                    assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.steps == 40);
                 }
-                assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.rhythm.refreshes() == 2);
-                assert(watch.steps == 120 && watch.least == 2 && watch.most == 2);
-                // Behind it the pictures come in every refresh again.
-                watch.reset();
-                watch.run(40, {});
-                assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.rhythm.refreshes() == 1);
-                assert(watch.steps == 40);
             }
         }
     }
-    std::printf("heavy scenes at 30: even and whole; the same at 59: %d late and %d torn\n", late, torn);
-    assert(late > 100);
+    std::printf("work that is too much for a refresh: %d scenes, %d pictures late on the way to 30, none torn\n", runs,
+                late);
+    assert(runs > 1000 && late > 0);
 }
 
-// Something holds the work up once: the picture itself may be torn, and the next ones are in step again.
+// What is no reason for the slower pace: one picture that is too much, however long it takes, and heavy pictures that
+// light ones make good.
+void stays()
+{
+    for (const bool scene : {false, true}) {
+        const Work light{.scene = scene}, much{.before = 6000, .strip = 480, .scene = scene};
+        Watch watch;
+        watch.run(20, light);
+        for (const int ms : {5, 20, 60, 300, 2000}) {
+            watch.run(1, {.stall = ms * 1000, .scene = scene});
+            assert(watch.rhythm.refreshes() == 1);
+            watch.run(20, light);
+            assert(watch.rhythm.refreshes() == 1);
+        }
+        for (int i = 0; i < 200; ++i) watch.picture(i % 2 ? much : light), assert(watch.rhythm.refreshes() == 1);
+    }
+}
+
+// A calm eye that is too much work settles as well, and does not go to and fro: it has the slower pace until the next
+// scene is over, and so has that scene. A dark screen begins anew.
+void calm()
+{
+    const Work much{.before = 6000, .strip = 480}, light{};
+    Watch watch;
+    watch.run(20, light);
+    watch.run(6, much);
+    assert(watch.rhythm.refreshes() == 2);
+    for (int i = 0; i < 2000; ++i) watch.picture(i / 90 % 3 == 0 ? much : light), assert(watch.rhythm.refreshes() == 2);
+    for (int i = 0; i < 50; ++i) watch.picture({.scene = true}), assert(watch.rhythm.refreshes() == 2);
+    watch.run(2, light);
+    assert(watch.rhythm.refreshes() == 1);
+    watch.run(6, much);
+    assert(watch.rhythm.refreshes() == 2);
+    watch.rhythm.stop();
+    assert(watch.rhythm.refreshes() == 1 && !watch.rhythm.inStep());
+}
+
+// Something holds the work up once: the picture itself may be torn, and the next ones are in step again, at either
+// pace.
 void stalls()
 {
+    const Work light{}, much{.before = 6000, .strip = 480};
     int worst = 0;
-    for (const int at : {-1, 0, 10, 29}) {
-        for (const int ms : {5, 10, 20, 40, 50, 60, 80, 100, 120, 200, 300, 500, 2000}) {
-            for (int phase = 0; phase < 5; ++phase) {
-                Watch watch;
-                watch.run(100 + phase, {});
-                watch.reset();
-                watch.run(1, {.stall = ms * 1000 + phase * 3300, .at = at});
-                assert(watch.torn <= 1);
-                watch.run(3, {});
-                worst = std::max(worst, watch.torn);
-                assert(watch.torn <= 1 && watch.most <= Rhythm::MaxSteps);
-                watch.reset();
-                const double begin = watch.now;
-                watch.run(400, {});
-                assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.steps == 400);
-                assert(std::fabs((watch.now - begin) / 400 - Period) < 60);
+    for (const auto& [work, pace] : {std::pair{light, 1}, std::pair{much, 2}})
+        for (const int at : {-1, 0, 10, 29}) {
+            for (const int ms : {5, 10, 20, 40, 50, 60, 80, 100, 120, 200, 300, 500, 2000}) {
+                for (int phase = 0; phase < 5; ++phase) {
+                    Watch watch;
+                    watch.run(100 + phase, work);
+                    assert(watch.rhythm.refreshes() == pace);
+                    watch.reset();
+                    Work stalled  = work;
+                    stalled.stall = ms * 1000 + phase * 3300, stalled.at = at;
+                    watch.run(1, stalled);
+                    assert(watch.torn <= 1);
+                    watch.run(3, work);
+                    worst = std::max(worst, watch.torn);
+                    assert(watch.torn <= 1 && watch.most <= Rhythm::MaxSteps);
+                    watch.reset();
+                    const double begin = watch.now;
+                    watch.run(400, work);
+                    assert(watch.torn == 0 && watch.late == 0 && watch.early == 0 && watch.steps == 400 * pace);
+                    assert(std::fabs((watch.now - begin) / 400 - pace * Period) < 60);
+                }
             }
         }
-    }
     std::printf("after a stall: at most %d torn\n", worst);
 }
 
@@ -148,11 +188,14 @@ void behind()
 {
     for (const auto& [last, now] : {std::pair{0, 400}, std::pair{2000, 2000}}) {
         int late = 0;
+        // With all of its rows a picture that falls far behind would be too much for 59.
+        const int from = last ? 8 : 0, to = last ? 22 : Strips;
         for (int before = 0; before < 40000; before += 50) {
             Watch watch;
-            watch.run(20, {.behind = last});
+            watch.run(20, {.behind = last, .from = from, .to = to});
+            assert(watch.rhythm.refreshes() == 1);
             watch.reset();
-            watch.run(1, {.stall = before, .behind = now});
+            watch.run(1, {.stall = before, .behind = now, .from = from, .to = to});
             assert(watch.torn == 0);
             late += watch.late;
             watch.run(5, {});
@@ -186,9 +229,12 @@ void night()
     const double begin = watch.now;
     for (int blink = 0; blink < 60; ++blink) {
         for (int i = 0; i < 31 + blink; ++i) show(blink % 3 == 2 ? glow : open);
-        show({.before = 3000, .strip = 60, .from = 10, .to = 21});  // The lids have met: the strips of the eye turn black.
+        show({.before = 3000,
+              .strip  = 60,
+              .from   = 10,
+              .to     = 21});  // The lids have met: the strips of the eye turn black.
         for (int i = 0; i < 2 + blink % 3; ++i) show({.before = 1800, .from = 0, .to = 0});  // Shut.
-        show({.before = 3900, .strip = 150, .from = 14, .to = 17});  // They part again.
+        show({.before = 3900, .strip = 150, .from = 14, .to = 17});                          // They part again.
     }
     assert(watch.steps == count && watch.most == 1);
     assert(std::fabs((watch.now - begin) / count - Period) < 20);
@@ -211,10 +257,10 @@ void night()
     }
 }
 
-// What a scene could bear (engine/model/room.h) is what it bears. Scenes of light and heavy pictures are played, and what
-// the meter of the app would be told of them goes into the room. Then each scene is played again with more work in
-// every picture, before the first strip or in the strips: with as much as the room says no picture is late or torn,
-// and with a little more one is.
+// What a scene could bear at 59 (engine/model/room.h) is what it bears. Scenes of light and heavy pictures are played,
+// and what the meter of the app would be told of them goes into the room. Then each scene is played again with more
+// work in every picture, before the first strip or in the strips: with as much as the room says no picture is late or
+// torn, and with a little more one is.
 struct Played {
     int late = 0, torn = 0;
     int skipped = 0;  // Sleeps of the main loop.
@@ -224,7 +270,7 @@ struct Played {
 Played play(const std::vector<Work>& scene, int before = 0, int in_strips = 0, Watch::Loop loop = Watch::Loop::None)
 {
     Watch watch;
-    watch.loop = loop;
+    watch.loop = loop, watch.held = true;
     watch.run(30, scene.front());
     watch.reset();
     Played played;
@@ -334,9 +380,10 @@ void loop()
         assert(asked.room.bears() >= sleeps.room.bears());
         more_room += asked.room.bears() > sleeps.room.bears();
     }
-    std::printf("the sleep of the main loop: of %d scenes that are in time without it, %d are late with it and %d "
-                "bear less; asked to go on, none is late and none bears less than with the sleep\n",
-                all, saved, more_room);
+    std::printf(
+        "the sleep of the main loop: of %d scenes that are in time without it, %d are late with it and %d "
+        "bear less; asked to go on, none is late and none bears less than with the sleep\n",
+        all, saved, more_room);
     assert(saved + more_room > 5);
 }
 
@@ -346,8 +393,9 @@ int main()
 {
     counting();
     steady();
-    slower();
-    at_30();
+    settles();
+    stays();
+    calm();
     stalls();
     behind();
     night();

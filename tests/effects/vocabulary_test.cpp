@@ -69,7 +69,5 @@ int main()
     // And which of them came with which number, for the head of a file.
     for (const Channel channel : Channels)
         if (words_of(channel) != (channel == Channel::Pupil ? 2u : 1u)) return std::puts("a word has another vocabulary"), 1;
-    // The file says this word too, but it is none of a description.
-    keeps<eyes::At30>("At30", "0:Never 1:Heavy 2:Always");
     std::puts("ok");
 }

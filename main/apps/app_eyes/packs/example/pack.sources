@@ -1,5 +1,5 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-096ad946687d25f3 pack.bin
+61dc5947319bf6d9 pack.bin
 b4d6b52db063f893 packs/example/pack.h
 c1fc034e0dd6828f packs/left_out.h
 1b9f850772004778 styles/round.h
@@ -10,12 +10,12 @@ c1fc034e0dd6828f packs/left_out.h
 ac76f088a81af96f effects/glow.h
 79e73d330ce4bfa2 changes/awakening.h
 7c2a6f2e116d061f changes/rings.h
-634c64bc1e2acb21 engine/kinds/style.h
+8543cf8d669c1004 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
 963244d7ac61b3f6 engine/kinds/habits.h
-be50f74341b25539 engine/kinds/change.h
+5f73ecdb8261729a engine/kinds/change.h
 277dfb4606a0ee96 engine/play/track.h
-45f3cb4081dfa756 engine/model/feel.h
+ebf74de3a3d39ef2 engine/model/feel.h
 6efe543964ddea1b engine/model/eye_design.h
 a395af3fc759fa67 the drawing of three_tomoe
 446a086386f66a0e the drawing of example

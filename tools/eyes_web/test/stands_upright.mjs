@@ -1,6 +1,6 @@
 // What the editor says of how an eye stands is what the eye does: a finger turns it a little and goes, and it
 // swings back upright, or stays aslant if it is free. If its pattern may not turn, neither a finger nor its power turns
-// it, and it has all else of its pack. In a pack whose character does not let a pattern turn, none does.
+// it, and it has all else of its character. With a character that does not let a pattern turn, none does.
 //
 //   node tools/eyes_web/test/stands_upright.mjs <folder of the page>
 import { createHash } from "node:crypto";
@@ -18,8 +18,13 @@ const packs = readdirSync(page).filter((file) => /^pack_\w+\.js$/.test(file)).ma
 for (const pack of packs) {
   const engine = await require(join(page, `pack_${pack}.js`))();
   const size = engine._eye_size(), middle = size / 2;
+  // A bar with the character of an eye of the pack: of one that turns, if there is one.
+  const all = engine.UTF8ToString(engine._pack_order()).split(/, */).map((eye) => ({ pack, eye }));
+  const character = all.find((one) => Own.told(engine, one).numbers.turns) ?? all[0], like = Own.told(engine, character);
+  Own.take(engine, character, Own.packed(engine, character));
+  const bar = (more) => ({ ...Own.from(engine, "sennin", "a lying bar"), kind: Own.from(engine, character.eye, "").kind, character, ...more });
   const make = (more) => {
-    const eye = { ...Own.from(engine, "sennin", "a lying bar"), ...more };
+    const eye = bar(more);
     // As it comes out of its file.
     Own.give(engine, Own.read(engine, Own.save(eye)));
     return engine._own_place();
@@ -65,6 +70,7 @@ for (const pack of packs) {
       return [Math.round(middle + far * Math.cos(angle)), Math.round(middle + far * Math.sin(angle))];
     };
     run(1.2, round);
+    for (let waited = 0; Number.isNaN(lies()) && waited < 15; ++waited) run(0.3, () => round(1));  // It may shut just then.
     const held = lies();
     run(2.5);
     // An eye that looks far aside just then has its bar in the shade of its lid: wait until it is seen again.
@@ -72,7 +78,7 @@ for (const pack of packs) {
     return [before, held, lies()].map((angle) => Math.round(angle));
   };
   // The angles before, under the finger and after it.
-  const turns = engine._pack_turns() === 1;
+  const turns = !!like.numbers.turns;
   if (!turns) {
     const angles = turned({ upright: 0 });
     // A ball that looks aside shows its bar aslant by a degree or two. A finger that turned it would turn it by all of Turn.
@@ -105,13 +111,13 @@ for (const pack of packs) {
   const free = powers(true), still = powers(false);
   // Its files say it: a character of its own, which the pack names, or nothing if there is nothing to say.
   for (const may of [true, false]) {
-    const eye = { ...Own.from(engine, "sennin", "a lying bar"), turns: may }, place = make({ turns: may });
-    const character = Own.character(engine, eye, "a_bar"), names = Own.pack(engine, eye, "a_bar", place).includes("\n#define EYES_CHARACTERS (a_bar, a_bar)\n");
-    need(character.includes("\ninline constexpr bool Turns = false;") === (turns && !may) && names === (turns && !may) && !!character === names,
-         `${pack}: with turns=${may} its character is "${character}", and the pack ${names ? "names" : "does not name"} it`);
+    const eye = bar({ turns: may }), file = Own.character(engine, eye, "a_bar", like), text = Own.pack(engine, eye, "a_bar", like), names = text.includes("\n#define EYES_CHARACTER a_bar\n");
+    // What a character does not say is as in plain.h, where nothing turns.
+    need(!!file === (turns && !may) && names === !!file && !file.includes("Turns"), `${pack}: with turns=${may} its character is "${file}", and the pack ${names ? "names" : "does not name"} it`);
+    need(names || text.includes(`\n#define EYES_CHARACTER ${like.base}\n`) && text.includes(`\n#define EYES_CHARACTERS (${like.file}, a_bar)\n`) === (like.file !== like.base), `${pack}: the pack does not name the character ${like.file}`);
     need(!Own.pattern(engine, eye, "a_bar").includes("turns"), "the drawing says whether it turns");
     // And the kinds and the tags that its drawing may name: a pack that does not list them has other ones.
-    const listed = (word) => (Own.pack(engine, eye, "a_bar", place).match(new RegExp(`^#define ${word} (.+)$`, "m"))?.[1] ?? "").split(", ").filter(Boolean);
+    const listed = (word) => (text.match(new RegExp(`^#define ${word} (.+)$`, "m"))?.[1] ?? "").split(", ").filter(Boolean);
     need(`${listed("EYES_KINDS")}` === `${Own.kinds(engine)}` && `${listed("EYES_TAGS")}` === `${Own.tags(engine)}`,
          `${pack}: a pack of the editor lists the kinds ${listed("EYES_KINDS")} and the tags ${listed("EYES_TAGS")}`);
   }

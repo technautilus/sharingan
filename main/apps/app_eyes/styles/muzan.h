@@ -74,8 +74,4 @@ inline constexpr float LowerShadeOut = 0.26f;
 inline constexpr float ShadeIn       = 0.44f;
 inline constexpr float ShadeOut      = 0.44f;
 
-// With this shade his calm pictures take up to 18.4 ms on the watch, and a refresh has 16.8: so he has an even 30
-// pictures a second in all that he does.
-inline constexpr bool Even30 = true;
-
 }  // namespace eyes::feel

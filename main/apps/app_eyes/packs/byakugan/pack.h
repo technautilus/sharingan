@@ -24,6 +24,3 @@
 #define EYES_CHANGES Kindle, Surface, Bloom
 
 #define EYES_ORDER byakugan, byakugan_active, tenseigan, jogan
-
-// The light of the Tenseigan costs up to 21.7 ms with the skin: heavy scenes run at 30 pictures a second, all else at 59.
-#define EYES_AT_30 Heavy

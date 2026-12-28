@@ -145,7 +145,7 @@ int main(int count, char** arguments)
     assert(!shown || pattern_size() != styles::All[0].iris_size);
     // And its effects are those that are played.
     const auto& effects = play::own_effects();
-    assert(effects.given && effects.at_30 == At30(meant.effects.at_30));
+    assert(effects.given && meant.effects.given);
     assert(effects.effects.size() == meant.effects.effects.size() && !effects.effects.empty());
     for (std::size_t i = 0; i < effects.effects.size(); ++i)
         assert(std::string_view(effects.effects[i].effect.name) == meant.effects.effects[i].name);

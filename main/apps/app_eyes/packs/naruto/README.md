@@ -151,7 +151,6 @@ The engine cannot draw these yet, so the four eyes are without them:
 | What the power shows | Each eye has its own. `naruto`: `Grin`, and one time in four or so `ChakraSurge`. `kyuubi`: `Outbreak`, and one time in six or so `Heartbeat`. `sennin`: `Gather`. `rikudo_sennin`: `Sense`. [They](../../effects/README.md#grin) came with this pack, all but `Heartbeat`. |
 | What each does by itself | `naruto`: `Cheer`. `kyuubi`: `Sneer`. `sennin`: `DeepBreath`. `rikudo_sennin`: `Notice`. [They](../../effects/README.md#cheer) came with this pack too. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil), for every two eyes. It came with this pack. |
-| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | The eyes | `naruto, kyuubi, sennin, rikudo_sennin`. The watch begins with the first. |
 
 ## Build it
@@ -175,7 +174,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 **Measured** on 28 December 2026, at commit 29a8fb05, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its 14 scenes. The heaviest took 18.53 ms, in the `Gather` of the sage with his orange paint. He left the least room too: in `Gather` and in his fight every picture could have borne 2 ms more work. In all other scenes it was 3.25 ms or more. 15,651 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
 
-**Why its heavy scenes have 30 pictures a second.** On the same day, at commit 1d02d90f, all of it ran at 59. Nothing was late, but `ChakraSurge` and `Sense` left no room at all: with one step more of work, 0.25 ms, a picture would have been late.
+**Why its heavy scenes had 30 pictures a second in that run.** The pack said so itself; now the engine finds the pace ([the pace](../../../../../docs/ARCHITECTURE.md#the-pace)), and no run has been made with that yet. On the same day, at commit 1d02d90f, all of it ran at 59. Nothing was late, but `ChakraSurge` and `Sense` left no room at all: with one step more of work, 0.25 ms, a picture would have been late.
 
 Its cost sheet, `build/eyes_preview/eye_cost_pack_naruto`, says what is heavy:
 

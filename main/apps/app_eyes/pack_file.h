@@ -43,7 +43,7 @@ bool take_any(std::span<const uint8_t> bytes, const Room& room, Table& table, ch
     }
     table = made;
     take_words({made.words().kinds, made.words().tags});
-    take_effects(made.effects(), made.at_30() != NoWordAt30, At30(made.at_30()));
+    take_effects(made.effects(), made.has_effects());
     if constexpr (characters::Live) {
         const ChangesOfFile changes{made.changes().changes, made.changes().common};
         take_changes(&changes);

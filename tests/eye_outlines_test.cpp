@@ -122,6 +122,7 @@ struct Ways {
     long one = 0, two = 0, many = 0, words = 0, off = 0, clipped = 0, red = 0, whole = 0, edge = 0;
     long hair  = 0;  // Pixels in the red middle that would have another colour if a row did not count on from the edge.
     long twice = 0, behind = 0;  // Pictures with two copies, and with one instead of them.
+    long halved = 0;             // And with two that have half of their edges.
     // One half of the work has more edges than its half of the room, with one copy and with two.
     std::array<long, 2> uneven{};
 } ways;
@@ -138,6 +139,22 @@ void count(const Outline& points)
     }
 }
 
+// The edges in all bands that they cross. The shapes go to the halves of the work in turn: for each half its own.
+std::array<int, EyeRaster::Halves> in_bands(const std::vector<Outline>& outlines)
+{
+    std::array<int, EyeRaster::Halves> links{};
+    for (std::size_t c = 0; c < outlines.size(); ++c) {
+        for (int k = 0; k < Points; ++k) {
+            const auto [low, high] = std::minmax(outlines[c][(k + Points - 1) % Points].y, outlines[c][k].y);
+            constexpr int Height   = Sub * EyeRaster::HalfRows;
+            constexpr int Last     = EyeRaster::Strips * EyeRaster::Halves - 1;  // The bands go on below the screen.
+            if (low != high && high > 0)
+                links[c % 2] += std::max(std::min((high - 1) / Height, Last) - std::max(low, 0) / Height + 1, 0);
+        }
+    }
+    return links;
+}
+
 // On the ball the place of a pixel in the round pattern comes from that of the pixels before it, from the last edge on.
 // So in the red middle the picture under everything may be one step of the table of colours away from it. There this is
 // the colour of a pixel in a row that counts from another one, and nothing everywhere else.
@@ -149,17 +166,8 @@ void compare(const std::string& what, const std::vector<Outline>& outlines, cons
     Cover cover;
     cover.add(outlines, holes);
     for (const Outline& its : outlines) count(its);
-    // The shapes go to the halves of the work in turn. Each needs room for its edges in all bands that they cross.
-    std::array<int, EyeRaster::Halves> links{};
-    for (std::size_t c = 0; c < outlines.size(); ++c) {
-        for (int k = 0; k < Points; ++k) {
-            const auto [low, high] = std::minmax(outlines[c][(k + Points - 1) % Points].y, outlines[c][k].y);
-            constexpr int Height   = Sub * EyeRaster::HalfRows;
-            constexpr int Last     = EyeRaster::Strips * EyeRaster::Halves - 1;  // The bands go on below the screen.
-            if (low != high && high > 0)
-                links[c % 2] += std::max(std::min((high - 1) / Height, Last) - std::max(low, 0) / Height + 1, 0);
-        }
-    }
+    // Each half of the work needs room for its edges.
+    const auto links = in_bands(outlines);
     need(links[0] + links[1] == its, what + ": there are " + std::to_string(links[0]) + " and " +
                                          std::to_string(links[1]) + " edges in the bands, and not " +
                                          std::to_string(its));
@@ -280,8 +288,55 @@ void ball(const std::string& name, const EyeDesign& eye, const Shapes& shapes, c
     it.draw(pose, drawn), all.draw(pose, under), none.draw(pose, bare);
     const int copies = it.raster->copies();
     need(copies == (pose.split != 0.0f ? 2 : 1), name + ": it is drawn in as many copies as the test means");
-    compare(name, on_ball(it, pose, copies), holes_of(it.figure), copies, it.raster->links(), bare, under, drawn,
+    std::vector<Outline> outlines = on_ball(it, pose, copies);
+    // Two copies that have no room have half of their edges: those between every second point.
+    const auto links = in_bands(outlines);
+    if (copies == 2 && links[0] + links[1] > EyeRaster::MaxLinks) {
+        ++ways.halved;
+        for (Outline& its : outlines)
+            for (int k = 0; k < Points; k += 2) its[k] = its[k + 1];
+    }
+    need(it.raster->lacking() == 0, name + ": nothing is left out");
+    compare(name, outlines, holes_of(it.figure), copies, it.raster->links(), bare, under, drawn,
             [&](int x, int y, int from) { return red_of(it, x, y, from); });
+}
+
+// So many edges that even half of them have no room in two copies: the pattern stays whole and in its place, and the
+// engine says what it leaves out. With more it is not there at all, and that is said too.
+void left_out(const EyeDesign& eye)
+{
+    // Every edge between two points with odd numbers is a long one, so half of the points have as many as all.
+    const auto stars = [](int count) {
+        Shapes shapes;
+        for (int i = 0; i < count; ++i) {
+            int k = 0;
+            shapes.add(0.0f, 0.0f, false, [&](float at) {
+                const float r = k++ / 2 % 2 != 0 ? 190.0f - 2.0f * i : 20.0f + i;
+                return std::pair{r * std::cos(at), r * std::sin(at)};
+            });
+        }
+        return shapes;
+    };
+    constexpr Life::Pose Whole{.white = 1.0f}, Split{.white = 1.0f, .split = 0.3f};
+    Picture whole, drawn;
+    const Shapes some = stars(15), most = stars(36), nothing;
+    PosedEye it(with(eye, some));
+    it.draw(Whole, whole);
+    need(it.raster->lacking() == 0 && it.raster->links() > EyeRaster::MaxLinks / 2,
+         "once they have room, and not much is left: " + std::to_string(it.raster->links()) + " edges");
+    for (int i = 0; i < 4; ++i) {
+        it.draw(Split, drawn);
+        need(it.raster->copies() == 1 && it.raster->lacking() == int(some.contours.size()),
+             "what cannot be seen twice is told in picture " + std::to_string(i));
+    }
+    need(drawn == whole, "and it stays whole and in its place");
+    it.draw(Whole, drawn);
+    need(it.raster->lacking() == 0 && drawn == whole, "then nothing is left out any more");
+
+    PosedEye full(with(eye, most)), none(with(eye, nothing));
+    full.draw(Whole, drawn), none.draw(Whole, whole);
+    need(full.raster->lacking() == int(most.contours.size()) && drawn == whole,
+         "a pattern that has no room at all is not drawn, and that is told");
 }
 
 // How many pixels of the red middle would have another colour if the row under a shape counted from its own first pixel
@@ -369,21 +424,24 @@ int main()
     beyond.disc(0.6f * Radius, 20.0f, 0.7f * Radius, 0.4f * Radius);
     beyond.disc(0.0f, 0.0f, 1.2f * Radius, 0.2f * Radius);
     beyond.disc(10.0f, 0.0f, 0.2f * Radius, 1.2f * Radius);
+    // As many edges as the bands have room for once, but not twice.
+    Shapes crowd;
+    for (int i = 0; i < 36; ++i) crowd.disc(0.0f, 0.0f, 190.0f - 4.0f * i, 180.0f - 3.0f * i, i % 2 != 0);
     const std::pair<const char*, const Shapes*> all[] = {{"large", &large}, {"small", &small},   {"flat", &flat_ones},
-                                                         {"wild", &wild},   {"uneven", &uneven}, {"beyond", &beyond}};
+                                                         {"wild", &wild},   {"uneven", &uneven}, {"beyond", &beyond},
+                                                         {"crowd", &crowd}};
     int pictures = 0;
     for (const auto& [name, shapes] : all) {
         for (const EyeDesign* eye : {&red, &black}) {
             const std::string what = std::string(name) + (eye == &red ? " over red" : "");
             for (const float scale : {1.0f, 0.9f, 3.3f}) {
-                if (shapes == &beyond) break;
+                if (shapes == &beyond || shapes == &crowd) break;
                 for (const float arc : {0.0f, 0.03f}) {
                     flat(what + ", " + std::to_string(scale) + " large, turning " + std::to_string(arc), *eye, *shapes,
                          scale, arc);
                     ++pictures;
                 }
             }
-            if (shapes == &uneven) continue;  // Near the watch it has too many edges for two copies.
             Life::Pose pose;
             for (int i = 0; i < 12; ++i) {
                 pose.look   = {throws(-0.35f, 0.35f), 0.0f};
@@ -435,6 +493,8 @@ int main()
         need(way > 50, "every way through the drawing is gone often");
     need(ways.twice > 0 && ways.behind > 0,
          "some of the shapes that turn are drawn twice, and some have too many edges for that");
+    need(ways.halved > 0, "and some that are seen twice have room only for half of their edges");
+    left_out(red);
     std::printf("One half has more edges than its half of the room: %ld pictures of one copy, %ld of two\n",
                 ways.uneven[0], ways.uneven[1]);
     need(ways.uneven[0] > 0 && ways.uneven[1] > 0,

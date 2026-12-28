@@ -1,25 +1,25 @@
 # What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
-鷹の目: life 5d9c97149fb7a2c3, 98 uses of the power, 16956 heavy: HawkStrike Quarry
-鷹の目, HawkStrike: pictures bb838faa45ec22da, 0 at 30
-鷹の目, Loom: pictures 5fea313279e24556, 0 at 30
-鷹の目, Quarry: pictures 57c4bc8edd462c89, 0 at 30
-鷹の目, FromAbove: pictures 91515961223891e7, 0 at 30
+鷹の目: life ba22f17747606043, 98 uses of the power, 16956 heavy: HawkStrike Quarry
+鷹の目, HawkStrike: pictures bb838faa45ec22da
+鷹の目, Loom: pictures 5fea313279e24556
+鷹の目, Quarry: pictures 57c4bc8edd462c89
+鷹の目, FromAbove: pictures 91515961223891e7
 鷹の目, touched and shaken: pictures 1beee01a0a3386cb
 鷹の目, into the others: Bloom/0/0 Bloom/0/0
-鷹の目, keys: pictures 882ca95310f1b663, 0 at 30
-虚の玉座: life a552bf6210d3479c, 101 uses of the power, 37767 heavy: Loom FromAbove
-虚の玉座, HawkStrike: pictures e0442e0f03a28181, 0 at 30
-虚の玉座, Loom: pictures 5aec8f61d5dcf451, 0 at 30
-虚の玉座, Quarry: pictures b37afe21312e4caa, 0 at 30
-虚の玉座, FromAbove: pictures 53a1c8f5ee70b27f, 0 at 30
-虚の玉座, touched and shaken: pictures ddbbb2b80edb7281
+鷹の目, keys: pictures 882ca95310f1b663
+虚の玉座: life f6a1ec1f35a565fc, 101 uses of the power, 37767 heavy: Loom FromAbove
+虚の玉座, HawkStrike: pictures 9d0255fd76ab157e
+虚の玉座, Loom: pictures 915105b986134470
+虚の玉座, Quarry: pictures 187e6e7807ff734d
+虚の玉座, FromAbove: pictures f51816d9ee21f819
+虚の玉座, touched and shaken: pictures 541d7f7ad46a2c75
 虚の玉座, into the others: Bloom</0/0 Kindle/0/0
-虚の玉座, keys: pictures faa8ae0741c9c3f2, 0 at 30
-イム: life b6d75493b3f7f85c, 101 uses of the power, 37529 heavy: Loom FromAbove
-イム, HawkStrike: pictures f09b62a795c0a2f2, 0 at 30
-イム, Loom: pictures aa6b5b5295450bfb, 0 at 30
-イム, Quarry: pictures 3920f2e24b2eec24, 0 at 30
-イム, FromAbove: pictures 7b75c5abd872b9a0, 0 at 30
+虚の玉座, keys: pictures faa8ae0741c9c3f2
+イム: life eb71c7752b7979dc, 101 uses of the power, 37529 heavy: Loom FromAbove
+イム, HawkStrike: pictures f09b62a795c0a2f2
+イム, Loom: pictures aa6b5b5295450bfb
+イム, Quarry: pictures 3920f2e24b2eec24
+イム, FromAbove: pictures 7b75c5abd872b9a0
 イム, touched and shaken: pictures 28bdaec92bd341f4
 イム, into the others: Bloom</0/0 Kindle</0/0
-イム, keys: pictures 60bc0593ab738bbe, 0 at 30
+イム, keys: pictures 60bc0593ab738bbe

@@ -177,27 +177,24 @@ void not_every_two_can_have_it()
     names = nullptr;
 }
 
-// An eye that is played as the watch plays it: each picture goes on by the refreshes that it has.
+// An eye that is played as the watch plays it.
 struct Played {
     std::unique_ptr<EyeScreen> screen;
     uint32_t now = 1000;
-    float passed = 0.0f;  // The seconds of all its pictures: a slow one stands for two refreshes.
+    float passed = 0.0f;  // The seconds of all its pictures.
     bool finger  = false;
     int across   = 100;
 
-    bool picture(Picture* seen = nullptr)
+    void picture(Picture* seen = nullptr)
     {
-        const bool at_30 = screen->at30();
-        now += at_30 ? 34 : 17;
+        now += 17;
         if (finger) across += 9;
         screen->touch(finger, across, 300, now);
-        const float seconds = (at_30 ? 2 : 1) * Refresh;
-        passed += seconds;
+        passed += Refresh;
         if (seen)
-            draw(*screen, *seen, seconds);
+            draw(*screen, *seen, Refresh);
         else
-            screen->update(seconds);
-        return at_30;
+            screen->update(Refresh);
     }
 };
 

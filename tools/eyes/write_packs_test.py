@@ -57,7 +57,7 @@ def main():
                 need(finds in says and f"{RUN} {pack}" in says, f"{new!r} in {file} stops {pack} and is named: {says}")
 
         # What it is made from: each kind once.
-        with_change("packs/kimetsu/pack.h", "EYES_AT_30 Heavy", "EYES_AT_30 Never", "kimetsu", "packs/kimetsu/pack.h")
+        with_change("packs/kimetsu/pack.h", "EYES_CHANGES Kindle, Dilate", "EYES_CHANGES Dilate, Kindle", "kimetsu", "packs/kimetsu/pack.h")
         with_change("packs/left_out.h", "low, middle", "lower, middle", "kimetsu", "packs/left_out.h")
         with_change("styles/muzan.h", "inline constexpr", "inline constexpr float IrisTall = 1.1f; inline constexpr", "kimetsu", "styles/muzan.h")
         with_change("characters/itachi.h", "inline constexpr", "inline constexpr float TapLook = 0.5f; inline constexpr", WATCH,

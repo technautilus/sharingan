@@ -63,11 +63,12 @@ main { flex: 1; display: flex; justify-content: center; min-width: 0; }
 #controls button:hover { background: var(--raised); color: var(--text); }
 #name { min-width: 11em; text-align: center; font-size: 18px; }
 
-#who { margin: 0; max-width: 62ch; color: var(--quiet); }
-#who div { margin-bottom: 3px; }
-#who dt { display: inline; color: var(--text); font-weight: 600; margin-right: 3px; }
-#who dd { display: inline; margin: 0; }
-.editing #who { display: none; }
+.told { margin: 0; max-width: 62ch; color: var(--quiet); }
+.told div { margin-bottom: 3px; }
+.told dt { display: inline; color: var(--text); font-weight: 600; margin-right: 3px; }
+.told dd { display: inline; margin: 0; }
+.editing #who, .editing #like { display: none; }
+#like { margin: 0; }
 
 #hints { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 22px; color: var(--quiet); }
 #hints b { color: var(--text); font-weight: 600; margin-right: 3px; }
@@ -151,6 +152,19 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 .tint input { width: 48px; height: 28px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
 input[type=range]:disabled { opacity: .4; }
 input[type=range] { width: 100%; accent-color: var(--text); }
+
+select { width: 100%; font: inherit; color: inherit; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+#character-text { margin: 8px 0; font-size: 13px; }
+#character-told { font-size: 13px; }
+
+.names { display: flex; flex-wrap: wrap; gap: 6px; }
+.names button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; color: var(--quiet); }
+.names button:hover { color: var(--text); }
+.names button[aria-pressed=true] { background: var(--raised); border-color: var(--quiet); color: var(--text); }
+#change-text { margin: 8px 0 4px; font-size: 13px; }
+#change-notes p, #change-wrong { margin: 6px 0 0; font-size: 13px; }
+#change-wrong { color: #ffb454; }
+#change-wrong:empty { display: none; }
 
 #verdict { margin: 0 0 8px; }
 .heavy { color: #ffb454; }

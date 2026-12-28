@@ -61,6 +61,7 @@ const Visitor = (() => {
       title: title(file),
       lines: [...went ? [() => word("packWent", { pack: packName(home) })] : [],
               () => word(file.effects === null ? "packFromOld" : "packFrom", { pack: packName(home) }),
+              ...file.changes === null ? ["packQuiet"] : [],
               ...author ? [["packAuthor", { author }]] : [], ...licence ? [["packLicence", { licence }]] : [],
               ["packEyes", { n: eyes.length }]],
       credits,
@@ -140,8 +141,7 @@ const Visitor = (() => {
     const good = all.filter(([, { counts }]) => counts), heavy = good.filter(([, { beyond }]) => beyond.length);
     const failed = all.filter(([, sheet]) => sheet.failed);
     const names = (some) => some.map(([place]) => nameAt(file, place)).join(word("between"));
-    const at30 = file.at_30 || file.at_30 === 0 && file.changed.size;  // Saved with another eye it says so: file_save().
-    const verdict = () => heavy.length ? word(at30 ? "eyesAt30" : "eyesHeavier", { eyes: names(heavy) }) :
+    const verdict = () => heavy.length ? word("eyesHeavier", { eyes: names(heavy) }) :
       word(done < eyes.length ? "notHeavierYet" : "notHeavier");
     get("visitor-verdict").className = heavy.length ? "heavy" : "";
     write(get("visitor-verdict"), !good.length ? done < eyes.length ? "counting" : () => "" :
@@ -205,9 +205,10 @@ const Visitor = (() => {
   });
   get("save-all").addEventListener("change", offer);
   get("saving-done").addEventListener("click", () => get("saving").close());
-  get("save-file").addEventListener("click", () => {
+  get("save-file").addEventListener("click", async () => {
     const eyes = visitor ? [...visitor.changed.values()] : chosen(), refuse = (words) => write(get("save-wrong"), words);
     offer();
+    if (!visitor && !await meetAll(eyes)) return refuse("manyPowers");
     for (const eye of eyes) {
       const reason = Own.wrong(engine, eye);
       if (reason) return refuse(["packEyeWrong", { eye: eye.name || word("noName"), reason: [reason] }]);
