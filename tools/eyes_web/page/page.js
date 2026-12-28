@@ -74,8 +74,18 @@ function remember() {
   try { kept = JSON.parse(localStorage.getItem(Kept) ?? "[]"); } catch { /* Nothing that this page has written. */ }
   for (const eye of kept) {
     const text = JSON.stringify(eye);
-    try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
+    if (Own.needsPack(eye) && eye.pack !== pack && PACKS.includes(eye.pack)) unread.push(text), late(text, eye.pack);
+    else try { made.push(Own.read(engine, text)); } catch { unread.push(text); }
   }
+}
+// An eye that an older page has kept says only what is not as in its pack: that one is asked for the rest.
+async function late(text, home) {
+  let own;
+  try { own = Own.read(await load(home), text); } catch { return; }  // It stays as it was.
+  unread.splice(unread.indexOf(text), 1), made.push(own), keep();
+  if (visitor || !shown) return;
+  const { own: seen, place } = shown;
+  list(), show(items.find((one) => seen ? isOwn(one, seen) : !one.own && one.place === place));
 }
 
 const nameOf = (item) => item.inFile ? nameInFile({ id: item.inFile.id, name: item.own ? item.own.name || item.inFile.id : item.inFile.name }) : (item.own ? item.own.name || word("noName") : eyeName(item.file));
@@ -129,6 +139,7 @@ function place(item) {
 // The pack with this name, or the file of a visitor in it: visitor.js.
 async function open(name, wanted, file = null) {
   pack = name, visitor = file;
+  get("edit").disabled = true;  // The eye on the screen is still one of the pack before.
   for (const tab of get("packs").children) tab.setAttribute("aria-pressed", file ? tab === file.tab : tab.dataset.pack === name);
   if (!file) get("visitor").hidden = true;  // Its tab brings the words about a file back.
   const loaded = await load(name);
@@ -144,7 +155,7 @@ async function open(name, wanted, file = null) {
   if (canvas.width !== size) canvas.width = canvas.height = size;
   image = context.createImageData(size, size);
 
-  // An eye that was made here stays on the screen, but if another one is wanted: it looks out of the lids of the other pack now.
+  // An eye that was made here stays on the screen, but if another one is wanted.
   const own = wanted ? null : shown?.own;
   shown = null;
   list();
@@ -155,6 +166,7 @@ async function open(name, wanted, file = null) {
   }
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
+  get("edit").disabled = false;
 }
 
 // The address has the pack and the eye, #pack/eye, and opens the page there. Another one that is put into the open page

@@ -12,10 +12,8 @@ namespace eyes::feel {
 
 // The rings are the same all around, so nobody could see them turn. He looks at the finger, and is there at once.
 inline constexpr bool Turns        = false;
-inline constexpr Finger OnFinger   = Finger::Look;
 inline constexpr float FingerPace  = 40.0f;
 inline constexpr float FingerFar   = 1.0f;
-inline constexpr bool FingerBlinks = true;
 
 // Fewer looks than with the red eye, and he is not bored. It never stares: a stare tears the lids open. So its
 // power comes at a tap, and by itself it only glows.
@@ -55,12 +53,18 @@ inline constexpr int BlinkBefore    = 0;
 inline constexpr int AsideBefore    = 0;
 
 // Weak shaking: he waits. In a hard one he fights, and blinks once when it is over.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake  = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"RingPush", 3}, {"Glow"}}},
+    {On::Finger,          Does::Look},
+    {On::AfterFinger,     Does::Blink},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 inline constexpr float FightNear   = 0.9f;
 inline constexpr float EmberNarrow = 0.0f;
 
-inline constexpr Listed Effects[] = {{"RingPush", 3}, {"Glow"}};
 
 }  // namespace eyes::feel

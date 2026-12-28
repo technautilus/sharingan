@@ -86,13 +86,16 @@ inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. However hard it is, it does not move her: shot in episode 8, she "denies getting shot at all". One slow blink
 // comes when it is over.
-inline constexpr Shake OnShake    = Shake::Unmoved;
-inline constexpr After AfterShake = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    // A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
+    {On::Tap,             Does::Power, {{"every"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+};
+// clang-format on
 inline constexpr float GlareLight = 0.0f;  // No light: her iris is no lighter either when the lids narrow.
 
 // Her eye is rings: nothing in it has an above and a below, so how fast it would stand upright again is not said here.
-
-// A tap shows every effect of the pack that the eye can show. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"every"}};
 
 }  // namespace eyes::feel

@@ -109,7 +109,7 @@ WORDS.en = {
   shakeUnmoved: "It looks at you, unmoved",
   shakeRocked: "The lids sink, it falls asleep",
   shakeShut: "It shuts until it is over",
-  shakeAsWeak: "As in light shaking",
+  shakeAsLight: "As in light shaking",
   shakeDizzy: "Dizzy: the look swims",
   shakeKnockedOut: "Knocked out for a moment",
   shakeGesture: "It makes its gestures",
@@ -118,7 +118,7 @@ WORDS.en = {
   afterSlowBlink: "It blinks slowly",
   afterGaze: "It looks at you for long",
   afterSleep: "It sleeps for some seconds",
-  afterAsWeak: "As after light shaking",
+  afterAsLight: "As after light shaking",
   afterGesture: "It makes a gesture",
   afterPower: "It uses its power",
   byItself: "By itself",
@@ -140,6 +140,12 @@ WORDS.en = {
   around: "The eye around it",
   posedEye: "The eye with these lids",
   dragPoints: "Drag the points.",
+  stopsHere: "This is as far as it goes. {text}",
+  movedToo: "Moved with it: {names}.",
+  oneOf: "“{name}”",
+  between: ", ",
+  repair: "Repair",
+  makeFit: "Fit the iris to this pack",
   sentence: "{text}.",
   poseRest: "At rest",
   poseWide: "Wide open",
@@ -427,10 +433,79 @@ WORDS.en = {
 
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
   counts: {},
-  // The numbers of a style, as [name on its control, what it is], by the names in engine/kinds/style.h; and why the build
-  // refuses a style, by the sentences in tests/eye_style_rules.h. These are English already, too.
-  fields: {},
-  refusals: {},
+  // The numbers of a style, as [name on its control, what it is], by the names in engine/kinds/style.h: these are English
+  // already, but for those that the page calls otherwise. And why the build refuses a style, by the sentences in
+  // tests/eye_style_rules.h, which name things as the code does.
+  fields: {
+    inner: ["Left corner", "The corner of the eye at the left of the screen, from where the iris rests"],
+    outer: ["Right corner", "The corner at the right"],
+    wide_upper: ["Upper lid, wide open", "The upper lid wide open"],
+    wide_lower: ["Lower lid, wide open", "The lower lid wide open"],
+    rest_upper: ["Upper lid, at rest", "The upper lid as it rests"],
+    rest_lower: ["Lower lid, at rest", "The lower lid as it rests"],
+    glare_upper: ["Upper lid, glare", "The upper lid in the glare"],
+    glare_lower: ["Lower lid, glare", "The lower lid in the glare"],
+    shut: ["Shut", "Both lids, shut"],
+    fold: ["Fold", "How wide the fold above the upper lid is, a line on the skin in the colour of “Lid line”: 0 is no fold"],
+  },
+  refusals: {
+    "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
+      "“{name}” is {value}. It can be {least} to {most}.",
+    "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
+      "The left corner has to be at the left of the middle, and the right corner at its right.",
+    "both corners of Shape lie on the round screen: now they are at {a} and {b} of the way from the middle to its rim.":
+      "Both corners have to lie on the round screen. If its rim is at 1, they are at {a} and {b}.",
+    "White is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "The white needs a colour that the screen has: red and blue in steps of 8, green in steps of 4.",
+    "LidLine is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "The line along the lids needs a colour that the screen has: red and blue in steps of 8, green in steps of 4.",
+    "Skin is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "The skin needs a colour that the screen has: red and blue in steps of 8, green in steps of 4.",
+    "LidShade is a colour that the panel has: red and blue are multiples of 8, and green is one of 4.":
+      "The shade needs a colour that the screen has: red and blue in steps of 8, green in steps of 4.",
+    "LidShade has no more of red, green or blue than the Skin has.":
+      "The shade is painted on the skin: it cannot have more red, green or blue than the skin.",
+    "the fold has the colour LidLine, which has no more of red, green or blue than the Skin has.":
+      "The fold has the colour of the line along the lids, and is painted on the skin: that colour cannot have more red, green or blue than the skin.",
+    "the skin ends beyond its full tone: SkinEnd is no less than SkinFull.":
+      "“Skin end” cannot be less than “Skin full”.",
+    "the iris stays on the screen when the eye looks as far as LookWide: now its rim comes to {a} of the way from the middle to the edge. Make IrisSize or LookWide smaller.":
+      "The iris has to stay on the screen when the eye looks as far aside as it can. If the edge is at 1, its rim comes to {a}. Make “Iris size” or “Look wide” smaller.",
+    "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
+      "The tall iris has to stay on the round screen wherever the eye looks. If the edge is at 1, its rim comes to {c}. Make “Iris tall”, “Iris size”, “Fight up” or “Fight down” smaller.",
+    "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
+      "Wide open, the upper lid cannot touch the iris. Under “Wide open”, its point has to be higher.",
+    "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
+      "Wide open, the shadow cannot touch the iris. Make “Shadow deep” smaller, or move the upper lid up under “Wide open”.",
+    "wide open, the lower lid stands clear of the iris: lower the second arc of Shape, at {a} radii beside the middle.":
+      "Wide open, the lower lid cannot touch the iris. Under “Wide open”, its point has to be lower.",
+    "the middle of the pupil is seen between the lids at rest: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "At rest, the middle of the pupil has to be seen between the lids.",
+    "the middle of the pupil is seen between the lids alert: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "In a fight, the middle of the pupil has to be seen between the lids. “Upper alert” and “Lower alert” say how far they close.",
+    "the middle of the pupil is seen between the lids bored: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "When the eye is bored, the middle of the pupil has to be seen between the lids. “Upper bored” and “Lower bored” say how far they close.",
+    "the middle of the pupil is seen between the lids in the glare: now the upper lid is {a} radii below it, and the lower one {b}.":
+      "In the glare, the middle of the pupil has to be seen between the lids.",
+    "a lid that closes goes one way only: at {a} of its way the eye opens again. The arc for shut and the arcs for rest need about the same pull.":
+      "A lid that closes goes one way only, and here the eye would open again on the way. The lids need about the same bend under “Shut” and “At rest”.",
+    "shut, no light is left between the lids.":
+      "Shut, no light can be left between the lids.",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "“Iris size” is {a}. A pack can have {b} to {c}.",
+    "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
+      "This pack has no room for an iris of {a}: it has {b} at most. The iris is shown smaller here. The files of the eye keep its size.",
+    "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
+      "This pack has no iris as small as {a}: {b} is the least. The iris is shown larger here. The files of the eye keep its size.",
+    "without WholeEye an eye cannot have an IrisSize of its own.":
+      "With “Whole eye” off, the iris has the size of the pack.",
+    "HaloReach is {a}. In this pack it can be {b} at most.":
+      "“Halo reach” is {a}. In this pack it can be {b} at most.",
+    "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
+      "Two streaks of blood are too near to each other. Make “Blood streaks” or their width smaller, or move the left and the right one apart.",
+    "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
+      "With “Round” the eye has no corners, so the line along the lids has no tips: “Tip in”, “Tip out” and “Tip out drop” have to be 0.",
+  },
   // Why a pack file is refused, by the sentences of engine/pack/ and engine/play/track.h in main/apps/app_eyes/: those
   // are for whoever reads its code.
   reasons: {
@@ -510,20 +585,22 @@ WORDS.en = {
       "Before it uses its power, a blink and a look aside together must be at most 4 of 4 times.",
     "AfterFrom is AfterTo at most":
       "After shaking, the shortest time must not be longer than the longest one.",
-    "OnShake names an answer: AsWeak is only for OnShakeHard":
-      "The answer to weak shaking must not be \"as for weak shaking\".",
-    "AfterShake names an end: AsWeak is only for AfterShakeHard":
-      "What the eye does after weak shaking must not be \"as for weak shaking\".",
     "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
       "The lids slant as in a worried eye, but the eye has 0 for how worried it can look.",
     "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
       "The lids slant as in an angry eye, but the eye has 0 for how angry it can look.",
     "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
       "The eye smiles at rest, but has 0 for how far it can smile.",
-    "OnShake names an answer: KnockedOut is only for OnShakeHard":
-      "Only hard shaking may knock the eye out.",
-    "KnockOut names a sign":
+    "an event has an answer that it cannot have":
+      "An event has an answer that this event cannot have.",
+    "an eye that is knocked out needs a sign: KnockOut names none":
       "An eye that hard shaking knocks out needs a sign that it shows then.",
+    "each event is there once, in the order of their numbers":
+      "In the list of what an eye does, each event must stand once, and in the right order.",
+    "only a power and gestures have a list of effects":
+      "Only a power and gestures have a list of effects.",
+    "a gesture is an effect by its name, and not \"every\", and closes nothing":
+      "A gesture must be named by its effect. \"every\" is not allowed, and a gesture cannot end a power.",
     "the shapes of an eye have more edges than an iris of this size has room for":
       "The shapes of an eye are too many or too jagged for the size of its iris.",
     "an effect is over after 30 seconds at most, also for the slowest eye of the pack":

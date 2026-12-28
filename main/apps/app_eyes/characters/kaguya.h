@@ -63,8 +63,14 @@ inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 0;
 
 // She does not notice it. When it is over she looks at you for long, and then away again.
-inline constexpr Shake OnShake    = Shake::Unmoved;
-inline constexpr After AfterShake = After::Gaze;
+// clang-format off
+inline constexpr Event Events[] = {
+    // The light of the Infinite Tsukuyomi.
+    {On::Tap,             Does::Power, {{"Glow"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Gaze},
+};
+// clang-format on
 inline constexpr float AfterFrom  = 3.0f;
 inline constexpr float AfterTo    = 5.0f;
 
@@ -72,8 +78,5 @@ inline constexpr float AfterTo    = 5.0f;
 inline constexpr float EmberHeldFrom = 3.0f;
 inline constexpr float EmberHeldTo   = 5.0f;
 inline constexpr float EmberNarrow   = 0.0f;
-
-// The light of the Infinite Tsukuyomi.
-inline constexpr Listed Effects[] = {{"Glow"}};
 
 }  // namespace eyes::feel

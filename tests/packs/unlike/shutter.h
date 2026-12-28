@@ -9,10 +9,14 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake            = Shake::Fight;
-inline constexpr After AfterShake         = After::Glare;
-inline constexpr After AfterShakeHard     = After::Power;
-inline constexpr Listed Effects[]         = {{"Dusk"}, {"Nightfall"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Dusk"}, {"Nightfall"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Glare},
+    {On::AfterShakeHard,  Does::Power, {{"Dusk"}}},
+};
+// clang-format on
 inline constexpr std::string_view Never[] = {"stares", "tires", "turns"};
 
 }  // namespace eyes::feel

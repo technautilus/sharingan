@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // Shapes in a colour (Ink in engine/model/eye_design.h): what they cover, what covers them, and how they come and go.
-// And lights, which do not turn with the pattern.
+// And lights, which do not turn with the pattern, and inks that an effect lights up (tests/eye_inks.h).
 // The eyes are those of tests/packs/inks.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
@@ -92,24 +92,29 @@ void ink_and_black()
     need(same > 0, "the rest is as without the ink");
 }
 
+// The iris alone in this light, with inks that are lit so far.
+Picture in_light(PosedEye& posed, float light, float dim, float dark, const EyeRaster::Lit& lit = {},
+                 float split = 0.0f)
+{
+    Picture picture(ScreenSize * ScreenSize);
+    posed.pose({}, false);
+    posed.iris->set(1.0f, 1.0f, 0.0f);
+    for (int half = 0; half < Iris::Halves; ++half) posed.iris->update(half);
+    posed.raster->begin(posed.figure, 1.0f, 0.0f, split);
+    posed.raster->light(posed.figure, light, dim, dark, lit);
+    for (int half = 0; half < EyeRaster::Halves; ++half) posed.raster->build(half, posed.figure, *posed.iris);
+    posed.raster->end();
+    assemble(picture, [&](int strip, uint16_t* pixels) {
+        for (int half = 0; half < EyeRaster::Halves; ++half) posed.raster->draw(strip, half, *posed.iris, pixels);
+    });
+    return picture;
+}
+
 void it_gets_dark_with_the_iris()
 {
     PosedEye posed(eye_named("facets"));
     const Light red = light_of(designs()[eye_named("facets")].inks[0].colour);
-    const auto lit  = [&](float light, float dim, float dark) {
-        Picture picture(ScreenSize * ScreenSize);
-        posed.pose({}, false);
-        posed.iris->set(1.0f, 1.0f, 0.0f);
-        for (int half = 0; half < Iris::Halves; ++half) posed.iris->update(half);
-        posed.raster->begin(posed.figure, 1.0f, 0.0f);
-        posed.raster->light(posed.figure, light, dim, dark);
-        for (int half = 0; half < EyeRaster::Halves; ++half) posed.raster->build(half, posed.figure, *posed.iris);
-        posed.raster->end();
-        assemble(picture, [&](int strip, uint16_t* pixels) {
-            for (int half = 0; half < EyeRaster::Halves; ++half) posed.raster->draw(strip, half, *posed.iris, pixels);
-        });
-        return at(picture, 190, 98);
-    };
+    const auto lit = [&](float light, float dim, float dark) { return at(in_light(posed, light, dim, dark), 190, 98); };
     need(near(lit(1.0f, 0.0f, 0.0f), red), "in full light it has its colour");
     need(near(lit(0.5f, 0.0f, 0.0f), {red.r / 2, red.g / 2, red.b / 2}), "and in half of it half");
     need(near(lit(1.0f, 0.5f, 0.0f), {red.r / 2, red.g / 2, red.b / 2}), "it is dimmed as the iris is");
@@ -142,6 +147,7 @@ void it_is(const EyeFigure& figure, const EyeDesign& eye, const std::string& whe
          when + " there are the inks of that eye alone");
     for (int ink = 1; ink <= figure.inks(); ++ink) {
         need(figure.strength(ink) == eye.inks[ink - 1].strength, when + " each covers as much as it should");
+        need(figure.number(ink) == ink, when + " each has the number that an effect knows it by");
         // Every ink of these eyes has one kind of shape, but for that of the facets, which has a dot in the middle too.
         float nearest = 1e9f, furthest = 0.0f;
         for (const auto& shapes : {eye.contours, eye.lights})
@@ -319,9 +325,136 @@ void a_light_that_both_have_stays()
     figure.put(one, 0.0f);
     figure.show(third, 1, changes::Rings::How);
     need(lights_of(figure).size() == 4, "a light of another colour comes while the old one goes");
+    EyeFigure other_lit;
+    other_lit.put(one, 0.0f);
+    std::vector<Ink> same(other.inks.begin(), other.inks.end());
+    same.back().lit.b = 0;
+    EyeDesign fourth  = other;
+    fourth.inks       = same;
+    other_lit.show(fourth, 1, changes::Rings::How);
+    need(lights_of(other_lit).size() == 4, "and so does one that an effect would give another colour");
     while (figure.changing()) figure.update(Refresh);
     need(lights_of(figure).size() == 2 && figure.colour(figure.inks()).g == inks.back().colour.g,
          "and it is there then");
+}
+
+void an_effect_lights_it_up()
+{
+    const int facets = eye_named("facets");
+    const Ink& ink   = designs()[facets].inks[0];
+    const Light red = light_of(ink.colour), yellow = light_of(ink.lit);
+    PosedEye posed(facets);
+    const auto of_facet = [&](const Picture& picture) { return at(picture, 190, 98); };
+    need(near(of_facet(in_light(posed, 1, 0, 0, {1})), yellow), "lit, an ink has its other colour");
+    need(near(of_facet(in_light(posed, 1, 0, 0, {0, 1, 1, 1})), red), "and not when another ink is lit");
+    need(near(of_facet(in_light(posed, 1, 0.5f, 1, {1})), yellow), "it is as light in an iris that is dark");
+    need(near(of_facet(in_light(posed, 0.5f, 0, 0, {1})), {yellow.r / 2, yellow.g / 2, yellow.b / 2}),
+         "but goes with the light of the app");
+    // The bar of the lamp covers half of what lies below. Lit, it is gone.
+    const int lamp = eye_named("lamp");
+    PosedEye other(lamp);
+    const Picture rest = in_light(other, 1, 0, 0), gone = in_light(other, 1, 0, 0, {0, 1}),
+                  half = in_light(other, 1, 0, 0, {0, 0.5f});
+    need(near(at(gone, 88, 150), at(rest, 88, 130)) && near(at(gone, 150, 150), at(rest, 150, 110)),
+         "an ink has its other strength when it is lit");
+    const Light a = at(rest, 88, 150), b = at(gone, 88, 150), between = at(half, 88, 150);
+    need(near(between, {(a.r + b.r) / 2, (a.g + b.g) / 2, (a.b + b.b) / 2}), "and half way it is between the two");
+}
+
+// The six facets one after the other, clockwise from the first. Each has its hole, and the dot in the middle, which is
+// not repeated, goes with the first.
+void a_wave()
+{
+    PosedEye posed(eye_named("facets"));
+    const Ink& ink  = designs()[eye_named("facets")].inks[0];
+    const Light red = light_of(ink.colour), yellow = light_of(ink.lit);
+    const auto facet = [&](const Picture& picture, int k) {
+        // A place in the first facet, beside its hole, and the same in the others.
+        const float angle = std::atan2(98.0f - 150.0f, 40.0f) + k * 3.14159265f / 3.0f, far = std::hypot(40.0f, 52.0f);
+        return at(picture, 150 + far * std::cos(angle), 150 + far * std::sin(angle));
+    };
+    const Picture rest = in_light(posed, 1, 0, 0);
+    need(in_light(posed, 1, 0, 0, {1e-4f}) == rest, "one by one they are drawn as they are together");
+    std::array<int, 7> last{};
+    int apart = 0;
+    for (int step = 0; step <= 40; ++step) {
+        const Picture now = in_light(posed, 1, 0, 0, {step / 40.0f});
+        std::array<int, 7> green{};
+        for (int k = 0; k < 6; ++k) green[k] = facet(now, k).g;
+        green[6] = at(now, 150, 150).g;
+        for (int k = 0; k < 7; ++k) need(green[k] >= last[k], "each gets lighter until it is lit");
+        for (int k = 1; k < 6; ++k) need(green[k] <= green[k - 1], "none is before the one that comes before it");
+        need(std::abs(green[6] - green[0]) <= 1, "a shape that is there once goes with the first");
+        need(near(at(now, 190, 81), at(rest, 190, 81)), "a hole stays one while its shape lights up");
+        need(black(at(now, 150, 70)), "and the black shapes stay black");
+        apart += green[0] == yellow.g && std::abs(green[5] - red.g) <= 1;
+        last = green;
+    }
+    need(apart >= 3, "the first is lit before the last one begins");
+    const Picture end = in_light(posed, 1, 0, 0, {1});
+    for (int k = 0; k < 6; ++k) need(near(facet(end, k), yellow), "at the end all of them are lit");
+    // Drawn twice, both outlines of a facet are as far as each other: none has a colour that the next one has.
+    const Picture twice = in_light(posed, 1, 0, 0, {0.45f}, 0.1f);
+    need(posed.raster->copies() == 2, "this one is drawn twice");
+    need(near(facet(twice, 0), yellow, 2) && near(facet(twice, 5), red, 2), "and it is a wave all the same");
+}
+
+void which_eyes_show_it()
+{
+    const Effects effects;
+    for (const EyeDesign& eye : designs()) {
+        const std::string who = std::string(eye.name) + ": ";
+        need(effects.fits(effects.named("kindle"), eye) == !eye.inks.empty(),
+             who + "an effect on the first ink needs one");
+        need(effects.fits(effects.named("third"), eye) == (eye.inks.size() >= 3),
+             who + "and one on the third needs three");
+        need(effects.fits(effects.named("both"), eye), who + "one that also glows is for every eye");
+    }
+    Pose far;
+    far.ink1 = 2.0f, far.ink2 = -1.0f, far.ink3 = 3.0f, far.ink4 = -0.5f;
+    need(inks_of(held(far)) == std::array{1.0f, 0.0f, 1.0f, 0.0f}, "two effects together do not light it further");
+}
+
+// One use of the power in a whole eye: the facets light up and go out again, also if a finger or a key cuts it short.
+void in_the_life()
+{
+    const Effects effects;
+    enum class End { Itself, Finger, Key };
+    for (const End end : {End::Itself, End::Finger, End::Key}) {
+        EyeScreen screen(eye_named("facets"), 3);
+        uint32_t now    = 1000;
+        const auto step = [&](bool finger = false) {
+            screen.touch(finger, 100, 233, now += 17), screen.update(Refresh);
+            for (int half = 0; half < EyeScreen::Halves; ++half) screen.prepare(half);
+            screen.finish();
+            return screen.life().pose().ink1;
+        };
+        while (screen.life().pose().white < 1.0f) need(step() == 0.0f, "nothing lights up by itself");
+        for (int i = 0; i < 60; ++i) step();
+        // As many pixels as are lit in the yellow of the facets.
+        const auto yellow = [&] {
+            Picture picture(ScreenSize * ScreenSize);
+            draw(screen, picture);
+            return std::count_if(picture.begin(), picture.end(), [](uint16_t pixel) {
+                const Light one = light_of(pixel);
+                return one.r > 26 && one.g > 50 && one.b < 16;
+            });
+        };
+        need(yellow() == 0, "at rest none of them is lit");
+        while (!screen.cast(effects.named("kindle"))) step();
+        float lit = 0.0f;
+        for (int i = 0; i < 200 && lit < 0.98f; ++i) lit = step();
+        need(lit >= 0.98f, "the value goes to its end, and not to " + std::to_string(lit));
+        need(yellow() > 500, "the power lights them up on the screen");
+        if (end == End::Key) screen.step(1);
+        int pictures = 0;
+        for (float before = lit; lit > 0.0f && pictures < 400; ++pictures, before = lit) {
+            lit = step(end == End::Finger);
+            need(before - lit < 0.36f, "they do not go out in one picture");
+        }
+        need(lit == 0.0f && yellow() == 0, "and they are as they were drawn");
+        need(end == End::Itself || pictures < 60, "a finger and a key end it soon");
+    }
 }
 
 // The whole eye with its life: the light of the app is that of the inks too.
@@ -364,6 +497,10 @@ int main()
     in_a_fast_turn();
     a_light_does_not_turn();
     a_light_that_both_have_stays();
+    an_effect_lights_it_up();
+    a_wave();
+    which_eyes_show_it();
+    in_the_life();
     with_the_app();
     std::puts("shapes have a colour, and it comes and goes with their eye");
 }

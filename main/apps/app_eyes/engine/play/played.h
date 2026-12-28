@@ -253,6 +253,14 @@ protected:
                     return &Pose::dark;
                 case Channel::Pupil:
                     return &Pose::pupil;
+                case Channel::Ink1:
+                    return &Pose::ink1;
+                case Channel::Ink2:
+                    return &Pose::ink2;
+                case Channel::Ink3:
+                    return &Pose::ink3;
+                case Channel::Ink4:
+                    return &Pose::ink4;
                 default:
                     return nullptr;
             }
@@ -425,12 +433,12 @@ public:
     bool fits(const EyeDesign& eye) const override
     {
         // As play::fits() for a description, but what this one is made of is asked once, by the compiler.
-        return play::fits(Described.fits, eye, _tags) && (!OnlyWidens || play::has_pupil(eye));
+        return play::fits(Described.fits, eye, _tags) && (!OnlyOnShapes || play::has_one_of(Described, eye));
     }
     static constexpr bool Leans = leans(Described);
     static constexpr bool Dims  = dims(Described);
     static constexpr bool Widens = widens(Described);
-    static constexpr bool OnlyWidens = only_widens(Described);
+    static constexpr bool OnlyOnShapes = only_on_shapes(Described);
     bool glows() const override
     {
         constexpr bool Glows = play::glows(Described);

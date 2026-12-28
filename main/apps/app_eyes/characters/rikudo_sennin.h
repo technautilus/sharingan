@@ -63,23 +63,27 @@ inline constexpr float PaceVaries   = 0.15f;
 
 // Shaking does not move him, weak or hard. When it is over he blinks, and after hard shaking he looks aside once,
 // to something that he has sensed.
-inline constexpr Shake OnShake        = Shake::Unmoved;
-inline constexpr Shake OnShakeHard    = Shake::AsWeak;
-inline constexpr After AfterShake     = After::Blink;
-inline constexpr After AfterShakeHard = After::Gesture;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Notice"}}},
+    // He senses what nobody sees. Then the chakra of the Sage of Six Paths wells up in him, once and evenly.
+    {On::Tap,             Does::Power, {{"Sense"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::AsLight},
+    {On::AfterShakeHard,  Does::Gesture},
+};
+// clang-format on
 inline constexpr float FightFrom      = 0.15f;
 inline constexpr float FightUntil     = 0.08f;
 inline constexpr float GlareGlow      = 0.0f;
 inline constexpr float RestSmile      = 0.0f;  // The smile at rest is that of Naruto himself.
 
-// He senses what nobody sees. Then the chakra of the Sage of Six Paths wells up in him, once and evenly.
-inline constexpr Listed Effects[] = {{"Sense"}};
 // He has sensed a tap before it comes. No blink before it, and no look aside: that is how his power begins.
 inline constexpr int BlinkBefore = 0;
 inline constexpr int AsideBefore = 0;
 // When his look leaves you by itself it is this: up and aside, to one side, with lids that narrow a little.
 inline constexpr int GestureOf      = 85;
 inline constexpr float GestureEvery = 0.0f;
-inline constexpr Listed Gestures[]  = {{"Notice"}};
 
 }  // namespace eyes::feel

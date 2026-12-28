@@ -1,12 +1,12 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-eb5897512b0c365d pack.bin
+321a67dea15143fe pack.bin
 f066fc33f3bad0fa packs/grandline/pack.h
 c1fc034e0dd6828f packs/left_out.h
 fdef7460736ed728 styles/hawk.h
 6f01aa6ae406a326 styles/imu.h
 8821cef5cfc5abc9 styles/imu_shadow.h
-230391ab06b693b0 characters/hawk.h
-7b84e730017aa38d characters/imu.h
+1f6c4f0fb76dc374 characters/hawk.h
+502170f1ec304bec characters/imu.h
 c825742ff173608c effects/hawk_strike.h
 8c7e4a668c809a8f effects/loom.h
 a2a7ad41a3d5d7d0 effects/quarry.h
@@ -15,11 +15,12 @@ a2a7ad41a3d5d7d0 effects/quarry.h
 de3f39223cea517b changes/kindle.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+99be2efd1f1a62f1 engine/kinds/habits.h
+39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
-277dfb4606a0ee96 engine/play/track.h
+56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h
-401b0c8bd0d87804 engine/model/eye_design.h
+4fe047dda8d59e99 engine/model/eye_design.h
 f8fe103262c88c11 the drawing of mihawk
 e75a6930c1fd8a21 the drawing of imu_shadow
 466b3aacbb407f2a the drawing of imu

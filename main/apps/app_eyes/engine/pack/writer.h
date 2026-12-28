@@ -23,7 +23,7 @@ void every(const Values& table, const void* value, const Visit& visit)
 {
     visit(table, value);
     for (const Field& field : table.fields) {
-        if (field.held != Held::List) continue;
+        if (field.held != Held::List || field.before) continue;
         const auto [first, count] = field.of->get(static_cast<const std::byte*>(value) + field.place);
         for (std::size_t i = 0; i < count; ++i)
             every(*field.of, static_cast<const std::byte*>(first) + i * field.of->kept_size, visit);
@@ -67,9 +67,11 @@ struct Bytes {
     void value(const Values& table, const void* from)
     {
         const std::size_t begin = all.size();
-        number(uint32_t(table.fields.size()), 2);
+        const auto written      = [](const Field& one) { return !one.before; };
+        number(uint32_t(std::count_if(table.fields.begin(), table.fields.end(), written)), 2);
         number(0, 2);
-        for (const Field& one : table.fields) field(one, from);
+        for (const Field& one : table.fields)
+            if (written(one)) field(one, from);
         set(begin + 2, uint32_t((all.size() - begin) / 4), 2);
     }
     void field(const Field& field, const void* from)
@@ -150,9 +152,39 @@ inline std::vector<int16_t> outlines_of(std::span<const Eye> eyes)
     return all;
 }
 
+// The characters of a pack, each with its table of events. One that was read from a file of version 1 has none: its
+// rows are made of its answers and of its two lists.
+struct WithEvents {
+    std::vector<Character> all;
+    std::vector<std::array<Row, EventCount>> rows;
+
+    explicit WithEvents(std::span<const Character> given) : all(given.begin(), given.end()), rows(given.size())
+    {
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            Character& one = all[i];
+            if (!one.events.empty()) continue;
+            for (int k = 0; k < EventCount; ++k) {
+                const On on         = On(k);
+                const Does does     = one.habits[on];
+                Row& row            = rows[i][std::size_t(k)];
+                row                 = {on, does, {}};
+                const bool all_same = on == On::Tap || on == On::AfterFinger || one.effects.empty() ||
+                                      one.effects[0].effect == EveryEffect;
+                if (does == Does::Gesture) row.effects = one.gestures;
+                // After shaking it is the first one, and only that.
+                if (does == Does::Power) row.effects = all_same ? one.effects : one.effects.first(1);
+            }
+            one.events = rows[i];
+        }
+    }
+    WithEvents(const WithEvents&) = delete;  // The characters point into it.
+};
+
 // How much this pack has of everything.
-inline Sizes sizes_of(const Pack<Eye>& pack)
+inline Sizes sizes_of(Pack<Eye> pack)
 {
+    const WithEvents characters(pack.characters.characters);
+    pack.characters.characters = characters.all;
     Sizes sizes;
     const auto most = [&](uint16_t Sizes::* which, std::size_t count) {
         if (which) sizes.*which = std::max(sizes.*which, uint16_t(count));
@@ -162,6 +194,7 @@ inline Sizes sizes_of(const Pack<Eye>& pack)
                        [&](const Values& table, const void* value) {
                            for (const Field& field : table.fields) {
                                const std::byte* const place = static_cast<const std::byte*>(value) + field.place;
+                               if (field.before) continue;
                                if (field.type == Type::Row)
                                    most(field.most, reinterpret_cast<const std::span<const int16_t>*>(place)->size() / field.each);
                                if (field.within) {
@@ -182,8 +215,11 @@ inline Sizes sizes_of(const Pack<Eye>& pack)
     return sizes;
 }
 
-inline std::vector<uint8_t> write(const Pack<Eye>& pack)
+inline std::vector<uint8_t> write(Pack<Eye> pack)
 {
+    const WithEvents characters(pack.characters.characters);
+    pack.characters.characters = characters.all;
+    pack.sizes.listed          = std::max(pack.sizes.listed, sizes_of(pack).listed);
     writing::Bytes bytes{.all = {}, .points = pack.outlines.points, .words = &pack.words};
     bytes.begin();
     // A pack that says nothing of effects or of changes is written without that record: then it has those of the engine

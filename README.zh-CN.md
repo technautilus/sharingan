@@ -6,7 +6,7 @@
 
 <p align="center"><img src="docs/images/alive.gif" width="300" alt="圆屏上鼬的眼睛：眨眼，瞥向一旁，花纹转了一圈，画面短暂变成负片"></p>
 
-- 画面由手表实时绘制，每秒 59 帧，不使用预存的图片或视频。
+- 画面由手表实时绘制，每秒 59 帧；场景太重时，稳定在每秒 30 帧。不使用预存的图片或视频。眼睛以数字的形式存在一个文件里，即包。
 - 眼睛会眨眼、移动目光，并对按键、触摸和摇晃作出反应。
 - 同一份代码也在浏览器里运行：[yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/?lang=zh)。
 
@@ -137,7 +137,7 @@
 
 每一项的步骤和目前不支持的内容见 [What you can make your own](docs/MAKE-IT-YOUR-OWN.md)（英文）。所有修改都可以在电脑上预览。
 
-[网页](https://yunho7687.github.io/irisling/?lang=zh)带有编辑器，可以修改花纹、颜色和瞳孔：选择一只眼睛，点击“复制并编辑”，修改数值。点击“用来提 pull request”，显示需要提交的文件。
+[网页](https://yunho7687.github.io/irisling/?lang=zh)带有编辑器，可以做一只自己的眼睛：花纹、颜色、瞳孔、眼皮和肤色，点击和摇晃时的反应，怎样眨眼和看向四周，以及怎样变成下一只眼睛。选择一只眼睛，点击“复制并编辑”，修改数值。点击“用来提 pull request”，显示需要提交的文件。
 
 同一个花纹配四种眼形：
 

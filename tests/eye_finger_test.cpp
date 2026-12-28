@@ -3,9 +3,9 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// What an eye does under a finger if its pattern does not turn: Turns and OnFinger of its character
-// (engine/kinds/answers.h). Built with the pack tests/packs/fingers. The wheel under the finger of an eye that turns
-// has its test in turntable_test. And that no change turns such an eye.
+// What an eye does under a finger if its pattern does not turn: Turns, and On::Finger and On::AfterFinger of
+// its character (engine/kinds/events.h). Built with the pack tests/packs/fingers. The wheel under the finger of an eye
+// that turns has its test in turntable_test. And that no change turns such an eye.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
 #include <cassert>
@@ -181,7 +181,7 @@ void taps()
     // The blink for a finger that has gone is not for a tap: nothing shuts the lids while the power is seen.
     for (uint32_t seed = 1; seed <= 6; ++seed) {
         Watched blinks("shisui", seed);
-        need(blinks.habits.finger_blinks, "this eye blinks when a finger has gone");
+        need(blinks.habits[On::AfterFinger] == Does::Blink, "this eye blinks when a finger has gone");
         blinks.run(5, true, 150, 150);
         while (blinks.casts == 0) blinks.step();
         blinks.blinks = 0;

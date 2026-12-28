@@ -21,10 +21,14 @@ std::vector<uint8_t> packed_power(std::string_view effect);
 std::string told_character(int eye);
 // The numbers of a character by their names, as in there.
 std::string told_numbers(const Habits& habits);
+// What it does at each event, by the names of both.
+std::string told_answers(const Habits& habits);
 // Gives a character another number, by its number in the table: as near to this one as its type and its range go.
 void write_number(Habits& habits, int number, double value);
 // The table of the numbers of a character, in the same way.
 std::string character_fields();
+// And the events, with the answers that each may have.
+std::string character_events();
 
 // A character that was taken: a guest in this module.
 struct Guest {

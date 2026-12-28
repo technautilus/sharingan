@@ -59,16 +59,20 @@ inline constexpr int FollowOf    = 0;
 
 // Weak shaking is nothing to him. In a hard one he fights with few movements, no more than are needed, and when it is
 // over he looks at you for a moment and away again.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Turn", 8}, {"Glow"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Gaze},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.5f;
 inline constexpr float LockTo      = 0.9f;
 inline constexpr float FightNear   = 1.0f;
-inline constexpr After AfterShake  = After::Gaze;
 inline constexpr float AfterFrom   = 1.2f;
 inline constexpr float AfterTo     = 2.0f;
 inline constexpr float EmberNarrow = 0.0f;
 
-inline constexpr Listed Effects[] = {{"Turn", 8}, {"Glow"}};
 
 }  // namespace eyes::feel

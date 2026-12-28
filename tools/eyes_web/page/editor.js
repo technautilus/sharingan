@@ -2,6 +2,8 @@
 // through a change from the old one, as the watch shows any other.
 "use strict";
 
+const Help = makeHelp(Own);
+
 const Editor = (() => {
   let eye = null;       // The one on the screen, if it was made here.
   let editing = false;
@@ -35,7 +37,7 @@ const Editor = (() => {
 
   // Something of the eye is another now.
   function change() {
-    changed = posedOld = true;
+    changed = posedOld = true, begun = null;
     eye.pack = pack;
     complain("");  // It was about the eye before.
     kept();
@@ -79,10 +81,21 @@ const Editor = (() => {
     else step(before, after);
   });
 
-  // Before every picture. A change waits until the one before it has its shapes: so a slider that moves on and on is
-  // seen all the way, and not only at its end.
+  // A change goes through a turn, and the lids are gone for that time. So the living eye waits with it until the hand lets go,
+  // and a small picture beside it shows the eye as it is now. Of a colour nobody says for sure when the hand is done with
+  // it: its window can stay open. There a pause is the end, too.
+  const Pause = 1000;  // Milliseconds.
+  let holding = false, until = Infinity;
+  const hold = () => { holding = true, until = Infinity; };
+  const letGo = () => { holding = false; };
+  for (const end of ["pointerup", "pointercancel", "blur"]) window.addEventListener(end, letGo);
+
+  // Before every picture. A change waits until the one before it has its shapes.
   function frame(seconds) {
-    if (changed && eye && engine._eye_formed()) tell();
+    if (holding && (!editing || performance.now() > until)) letGo();
+    if (changed && eye && !holding && engine._eye_formed()) tell();
+    if (posedOld && editing && holding && changed) drawHeld();
+    get("held").hidden = !(holding && changed);
     if (played && engine._eye_formed()) play(seconds);
     if (posedOld && editing) drawPosed();
     if (editing && !changed && !played) behaviour.frame(seconds);
@@ -116,6 +129,7 @@ const Editor = (() => {
       else change();
     });
     if (whenDone) input.addEventListener("change", whenDone === true ? change : whenDone);
+    else input.addEventListener("pointerdown", hold), input.addEventListener("change", letGo);
     label.append(called, input, out);
     parent.append(label);
     sliders.push(show);
@@ -209,7 +223,7 @@ const Editor = (() => {
         one[0] = Own.round(Math.min(Math.max(at, stops[i - 1][0] + 0.01), stops[i + 1][0] - 0.01), 3);
         paint(), change();
       };
-      handle.addEventListener("pointerdown", (event) => { stop = i; paint(); handle.setPointerCapture(event.pointerId); });
+      handle.addEventListener("pointerdown", (event) => { hold(); stop = i; paint(); handle.setPointerCapture(event.pointerId); });
       handle.addEventListener("pointermove", (event) => {
         if (!handle.hasPointerCapture(event.pointerId) || !event.buttons) return;
         const box = bar.getBoundingClientRect();
@@ -232,7 +246,8 @@ const Editor = (() => {
       stop = next;
       drawColours(), change();
     };
-    get("colour").oninput = (event) => { stops[stop][1] = event.target.value; paint(); change(); };
+    get("colour").oninput = (event) => { hold(), until = performance.now() + Pause; stops[stop][1] = event.target.value; paint(); change(); };
+    get("colour").onchange = letGo;
     get("colour-off").onclick = () => { stops.splice(stop--, 1); drawColours(); change(); };
     paint();
   }
@@ -355,53 +370,69 @@ const Editor = (() => {
   // The shade and the fold are painted on the skin: without one they are not shown.
   // A skin is one tone as far as the rim of the screen: how it fades is not for this page yet.
   const SkinTo = 8, Skin = { colour: "skin", ends: ["skin_full", "skin_end"] };
-  const words = (text) => write(get("style-wrong"), text || (() => ""));
+  // What the rules said to the last change: why it went no further, or what is wrong with the style as it is; and what of the
+  // eye went with it.
+  let lastWords = {};
+  function words(said = {}) {
+    const { stopped = "", moved = [] } = lastWords = said;
+    write(get("style-wrong"), stopped && !refused ? () => word("stopsHere", { text: word(stopped) }) : refused || (() => ""));
+    write(get("style-moved"), moved.length ? () => word("movedToo", { names: moved.map((name) => word("oneOf", { name: fieldName({ name }) })).join(word("between")) }) : () => "");
+    // Whether there is a way out is tried, and not only thought.
+    const tried = { ...eye };
+    const way = refused && Help.follow(engine, tried);
+    get("style-repair").hidden = !way?.length;
+    write(get("style-repair"), refused.startsWith("IrisSize") ? "makeFit" : "repair");
+  }
+  get("style-repair").addEventListener("click", () => {
+    const moved = Help.follow(engine, eye) ?? [];
+    change(), drawAround(), words({ moved });
+  });
+  const taken = (says) => { refused = says, posedOld = true, get("style-off").hidden = !Own.said(engine, eye).length; };
   const about = (field) => write(get("style-text"), () => word("sentence", { text: fieldText(field) }));
 
-  // Gives the style other numbers, if the build would take them. One that the build refuses already may change anyhow: so
-  // there is a way out, in a pack for which it was not made.
+  // Gives the style other numbers, if the build would take them, with what has to go with them. One that the build refuses
+  // already may change anyhow: so there is a way out, in a pack for which it was not made.
   function restyle(numbers) {
     const before = eye.style;
     Own.restyle(engine, eye, numbers);
-    const says = Own.wrong(engine, eye), taken = !says || !!refused;
-    if (taken) refused = says, posedOld = true, get("style-off").hidden = !Object.keys(eye.style).length;
+    const says = Own.wrong(engine, eye), moved = says ? Help.follow(engine, eye, numbers.map(([name]) => name), says) : [];
+    const kept = moved || refused;
+    if (kept) taken(moved ? "" : says);
     else eye.style = before;
-    words(says);
-    return taken;
+    words(moved ? { moved } : { stopped: says });
+    return !!kept;
   }
 
-  // One field on its way to another value, as far as the build takes it: if not all the way, then a part of it. `at` gives
-  // the value at a part of the way.
+  // One field on its way to another value, as far as the build takes it (help.js). `at` gives the value at a part of the way
+  // from the style that the eye had when the hand began: so what went with it comes back with it.
+  let begun = null;
   function towards(name, at) {
-    for (const part of [1, 0.5, 0.25, 0.12, 0.06]) {
-      if (!restyle([[name, at(part)]])) continue;
-      if (part === 1) return;
-      // The words still say why it went no further.
-      const { style } = eye;
-      Own.restyle(engine, eye, [[name, at(1)]]);
-      words(Own.wrong(engine, eye));
-      eye.style = style;
-      return;
-    }
+    if (begun?.name !== name) begun = { name, style: Own.whole(engine, eye) };
+    const { moved, says } = Help.towards(engine, eye, name, at, begun.style);
+    if (!moved) return restyle([[name, at(1)]]);
+    taken(""), words({ stopped: says, moved });
   }
 
   function drawPosed() {
     posedOld = false;
+    drawLids(get("posed").firstElementChild, pose);
+  }
+  const drawHeld = () => drawLids(get("held"), "wide");  // Then no lid lies over the pattern.
+  function drawLids(canvas, pose) {
     Own.give(engine, eye);
-    const canvas = get("posed").firstElementChild, size = engine._eye_size();
-    const arc = Own.table(engine).fields.find(({ type, name }) => type === "arc" && name.startsWith(pose));
+    const size = engine._eye_size(), arc = Own.table(engine).fields.find(({ type, name }) => type === "arc" && name.startsWith(pose));
     const at = engine._own_posed(arc.number);
     canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(engine.HEAPU8.buffer, at, size * size * 4).slice(), size, size), 0, 0);
   }
 
   function drawAround() {
-    const { fields } = Own.table(engine), now = (name) => Own.whole(engine, eye)[name];
+    const fields = Own.table(engine).fields.filter(({ face }) => !face), now = (name) => Own.whole(engine, eye)[name];
     const arcs = fields.filter(({ type }) => type === "arc"), parent = get("style");
     const known = Object.keys(Poses), order = (one) => known.includes(one) ? known.indexOf(one) : known.length;
     const poses = [...new Set(arcs.map(({ name }) => name.split("_")[0]))].sort((a, b) => order(a) - order(b));
     if (!poses.includes(pose)) pose = poses[0];
-    refused = Own.wrong(engine, eye), posedOld = true;
-    words(refused);
+    refused = Own.wrong(engine, eye), posedOld = true, begun = null;
+    words();
     write(get("style-text"), "dragPoints");
     get("poses").replaceChildren();
     for (const one of poses) {
@@ -422,7 +453,7 @@ const Editor = (() => {
       const [least, most] = i < 0 ? [field.least, field.greatest] : field.pull;
       const step = field.type === "count" ? 1 : 10 ** Math.round(Math.log10((most - least) / 100)), digits = Math.max(-Math.log10(step), 0);
       const control = slider(to, name, [least, most, step], () => i < 0 ? now(field.name) : now(field.name)[i], (value) => {
-        const all = now(field.name), from = i < 0 ? all : all[i];
+        const all = begun?.name === field.name ? begun.style[field.name] : now(field.name), from = i < 0 ? all : all[i];
         const set = (part) => Own.round(from + (value - from) * part, digits);
         towards(field.name, (part) => i < 0 ? set(part) : all.with(i, set(part)));
       }, (value) => field.unit === "pixels" ? word("pixels", { n: Own.round(value, 1) }) : String(Own.round(value, 3)), true);
@@ -444,7 +475,11 @@ const Editor = (() => {
       label.className = "tick";
       write(called, name);
       Object.assign(input, { type: "checkbox", checked: on });
-      input.addEventListener("change", () => { if (set(input.checked)) change(); drawAround(); });
+      input.addEventListener("change", () => {
+        const kept = set(input.checked), said = lastWords;
+        if (kept) change();
+        drawAround(), words(said);
+      });
       label.append(input, called);
       to.append(label);
       return label;
@@ -494,9 +529,9 @@ const Editor = (() => {
     }
     const more = group("groupMore", true);
     left.forEach((field) => one(more, field));
-    const off = button(parent, "", () => { eye.style = {}; change(); drawAround(); });
+    const off = button(parent, "", () => { Own.restyle(engine, eye, Object.entries(Own.table(engine).pack)); change(); drawAround(); });
     off.id = "style-off", off.className = "small", write(off, "asInPack");
-    off.hidden = !Object.keys(eye.style).length;
+    off.hidden = !Own.said(engine, eye).length;
   }
 
   // The points on the picture: the two corners, and the middle of each lid. A lid is an arc that a point pulls and never
@@ -506,15 +541,6 @@ const Editor = (() => {
     // The lengths of a style count in the radius of the iris, which can be smaller than that of the pack.
     const iris = () => engine._eye_iris() / 2 * Math.min(now("iris_size") / pack, 1);
     box.querySelectorAll("button").forEach((one) => one.remove());
-    const corners = () => fields.filter(({ type }) => type === "point").map(({ name }) => now(name));
-    const middle = ([x, y, pull]) => {
-      const [a, b] = corners();
-      return [0, 1].map((i) => (a[i] + b[i] + 2 * pull * [x, y][i]) / (2 + 2 * pull));
-    };
-    const pulled = (to, pull) => {
-      const [a, b] = corners();
-      return [...[0, 1].map((i) => Own.round(((2 + 2 * pull) * to[i] - a[i] - b[i]) / (2 * pull), 3)), pull];
-    };
     const points = [];
     // A point can lie beyond the round picture, as that of a lid which is wide open. It is shown and held at the edge then.
     const seen = ([x, y]) => {
@@ -531,7 +557,7 @@ const Editor = (() => {
       write(handle, () => fieldText(field), "aria-label");
       points.push({ handle, at });
       const move = (to) => {
-        const from = at();
+        const from = begun?.name === field.name ? at(begun.style) : at();
         towards(field.name, (part) => set([0, 1].map((i) => from[i] + (to[i] - from[i]) * part)));
         put();
       };
@@ -559,9 +585,10 @@ const Editor = (() => {
       });
     };
     for (const field of fields.filter(({ type }) => type === "point"))
-      point(field, "corner", () => now(field.name), (to) => to.map((value) => Own.round(value, 3)));
+      point(field, "corner", (style = Own.whole(engine, eye)) => style[field.name], (to) => to.map((value) => Own.round(value, 3)));
     for (const arc of arcs)
-      point(arc, arc.name.endsWith("lower") ? "below" : "above", () => middle(now(arc.name)), (to) => pulled(to, now(arc.name)[2]));
+      point(arc, arc.name.endsWith("lower") ? "below" : "above", (style = Own.whole(engine, eye)) => Help.middle(style, arc.name),
+        (to) => Help.through(begun?.name === arc.name ? begun.style : Own.whole(engine, eye), to, now(arc.name)[2]));
     put();
     sliders.push(put);
   }
@@ -737,7 +764,7 @@ const Editor = (() => {
   }
 
   function drawTexts() {
-    const file = get("file-name").value, bad = Own.badFile(engine, file, PACKS) || Own.wrong(engine, eye), texts = get("texts");
+    const file = get("file-name").value, bad = Own.badFile(engine, file, PACKS) || Own.wrong(engine, eye, true, !Own.fits(engine, eye)), texts = get("texts");
     write(get("file-wrong"), bad || (() => ""));
     texts.replaceChildren();
     if (bad) return;
@@ -785,7 +812,7 @@ const Editor = (() => {
     if (!file) return;
     try {
       if (file.size > 100000) throw Own.trouble("notSaved");
-      // It is read by the pack in which it was made, and shown there: the rest of its style is that of this pack.
+      // It is read by the pack in which it was made, and shown there. In an old file the rest of its style is that of this pack.
       const text = await file.text(), home = PACKS.includes(Own.packOf(text)) ? Own.packOf(text) : pack, its = await load(home);
       const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
       const { character } = own, from = character && PACKS.includes(character.pack) ? await load(character.pack) : null;

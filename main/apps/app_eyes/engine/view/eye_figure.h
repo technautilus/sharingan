@@ -60,7 +60,7 @@ public:
         _count    = 0;
         _ink_count = 0;
         for (const Ink& ink : design.inks.first(std::min(design.inks.size(), std::size_t(MostInks)))) {
-            (*_inks)[_ink_count] = {ink, reach_of(design, _ink_count + 1), 1.0f, 1.0f};
+            (*_inks)[_ink_count] = {ink, reach_of(design, _ink_count + 1), 1.0f, 1.0f, _ink_count + 1};
             ++_ink_count;
         }
         const auto lay = [&](const Contour& contour, bool guest, bool still) {
@@ -76,6 +76,7 @@ public:
                 shape.guest = guest;
                 shape.ink   = contour.ink <= _ink_count ? contour.ink : 0;
                 shape.still = still;
+                shape.order = order_of(k, contour.repeat);
             }
         };
         int index = 0;
@@ -135,12 +136,31 @@ public:
     }
     Rgb colour(int ink) const
     {
-        return (*_inks)[ink - 1].ink.colour;
+        return said(ink).colour;
+    }
+    const Ink& said(int ink) const
+    {
+        return (*_inks)[ink - 1].ink;
+    }
+    // Its place in the inks of its own eye, counted from 1: an effect names it by that.
+    int number(int ink) const
+    {
+        return (*_inks)[ink - 1].number;
+    }
+    // How much of it is there now, 0..1.
+    float there(int ink) const
+    {
+        return shown(ink - 1);
+    }
+    // Which of its repeats a shape is, from 0, the first, to 255, the last: in this order they light up.
+    int order(int shape) const
+    {
+        return _shapes[shape].order;
     }
     // How much it covers now, 0..1: it comes and goes with the change of the eye.
     float strength(int ink) const
     {
-        return (*_inks)[ink - 1].ink.strength * shown(ink - 1);
+        return said(ink).strength * there(ink);
     }
     // How far from the middle its shapes lie on the average, in radii of the iris.
     float reach(int ink) const
@@ -246,8 +266,9 @@ private:
     struct Shape {
         Pose from, to;
         bool hole;
-        bool ends;   // It is gone when the change is over.
-        bool bare;   // It comes from nothing or becomes nothing.
+        bool ends : 1;  // It is gone when the change is over.
+        bool bare : 1;  // It comes from nothing or becomes nothing.
+        uint8_t order;  // See order().
         // Its place in _inks, counted from 1. Such a shape keeps its outline, and its ink comes or goes.
         uint8_t ink : 7;
         uint8_t still : 1;  // It does not turn with the pattern.
@@ -270,6 +291,7 @@ private:
         Ink ink;
         float reach;
         float from, to;  // How much of it is there at the beginning of the change, and at its end.
+        int number;      // Its place in its own eye, counted from 1.
     };
 
     std::array<Shape, MaxShapes> _shapes;
@@ -308,6 +330,10 @@ private:
     void freezeInks();
     bool same_lights(const EyeDesign& design, int ink, const Ink& other, int shown, int olds) const;
     static float reach_of(const EyeDesign& design, int ink);
+    static constexpr uint8_t order_of(int k, int repeat)
+    {
+        return uint8_t(repeat > 1 ? k * 255 / (repeat - 1) : 0);
+    }
     static void align(Pose& from, const Pose& to);
 };
 

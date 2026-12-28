@@ -80,8 +80,9 @@ int main(int count, char** arguments)
     std::vector<pack::Character> characters(meant.characters.characters.begin(), meant.characters.characters.end());
     for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
     const Listed glow[]    = {{"Glow", 3}};
-    characters[0].effects  = glow;
-    characters[0].gestures = glow;
+    const Row rows[]       = {{On::Rest, Does::Gesture, glow}, {On::Tap, Does::Power, glow}};
+    characters[0].events   = rows;
+    characters[0].settle();
     // The file has the first one, and the engine too: that of the file is meant. Only the engine has the second one,
     // and nobody the third.
     const Named own[]           = {{"Rings"}, {"Kindle"}, {"Nowhere"}};

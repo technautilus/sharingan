@@ -107,7 +107,7 @@ WORDS.ja = {
   shakeUnmoved: "動じずにあなたを見る",
   shakeRocked: "まぶたが下がり、眠り込む",
   shakeShut: "終わるまで閉じる",
-  shakeAsWeak: "軽く振ったときと同じ",
+  shakeAsLight: "軽く振ったときと同じ",
   shakeDizzy: "目を回す",
   shakeKnockedOut: "一瞬気を失う",
   shakeGesture: "しぐさをする",
@@ -116,7 +116,7 @@ WORDS.ja = {
   afterSlowBlink: "ゆっくりまばたきする",
   afterGaze: "長く見つめる",
   afterSleep: "数秒眠る",
-  afterAsWeak: "軽く振ったあとと同じ",
+  afterAsLight: "軽く振ったあとと同じ",
   afterGesture: "しぐさをひとつする",
   afterPower: "力を使う",
   byItself: "触れていないとき",
@@ -137,6 +137,12 @@ WORDS.ja = {
   around: "模様のまわりの目",
   posedEye: "このまぶたのときの目",
   dragPoints: "図の点をドラッグしてください。",
+  stopsHere: "ここまでです。{text}",
+  movedToo: "一緒に変わったもの：{names}",
+  oneOf: "「{name}」",
+  between: "、",
+  repair: "直す",
+  makeFit: "虹彩をこのパックに合わせる",
   sentence: "{text}。",
   poseRest: "ふだん",
   poseWide: "見開く",
@@ -449,6 +455,12 @@ WORDS.ja = {
     glare_upper: ["上まぶた、にらむ", "にらんだときの上まぶた"],
     glare_lower: ["下まぶた、にらむ", "にらんだときの下まぶた"],
     shut: ["閉じる", "閉じたときの両方のまぶた"],
+    smile_lower: ["下まぶた、ほほえみ", "ほほえんだときの下まぶた"],
+    smile_shut: ["目を閉じた笑み", "目を閉じて笑うときの両方のまぶた"],
+    worried_upper: ["上まぶた、不安", "不安なときの上まぶた"],
+    angry_upper: ["上まぶた、怒り", "怒ったときの上まぶた"],
+    smile_corners: ["目の端、ほほえみ", "ほほえんだときに左右の端が下がる量"],
+    worried_corners: ["目の端、不安", "不安なときに左右の端が下がる量"],
     iris_size: ["虹彩の大きさ", "虹彩の半径。大きいほど目も長くなる"],
     upper_rest: ["上、ふだん", "ふだん上まぶたが止まる位置。0 は見開き、1 は閉じた状態。ここで「ふだん」の弧に重なる"],
     lower_rest: ["下、ふだん", "ふだん下まぶたが止まる位置"],
@@ -523,11 +535,11 @@ WORDS.ja = {
   },
   refusals: {
     "HaloReach is {a}. In this pack it can be {b} at most.":
-      "HaloReach は {a} です。このパックでは {b} までです。",
+      "「光の輪の範囲」は {a} です。このパックでは {b} までです。",
     "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
-      "血の筋どうしが近すぎます。間に虹彩の半径の {a} 倍が必要です。BloodStreaks を減らすか、筋を細くするか、BloodLeft と BloodRight を離してください。",
+      "血の筋どうしが近すぎます。「血の筋の数」を減らすか、筋を細くするか、左端と右端の筋を離してください。",
     "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
-      "Round を使うと、目の線に先端は付きません。TipIn、TipOut、TipOutDrop を 0 にしてください。",
+      "目の端を丸くすると、アイラインに先端は付きません。先端の三つの値を 0 にしてください。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "「{name}」は {value} です。{least} から {most} までにしてください。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
@@ -553,11 +565,11 @@ WORDS.ja = {
     "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
       "どこを見ても、縦長の虹彩は丸い画面の中に収めてください。中心から画面の端までを 1 とすると、横に {a}、下に {b} 目を向けたとき、ふちは {c} まで来ます。「虹彩の高さ」「虹彩の大きさ」「戦い、上」「戦い、下」のどれかを小さくしてください。",
     "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
-      "見開いたとき、上まぶたが虹彩にかからないようにしてください。「見開く」の上まぶたを上げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
+      "見開いたとき、上まぶたが虹彩にかからないようにしてください。「見開く」の上まぶたを上げます。",
     "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
-      "見開いたとき、影が虹彩にかからないようにしてください。「影の長さ」を小さくするか、上まぶたを上げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
+      "見開いたとき、影が虹彩にかからないようにしてください。「影の長さ」を小さくするか、上まぶたを上げます。",
     "wide open, the lower lid stands clear of the iris: lower the second arc of Shape, at {a} radii beside the middle.":
-      "見開いたとき、下まぶたが虹彩にかからないようにしてください。「見開く」の下まぶたを下げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
+      "見開いたとき、下まぶたが虹彩にかからないようにしてください。「見開く」の下まぶたを下げます。",
     "the middle of the pupil is seen between the lids at rest: now the upper lid is {a} radii below it, and the lower one {b}.":
       "ふだんは、まぶたのあいだに瞳孔の中心が見えるようにしてください。今は中心から下へ、上まぶたが虹彩の半径の {a} 倍、下まぶたが {b} 倍のところにあります。",
     "the middle of the pupil is seen between the lids alert: now the upper lid is {a} radii below it, and the lower one {b}.":
@@ -570,12 +582,14 @@ WORDS.ja = {
       "閉じるまぶたは一方向にだけ動きます。今は途中の {a} のところでまた開いてしまいます。「閉じる」と「ふだん」の弧の曲がりを同じくらいにしてください。",
     "shut, no light is left between the lids.":
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "「虹彩の大きさ」は {a} です。パック全体の形では {b} から {c} までです。",
     "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
-      "「虹彩の大きさ」は {a}、このパックは {b} です。目ごとの虹彩は、パックより小さくできますが、大きくはできません。",
+      "このパックには {a} の虹彩は入りません。最大は {b} です。ここでは小さく表示し、目のファイルには元の大きさが残ります。",
     "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
-      "「虹彩の大きさ」は {a} です。このパックでは {b} より小さくできません。",
+      "このパックには {a} ほど小さい虹彩は入りません。最小は {b} です。ここでは大きく表示し、目のファイルには元の大きさが残ります。",
     "without WholeEye an eye cannot have an IrisSize of its own.":
-      "「目全体」がオフの目には、独自の虹彩の大きさを設定できません。",
+      "「目全体」がオフの目では、虹彩の大きさはパックと同じです。",
   },
   reasons: {
     "the file does not lie at a multiple of 4":
@@ -654,20 +668,22 @@ WORDS.ja = {
       "力を使う前のまばたきと横を見ることは、合わせて 4 回のうち 4 回までです。",
     "AfterFrom is AfterTo at most":
       "揺れの後の最短の時間は、最長の時間以下でなければなりません。",
-    "OnShake names an answer: AsWeak is only for OnShakeHard":
-      "弱い揺れへの反応を「弱い揺れと同じ」にすることはできません。",
-    "AfterShake names an end: AsWeak is only for AfterShakeHard":
-      "弱い揺れの後の動きを「弱い揺れと同じ」にすることはできません。",
     "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
       "まぶたは心配そうに傾いていますが、この目の心配の強さが 0 です。",
     "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
       "まぶたは怒ったように傾いていますが、この目の怒りの強さが 0 です。",
     "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
       "目はふだん笑っていますが、この目の笑いの強さが 0 です。",
-    "OnShake names an answer: KnockedOut is only for OnShakeHard":
-      "目が気絶するのは、強い揺れのときだけです。",
-    "KnockOut names a sign":
+    "an event has an answer that it cannot have":
+      "ある出来事に、その出来事では使えない反応が付いています。",
+    "an eye that is knocked out needs a sign: KnockOut names none":
       "強い揺れで気絶する目には、そのときに表示する記号が必要です。",
+    "each event is there once, in the order of their numbers":
+      "目の反応の一覧では、それぞれの出来事は一度だけ、決まった順に並べます。",
+    "only a power and gestures have a list of effects":
+      "効果の一覧を持てるのは、力としぐさだけです。",
+    "a gesture is an effect by its name, and not \"every\", and closes nothing":
+      "しぐさは効果の名前で指定します。「every」は使えず、しぐさで力を終わらせることもできません。",
     "the shapes of an eye have more edges than an iris of this size has room for":
       "目の図形が多すぎるか、ぎざぎざが多すぎて、この大きさの虹彩では描けません。",
     "an effect is over after 30 seconds at most, also for the slowest eye of the pack":

@@ -1,18 +1,19 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-8be2b30242797823 pack.bin
+8791ccc64be1b4d3 pack.bin
 d69d1af87ebd89dd packs/nova/pack.h
 c1fc034e0dd6828f packs/left_out.h
 9b98e9fc0ae00ae6 styles/kimetsu.h
-c23639fc4993105c characters/curious.h
+6836ac02f3b7e3e6 characters/curious.h
 912f5ccc32de36af effects/twinkle.h
 ac76f088a81af96f effects/glow.h
 7c2a6f2e116d061f changes/rings.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+99be2efd1f1a62f1 engine/kinds/habits.h
+39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
-277dfb4606a0ee96 engine/play/track.h
+56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h
-401b0c8bd0d87804 engine/model/eye_design.h
+4fe047dda8d59e99 engine/model/eye_design.h
 f102a93a88ffc37a the drawing of nova
 46a6d2646f045716 its title, its author and its credits

@@ -107,10 +107,12 @@ EYE_API void own_behave(int eye, int turns);
 EYE_API void own_character(int guest);
 // And this number of its character is another one: the number of a field in character_fields().
 EYE_API void own_habit(int number, double value);
+// And what it does at this event is this: their numbers in character_events().
+EYE_API void own_answer(int on, int does);
 // A tap shows the powers of this guest, and none for -1. Without this it shows those of its character.
 EYE_API void own_tap(int guest);
-// The numbers of its character with all of that, by their names, as character_told() has them: a text of JSON. And the
-// rule that they break together, in the words of the reader of a pack, or "".
+// The numbers of its character with all of that, by their names, as character_told() has them, and what it does at each
+// event: { numbers, does }, a text of JSON. And the rule that they break together, in the words of the reader of a pack, or "".
 EYE_API const char* own_habits();
 EYE_API const char* own_habits_wrong();
 // How often it blinks and looks aside in ten minutes in which nobody touches it: { blinks, asides }. Its life is run
@@ -129,8 +131,8 @@ EYE_API void own_change_now();
 // Its style: without this it is that of the pack. A field, by its number in style_fields(), and as many numbers of the
 // three as it has, as a file of styles/ writes them.
 EYE_API void own_style(int field, float first, float second, float third);
-// What the build or its tests would refuse in the style of the eye that is being made, in their words, or "" for nothing.
-// Only what is so in every pack (0), or all of it (1).
+// What the build or its tests would refuse in the style of the eye that is being made, in their words, or "" for
+// nothing. Only what is so in every pack (0), all of it (1), or all of it in a pack that has this style as its own (2).
 EYE_API const char* own_style_wrong(int all);
 // Its place among the eyes, for eye_go(). The eye before it on the screen stays until the change is over.
 EYE_API int own_place();
@@ -146,8 +148,9 @@ EYE_API const float* own_outlines(int eye);
 // The number of own_stand(), as an eye has it.
 EYE_API int own_stands(int eye);
 
-// The styles. The fields of a style as the table of the engine has them, and the numbers of an eye of the pack, or of the
-// style of the pack itself (-1): texts of an array and of an object of JavaScript, see own_style.h.
+// The styles. The fields of a style as the table of the engine has them, and the numbers of an eye of the pack, or of
+// the style of the pack itself (-1), or of a style that says nothing (-2): texts of an array and of an object of
+// JavaScript, see own_style.h.
 EYE_API const char* style_fields();
 EYE_API const char* style_numbers(int eye);
 // The files of styles/ that there are, with commas between them.
@@ -169,13 +172,18 @@ EYE_API const char* pack_powers();
 EYE_API const char* pack_order();
 // The character of one of them, by its place there: a text of an object of JavaScript with `file`, its name in
 // characters/, and `base`, that of the pack; `power`, what its power costs it, and `powers`, that of each kind;
-// `effects` and `gestures`, each a list of { effect, share, closes_of }; `never`; `numbers`, all its numbers by their
+// `effects` and `gestures`, each a list of { effect, share, closes_of }; `events`, the rows of its table that are not
+// those of nobody, each { on, does, list }; `never`; `numbers`, all its numbers by their
 // names; and what a pack must build that names the two: the effects `builds` and the changes `changes`. `goes` says
 // that it names a change of its own. `every` says that its file names no effects, and has all of its pack.
 EYE_API const char* character_told(int eye);
-// The table of these numbers: a text of an array of objects { number, name, file, type, unit, least, greatest, usual,
-// text }: `usual` is the number of nobody.
+// The table of these numbers: a text of an array of objects { number, name, file, type, unit, least, greatest,
+// usual, text }: `usual` is the number of nobody.
 EYE_API const char* character_fields();
+// What can happen to an eye, and how it may answer: a text of an array of objects { on, nobody, answers } in the order
+// of the events. `nobody` is the answer of an eye without a character, and each of `answers` is { does, number, needs }:
+// it needs "nothing", "effects" or a "sign". The names are those of engine/kinds/events.h, and they stay the same.
+EYE_API const char* character_events();
 // The same character for another module, in bytes: how many, and where they are, until it is asked for the next one.
 EYE_API int character_pack(int eye);
 // One effect of pack_powers(), by its place there, in the same way: with the character of nobody.

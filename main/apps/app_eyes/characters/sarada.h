@@ -49,14 +49,18 @@ inline constexpr int StillOf     = 0;
 inline constexpr float OpenLeast = 0.7f;
 
 // She fights with all she has and finds you again after nearly every jump. No glare.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr After AfterShake  = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Turn", 5}, {"Glow"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Blink},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.06f;
 inline constexpr float LockTo      = 0.18f;
 inline constexpr float FightNear   = 0.7f;
 inline constexpr int FightHome     = 45;
 inline constexpr float EmberNarrow = 0.0f;
 
-inline constexpr Listed Effects[] = {{"Turn", 5}, {"Glow"}};
 
 }  // namespace eyes::feel

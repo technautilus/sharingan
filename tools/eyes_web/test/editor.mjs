@@ -19,6 +19,11 @@ const why = (read) => { try { read(); } catch (error) { return error.words?.[0] 
 const words = (key) => ask(`word("${key}")`);
 
 await opened("gaara"), pictures(40);
+// Nothing is copied while another pack loads: the eye on the screen is none of that pack.
+[...get("packs").children].find((tab) => tab.dataset.pack === "hollow").click();
+need(get("edit").disabled, "an eye can be copied while another pack loads");
+await opened("hollow"), need(!get("edit").disabled, "no eye can be copied once the pack is there");
+await go("gaara"), pictures(40);
 get("edit").click(), pictures(70);
 const eye = () => ask("shown.own"), saved = () => ask("Own.save(shown.own)");
 
@@ -41,6 +46,26 @@ canvas.getContext = () => ({ putImageData: ({ data }) => { posed = Buffer.from(d
   follows("colour", () => { get("colour").value = "#40c0ff", get("colour").send("input"); });
   follows("pupil", () => move("pupil", 0, 0.45));
   follows("ring", () => get("rings").lastChild.click());
+}
+
+// While a hand holds a slider or chooses a colour, the living eye waits with its turn, and a small picture shows the change.
+{
+  const held = get("held"), input = get("pupil").children[0].children[1], turning = () => !ask("engine")._eye_formed();
+  let small = 0;
+  held.getContext = () => ({ putImageData: () => { ++small; } });
+  pictures(120), need(held.hidden && !turning(), "a hand holds something, or the eye turns, before the test begins");
+  input.send("pointerdown");
+  for (const value of [0.2, 0.3, 0.4]) input.value = value, input.send("input"), pictures(20), need(!turning() && !held.hidden, `the eye turns under the hand, or the small picture is not there, at ${value}`);
+  need(small === 3, `the small picture was drawn ${small} times for 3 changes`);
+  window.send("pointerup"), input.send("change"), pictures(2);
+  need(turning() && held.hidden, "the hand has let go, and the eye does not turn");
+  pictures(120);
+  get("colour").value = "#80ff40", get("colour").send("input"), pictures(30);
+  need(!turning() && !held.hidden, "the eye turns while a colour is chosen");
+  pictures(35), need(turning() && held.hidden, "nobody chooses a colour any more, and the eye does not turn");
+  pictures(120), get("colour").value = "#80ff80", get("colour").send("input"), pictures(5), get("colour").send("change"), pictures(2);
+  need(turning(), "the colour is chosen, and the eye does not turn");
+  pictures(120);
 }
 
 // Which of its shapes is the pupil: one at most, that goes around once. It is kept in the file of the eye and in that of a pack.

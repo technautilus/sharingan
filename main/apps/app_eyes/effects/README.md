@@ -108,10 +108,10 @@ A cat jumps. It grins, as far as the `SmileMost` of its character goes, the lids
 
 <img src="../../../../docs/images/appraise.gif" width="260" alt="A green iris with a slit under a heavy lid jumps to a point above, to one below on the other side, back to the middle, and draws together a little; the lids do not move">
 
-The eye looks you over. It jumps to a point above you, to one below on the other side, and back at you, and stays on each for as long as on the others. Then the iris draws together a little. The lids do nothing. It is small, and made for the list `Gestures` of a character: Ulquiorra, of Bleach, who analyses everything.
+The eye looks you over. It jumps to a point above you, to one below on the other side, and back at you, and stays on each for as long as on the others. Then the iris draws together a little. The lids do nothing. It is small, and made for the row of `On::Rest` of a character: Ulquiorra, of Bleach, who analyses everything.
 
 - **Which eyes:** all
-- **To have it:** name `Appraise` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`espada`](../packs/espada/README.md) has it.
+- **To have it:** name `Appraise` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`espada`](../packs/espada/README.md) has it.
 - **Its file:** [`appraise.h`](appraise.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
@@ -119,10 +119,10 @@ The eye looks you over. It jumps to a point above you, to one below on the other
 
 <img src="../../../../docs/images/sorrow.gif" width="260" alt="The heavy upper lid over a yellow iris sinks slowly and slants to the outer corner, hangs there, and comes back">
 
-The eye is sad for a while. Its upper lid sinks slowly and slants, with the inner corner up, hangs there, and comes back as slowly. The look stays on you. How far it slants is said by the character, with [`WorryMost`](../README.md#how-far-a-face-goes): an eye without it only sinks its lid. It is small, and made for the list `Gestures` of a character: Ulquiorra in his second release.
+The eye is sad for a while. Its upper lid sinks slowly and slants, with the inner corner up, hangs there, and comes back as slowly. The look stays on you. How far it slants is said by the character, with [`WorryMost`](../README.md#how-far-a-face-goes): an eye without it only sinks its lid. It is small, and made for the row of `On::Rest` of a character: Ulquiorra in his second release.
 
 - **Which eyes:** all
-- **To have it:** name `Sorrow` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`espada`](../packs/espada/README.md) has it.
+- **To have it:** name `Sorrow` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`espada`](../packs/espada/README.md) has it.
 - **Its file:** [`sorrow.h`](sorrow.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
@@ -130,10 +130,10 @@ The eye is sad for a while. Its upper lid sinks slowly and slants, with the inne
 
 <img src="../../../../docs/images/snicker.gif" width="260" alt="The yellow iris of a black eye slides aside, the lower lid is pushed up, the iris shakes three times and is back in the middle">
 
-The eye laughs to itself. The look slides into a corner, the lower lid comes up as cheeks push it, and the iris shakes two to four times, never evenly. Then it is back on you at once, and the grin goes last. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes). `laugh` is its large relative: there the eye comes at you. It is small, and made for the list `Gestures` of a character: the Hollow in Ichigo, who laughs with nobody near and when shaking is over.
+The eye laughs to itself. The look slides into a corner, the lower lid comes up as cheeks push it, and the iris shakes two to four times, never evenly. Then it is back on you at once, and the grin goes last. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes). `laugh` is its large relative: there the eye comes at you. It is small, and made for the row of `On::Rest` of a character: the Hollow in Ichigo, who laughs with nobody near and when shaking is over.
 
 - **Which eyes:** all
-- **To have it:** name `Snicker` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **To have it:** name `Snicker` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`hollow`](../packs/hollow/README.md) has it.
 - **Its file:** [`snicker.h`](snicker.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
@@ -141,10 +141,10 @@ The eye laughs to itself. The look slides into a corner, the lower lid comes up 
 
 <img src="../../../../docs/images/smirk.gif" width="260" alt="The upper lid of a blue eye sinks a little, the lower lid is pushed up, and the eye looks at you like that for some seconds">
 
-The eye grins, and is in no hurry. The upper lid sinks a little and slants, the lower one comes up as a cheek pushes it, and so it looks at you for two to three seconds without a blink. How far the lids go is said by the character, with [`SmileMost` and `AngerMost`](../README.md#how-far-a-face-goes). It is small, and made for the list `Gestures` of a character: Grimmjow, who grins with lowered lids.
+The eye grins, and is in no hurry. The upper lid sinks a little and slants, the lower one comes up as a cheek pushes it, and so it looks at you for two to three seconds without a blink. How far the lids go is said by the character, with [`SmileMost` and `AngerMost`](../README.md#how-far-a-face-goes). It is small, and made for the row of `On::Rest` of a character: Grimmjow, who grins with lowered lids.
 
 - **Which eyes:** all
-- **To have it:** name `Smirk` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`hollow`](../packs/hollow/README.md) has it.
+- **To have it:** name `Smirk` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`hollow`](../packs/hollow/README.md) has it.
 - **Its file:** [`smirk.h`](smirk.h), a description without code
 - **Made by:** Yunho Ding, with Claude
 
@@ -223,10 +223,10 @@ The eye grins, and then it means it. The lower lid is pushed up for a second, as
 
 <img src="../../../../docs/images/beam.gif" width="233" alt="A golden eye with a red pupil: the lower lid is pushed up to the pupil for a second and the iris is light, then the lid sinks and the light goes out">
 
-The eye beams at you. The lower lid comes up at once, as cheeks push it, the upper one stays high, and a light is in the look for as long. Then the smile sinks, and the light goes out after it. It is small, and made for the list `Gestures` of a character: Kyojuro Rengoku, who is bright and cheerful, does it when a fight is over. How far the lid comes up is said by the character, with `SmileMost`. An eye without a smile only shines.
+The eye beams at you. The lower lid comes up at once, as cheeks push it, the upper one stays high, and a light is in the look for as long. Then the smile sinks, and the light goes out after it. It is small, and made for the row of `On::Rest` of a character: Kyojuro Rengoku, who is bright and cheerful, does it when a fight is over. How far the lid comes up is said by the character, with `SmileMost`. An eye without a smile only shines.
 
 - **Which eyes:** all
-- **To have it:** name `Beam` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`kimetsu`](../packs/kimetsu/README.md) has it.
+- **To have it:** name `Beam` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`kimetsu`](../packs/kimetsu/README.md) has it.
 - **Its file:** [`beam.h`](beam.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -256,10 +256,10 @@ The eye has noticed what nobody else sees. Its look is up and aside at once and 
 
 <img src="../../../../docs/images/cheer.gif" width="233" alt="A blue eye blinks, shuts in a bow as eyes do that laugh, and opens in a grin with the lower lid pushed up">
 
-The eye is glad to see you. It blinks once, fast, then it laughs: the lids shut and bend up, and stay so for half a second. It opens in a grin, which is gone after another second. It is small, and made for the list `Gestures` of a character: Naruto Uzumaki, who wants to be noticed, does it by himself, and when he has been dizzy. How far the grin goes and the shut lids bend is said by the character, with [`SmileMost` and `LaughMost`](../README.md#how-far-a-face-goes). An eye without them only blinks twice.
+The eye is glad to see you. It blinks once, fast, then it laughs: the lids shut and bend up, and stay so for half a second. It opens in a grin, which is gone after another second. It is small, and made for the row of `On::Rest` of a character: Naruto Uzumaki, who wants to be noticed, does it by himself, and when he has been dizzy. How far the grin goes and the shut lids bend is said by the character, with [`SmileMost` and `LaughMost`](../README.md#how-far-a-face-goes). An eye without them only blinks twice.
 
 - **Which eyes:** all
-- **To have it:** name `Cheer` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **To have it:** name `Cheer` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
 - **Its file:** [`cheer.h`](cheer.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -267,10 +267,10 @@ The eye is glad to see you. It blinks once, fast, then it laughs: the lids shut 
 
 <img src="../../../../docs/images/sneer.gif" width="233" alt="A red eye with a slit and an angry upper lid: the lower lid creeps up to the pupil, stays for a second, and lets go">
 
-The lower lid creeps up, stays for a good second, and lets go. The upper one comes a little way to meet it. Under an angry upper lid that is a sneer; an eye with level lids would seem to smile. It is made for the list `Gestures`: Naruto with the Nine-Tails does it by himself. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes): 0.5 for him.
+The lower lid creeps up, stays for a good second, and lets go. The upper one comes a little way to meet it. Under an angry upper lid that is a sneer; an eye with level lids would seem to smile. It is made for the row of `On::Rest`: Naruto with the Nine-Tails does it by himself. How far the lid comes up is said by the character, with [`SmileMost`](../README.md#how-far-a-face-goes): 0.5 for him.
 
 - **Which eyes:** all
-- **To have it:** name `Sneer` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **To have it:** name `Sneer` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
 - **Its file:** [`sneer.h`](sneer.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -278,10 +278,10 @@ The lower lid creeps up, stays for a good second, and lets go. The upper one com
 
 <img src="../../../../docs/images/deep_breath.gif" width="233" alt="A golden eye with a lying bar: the upper lid sinks slowly half way while the bar draws together a little, then the lid rises a little higher than before and comes to rest">
 
-One deep breath. The upper lid sinks half way in two seconds, and the pattern draws together a little. Then the lid rises, a little higher than it was, and all of it comes to rest. Nothing about it is fast, and the eye never shuts. It is made for the list `Gestures`: Naruto in Sage Mode, who has to be still, does it by himself, and when hard shaking has broken his stillness. `gather` has other marks: there no lid moves while the pattern draws together.
+One deep breath. The upper lid sinks half way in two seconds, and the pattern draws together a little. Then the lid rises, a little higher than it was, and all of it comes to rest. Nothing about it is fast, and the eye never shuts. It is made for the row of `On::Rest`: Naruto in Sage Mode, who has to be still, does it by himself, and when hard shaking has broken his stillness. `gather` has other marks: there no lid moves while the pattern draws together.
 
 - **Which eyes:** all
-- **To have it:** name `DeepBreath` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **To have it:** name `DeepBreath` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
 - **Its file:** [`deep_breath.h`](deep_breath.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -289,10 +289,10 @@ One deep breath. The upper lid sinks half way in two seconds, and the pattern dr
 
 <img src="../../../../docs/images/notice.gif" width="233" alt="A yellow eye with a cross as its pupil looks up and aside at once, holds the look with lids a little narrower, and looks back at you">
 
-The look jumps up and aside, to a place where there is nothing. It stays for about a second, with lids that are a fifth narrower, and jumps back to you. The dice say to which side. It is made for the list `Gestures`: Naruto in Six Paths Sage Mode does it instead of glancing about. It is the beginning of `sense`, his power, without the wider eye and the light after it.
+The look jumps up and aside, to a place where there is nothing. It stays for about a second, with lids that are a fifth narrower, and jumps back to you. The dice say to which side. It is made for the row of `On::Rest`: Naruto in Six Paths Sage Mode does it instead of glancing about. It is the beginning of `sense`, his power, without the wider eye and the light after it.
 
 - **Which eyes:** all
-- **To have it:** name `Notice` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
+- **To have it:** name `Notice` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`naruto`](../packs/naruto/README.md) has it.
 - **Its file:** [`notice.h`](notice.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -332,7 +332,7 @@ Something comes nearer in the dark. The eye grows, slowly and without a stop, fo
 It has seen something that nobody else sees. The lids narrow a little, and the look is there with one jump. It follows slowly what runs there, to the other side, and then is back on you with one jump. Which way it runs, how far, and how long, is different every time. It is a gesture of a hunter, made for Mihawk, who finds one runner in a crowd at war. It has no light, and nothing of the iris moves.
 
 - **Which eyes:** all
-- **To have it:** name `Quarry` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`grandline`](../packs/grandline/README.md) has it for Mihawk.
+- **To have it:** name `Quarry` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`grandline`](../packs/grandline/README.md) has it for Mihawk.
 - **Its file:** [`quarry.h`](quarry.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -343,7 +343,7 @@ It has seen something that nobody else sees. The lids narrow a little, and the l
 Somebody kneels down there. The look sinks slowly, and the upper lid with it, rests there for a while, and rises as slowly to you. It is a gesture of a ruler, made for Imu, before whose throne the Five Elders bow down to the floor. It has no light, and nothing of the iris moves. How far down it looks is said by the style, with `LookDown`.
 
 - **Which eyes:** all
-- **To have it:** name `FromAbove` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`grandline`](../packs/grandline/README.md) has it for both eyes of Imu.
+- **To have it:** name `FromAbove` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`grandline`](../packs/grandline/README.md) has it for both eyes of Imu.
 - **Its file:** [`from_above.h`](from_above.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -395,10 +395,10 @@ It fixes you. The look stays on you, and the eye does not come nearer. The upper
 
 <img src="../../../../docs/images/moon_gaze.gif" width="233" alt="Gaara's eye: the small pale iris looks up and a little to the side at once, stays there for some seconds without a move, and is back at once">
 
-It looks up at the moon. The look is up there at once, a little to the side and always to the same one, and stays for four or five seconds in which nothing moves. Then it is back at once. It is small, and made for the list `Gestures` of a character: Gaara, who does not sleep, sits awake at night and looks at the moon.
+It looks up at the moon. The look is up there at once, a little to the side and always to the same one, and stays for four or five seconds in which nothing moves. Then it is back at once. It is small, and made for the row of `On::Rest` of a character: Gaara, who does not sleep, sits awake at night and looks at the moon.
 
 - **Which eyes:** all
-- **To have it:** name `MoonGaze` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`gaara`](../packs/gaara/README.md) has it.
+- **To have it:** name `MoonGaze` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`gaara`](../packs/gaara/README.md) has it.
 - **Its file:** [`moon_gaze.h`](moon_gaze.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -406,10 +406,10 @@ It looks up at the moon. The look is up there at once, a little to the side and 
 
 <img src="../../../../docs/images/relish.gif" width="233" alt="Orochimaru's eye: the upper lid sinks a little and the lower one comes up in a small smile, slowly; they stay so for some seconds and let go">
 
-It pleases him. The upper lid sinks a little and the lower one comes up in a small smile, both slowly. They stay so for two to four seconds and let go as slowly, while the look rests on you. It is small, and made for the list `Gestures` of a character: Orochimaru, who smiles with narrowed eyes. How far the lower lid comes up is said by the character, with `SmileMost`.
+It pleases him. The upper lid sinks a little and the lower one comes up in a small smile, both slowly. They stay so for two to four seconds and let go as slowly, while the look rests on you. It is small, and made for the row of `On::Rest` of a character: Orochimaru, who smiles with narrowed eyes. How far the lower lid comes up is said by the character, with `SmileMost`.
 
 - **Which eyes:** all
-- **To have it:** name `Relish` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`orochimaru`](../packs/orochimaru/README.md) has it.
+- **To have it:** name `Relish` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`orochimaru`](../packs/orochimaru/README.md) has it.
 - **Its file:** [`relish.h`](relish.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -417,10 +417,10 @@ It pleases him. The upper lid sinks a little and the lower one comes up in a sma
 
 <img src="../../../../docs/images/concern.gif" width="233" alt="Sakura's eye: it looks aside with wide lids that slant in worry, comes back, and the lower lid comes up in a small smile">
 
-Somebody is on her mind. The look goes aside with wide, worried lids, to the left or to the right, and stays there for a second. Then it is back, the worry goes, and she smiles a little: all is well. It is small, and made for the list `Gestures` of a character: Sakura, who worries about others. It begins as her `single_blow` does and ends in relief. How far the lids worry and smile is said by the character, with `WorryMost` and `SmileMost`.
+Somebody is on her mind. The look goes aside with wide, worried lids, to the left or to the right, and stays there for a second. Then it is back, the worry goes, and she smiles a little: all is well. It is small, and made for the row of `On::Rest` of a character: Sakura, who worries about others. It begins as her `single_blow` does and ends in relief. How far the lids worry and smile is said by the character, with `WorryMost` and `SmileMost`.
 
 - **Which eyes:** all
-- **To have it:** name `Concern` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`orochimaru`](../packs/orochimaru/README.md) has it.
+- **To have it:** name `Concern` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`orochimaru`](../packs/orochimaru/README.md) has it.
 - **Its file:** [`concern.h`](concern.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -428,10 +428,10 @@ Somebody is on her mind. The look goes aside with wide, worried lids, to the lef
 
 <img src="../../../../docs/images/shy_smile.gif" width="233" alt="Hinata's eye: it looks down under worried lids, comes up again, and the lower lid rises in a small smile">
 
-The look sinks to the floor with worried lids and stays there for a second and a half. Then it comes up again, softly, the worry goes, and the lower lid rises in a small smile. It is small, and made for the list `Gestures` of a character: Hinata, who is shy and afraid to be a burden. How far the lids worry and smile is said by the character, with `WorryMost` and `SmileMost`.
+The look sinks to the floor with worried lids and stays there for a second and a half. Then it comes up again, softly, the worry goes, and the lower lid rises in a small smile. It is small, and made for the row of `On::Rest` of a character: Hinata, who is shy and afraid to be a burden. How far the lids worry and smile is said by the character, with `WorryMost` and `SmileMost`.
 
 - **Which eyes:** all
-- **To have it:** name `ShySmile` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **To have it:** name `ShySmile` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
 - **Its file:** [`shy_smile.h`](shy_smile.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -439,10 +439,10 @@ The look sinks to the floor with worried lids and stays there for a second and a
 
 <img src="../../../../docs/images/verdict.gif" width="233" alt="Neji's eye: the lids narrow at once into a cold line, stay so for two seconds and let go">
 
-It has read you, and judges. Both lids narrow at once, the upper one slants, and they stay so without a move for two seconds. It is the same each time. It is small, and made for the list `Gestures` of a character: Neji, who tells others their fate. How far the upper lid slants is said by the character, with `AngerMost`.
+It has read you, and judges. Both lids narrow at once, the upper one slants, and they stay so without a move for two seconds. It is the same each time. It is small, and made for the row of `On::Rest` of a character: Neji, who tells others their fate. How far the upper lid slants is said by the character, with `AngerMost`.
 
 - **Which eyes:** all
-- **To have it:** name `Verdict` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **To have it:** name `Verdict` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
 - **Its file:** [`verdict.h`](verdict.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -450,10 +450,10 @@ It has read you, and judges. Both lids narrow at once, the upper one slants, and
 
 <img src="../../../../docs/images/pang.gif" width="233" alt="Toneri's eye: the lids press a little, and then once more and harder, nearly shut, and rise slowly">
 
-The eye hurts. The lids press and let go, then they press once more and harder, nearly shut, and rise slowly. The iris draws together a little with each. It is small, and made for the list `Gestures` of a character: Toneri, whose eyes pulse and hurt while they change.
+The eye hurts. The lids press and let go, then they press once more and harder, nearly shut, and rise slowly. The iris draws together a little with each. It is small, and made for the row of `On::Rest` of a character: Toneri, whose eyes pulse and hurt while they change.
 
 - **Which eyes:** all
-- **To have it:** name `Pang` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **To have it:** name `Pang` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
 - **Its file:** [`pang.h`](pang.h), a description
 - **Made by:** Yunho Ding, with Claude
 
@@ -461,10 +461,10 @@ The eye hurts. The lids press and let go, then they press once more and harder, 
 
 <img src="../../../../docs/images/discern.gif" width="233" alt="Boruto's eye: the lower lid comes up, the iris draws together slowly, and then both let go">
 
-It has noticed something about you. The lids narrow, the lower one most, and the iris draws together slowly for as long as it looks. Then all of it lets go at once. The look does not leave you, and there is no light and no anger in it. It is small, and made for the list `Gestures` of a character: the grown Boruto, whose eye uncovers hidden details.
+It has noticed something about you. The lids narrow, the lower one most, and the iris draws together slowly for as long as it looks. Then all of it lets go at once. The look does not leave you, and there is no light and no anger in it. It is small, and made for the row of `On::Rest` of a character: the grown Boruto, whose eye uncovers hidden details.
 
 - **Which eyes:** all
-- **To have it:** name `Discern` in the list of a pack, as below, and in the list `Gestures` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
+- **To have it:** name `Discern` in the list of a pack, as below, and in the row of `On::Rest` of a character. The pack [`byakugan`](../packs/byakugan/README.md) has it.
 - **Its file:** [`discern.h`](discern.h), a description
 - **Made by:** Yunho Ding, with Claude
 

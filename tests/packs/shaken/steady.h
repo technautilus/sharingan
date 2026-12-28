@@ -8,11 +8,15 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake     = Shake::Dizzy;
-inline constexpr Shake OnShakeHard = Shake::KnockedOut;
-inline constexpr After AfterShake  = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Finger,          Does::Look},
+    {On::ShakeLight,      Does::Dizzy},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::KnockedOut},
+};
+// clang-format on
 inline constexpr float HardFrom    = 0.72f;
 inline constexpr uint32_t Turns    = 0;
-inline constexpr Finger OnFinger   = Finger::Look;
 
 }  // namespace eyes::feel

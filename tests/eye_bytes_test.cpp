@@ -49,7 +49,9 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
         }
     need(a.inks.size() == b.inks.size(), which + ": as many inks");
     for (std::size_t i = 0; i < a.inks.size(); ++i)
-        need(same(a.inks[i].colour, b.inks[i].colour) && same(a.inks[i].strength, b.inks[i].strength),
+        need(same(a.inks[i].colour, b.inks[i].colour) && same(a.inks[i].strength, b.inks[i].strength) &&
+                 same(a.inks[i].lit, b.inks[i].lit) && same(a.inks[i].lit_strength, b.inks[i].lit_strength) &&
+                 same(a.inks[i].wave, b.inks[i].wave),
              which + ": its ink " + std::to_string(i));
     for (std::size_t i = 0; i < a.rings.size(); ++i)
         need(same(a.rings[i].radius, b.rings[i].radius) && same(a.rings[i].width, b.rings[i].width) &&
@@ -71,7 +73,7 @@ bool same(uint32_t a, uint32_t b)
 {
     return a == b;
 }
-// A name of engine/kinds/answers.h.
+// A name of engine/kinds/events.h.
 template <typename Name>
     requires std::is_enum_v<Name>
 bool same(Name a, Name b)
@@ -103,7 +105,15 @@ void same_character(const Character& its, const Habits& b, const characters::Lis
             return a.effect == b.effect && a.share == b.share && a.closes_of == b.closes_of;
         });
     };
-    need(same_list(its.effects, lists.effects), which + ": its list of effects");
+    need(std::equal(its.events.begin(), its.events.end(), lists.events.begin(), lists.events.end(),
+                    [&](const Row& one, const Row& other) {
+                        return one.on == other.on && one.does == other.does && same_list(one.effects, other.effects);
+                    }),
+         which + ": its table of events");
+    // What the life reads of it, and the lists from which the effects are taken. Without a power there is none.
+    need(a.does == b.does, which + ": its answers");
+    const bool shows = b[On::Tap] == Does::Power;
+    need(same_list(its.effects, shows ? lists.effects : std::span<const Listed>{}), which + ": its list of effects");
     need(same_list(its.gestures, lists.gestures), which + ": its list of gestures");
     need(std::equal(its.changes.begin(), its.changes.end(), lists.changes.begin(), lists.changes.end(),
                     [](const Named& a, const Named& b) { return a.change == b.change; }),
@@ -443,9 +453,12 @@ int main(int count, char** arguments)
     // The head asks for no more words than the effects need: an engine that is older than a word reads all other packs.
     uint32_t words = 0;
     std::memcpy(&words, bytes.data() + 16, sizeof words);
-    bool widens = false;
-    for (const auto& effect : from.pack.effects.effects) widens = widens || play::widens(effect.kept().effect);
-    need(words == (widens ? 2u : 1u), "the head says which words the effects need, and not " + std::to_string(words));
+    uint32_t needs = 1;
+    for (const auto& effect : from.pack.effects.effects)
+        for (const auto& track : effect.kept().effect.tracks)
+            for (const auto& out : track.outs)
+                needs = std::max(needs, play::ink_of(out.channel) > 0 ? 3u : play::widens(out.channel) ? 2u : 1u);
+    need(words == needs, "the head says which words the effects need, and not " + std::to_string(words));
     shown(from);
     there_and_back<EyeDesign>(bytes, from);
     there_and_back<Eye>(bytes, from);

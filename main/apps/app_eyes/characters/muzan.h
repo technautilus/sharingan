@@ -88,9 +88,15 @@ inline constexpr int BlinkAfterPower = 2;
 
 // Shaken. It does not move him. If it goes on and is hard he shuts the eye until it is over: found out in a crowd, he
 // flees and does not fight. Then he looks at you for a long time, without a light, and looks away.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Shut;
-inline constexpr After AfterShake  = After::Gaze;
+// clang-format off
+inline constexpr Event Events[] = {
+    // A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+    {On::Tap,             Does::Power, {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Gaze},
+    {On::ShakeHard,       Does::Shut},
+};
+// clang-format on
 inline constexpr float FightFrom   = 0.15f;  // From here on he takes the watch for shaken.
 inline constexpr float FightUntil  = 0.08f;
 inline constexpr float HardFrom    = 0.60f;
@@ -100,9 +106,6 @@ inline constexpr float GlareLight  = 0.0f;  // No light: his iris is no lighter 
 
 // His slit stands, and it is back at once if a change has turned it: nobody turns him.
 inline constexpr float UprightPace = 20.0f;
-
-// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 // "What I hate is 'change'": on the way to another eye and back his light goes out, and nobody sees it happen.
 inline constexpr Named Changes[] = {{"Kindle"}};

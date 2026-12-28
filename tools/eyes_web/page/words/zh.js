@@ -107,7 +107,7 @@ WORDS.zh = {
   shakeUnmoved: "看着你，不为所动",
   shakeRocked: "眼睑下垂，渐渐睡着",
   shakeShut: "闭上，直到结束",
-  shakeAsWeak: "与轻轻摇晃时相同",
+  shakeAsLight: "与轻轻摇晃时相同",
   shakeDizzy: "头晕：目光打转",
   shakeKnockedOut: "一时被击晕",
   shakeGesture: "做它的小动作",
@@ -116,7 +116,7 @@ WORDS.zh = {
   afterSlowBlink: "慢慢眨眼",
   afterGaze: "久久看着你",
   afterSleep: "睡几秒",
-  afterAsWeak: "与轻轻摇晃之后相同",
+  afterAsLight: "与轻轻摇晃之后相同",
   afterGesture: "做一个小动作",
   afterPower: "使用能力",
   byItself: "无人触碰时",
@@ -137,6 +137,12 @@ WORDS.zh = {
   around: "花纹外面的眼睛",
   posedEye: "眼皮这样时的眼睛",
   dragPoints: "拖动图上的点。",
+  stopsHere: "只能到这里。{text}",
+  movedToo: "一起调整了：{names}。",
+  oneOf: "“{name}”",
+  between: "、",
+  repair: "修好",
+  makeFit: "让虹膜适合这个包",
   sentence: "{text}。",
   poseRest: "平时",
   poseWide: "睁大",
@@ -449,6 +455,12 @@ WORDS.zh = {
     glare_upper: ["上眼皮，怒视", "怒视时的上眼皮"],
     glare_lower: ["下眼皮，怒视", "怒视时的下眼皮"],
     shut: ["闭上", "闭上时的两片眼皮"],
+    smile_lower: ["下眼皮，微笑", "微笑时的下眼皮"],
+    smile_shut: ["眯眼笑", "闭着眼笑时的两片眼皮"],
+    worried_upper: ["上眼皮，担心", "担心时的上眼皮"],
+    angry_upper: ["上眼皮，生气", "生气时的上眼皮"],
+    smile_corners: ["眼角，微笑", "微笑时左右眼角各下移多少"],
+    worried_corners: ["眼角，担心", "担心时左右眼角各下移多少"],
     iris_size: ["虹膜大小", "虹膜的半径：它越大，眼睛越长"],
     upper_rest: ["上眼皮平时", "上眼皮平时停在哪里：0 是睁大，1 是闭上。停在那里时，它就是“平时”那条弧"],
     lower_rest: ["下眼皮平时", "下眼皮平时停在哪里"],
@@ -523,11 +535,11 @@ WORDS.zh = {
   },
   refusals: {
     "HaloReach is {a}. In this pack it can be {b} at most.":
-      "HaloReach 是 {a}，在这个眼睛包里最多是 {b}。",
+      "“光晕范围”是 {a}，在这个包里最多是 {b}。",
     "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
-      "有两条血靠得太近：它们之间要有 {a} 个虹膜半径。请减小 BloodStreaks，让血变细，或者把 BloodLeft 和 BloodRight 拉开。",
+      "有两条血靠得太近。减小“血的条数”，让血变细，或者把最左和最右的一条拉开。",
     "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
-      "用了 Round，眼线就没有尖：请把 TipIn、TipOut 和 TipOutDrop 都设为 0。",
+      "眼角变圆以后，眼线就没有尖：“内侧线尖”、“外侧线尖”和“线尖下垂”都要是 0。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "“{name}”现在是 {value}，只能在 {least} 到 {most} 之间。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
@@ -553,11 +565,11 @@ WORDS.zh = {
     "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
       "不管眼睛看向哪里，竖长的虹膜都要留在圆屏里：把中心到屏幕边算作 1，往旁边看 {a}、往下看 {b} 时，它的边到了 {c}。把“虹膜高度”、“虹膜大小”、“战斗往上”或“战斗往下”调小一点。",
     "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
-      "睁大时，上眼皮不能碰到虹膜：把“睁大”的上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
+      "睁大时，上眼皮不能碰到虹膜：把“睁大”的上眼皮往上提。",
     "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
-      "睁大时，影子不能碰到虹膜：把“影子长度”调小，或者把上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
+      "睁大时，影子不能碰到虹膜：把“影子长度”调小，或者把上眼皮往上提。",
     "wide open, the lower lid stands clear of the iris: lower the second arc of Shape, at {a} radii beside the middle.":
-      "睁大时，下眼皮不能碰到虹膜：把“睁大”的下眼皮往下拉。碰到的地方离中心 {a} 个虹膜半径。",
+      "睁大时，下眼皮不能碰到虹膜：把“睁大”的下眼皮往下拉。",
     "the middle of the pupil is seen between the lids at rest: now the upper lid is {a} radii below it, and the lower one {b}.":
       "平时，两片眼皮之间要看得见瞳孔的中心：现在上眼皮在它下方 {a} 个虹膜半径，下眼皮在 {b}。",
     "the middle of the pupil is seen between the lids alert: now the upper lid is {a} radii below it, and the lower one {b}.":
@@ -570,12 +582,14 @@ WORDS.zh = {
       "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
     "shut, no light is left between the lids.":
       "闭上时，两片眼皮之间不能漏光。",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "“虹膜大小”是 {a}。整个包的眼形可以是 {b} 到 {c}。",
     "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
-      "“虹膜大小”是 {a}，而这个包的是 {b}。单只眼睛的虹膜可以比包的小，不能更大。",
+      "这个包放不下 {a} 的虹膜，最大是 {b}。虹膜在这里显示得小一些，眼睛的文件里保留原来的大小。",
     "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
-      "“虹膜大小”是 {a}。在这个包里，单只眼睛最小可以是 {b}。",
+      "这个包里没有 {a} 这么小的虹膜，最小是 {b}。虹膜在这里显示得大一些，眼睛的文件里保留原来的大小。",
     "without WholeEye an eye cannot have an IrisSize of its own.":
-      "关掉“完整的眼睛”以后，虹膜不能有自己的大小。",
+      "关掉“完整的眼睛”以后，虹膜的大小和包的一样。",
   },
   reasons: {
     "the file does not lie at a multiple of 4":
@@ -654,20 +668,22 @@ WORDS.zh = {
       "使用力量之前，眨眼和看向旁边加起来，每 4 次最多 4 次。",
     "AfterFrom is AfterTo at most":
       "摇晃之后，最短的时间不能比最长的时间更长。",
-    "OnShake names an answer: AsWeak is only for OnShakeHard":
-      "对轻微摇晃的反应不能写成“与轻微摇晃相同”。",
-    "AfterShake names an end: AsWeak is only for AfterShakeHard":
-      "轻微摇晃之后的动作不能写成“与轻微摇晃相同”。",
     "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
       "眼皮倾斜成担心的样子，但这只眼睛的担心程度为 0。",
     "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
       "眼皮倾斜成生气的样子，但这只眼睛的生气程度为 0。",
     "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
       "眼睛平时带着微笑，但它的微笑程度为 0。",
-    "OnShake names an answer: KnockedOut is only for OnShakeHard":
-      "只有用力摇晃才能让眼睛晕过去。",
-    "KnockOut names a sign":
+    "an event has an answer that it cannot have":
+      "有一个事件的反应是它不能有的。",
+    "an eye that is knocked out needs a sign: KnockOut names none":
       "用力摇晃会晕过去的眼睛，必须有一个晕倒时显示的符号。",
+    "each event is there once, in the order of their numbers":
+      "在眼睛反应的列表里，每个事件只能出现一次，并按顺序排列。",
+    "only a power and gestures have a list of effects":
+      "只有力量和小动作才能有效果列表。",
+    "a gesture is an effect by its name, and not \"every\", and closes nothing":
+      "小动作必须写出效果的名字。不能用“every”，小动作也不能结束力量。",
     "the shapes of an eye have more edges than an iris of this size has room for":
       "有一只眼睛的图形太多或锯齿太多，它的虹膜放不下。",
     "an effect is over after 30 seconds at most, also for the slowest eye of the pack":

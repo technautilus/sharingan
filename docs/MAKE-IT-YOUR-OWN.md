@@ -26,7 +26,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Copy and edit*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
 
-**Not yet:** a colour of a shape and a highlight are made in the drawing ([Shapes in a colour](../main/apps/app_eyes/README.md#shapes-in-a-colour), [Lights](../main/apps/app_eyes/README.md#lights)), not in the editor. A shape that lights up with an effect is in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
+**Not yet:** a colour of a shape and a highlight are made in the drawing ([Shapes in a colour](../main/apps/app_eyes/README.md#shapes-in-a-colour), [Lights](../main/apps/app_eyes/README.md#lights)), not in the editor. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
 
 ## Which way the pattern stands
 
@@ -89,7 +89,7 @@ For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#mak
 
 **What it is.** What the eye shows after a tap: it glows, thumps, turns once around, is seen twice, or becomes its negative.
 
-**Whose they are.** The character of an eye has a list of its own effects, with a share for each: `Effects[] = {{"HawkStrike", 6}, {"Clench"}}`. The eye shows these and no others, and mostly the first. Two eyes of one pack can so have quite different powers: [The effects of a character](../main/apps/app_eyes/README.md#the-effects-of-a-character).
+**Whose they are.** The character of an eye has a list of its own effects, with a share for each: `{On::Tap, Does::Power, {{"HawkStrike", 6}, {"Clench"}}}`. The eye shows these and no others, and mostly the first. Two eyes of one pack can so have quite different powers: [The effects of a character](../main/apps/app_eyes/README.md#the-effects-of-a-character).
 
 **How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`. Choose those that stand for something in the story of the eye: [Whose trait it is](DEVELOPMENT.md#whose-trait-it-is).
 
@@ -118,7 +118,7 @@ For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#mak
 
 **How.** Copy `packs/example/`, and follow [Make a pack](../main/apps/app_eyes/packs/README.md#make-a-pack). The editor writes a pack for one eye.
 
-**Not yet:** a pack is chosen when the firmware is built. Another pack requires a new build and flashing. A pack that a watch loads as a file is on [the roadmap](ARCHITECTURE.md#the-roadmap).
+**Not yet:** a pack is chosen when the firmware is built. Another pack requires a new build and flashing. The watch reads its eyes from a file, but this file is a part of the firmware.
 
 ## Missing features
 

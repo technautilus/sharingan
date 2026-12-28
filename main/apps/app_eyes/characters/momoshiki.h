@@ -13,7 +13,6 @@ namespace eyes::feel {
 // The rings are the same all around, so nobody could see them turn. What touches him he takes: under a finger they draw
 // in, and nothing else moves.
 inline constexpr bool Turns        = false;
-inline constexpr Finger OnFinger   = Finger::Nothing;
 inline constexpr float FingerTight = 0.1f;
 
 // It looks straight ahead, and measures you for a long time. It never stares: a stare tears the lids open. So its
@@ -59,9 +58,15 @@ inline constexpr int BlinkAfterPower = 0;
 
 // He takes no notice of weak shaking. When it is hard he takes that too: with each blow his rings draw in a little
 // further, and when it is over he glows with all of it.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr After AfterShake     = After::Blink;
-inline constexpr After AfterShakeHard = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Glow"}}},
+    {On::Finger,          Does::Nothing},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Blink},
+    {On::AfterShakeHard,  Does::Glare},
+};
+// clang-format on
 inline constexpr float BlowTight      = 0.10f;
 inline constexpr float BlowGathers    = 0.25f;
 inline constexpr float GlarePace   = 3.0f;
@@ -70,6 +75,5 @@ inline constexpr float GlareTo     = 2.4f;
 inline constexpr float GlareGlow   = 1.0f;
 inline constexpr float EmberNarrow = 0.0f;
 
-inline constexpr Listed Effects[] = {{"Glow"}};
 
 }  // namespace eyes::feel

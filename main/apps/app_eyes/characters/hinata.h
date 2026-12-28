@@ -111,7 +111,6 @@ inline constexpr int BlinkAfterPower = 3;
 // What she does by herself now and then: she looks down, worries, and smiles a little.
 inline constexpr int GestureOf      = 12;     // Of a hundred next things so many are this one,
 inline constexpr float GestureEvery = 25.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"ShySmile"}};
 
 // How far her lids go with it. The smile is small, the worry is half of what a lid can do, and she never gets angry.
 inline constexpr float SmileMost = 0.50f;
@@ -125,9 +124,18 @@ inline constexpr float FightUntil = 0.07f;
 inline constexpr float AlertTime  = 0.0f;  // It does not make her more awake.
 
 // What she does when it is shaken: she gets dizzy. She is never knocked out: an X would make fun of her.
-inline constexpr Shake OnShake     = Shake::Dizzy;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::Gaze;  // Then she looks at you again and holds it: she stands up each time.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"ShySmile"}}},
+    // What her power shows: the two soft beats, and nothing else.
+    {On::Tap,             Does::Power, {{"SoftBeats"}}},
+    {On::Finger,          Does::Push},
+    {On::AfterFinger,     Does::Nothing},
+    {On::ShakeLight,      Does::Dizzy},
+    {On::AfterShakeLight, Does::Gaze},  // Then she looks at you again and holds it: she stands up each time.
+    {On::ShakeHard,       Does::AsLight},
+};
+// clang-format on
 inline constexpr float AfterFrom   = 3.4f;
 inline constexpr float AfterTo     = 4.2f;
 
@@ -138,13 +146,10 @@ inline constexpr float RestSlant   = 0.0f;
 
 // A finger does not turn her pattern. It pushes her look away a little, and she comes back softly to see who it is.
 inline constexpr int Turns         = 0;
-inline constexpr Finger OnFinger   = Finger::Push;
 inline constexpr float FingerPace  = 12.0f;
 inline constexpr float FingerBack  = 4.0f;
 inline constexpr float FingerFar   = 0.55f;
 inline constexpr float FingerTight = 0.0f;
-inline constexpr int FingerBlinks  = 0;
-inline constexpr int FingerCasts   = 0;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;     // No light.
@@ -158,9 +163,6 @@ inline constexpr float EmberOutFrom  = 1.0f;
 inline constexpr float EmberOutTo    = 1.0f;
 inline constexpr float EmberNarrow   = 0.0f;
 inline constexpr float UprightPace   = 6.0f;
-
-// What her power shows: the two soft beats, and nothing else.
-inline constexpr Listed Effects[] = {{"SoftBeats"}};
 
 // What she never does: the profile says why.
 inline constexpr std::string_view Never[] = {"Farsight", "Glow",  "Negative",        "light",

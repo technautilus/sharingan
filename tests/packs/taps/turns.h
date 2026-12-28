@@ -14,6 +14,10 @@ inline constexpr float TapWaitFrom = 0.6f;
 inline constexpr float TapWaitTo   = 0.6f;
 inline constexpr int BlinkBefore   = 0;
 inline constexpr int AsideBefore   = 0;
-inline constexpr Listed Effects[]  = {{"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"Glow"}}},
+};
+// clang-format on
 
 }  // namespace eyes::feel

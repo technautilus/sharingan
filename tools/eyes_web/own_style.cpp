@@ -48,26 +48,29 @@ std::pair<float, float> range(const StyleField& field)
     return {field.least, field.greatest};
 }
 
-// The faces of the lids (faced() in engine/kinds/outline.h) are not on the page. They follow the lids at rest.
+// The faces of the lids (faced() in engine/kinds/outline.h) have no controls on the page. One that a style gives stays
+// as it is. Any other one follows the lids at rest: for the page it is all 0.
 bool of_a_face(const StyleField& field)
 {
     return field.place >= offsetof(Style, shape) + offsetof(Outline, smile_lower) &&
            field.place < offsetof(Style, shape) + sizeof(Outline);
 }
 
-// The outline was another one before. A face that was made from that one is made anew, and one that the style gave stays.
-void follow(Outline& now, const Outline& before)
+// An outline with only those of its faces that were not made from its lids at rest.
+Outline given(Outline outline)
 {
-    Outline bare       = before;
+    Outline bare       = outline;
     const auto nothing = [](auto&... part) { ((part = {}), ...); };
     nothing(bare.smile_lower, bare.smile_shut, bare.worried_upper, bare.angry_upper, bare.smile_corners, bare.worried_corners);
     const Outline made = faced(bare);
-    const auto anew    = [&](auto... parts) {
-        ((std::memcmp(&(before.*parts), &(made.*parts), sizeof(made.*parts)) == 0 ? void(now.*parts = {}) : void()), ...);
+    const auto drop    = [&](auto... parts) {
+        ((std::memcmp(&(outline.*parts), &(made.*parts), sizeof(made.*parts)) == 0 ? void(outline.*parts = {})
+                                                                                   : void()),
+         ...);
     };
-    anew(&Outline::smile_lower, &Outline::smile_shut, &Outline::worried_upper, &Outline::angry_upper,
+    drop(&Outline::smile_lower, &Outline::smile_shut, &Outline::worried_upper, &Outline::angry_upper,
          &Outline::smile_corners, &Outline::worried_corners);
-    now = faced(now);
+    return outline;
 }
 
 // The shortest number that gives this value when it is read.
@@ -99,7 +102,6 @@ std::string fields()
                          *Units[] = {"none", "iris", "screen", "part", "times", "colour", "seconds"};
     std::string all;
     for (const StyleField& field : StyleFields) {
-        if (of_a_face(field)) continue;
         const Said& said     = said_of(field);
         const auto quoted    = [](std::string_view text) { return "\"" + std::string(text) + "\""; };
         const float one      = said.read(1.0f);
@@ -108,21 +110,24 @@ std::string fields()
             std::snprintf(text, sizeof text, "%.6g", double(value) / double(one));
             return std::string(text);
         };
-        all += (all.empty() ? "" : ",\n") + ("{\"number\": " + std::to_string(field.number)) + ", \"name\": " +
-               quoted(field.name) + ", \"file\": " + quoted(said.name) + ", \"type\": " + quoted(Types[int(field.type)]) +
-               ", \"unit\": " + quoted(one != 1.0f ? "pixels" : Units[int(field.unit)]) + ", \"least\": " +
-               in_a_file(range(field).first) + ", \"greatest\": " + in_a_file(range(field).second) + ", \"pull\": [" +
-               in_a_file(PullLeast) + ", " + in_a_file(PullMost) + "], \"text\": " + quoted(field.text) + "}";
+        all += (all.empty() ? "" : ",\n") + ("{\"number\": " + std::to_string(field.number)) +
+               ", \"name\": " + quoted(field.name) + ", \"file\": " + quoted(said.name) +
+               ", \"type\": " + quoted(Types[int(field.type)]) +
+               ", \"unit\": " + quoted(one != 1.0f ? "pixels" : Units[int(field.unit)]) +
+               ", \"least\": " + in_a_file(range(field).first) + ", \"greatest\": " + in_a_file(range(field).second) +
+               ", \"pull\": [" + in_a_file(PullLeast) + ", " + in_a_file(PullMost) +
+               "], \"face\": " + (of_a_face(field) ? "true" : "false") + ", \"text\": " + quoted(field.text) + "}";
     }
     return "[" + all + "]";
 }
 
 std::string numbers(const Style& style)
 {
+    Style asked = style;
+    asked.shape = given(style.shape);
     std::string all;
     for (const StyleField& field : StyleFields) {
-        if (of_a_face(field)) continue;
-        const auto value = values(style, field);
+        const auto value = values(asked, field);
         const Said& said = said_of(field);
         std::string text;
         if (field.type == StyleField::Type::Flag) {
@@ -142,9 +147,11 @@ std::string numbers(const Style& style)
 
 void write(Style& style, int number, const std::array<float, 3>& as_written)
 {
-    const Outline before = style.shape;
     for (const StyleField& field : StyleFields) {
         if (field.number != number) continue;
+        // What is made from the lids is made anew behind it.
+        const bool outline = field.place < offsetof(Style, shape) + sizeof(Outline);
+        if (outline) style.shape = given(style.shape);
         auto* to = reinterpret_cast<unsigned char*>(&style) + field.place;
         for (int i = 0; i < field.numbers(); ++i) {
             const float value = said_of(field).read(as_written[i]);
@@ -155,7 +162,7 @@ void write(Style& style, int number, const std::array<float, 3>& as_written)
             else
                 std::memcpy(to + i * sizeof(float), &value, sizeof(float));
         }
-        if (field.place < offsetof(Style, shape) + sizeof(Outline)) follow(style.shape, before);
+        if (outline) style.shape = faced(style.shape);
     }
 }
 
@@ -167,6 +174,8 @@ std::string wrong(const Style& style, bool all, const Style& pack)
     };
     style_in_ranges(style, need);
     if (!all || !first.empty()) return first;
+    need(styles::pack_size_fits(pack), "IrisSize is " + said(pack.iris_size) + ". The style of a pack may have " +
+                                           said(styles::PackSizeLeast) + " to " + said(styles::PackSizeMost) + ".");
     const auto size   = styles::size_of(pack, style);
     need(size != styles::SizeOf::Larger, "IrisSize is " + said(style.iris_size) + ", and the style of the pack has " +
                                              said(pack.iris_size) + ". A single eye can be smaller than its pack, not larger.");

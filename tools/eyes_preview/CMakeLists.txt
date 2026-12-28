@@ -194,6 +194,7 @@ target_compile_definitions(eyes_dims PUBLIC EYES_EFFECTS=Glow,Dusk,Nightfall)
 target_compile_options(eyes_dims PUBLIC "SHELL:-include \"${repo}/tests/eye_dims.h\"")
 # Shapes in a colour.
 target_compile_definitions(eyes_inks PUBLIC EYES_PACK=../../../../tests/packs/inks)
+target_compile_options(eyes_inks PUBLIC "SHELL:-include \"${repo}/tests/eye_inks.h\"")
 # And two that move the pupil, in a pack whose eyes have one: see tests/packs/pupils and tests/eye_pupils.h.
 target_compile_definitions(eyes_pupils PUBLIC EYES_PACK=../../../../tests/packs/pupils)
 target_compile_options(eyes_pupils PUBLIC "SHELL:-include \"${repo}/tests/eye_pupils.h\"")
@@ -453,7 +454,7 @@ add_sheet(eye_sheet_answers eyes_shaken shaken)
 add_sheet_test(eye_sheet_test_unsaid eye_sheet_character_still
                "refused: characters/still.h, for all eyes: nobody has said what it does when the watch is shaken")
 add_sheet_test(eye_sheet_test_from_the_pack eye_sheet_answers
-               "left out: characters/bold.h, for sasuke: it says [^\n]* from characters/uchiha.h: inline constexpr Shake OnShake = Shake::Fight;")
+               "left out: characters/bold.h, for sasuke: it says [^\n]* from characters/uchiha.h: {On::ShakeLight, Does::Fight}")
 # What an eye does under a finger, in words: for each thing that a character can say about it.
 add_sheet(eye_sheet_fingers eyes_fingers fingers)
 function(add_finger_test name eye says)

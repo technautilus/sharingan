@@ -60,8 +60,13 @@ inline constexpr float NarrowLeast  = 0.95f;
 
 // Weak shaking does not take his look from you. In a hard one he fights closely, with small, quick jumps, and then
 // stays on you, narrow and without a light, until he is sure.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,        Does::Power, {{"Turn", 6}, {"Afterimage"}}},
+    {On::ShakeLight, Does::Unmoved},
+    {On::ShakeHard,  Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.04f;
 inline constexpr float LockTo      = 0.12f;
 inline constexpr float FightNear   = 0.35f;
@@ -71,6 +76,5 @@ inline constexpr float GlareGlow   = 0.0f;
 inline constexpr float GlareLight  = 0.0f;
 inline constexpr float EmberNarrow = 0.9f;
 
-inline constexpr Listed Effects[] = {{"Turn", 6}, {"Afterimage"}};
 
 }  // namespace eyes::feel

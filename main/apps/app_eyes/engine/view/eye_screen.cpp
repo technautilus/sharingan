@@ -221,8 +221,9 @@ void EyeScreen::pose()
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
     float light = _light;
     if constexpr (changes::Roster::Darkens) light *= 1.0f - _dark;
-    if (Effects::Dims && _lidded)
-        _raster.light(*_figure, light, _pose.dim, _pose.dark);
+    if (_lidded)
+        _raster.light(*_figure, light, Effects::Dims ? _pose.dim : 0.0f, Effects::Dims ? _pose.dark : 0.0f,
+                      inks_of(_pose));
     else
         _raster.light(*_figure, light);
     clock.to(_times[0].pose);

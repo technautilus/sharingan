@@ -59,15 +59,18 @@ inline constexpr int BlinkBefore   = 0;
 inline constexpr int AsideBefore   = 4;
 
 // Weak shaking does not move him. In a hard one he stands somewhere else at each blow, and is still there each time.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake  = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    // He has the powers of an ordinary Rinnegan too. The change of places is no effect yet.
+    {On::Tap,             Does::Power, {{"RingPush"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.45f;
 inline constexpr float LockTo      = 0.8f;
 inline constexpr float FightNear   = 0.9f;
 inline constexpr float EmberNarrow = 0.0f;
-
-// He has the powers of an ordinary Rinnegan too. The change of places is no effect yet.
-inline constexpr Listed Effects[] = {{"RingPush"}};
 
 }  // namespace eyes::feel

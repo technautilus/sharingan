@@ -8,7 +8,11 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShakeHard = Shake::KnockedOut;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeHard, Does::KnockedOut},
+};
+// clang-format on
 inline constexpr Sign KnockOut     = Sign::Pinpoint;
 inline constexpr float KnockHeld   = 0.5f;
 inline constexpr float HardFrom    = 0.50f;

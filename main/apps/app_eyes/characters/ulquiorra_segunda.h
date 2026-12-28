@@ -28,17 +28,20 @@ inline constexpr float QuickFrom    = 0.55f;
 inline constexpr float QuickTo      = 0.75f;
 inline constexpr int SlowOf         = 0;
 inline constexpr float TinyJump     = 0.0f;
-inline constexpr Finger OnFinger    = Finger::Nothing;  // He goes on looking at you.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,   Does::Gesture, {{"Sorrow"}}},
+    // What his power shows: the light goes out. Seldom he is too fast to be followed.
+    {On::Tap,    Does::Power, {{"Eclipse", 12}, {"Afterimage"}}},
+    {On::Finger, Does::Nothing},  // He goes on looking at you.
+};
+// clang-format on
 inline constexpr float CastHoldFrom = 1.40f;
 inline constexpr float CastHoldTo   = 2.20f;
 
 // What he does by himself, beside the heavy lids: for some seconds he is sad.
 inline constexpr int GestureOf      = 22;
 inline constexpr float GestureEvery = 26.0f;
-inline constexpr Listed Gestures[]  = {{"Sorrow"}};
 inline constexpr float WorryMost    = 0.80f;
-
-// What his power shows: the light goes out. Seldom he is too fast to be followed.
-inline constexpr Listed Effects[] = {{"Eclipse", 12}, {"Afterimage"}};
 
 }  // namespace eyes::feel

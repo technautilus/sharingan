@@ -100,10 +100,13 @@ def load(file, folder=PATTERNS):
     if len(eye.inks) > INKS or any(not isinstance(ink, Ink) for ink in eye.inks):
         raise Wrong(f"inks is a list of up to {INKS}, each Ink(colour, shapes)")
     for ink in eye.inks:
-        if len(ink.colour) != 3 or any(value not in range(256) for value in ink.colour):
-            raise Wrong("the colour of an ink is (red, green, blue), each a whole number up to 255")
-        if not 0 <= ink.strength <= 1:
+        for colour in (ink.colour, ink.lit):
+            if len(colour) != 3 or any(value not in range(256) for value in colour):
+                raise Wrong("the colour of an ink is (red, green, blue), each a whole number up to 255")
+        if not 0 <= ink.strength <= 1 or not 0 <= ink.lit_strength <= 1:
             raise Wrong("the strength of an ink goes from 0 to 1")
+        if not 0 <= ink.wave <= 1:
+            raise Wrong("the wave of an ink goes from 0 to 1")
         if not ink.shapes and not ink.lights:
             raise Wrong("an ink has a shape or a light at least")
     for shape, repeat in all_shapes(eye):
@@ -317,11 +320,16 @@ def bake(files, folder=PATTERNS):
         def braces(colour):
             return "{" + ", ".join(str(v) for v in colour) + "}"
 
+        def lit(ink):  # Said only if it says more than an ink that lights up in white.
+            if (tuple(ink.lit), ink.lit_strength, ink.wave) == ((255, 255, 255), 1, 0):
+                return ""
+            return f", {braces(ink.lit)}, {ink.lit_strength:.2f}f, {ink.wave:.2f}f"
+
         if line := stops(eye.colours):
             values = ", ".join(f"{{{at:.4f}f, {braces(colour)}}}" for at, colour in line)
             lines.append(f"constexpr Stop {file}_Stops[] = {{{values}}};")
         if eye.inks:
-            values = ", ".join(f"{{{braces(ink.colour)}, {ink.strength:.2f}f}}" for ink in eye.inks)
+            values = ", ".join(f"{{{braces(ink.colour)}, {ink.strength:.2f}f{lit(ink)}}}" for ink in eye.inks)
             lines.append(f"constexpr Ink {file}_Inks[] = {{{values}}};")
         rgb = ", ".join(braces(colour) for colour in three(eye.colours))
         # What an eye leaves out is not said, so its line is as long as it was before there was more to say.

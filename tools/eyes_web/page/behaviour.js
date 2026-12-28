@@ -71,15 +71,16 @@ function makeBehaviour({ slider, change, eye }) {
     done("tap"), sayTap();
   });
 
-  const Lines = [["weak", "Shake", ["AsWeak", "KnockedOut"]], ["after", "After", ["AsWeak"]], ["hard", "Shake", []], ["after_hard", "After", []]];
+  // Each line, and how the words for its answers begin. Which answers it can have is said by the engine.
+  const Lines = [["weak", "shake"], ["after", "after"], ["hard", "shake"], ["after_hard", "after"]];
   const idOf = (line) => `on-${line.replace("_", "-")}`;
   // What its character has no list for is not offered: gestures.
   function drawShaken() {
-    const has = now(), gestures = eye().character && Own.told(ready[eye().character.pack], eye().character)?.gestures.length;
-    for (const [line, type, without] of Lines) {
-      const chosen = Own.answer(has, line);
-      const all = Own.Answers[type].filter((name) => !without.includes(name) && (name !== "Gesture" || gestures || chosen === name));
-      choices(get(idOf(line)), all.map((name) => [name, `${type.toLowerCase()}${name}`]), chosen);
+    const gestures = eye().character && Own.told(ready[eye().character.pack], eye().character)?.gestures.length;
+    for (const [line, begin] of Lines) {
+      const chosen = Own.answer(engine, eye(), line);
+      const all = Own.answersTo(engine, line).map(({ does }) => does).filter((name) => name !== "Gesture" || gestures || chosen === name);
+      choices(get(idOf(line)), all.map((name) => [name, `${begin}${name}`]), chosen);
     }
   }
   for (const [line] of Lines) get(idOf(line)).addEventListener("change", ({ target: { value } }) => {

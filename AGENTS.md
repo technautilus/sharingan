@@ -70,7 +70,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 
 **Where the profile goes.** On the page of the pack, `packs/<name>/README.md`, one part for each eye. For a character without a pack it goes into its part of `characters/README.md`, until a pack names it. [The form](main/apps/app_eyes/packs/README.md#the-profile-of-an-eye) can be copied. `python3 tests/profiles_test.py <pack>` says what is missing in it. `tools/check.py folders` runs it for the packs of its list `PROFILED`.
 
-**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what `OnFinger` says. If one of two eyes does not turn, the change between them does not turn either: [Changes for an eye that does not turn](main/apps/app_eyes/changes/README.md#changes-for-an-eye-that-does-not-turn).
+**Nothing is taken from the Uchiha.** What a pack, a style or a character leaves out is nobody's. The pattern of an eye turns only if its character says `Turns = true`: then a finger turns it, and its power and a change may. Any other eye looks at the finger, or does what the row of `On::Finger` says. If one of two eyes does not turn, the change between them does not turn either: [Changes for an eye that does not turn](main/apps/app_eyes/changes/README.md#changes-for-an-eye-that-does-not-turn).
 
 ## The map
 
@@ -87,7 +87,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 | `tools/watch_count/` | Counts the cycles of the drawing in a measuring firmware, without a watch | A number that is called measured |
 | `tools/check.py` | All checks, the same that GitHub runs. Other tools lie beside it | |
 | `tools/asset_baker/`, `tools/icons/`, `tools/readme_media/` | Scripts that make fonts, icons, the GIFs of the README and its list of eyes | |
-| `web/` | A page that is to install a ready firmware from the browser. Not public yet | |
+| `web/` | A page that installs a ready firmware from the browser. Not public | |
 | `patches/`, `repos.json` | Which components `fetch_repos.py` fetches into `components/`, and small repairs to them | `components/` is not in git: never commit it |
 | `docs/` | These pages. `docs/images/` has the pictures of all guides | Stills of a series: they are never committed |
 | `.github/` | The check of a pull request, the release, the forms | |
@@ -199,7 +199,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 9. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
-10. **Fast memory is nearly used up:** 13 KB are left with the default while it is measured, the largest piece 8 KB, and 12 KB with some packs. The stack of the other core is part of it: no large local array in the drawing, and no value on a stack that grows with the pack. The build stops at a function that takes more than 2,560 bytes of it. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
+10. **Fast memory is nearly used up:** 11 KB are left with the default while it is measured, and 9.7 KB with some packs. The stack of the other core is part of it: no large local array in the drawing, and no value on a stack that grows with the pack. The build stops at a function that takes more than 2,560 bytes of it. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
 11. **A test for each new thing, and in the engine a fault that it finds.** Add the fault to `tests/eye_faults.py`. A part on a shelf needs only its test. *A test that cannot fail proves nothing.*
 12. **Never write `tests/cost_measured.txt` to make a test pass.** *It holds what a watch has drawn in time.*
 13. **Name every source and licence:** `main/apps/app_eyes/CREDITS.md` for shapes, `THIRD_PARTY.md` for all else. Stills of a series are never committed.
@@ -222,14 +222,15 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | The same for single eyes of a pack | `styles/<name>.h`, which may say only what it changes | `EYES_STYLES` | [A style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes), or the editor | Numbers | `eye_styles_test_<pack>` |
 | How the eye behaves, whether its pattern turns, what it does under a finger | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
 | The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes), or the editor, which chooses one that is there and changes what a tap and shaking do and how it blinks and looks about | Numbers | `eye_characters_test_<pack>` |
-| Its powers | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
-| Which of them one eye has, and how often each comes | The list `Effects` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |
-| What it does by itself now and then: a nod, a twitch | An effect, and the list `Gestures` in `characters/<name>.h` | `EYES_EFFECTS`, `EYES_CHARACTERS` | [Gestures](main/apps/app_eyes/README.md#gestures) | Names and shares | `eye_pack_test_<pack>` |
+| Its powers, also shapes that light up | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
+| Which of them one eye has, and how often each comes | The row of `On::Tap` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |
+| What it does at a tap, under a finger, while it is shaken and after each | The table `Events` in `characters/<name>.h` | `EYES_CHARACTERS` | [What it does when something happens](main/apps/app_eyes/README.md#what-it-does-when-something-happens) | Names | `eye_character_test_<name>` |
+| What it does by itself now and then: a nod, a twitch | An effect, and the row of `On::Rest` in `characters/<name>.h` | `EYES_EFFECTS`, `EYES_CHARACTERS` | [Gestures](main/apps/app_eyes/README.md#gestures) | Names and shares | `eye_pack_test_<pack>` |
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
 | Which change is a single eye's own | The list `Changes` in `characters/<name>.h` | `EYES_CHARACTERS` | [Its own change into the next eye](main/apps/app_eyes/README.md#its-own-change-into-the-next-eye), or the editor, which also sets five of its numbers | Names | `eye_pack_test_<pack>` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. How many pictures a second a scene has is set by nobody: the engine draws 59, and settles at an even 30 where that is too much ([the pace](docs/ARCHITECTURE.md#the-pace)). A single eye can have a smaller iris than its pack, not a larger one. No effect lights up a single shape yet (in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not with a blink or a glance. How many pictures a second a scene has is set by nobody: the engine draws 59, and settles at an even 30 where that is too much ([the pace](docs/ARCHITECTURE.md#the-pace)). A single eye can have a smaller iris than its pack, not a larger one. No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
@@ -251,7 +252,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
-This part is being changed at the moment, so ask in an issue before you build on it: the colours of the shapes ([issue 160](https://github.com/yunho7687/irisling/issues/160)). [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
+[The roadmap](docs/ARCHITECTURE.md#the-roadmap) says what is there and what is not.
 
 ## Never without a person
 

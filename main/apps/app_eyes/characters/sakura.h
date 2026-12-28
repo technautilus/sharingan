@@ -24,7 +24,6 @@ inline constexpr int EmberOf  = 0;   // Not sooner than EmberEvery.
 // Somebody is on her mind: she looks aside, worried, and is relieved.
 inline constexpr int GestureOf      = 16;     // Of a hundred times, so often it does something small of its own,
 inline constexpr float GestureEvery = 25.0f;  // not sooner than so long after the last one.
-inline constexpr Listed Gestures[]  = {{"Concern"}};
 // She worries and decides with all that lids can do, and smiles by a half.
 inline constexpr float SmileMost = 0.5f;
 inline constexpr float LaughMost = 0.0f;
@@ -126,7 +125,6 @@ inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 2;
 
 // A finger does not turn the eye. She looks at it and stays with it.
-inline constexpr Finger OnFinger  = Finger::Look;
 inline constexpr float FingerPace = 14.0f;
 inline constexpr float FingerBack = 8.0f;
 
@@ -147,11 +145,19 @@ inline constexpr float GlareFrom = 0.8f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 1.3f;
 inline constexpr float AlertTime = 12.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake        = Shake::Fight;
-inline constexpr Shake OnShakeHard    = Shake::Dizzy;
-inline constexpr After AfterShake     = After::Blink;
-inline constexpr After AfterShakeHard = After::AsWeak;
+// What it does when something happens: engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Concern"}}},
+    // What her power shows: a decision and one blow. Less often her heart beats: she fears for somebody.
+    {On::Tap,             Does::Power, {{"SingleBlow", 3}, {"Heartbeat"}}},
+    {On::Finger,          Does::Look},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::Dizzy},
+    {On::AfterShakeHard,  Does::AsLight},
+};
+// clang-format on
 inline constexpr float SpringOpen     = 0.0f;   // Her lids do not spring open when it gets hard.
 inline constexpr float FightSlant     = -1.0f;  // Her lids are worried by this part of WorryMost while it is weak.
 
@@ -167,8 +173,6 @@ inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.0f;  // Its lids narrow so far on the way to the glare, at most.
 
-// What her power shows: a decision and one blow. Less often her heart beats: she fears for somebody.
-inline constexpr Listed Effects[]         = {{"SingleBlow", 3}, {"Heartbeat"}};
 inline constexpr std::string_view Never[] = {"Strike", "Glow", "Negative", "light", "turns"};
 
 }  // namespace eyes::feel

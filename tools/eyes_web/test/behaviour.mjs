@@ -78,10 +78,10 @@ for (const character of [null, somebody]) {
 {
   const eye = eyeLike(somebody);
   make(engine, eye);
-  const has = Own.habits(engine, eye);
+  const has = Own.habits(engine, eye), weak = Own.answer(engine, eye, "weak");
   need(Own.behave(engine, eye, { droop: 0.3, weak: "Rocked" }) === "" && eye.behaves.numbers.droop === 0.3 && eye.behaves.weak === "Rocked", `two answers give ${JSON.stringify(eye.behaves)}`);
-  need(Own.habits(engine, eye).droop === 0.3 && Own.answer(Own.habits(engine, eye), "weak") === "Rocked", "the engine has other numbers");
-  Own.behave(engine, eye, { droop: has.droop, weak: Own.answer(has, "weak") });
+  need(Own.habits(engine, eye).droop === 0.3 && Own.answer(engine, eye, "weak") === "Rocked", "the engine has other numbers");
+  Own.behave(engine, eye, { droop: has.droop, weak });
   need(JSON.stringify(eye.behaves) === "{}", `as its character it keeps ${JSON.stringify(eye.behaves)}`);
   const says = Own.behave(engine, eye, { hold_from: 0, hold_to: 0 });
   need(says && JSON.stringify(eye.behaves) === "{}", `an eye that rests for no time is taken, and says "${says}"`);
@@ -121,19 +121,21 @@ for (const character of [null, somebody]) {
   // An eye of a file can be changed in its place there.
   Own.forget(engine);  // The shelf has the eyes of the file now.
   const changed = { ...Own.from(engine, "file/eye_1", "Eye 1", 1), place: 1 };
-  need(Own.behave(engine, changed, { hard: "Fight" }) === "" && Own.answer(Own.habits(engine, changed), "hard") === "Fight" && Own.habits(engine, changed).glance_of === 50, `an eye of a file has the numbers of somebody else: ${JSON.stringify(changed.behaves)}`);
+  need(Own.behave(engine, changed, { hard: "Fight" }) === "" && Own.answer(engine, changed, "hard") === "Fight" && Own.habits(engine, changed).glance_of === 50, `an eye of a file has the numbers of somebody else: ${JSON.stringify(changed.behaves)}`);
   fresh(engine);
 
   // The files for a pull request. The character is one of its own then, and says all of it.
   const like = Own.told(engines[home], somebody), text = Own.character(engine, eye, "made", like), pack = Own.pack(engine, eye, "made", like);
-  for (const line of ["OnShake = Shake::Fight;", "OnShakeHard = Shake::Dizzy;", "AfterShakeHard = After::Sleep;", "BlinkEvery = 3.0f;", "Droop = 0.2f;", `Listed Effects[] = {{"${tap.effect}"}};`])
+  for (const line of ["{On::ShakeLight, Does::Fight},", "{On::ShakeHard, Does::Dizzy},", "{On::AfterShakeHard, Does::Sleep},", "BlinkEvery = 3.0f;", "Droop = 0.2f;", `{On::Tap, Does::Power, {{"${tap.effect}"}}},`])
     need(text.includes(line), `characters/made.h does not say "${line}"`);
   need(pack.includes("#define EYES_CHARACTER made\n") && pack.includes(`#define EYES_EFFECTS ${[...new Set([tap.effect, ...like.gestures.map(({ effect }) => effect)])].join(", ")}\n`), `pack.h says ${pack.match(/#define EYES_(CHARACTER|EFFECTS).*/g)}`);
   const none = Own.character(engine, nobody, "made", null);
-  need(none.includes("It began as plain.h") && none.includes("GlanceOf = 50;") && !none.includes("Listed Effects"), "the character of nobody is not written");
+  need(none.includes("It began as plain.h") && none.includes("GlanceOf = 50;") && !none.includes("Does::Power"), "the character of nobody is not written");
 
+  // An eye of a day before the table of the events calls one answer in another way.
+  need(Own.read(engine, Own.save({ ...eye, behaves: { hard: "AsWeak" } })).behaves.hard === "AsLight", "a file with the old name of an answer is not read");
   const saved = JSON.parse(Own.save(eye)), why = (behaves) => { try { Own.read(engine, JSON.stringify({ ...saved, behaves })); } catch (error) { return error.words?.[0]; } return ""; };
-  for (const [wrong, key] of [[undefined, "noBehaves"], [[], "noBehaves"], [{ weak: "Fly" }, "noBehaves"], [{ weak: "toString" }, "noBehaves"], [{ numbers: 3 }, "noBehaves"], [{ tap: "nothing" }, "noPower"],
+  for (const [wrong, key] of [[undefined, "noBehaves"], [[], "noBehaves"], [{ weak: "Fly" }, "noBehaves"], [{ weak: "toString" }, "noBehaves"], [{ weak: "AsLight" }, "noBehaves"], [{ numbers: 3 }, "noBehaves"], [{ tap: "nothing" }, "noPower"],
                               [{ tap: { pack: "../x", effect: "Glow" } }, "noPower"], [{ numbers: { droop: 9 } }, "habitValue"], [{ numbers: { turns: 1 } }, "habitValue"], [{ numbers: { on_shake: 1 } }, "habitValue"],
                               [{ numbers: { glance_of: 1.5 } }, "habitValue"], [{ numbers: { height: 1 } }, "habitValue"], [{ numbers: { droop: null } }, "habitValue"]])
     need(why(wrong) === key, `a file that says ${JSON.stringify(wrong)} gives "${why(wrong)}"`);

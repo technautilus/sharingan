@@ -54,15 +54,17 @@ inline constexpr int BlinkAfterPower = 0;
 
 // Weak shaking does not move him. In a hard one his eye follows, as every Sharingan does, with few, exact jumps. No
 // glare comes after it, but one slow blink.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake  = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    // Tsukuyomi: a turn that ends in the negative, every second time. Amaterasu: blood, seldom.
+    {On::Tap,             Does::Power, {{"Turn"}, {.effect = "Negative", .closes_of = 2}, {.effect = "Blood", .closes_of = 6}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.35f;
 inline constexpr float LockTo      = 0.70f;
 inline constexpr float FightNear   = 0.8f;
-
-// Tsukuyomi: a turn that ends in the negative, every second time. Amaterasu: blood, seldom.
-inline constexpr Listed Effects[] = {
-    {"Turn"}, {.effect = "Negative", .closes_of = 2}, {.effect = "Blood", .closes_of = 6}};
 
 }  // namespace eyes::feel

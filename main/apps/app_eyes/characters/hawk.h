@@ -16,9 +16,6 @@
 
 namespace eyes::feel {
 
-// Its power is the one cut, and nothing else.
-inline constexpr Listed Effects[] = {{"HawkStrike"}};
-
 // What it does next.
 inline constexpr int GlanceOf = 8;
 inline constexpr int AwayOf   = 32;
@@ -28,7 +25,6 @@ inline constexpr int EmberOf  = 0;
 // What it does by itself: it has seen something, and follows it with its eyes.
 inline constexpr int GestureOf      = 30;
 inline constexpr float GestureEvery = 35.0f;
-inline constexpr Listed Gestures[]  = {{"Quarry"}};
 
 // A blink: rare, never half, never slow, and over at once.
 inline constexpr float LidShut     = 0.040f;  // The lids snap shut in two or three pictures,
@@ -102,9 +98,17 @@ inline constexpr int BlinkAfterPower = 0;
 
 // Shaken it stays as it is, weakly and hard: it looks at you and nothing moves. After weak shaking it waits a moment
 // and blinks once, slowly. That is the only slow blink it has. After hard shaking it takes your measure and cuts, once.
-inline constexpr Shake OnShake        = Shake::Unmoved;
-inline constexpr After AfterShake     = After::SlowBlink;
-inline constexpr After AfterShakeHard = After::Power;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Quarry"}}},
+    // Its power is the one cut, and nothing else.
+    {On::Tap,             Does::Power, {{"HawkStrike"}}},
+    {On::Finger,          Does::Look},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::AfterShakeHard,  Does::Power, {{"HawkStrike"}}},
+};
+// clang-format on
 
 // Its lids narrow, and its iris stays as bright as it is: no source shows his eyes shining.
 inline constexpr float GlareLight = 0.0f;
@@ -112,7 +116,6 @@ inline constexpr float GlareLight = 0.0f;
 // Nothing turns its pattern: no finger, no power and no change. Its look follows a finger without haste, a little
 // behind it, and a tap hardly moves it.
 inline constexpr bool Turns       = false;
-inline constexpr Finger OnFinger  = Finger::Look;
 inline constexpr float FingerPace = 4.0f;
 
 // What its profile says that it never does.

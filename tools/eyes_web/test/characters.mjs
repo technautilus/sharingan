@@ -44,6 +44,15 @@ const names = (list) => list.map(({ effect }) => effect).sort().join();
 
 // ------------------------------------------------------ The modules --------------------------------------------------
 
+// The events and their answers are the same in every module, and each row of a character is one of them.
+const events = PACKS.map((pack) => engines[pack].UTF8ToString(engines[pack]._character_events()));
+need(new Set(events).size === 1, "two modules know other events");
+const Events = JSON.parse(events[0]), may = (on) => Events.find((one) => one.on === on)?.answers.map(({ does }) => does) ?? [];
+need(Events.length === 8 && Events[1].on === "Tap" && Events[1].nobody === "Look", `the events are ${Events.map(({ on }) => on)}`);
+for (const { on, nobody, answers } of Events) need(may(on).includes(nobody) && answers.every(({ needs }) => ["nothing", "effects", "sign"].includes(needs)), `nobody cannot do ${nobody} at ${on}`);
+for (const character of everybody)
+  for (const { on, does } of told(character).events) need(may(on).includes(does), `${character.eye} does ${does} at ${on}, and that is no answer`);
+
 // In its own pack a copy has the powers of the eye that it was copied from, and lives as that one, picture for picture:
 // each different character once.
 let compared = 0;
@@ -161,7 +170,7 @@ else {
   const eye = () => ask("shown.own"), powers = () => ask("Own.powers(engine, engine._eye_current()).join()"), like = () => get("like").textContent;
   const go = async (pack) => {
     [...get("packs").children].find((tab) => tab.dataset.pack === pack).click();
-    await settle(() => ask(`pack === "${pack}" && shown && items[0].file === engine.UTF8ToString(engine._eye_name(0))`)), pictures(70);
+    await settle(() => ask(`pack === "${pack}" && shown && items[0].file === engine.UTF8ToString(engine._eye_name(0))`) && !get("edit").disabled), pictures(70);
   };
   const choose = async (character) => {
     get("character").value = character, get("character").send("change");
@@ -197,8 +206,9 @@ else {
   const text = get("texts").textContent;
   need(/#define EYES_CHARACTER tanjiro\n#define EYES_CHARACTERS \(rengoku, \w+\)/.test(text) && text.includes("#define EYES_EFFECTS ") && !text.includes("inline constexpr Power"), `its pack.h says of its character: ${text.match(/.*EYES_(CHARACTER|EFFECTS).*/g)}`);
   get("files-done").click(), pictures(60);
-  await settle(() => workers.at(-1)?.job?.likes?.length);
-  need(Buffer.compare(Buffer.from(workers.at(-1).job.likes[0][1]), Buffer.from(packed({ pack: "kimetsu", eye: "rengoku" }))) === 0, "the cost sheet is counted with another character");
+  // The sheet of the eye before this character may have been begun, too: the last one counts.
+  const likes = () => workers.at(-1)?.job?.likes?.[0]?.[1], its = Buffer.from(packed({ pack: "kimetsu", eye: "rengoku" }));
+  await settle(() => likes() && Buffer.compare(Buffer.from(likes()), its) === 0);
 
   // Nobody.
   await choose("");

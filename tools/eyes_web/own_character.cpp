@@ -41,6 +41,17 @@ std::vector<Listed> by_name(std::span<const Listed> list)
         if (one.effect != NoEffect && place_in(EYES_TEXT(EYES_EFFECTS), one.effect) >= 0) all.push_back(one);
     return all;
 }
+// The rows of its table with such lists.
+struct ByName {
+    std::array<Row, EventCount> rows;
+    std::array<std::vector<Listed>, EventCount> lists;
+
+    explicit ByName(const std::array<Row, EventCount>& table) : rows(table)
+    {
+        for (std::size_t i = 0; i < rows.size(); ++i) lists[i] = by_name(rows[i].effects), rows[i].effects = lists[i];
+    }
+    ByName(const ByName&) = delete;  // The rows point into it.
+};
 bool on(std::span<const Listed> list, std::string_view effect)
 {
     return std::any_of(list.begin(), list.end(), [&](const Listed& one) { return one.effect == effect; });
@@ -102,7 +113,10 @@ std::vector<uint8_t> packed_as(const pack::Character& character, uint8_t kind, b
     // An effect that goes with one that it does not have goes with none.
     const pack::EffectsOfBuild build;
     std::vector<pack::EffectSaid> effects;
-    const auto has = [&](std::string_view name) { return on(character.effects, name) || on(character.gestures, name); };
+    const auto has = [&](std::string_view name) {
+        return std::any_of(character.events.begin(), character.events.end(),
+                           [&](const Row& row) { return on(row.effects, name); });
+    };
     for (const pack::EffectSaid& one : build.said) {
         if (!has(one.name)) continue;
         effects.push_back(one);
@@ -131,20 +145,21 @@ std::vector<uint8_t> packed_as(const pack::Character& character, uint8_t kind, b
 
 std::vector<uint8_t> packed_character(int eye)
 {
-    const std::size_t place         = place_of(eye);
-    const characters::Lists& lists  = characters::AllLists[place];
-    const std::vector<Listed> shown = by_name(lists.effects), moves = by_name(lists.gestures);
+    const std::size_t place        = place_of(eye);
+    const characters::Lists& lists = characters::AllLists[place];
+    const ByName events(lists.events);
     std::vector<pack::Character::Word> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back({word});
     const EyeDesign& its = baked_designs()[eye];
-    return packed_as({characters::All[place], shown, never, moves, {}}, its.kind, its.white);
+    return packed_as({.habits = characters::All[place], .never = never, .events = events.rows}, its.kind, its.white);
 }
 
 std::vector<uint8_t> packed_power(std::string_view effect)
 {
     const std::vector<Listed> shown = by_name(std::array{Listed{effect}});
-    return packed_as({Habits{}, shown, {}, {}, {}}, NoKind, true);
+    const Row tap[]                 = {{On::Tap, Does::Power, shown}};
+    return packed_as({.events = tap}, NoKind, true);
 }
 
 std::string told_numbers(const Habits& habits)
@@ -153,6 +168,13 @@ std::string told_numbers(const Habits& habits)
     for (const HabitField& field : HabitFields)
         if (in_file(field))
             all += (all.empty() ? "{" : ", ") + quoted(field.name) + ": " + number(number_in(habits, field));
+    return all + "}";
+}
+std::string told_answers(const Habits& habits)
+{
+    std::string all;
+    for (int i = 0; i < EventCount; ++i)
+        all += (all.empty() ? "{" : ", ") + quoted(EventNames[i]) + ": " + quoted(AnswerNames[int(habits[On(i)])]);
     return all + "}";
 }
 void write_number(Habits& habits, int number, double value)
@@ -175,10 +197,10 @@ void write_number(Habits& habits, int number, double value)
 
 std::string told_character(int eye)
 {
-    static constexpr Habits Nobody{};
+    static constexpr Habits Engine{};
     static constexpr characters::Lists Nothing{};
     const std::size_t place        = eye < 0 ? 0 : place_of(eye);
-    const Habits& its              = eye < 0 ? Nobody : characters::All[place];
+    const Habits& its              = eye < 0 ? Engine : characters::All[place];
     const characters::Lists& lists = eye < 0 ? Nothing : characters::AllLists[place];
     const auto list                = [](std::span<const Listed> all) {
         std::string text;
@@ -191,6 +213,19 @@ std::string told_character(int eye)
     std::string never, changes, powers, pack;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never += (never.empty() ? "" : ", ") + quoted(word);
+    // The rows of its table that are not those of nobody.
+    std::string events;
+    const ByName table(lists.events);
+    for (const Row& its : table.rows) {
+        if (its.does == Nobody[its.on].does) continue;
+        // A list that is that of the first row with this answer is left out, as in a file. Beside a power it is said.
+        const auto first =
+            std::find_if(table.rows.begin(), table.rows.end(), [&](const Row& one) { return one.does == its.does; });
+        const bool said = &*first == &its || (its.does == Does::Power && its.on != On::AfterFinger);
+        events += (events.empty() ? "" : ", ") + ("{\"on\": " + quoted(EventNames[int(its.on)])) +
+                  ", \"does\": " + quoted(AnswerNames[int(its.does)]) +
+                  ", \"list\": " + list(said ? its.effects : std::span<const Listed>{}) + "}";
+    }
     const auto row = [](const Power& power) {
         return "[" + number(power.open) + ", " + number(power.strain) + ", " + number(power.pace) + ", " +
                (power.tires ? "true" : "false") + "]";
@@ -223,6 +258,7 @@ std::string told_character(int eye)
     return "{\"file\": " + quoted(eye < 0 ? "plain" : named) +
            ", \"base\": " + quoted(eye < 0 ? "plain" : EYES_TEXT(EYES_CHARACTER)) +
            ", \"power\": " + row(its.power(eye < 0 ? NoKind : baked_designs()[eye].kind)) + ", \"powers\": [" + powers +
+           "], \"events\": [" + events +
            "], \"effects\": " + list(lists.effects) + ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" +
            never + "], \"numbers\": " + told_numbers(its) + ", \"builds\": [" + pack + "], \"changes\": [" + changes +
            "], \"goes\": " + (own ? "true" : "false") +
@@ -243,6 +279,23 @@ std::string character_fields()
                ", \"type\": " + quoted(file->type) + ", \"unit\": " + quoted(Units[int(field.unit)]) +
                ", \"least\": " + number(field.least) + ", \"greatest\": " + number(field.greatest) +
                ", \"usual\": " + number(number_in(Nobody, field)) + ", \"text\": " + quoted(field.text) + "}";
+    }
+    return "[" + all + "]";
+}
+
+std::string character_events()
+{
+    constexpr const char* Needs[] = {"nothing", "effects", "sign"};
+    std::string all;
+    for (int i = 0; i < EventCount; ++i) {
+        std::string answers;
+        for (const Possible& one : EveryAnswer)
+            if (possible(On(i), one.does))
+                answers += (answers.empty() ? "" : ", ") + ("{\"does\": " + quoted(AnswerNames[int(one.does)])) +
+                           ", \"number\": " + std::to_string(int(one.does)) +
+                           ", \"needs\": " + quoted(Needs[int(one.takes)]) + "}";
+        all += (all.empty() ? "{\"on\": " : ",\n{\"on\": ") + quoted(EventNames[i]) +
+               ", \"nobody\": " + quoted(AnswerNames[int(Nobody[On(i)].does)]) + ", \"answers\": [" + answers + "]}";
     }
     return "[" + all + "]";
 }

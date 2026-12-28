@@ -16,7 +16,11 @@ inline constexpr float AngerMost = 0.6f;
 inline constexpr float RestSmile = 0.25f;
 
 // By itself it makes a gesture that smiles, worries and is angry.
-inline constexpr Listed Gestures[]  = {{"Moods"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest, Does::Gesture, {{"Moods"}}},
+};
+// clang-format on
 inline constexpr uint32_t GestureOf = 15;
 inline constexpr float GestureEvery = 6.0f;
 

@@ -10,7 +10,12 @@
 namespace eyes::feel {
 
 inline constexpr bool Turns         = false;
-inline constexpr Finger OnFinger    = Finger::Nothing;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,    Does::Power, {{"Glow"}}},
+    {On::Finger, Does::Nothing},
+};
+// clang-format on
 inline constexpr float HomeX        = 0.6f;
 inline constexpr float HomeY        = -0.4f;
 inline constexpr int GlanceOf       = 25;
@@ -22,6 +27,5 @@ inline constexpr float TapWaitTo    = 0.6f;
 inline constexpr float TapComes     = 0.6f;
 inline constexpr int BlinkBefore    = 0;
 inline constexpr int AsideBefore    = 0;
-inline constexpr Listed Effects[]   = {{"Glow"}};
 
 }  // namespace eyes::feel

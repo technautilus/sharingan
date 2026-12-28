@@ -112,7 +112,6 @@ inline constexpr int BlinkAfterPower = 0;
 // What he does by himself now and then: his eyes hurt while they change.
 inline constexpr int GestureOf      = 10;     // Of a hundred next things so many are this one,
 inline constexpr float GestureEvery = 50.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"Pang"}};
 
 // His lids have no face: calm and cool, also in pain.
 inline constexpr float SmileMost = 0.0f;
@@ -133,9 +132,18 @@ inline constexpr float GlareTo    = 1.4f;
 inline constexpr float AlertTime  = 0.0f;
 
 // What he does when it is shaken.
-inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
-inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: one blow breaks it. The lids fall to the slit,
-inline constexpr After AfterShake  = After::Glare;    // and stay there without a light.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Pang"}}},
+    // What his power shows: mostly the pulse that grows, and now and then the light of his Chakra Mode.
+    {On::Tap,             Does::Power, {{"Tide", 3}, {"Glow"}}},
+    {On::Finger,          Does::Push},
+    {On::AfterFinger,     Does::Nothing},
+    {On::ShakeLight,      Does::Unmoved},  // Weakly: nothing.
+    {On::AfterShakeLight, Does::Glare},    // After that they stay there without a light.
+    {On::ShakeHard,       Does::Fight},    // Hard: one blow breaks it. The lids fall to the slit.
+};
+// clang-format on
 
 // The lids stay level in it.
 inline constexpr float FightSlant  = 0.0f;
@@ -144,13 +152,10 @@ inline constexpr float RestSlant   = 0.0f;
 
 // A finger pushes the iris away, and it comes back slowly: he controls attraction and repulsion.
 inline constexpr int Turns         = 0;
-inline constexpr Finger OnFinger   = Finger::Push;
 inline constexpr float FingerPace  = 9.0f;
 inline constexpr float FingerBack  = 1.6f;
 inline constexpr float FingerFar   = 1.0f;
 inline constexpr float FingerTight = 0.0f;
-inline constexpr int FingerBlinks  = 0;
-inline constexpr int FingerCasts   = 0;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;  // One blow has put the light out.
@@ -164,9 +169,6 @@ inline constexpr float EmberOutFrom  = 1.4f;
 inline constexpr float EmberOutTo    = 1.8f;
 inline constexpr float EmberNarrow   = 0.0f;  // and the lids do not move for it.
 inline constexpr float UprightPace   = 3.0f;
-
-// What his power shows: mostly the pulse that grows, and now and then the light of his Chakra Mode.
-inline constexpr Listed Effects[] = {{"Tide", 3}, {"Glow"}};
 
 // What he never does: the profile says why.
 inline constexpr std::string_view Never[] = {"Farsight", "SoftBeats", "Negative", "looks away", "tires", "turns"};

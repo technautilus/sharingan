@@ -235,7 +235,7 @@ The engine includes only itself, standard C++ and `choice.h`. Two files are seam
 
 `Life` (`engine/model/life.h`) has a list of at most 20 steps: wait, jump, shut the lids, open them, begin an effect, and so on. When the list is done, `plan()` writes a new one. The engine has its own dice (`engine/model/dice.h`): the same seed gives the same life on a watch, on a computer and in a browser. All tests that compare pictures rely on this.
 
-It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/answers.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink. An eye that never blinks is whole again as soon as the pattern is there and turns slowly.
+It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/events.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink. An eye that never blinks is whole again as soon as the pattern is there and turns slowly.
 
 `held()` in `engine/model/pose.h` keeps the numbers within what the drawing can follow, for example `near` from -0.5 to 0.5. The stare and two effects together may ask for more than each of them alone.
 
@@ -255,6 +255,7 @@ Most **effects** are values that rise and return. So an effect is a **descriptio
 | `Tight` | -0.2 to 0.2 | The pattern draws together, the rim stays |
 | `Turn` | 12.6 radians to each side | The pattern turns |
 | `Pupil` | -1 to 1 | The pupil gets narrower, or opens to a circle |
+| `Ink1` to `Ink4` | 0 to 1 | The shapes that have this colour light up in another one |
 
 **Why the compiler checks the limits.** `sound()` in `engine/play/track.h` checks a description while the firmware is compiled: whether it ends, stays in the limits, and fits its time. If not, the build stops with a message. A faulty effect does not reach a watch.
 
@@ -302,7 +303,7 @@ Three memories are available. The names in the code decide which one is used:
 
 | Memory | Size | Who gets it |
 | --- | --- | --- |
-| **Fast memory**, inside the chip | 512 KB for everything, 13 KB left when the default was measured | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
+| **Fast memory**, inside the chip | 512 KB for everything, 11 KB left with the default in the measuring firmware, by count | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
 | PSRAM, a chip of its own | 8 MB | `make_slow()`: everything else, including the screen object itself |
 | Memory of the clock (RTC) | 8 KB | Not to be used. The SDK allocates it as "internal", and it is several times slower |
 
@@ -349,9 +350,8 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack, with their styles, characters, effects and changes. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. The engine finds the pace of each scene by itself, 59 or an even 30 pictures a second. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | Shapes that light up with an effect ([issue 160](https://github.com/yunho7687/irisling/issues/160)). **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
-| **To come** | The controls in the file of the pack too. The end of the compiled way on the computer ([issue 162](https://github.com/yunho7687/irisling/issues/162)). Then **a pack without a new build**: a watch loads the file of another pack. The partition `packs` in `partitions.csv` is for it. The watch already looks there, and nothing writes it yet. A page that puts such a pack on a watch from the browser. |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack, with their styles, characters, effects and changes. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. The engine finds the pace of each scene by itself, 59 or an even 30 pictures a second. Shapes with a colour, highlights that do not turn, and shapes that light up with an effect. One table in the character for what the eye does at each event, also in the file of the pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **Not there** | Colours and highlights of a shape in the editor of the living page: they are made in the drawing ([issue 160](https://github.com/yunho7687/irisling/issues/160)). The faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). The controls in the file of the pack. One way through the engine on the computer, where the tests and previews also compile a pack ([issue 162](https://github.com/yunho7687/irisling/issues/162)). **A pack without a new build:** the watch looks for the file of another pack in the partition `packs` of `partitions.csv`, but nothing writes one there. |
 
 ## Glossary
 

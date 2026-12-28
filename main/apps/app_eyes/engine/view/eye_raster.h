@@ -77,8 +77,10 @@ public:
     // takes the second outline of the blur, so it is only seen while the eye hardly turns.
     void begin(const EyeFigure& figure, float scale, float arc, float split = 0.0f);
     // The light of the inks of the figure in this frame, 0..1. An ink takes no part in the breath and the glow of the
-    // iris, but gets dark with it: all of it by `dim`, and from the pupil on by `dark`, as Iris::darken().
-    void light(const EyeFigure& figure, float light, float dim = 0.0f, float dark = 0.0f);
+    // iris, but gets dark with it: all of it by `dim`, and from the pupil on by `dark`, as Iris::darken(). So far each
+    // ink of an eye is lit, 0..1, as Pose::ink1 says of the first. What is lit does not get dark with the iris.
+    using Lit = std::array<float, MostInks>;
+    void light(const EyeFigure& figure, float light, float dim = 0.0f, float dark = 0.0f, const Lit& lit = {});
     // Then this for both halves, which may run at the same time. Each needs its half of the iris of this frame.
     void build(int half, const EyeFigure& figure, const Iris& iris);
     // and this.
@@ -303,6 +305,16 @@ private:
         uint8_t part;    // Of 32: so much of what lies below is covered.
     };
     std::array<Tint, EyeFigure::MaxInks> _tints{};
+    // What an ink needs whose shapes light up one after the other (Ink::wave). It is read once or twice for a band, so
+    // it may lie in the slow memory.
+    struct Waves {
+        std::array<bool, EyeFigure::MaxInks> on;          // Some of its shapes are further on than others,
+        std::array<Tint, EyeFigure::MaxInks> rest, lit;   // between these two.
+        std::array<uint8_t, EyeFigure::MaxShapes> step;   // How far a shape is, in 32 steps.
+        std::array<uint8_t, EyeFigure::MaxShapes> order;  // EyeFigure::order().
+        std::array<uint8_t, MaxCurves> curves;  // The outlines in this order: so those with one step lie together.
+    };
+    const Fast<Waves> _waves = make_slow<Waves>();
     std::array<std::array<std::array<uint32_t, Words>, HalfRows>, Halves> _touched{};
     std::array<Range, Classes> _found{};  // Rings with something in them, in each class.
     std::array<Blur, Classes> _blurs{};   // The blur that the rings of each class have now.
@@ -324,6 +336,7 @@ private:
     int _count        = 0;  // Shapes of the figure.
     int _copies       = 1;
     int _layers       = 1;  // The black one, and one for each ink.
+    bool _waving      = false;  // The figure has an ink with a wave.
     bool _turning     = false;
     bool _fresh       = true;   // The outlines must be made again for this frame.
     bool _kept        = false;  // Those of the resting figure are ready.
@@ -361,13 +374,14 @@ private:
     void boundCore(const Iris& iris);
     void project(EyeFigure::Point* points) const;
     struct Laid;
-    void crossRows(int top, int rows, int half, int layer);
+    void crossRows(int top, int rows, int half, const uint16_t* edge, const uint16_t* last);
     void layAny(uint16_t* line, int x, int to, int cover, Laid& laid, const Iris& iris) const;
     void layRow(uint16_t* line, int word, uint32_t* touched, int16_t* sums, int shift, Laid& laid,
                 const Iris& iris) const;
     std::pair<int, int> seenIn(int y, int left, int width) const;
     void layBlack(int top, int rows, int half, int left, int width, int shift, const Iris& iris, uint16_t* pixels);
     void layInk(uint16_t* line, uint32_t* touched, int16_t* sums, int shift, int first, int end, Tint tint) const;
+    Tint waving(int ink, int shape) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
     template <bool Even>
     void drawBlocks(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
