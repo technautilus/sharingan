@@ -26,6 +26,11 @@ class Ink:
     shapes: list = field(default_factory=list)
     strength: float = 1  # How much of what lies below they cover, from 0 to 1.
     lights: list = field(default_factory=list)  # The same for shapes that do not turn with the pattern, as a highlight.
+    # What an effect makes of it when it lights it up: this colour and this strength. With a wave above 0, up to 1, the
+    # repeats of a shape light up one after the other.
+    lit: tuple = (255, 255, 255)
+    lit_strength: float = 1
+    wave: float = 0
 
 
 @dataclass(frozen=True)
