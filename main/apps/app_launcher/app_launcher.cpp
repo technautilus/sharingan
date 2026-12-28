@@ -8,6 +8,8 @@
 #include <hal/hal.h>
 #ifdef STOPWATCH_EYES_SOAK
 #include <apps/app_eyes/app_eyes.h>
+#elifdef STOPWATCH_EYES_OPENS
+#include <apps/app_eyes/by_itself.h>
 #endif
 #include <mooncake_log.h>
 
@@ -55,6 +57,13 @@ void AppLauncher::onLauncherRunning()
     _view->update();
     int app_id = -1;
     if (AppEyes::soakOpens()) {
+        for (const auto& app : getAppProps())
+            if (app.info.name == "Irisling") app_id = app.appID;
+    }
+#elifdef STOPWATCH_EYES_OPENS
+    // It opens this app by itself, twice.
+    int app_id = _view->update();
+    if (app_id < 0 && eyes::by_itself.opens(GetHAL().millis())) {
         for (const auto& app : getAppProps())
             if (app.info.name == "Irisling") app_id = app.appID;
     }

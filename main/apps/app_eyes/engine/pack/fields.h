@@ -102,6 +102,8 @@ struct Sizes {
     uint16_t keys       = 0,  // and of one of its tracks.
         outs            = 0;
     uint16_t changes    = 0;  // Of the pack.
+    uint16_t inks       = 0;  // Of one eye, at most,
+    uint16_t lights     = 0;  // and as many of its lights.
 };
 
 /**
@@ -259,10 +261,10 @@ inline constexpr auto RingFields = std::to_array<Field>({
      "How much of the light it takes"},
 });
 
-// 6 is the ink. 7 and 8 are kept for the share of the turn and a turn of its own. 9 is the last one.
+// 7 and 8 are kept for the share of the turn and a turn of its own. 9 is the last one.
 inline constexpr auto ContourFields = std::to_array<Field>({
-    {1, "outline", Type::U16, 1, Held::Points, Unit::None, 0.0f, 0.0f, float(MostOutlines - 1), offsetof(Contour, points),
-     "Its place in the outlines of the pack"},
+    {1, "outline", Type::U16, 1, Held::Points, Unit::None, 0.0f, 0.0f, float(MostOutlines - 1),
+     offsetof(Contour, points), "Its place in the outlines of the pack"},
     {2, "radius", Type::F32, 1, Held::Same, Unit::Length, 0.0f, 0.0f, Farthest, offsetof(Contour, radius),
      "How far its middle lies from the middle of the eye"},
     {3, "angle", Type::F32, 1, Held::Same, Unit::Radians, 0.0f, -6.2832f, 6.2832f, offsetof(Contour, angle),
@@ -271,8 +273,23 @@ inline constexpr auto ContourFields = std::to_array<Field>({
      "How often it is repeated around the middle"},
     {5, "hole", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(Contour, hole),
      "1: it takes away from the shape around it"},
+    {6, "ink", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostInks), offsetof(Contour, ink),
+     "Its place in the inks of its eye, counted from 1: 0 is black"},
     {9, "pupil", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(Contour, pupil),
      "1: it is the pupil, which an effect may narrow and open"},
+});
+
+inline constexpr auto InkFields = std::to_array<Field>({
+    {1, "colour", Type::U8, 3, Held::Same, Unit::Colour, 0.0f, 0.0f, 255.0f, offsetof(Ink, colour),
+     "The colour of its shapes"},
+    {2, "strength", Type::F32, 1, Held::Same, Unit::Part, 1.0f, 0.0f, 1.0f, offsetof(Ink, strength),
+     "How much of what lies below they cover: 1 is all of it"},
+    {3, "lit_colour", Type::U8, 3, Held::Same, Unit::Colour, 255.0f, 0.0f, 255.0f, offsetof(Ink, lit),
+     "Their colour when an effect has lit them"},
+    {4, "lit_strength", Type::F32, 1, Held::Same, Unit::Part, 1.0f, 0.0f, 1.0f, offsetof(Ink, lit_strength),
+     "How much they cover then"},
+    {5, "wave", Type::F32, 1, Held::Same, Unit::Part, 0.0f, 0.0f, 1.0f, offsetof(Ink, wave),
+     "0: they light up together. Above it, one after the other"},
 });
 
 // Whether all of a contour lies within Farthest of the middle of the eye.
@@ -344,7 +361,9 @@ inline constexpr Values AContour = [] {
     return contour;
 }();
 
-// 13 is for its inks, 14 for its lights and 15 for the second outline of its pupil: FORMAT.md.
+inline constexpr Values AnInk = values<Ink>("ink", InkFields);
+
+// 15 is for the second outline of its pupil: FORMAT.md.
 inline constexpr auto EyeFields = std::to_array<Field>({
     {1, "id", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 31.0f, offsetof(Eye, id),
      "What it is known by: the name of the file of its drawing"},
@@ -353,13 +372,14 @@ inline constexpr auto EyeFields = std::to_array<Field>({
     {3, "kind", Type::U16, 1, Held::Word, Unit::None, float(NoWord), 0.0f, float(NoWord), offsetof(Eye, design.kind),
      "Its place in the kinds of the pack, or 255 without a kind", nullptr, 1, nullptr, nullptr, &Words::kinds},
     {4, "tags", Type::Text, 0, Held::Words, Unit::None, 0.0f, 0.0f, 500.0f, offsetof(Eye, design.tags),
-     "What it carries: words of the tags of the pack, with one space between them", nullptr, 1, nullptr, nullptr, &Words::tags},
+     "What it carries: words of the tags of the pack, with one space between them", nullptr, 1, nullptr, nullptr,
+     &Words::tags},
     {5, "colours", Type::U8, 9, Held::Same, Unit::Colour, 0.0f, 0.0f, 255.0f, offsetof(Eye, design.inner),
      "The iris at its middle, between, and at its rim"},
     {6, "stops", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostStops), offsetof(Eye, design.stops),
      "The colours of an iris that has more than three, or has them elsewhere", &AStop, 1, &Sizes::stops},
-    {7, "contours", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Eye, design.contours),
-     "Its black shapes", &AContour, 1, &Sizes::contours, &Sizes::shapes},
+    {7, "contours", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostShapes),
+     offsetof(Eye, design.contours), "Its shapes", &AContour, 1, &Sizes::contours, &Sizes::shapes},
     {8, "rings", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostRings), offsetof(Eye, design.rings),
      "Its dark rings", &ARing, 1, &Sizes::rings},
     {9, "pupil", Type::F32, 1, Held::Same, Unit::Length, 0.0f, 0.0f, Farthest, offsetof(Eye, design.pupil),
@@ -369,9 +389,13 @@ inline constexpr auto EyeFields = std::to_array<Field>({
     {11, "look", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostLooks - 1), offsetof(Eye, look),
      "Its place in the looks of the pack: 0 is that of the pack", nullptr, 1, nullptr, nullptr, nullptr, false, nullptr,
      &Sizes::looks},
-    {12, "character", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostCharacters - 1), offsetof(Eye, character),
-     "Its place in the characters of the pack: 0 is that of the pack", nullptr, 1, nullptr, nullptr, nullptr, false, nullptr,
-     &Sizes::characters},
+    {12, "character", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostCharacters - 1),
+     offsetof(Eye, character), "Its place in the characters of the pack: 0 is that of the pack", nullptr, 1, nullptr,
+     nullptr, nullptr, false, nullptr, &Sizes::characters},
+    {13, "inks", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostInks), offsetof(Eye, design.inks),
+     "The colours of those of its shapes that are not black", &AnInk, 1, &Sizes::inks},
+    {14, "lights", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Eye, design.lights),
+     "Its shapes that do not turn with the pattern: each has an ink", &AContour, 1, &Sizes::lights},
     {16, "upright", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 12.0f, offsetof(Eye, design.upright),
      "In how many positions its pattern stands as it should: 0 is in every one"},
     // 17 was once whether its power may turn it. A file may still have it, and it is skipped: the character says it.
@@ -418,6 +442,8 @@ constexpr Unit unit_of(StyleField::Unit unit)
         case StyleField::Unit::Part: return Unit::Part;
         case StyleField::Unit::Times: return Unit::Times;
         case StyleField::Unit::Colour: return Unit::Colour;
+        case StyleField::Unit::Seconds:
+            return Unit::Seconds;
         default: return Unit::None;
     }
 }
@@ -439,10 +465,9 @@ constexpr Unit unit_of(HabitField::Unit unit)
 // a flag one. Its line of text stays there: the watch reads these tables too, and would carry all of them for nobody.
 constexpr Field field_of(const StyleField& one)
 {
-    const bool bytes = one.type == StyleField::Type::Flag || one.type == StyleField::Type::Colour;
     return {.number   = one.number,
             .name     = one.name,
-            .type     = bytes ? Type::U8 : Type::F32,
+            .type     = one.bytes() ? Type::U8 : Type::F32,
             .count    = uint8_t(one.numbers()),
             .held     = Held::Same,
             .unit     = unit_of(one.unit),
@@ -497,8 +522,7 @@ inline constexpr Values ALook = [] {
         const Style& one = *static_cast<const Style*>(value);
         if (place == 0) {
             if (!styles::pack_size_fits(one)) return "the iris of the first look is 0.27 to 0.76 of the screen";
-            return one.iris_size == sizes.iris ? nullptr
-                                               : "the first look has the largest iris, and sizes says how large";
+            if (one.iris_size != sizes.iris) return "the first look has the largest iris, and sizes says how large";
         }
         Style first     = one;
         first.iris_size = sizes.iris;
@@ -510,8 +534,13 @@ inline constexpr Values ALook = [] {
             case styles::SizeOf::Small:
                 return "an iris is at least 0.6 of that of the first look";
             default:
-                return nullptr;
+                break;
         }
+        if (!styles::halo_fits(sizes.iris, one))
+            return "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most";
+        if (!styles::blood_fits(one)) return "there are 0.3 radii of the iris between two streaks of blood";
+        if (!styles::ends_fit(one)) return "a line around a round opening has no tips";
+        return nullptr;
     };
     return look;
 }();
@@ -1202,6 +1231,10 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      "The most outs of one track"},
     {16, "changes", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOwnChanges), offsetof(Sizes, changes),
      "How many changes"},
+    {17, "inks", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostInks), offsetof(Sizes, inks),
+     "The most inks of one eye"},
+    {18, "lights", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Sizes, lights),
+     "The most lights of one eye"},
 });
 
 inline constexpr int NumbersEach = 2 * PointsEach;  // Of an outline: x and y of each point.

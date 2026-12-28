@@ -6,8 +6,9 @@
 #pragma once
 // Which eyes of the pack a run of the measuring firmware is for: all, or those from one to another one. profile.cmake
 // takes the two numbers and says them to this file. How to measure a pack in two runs is in packs/README.md.
+#include "choice.h"
 #include "engine/model/eye_design.h"
-#include "engine/model/eye_order.h"
+#include "pack_says.h"
 #include <cstdio>
 
 #ifdef STOPWATCH_EYES_PROFILE_FROM
@@ -24,30 +25,32 @@ struct ProfilePart {
 #ifdef STOPWATCH_EYES_PROFILE_FROM
     static constexpr bool Given = true;
     static constexpr int First  = STOPWATCH_EYES_PROFILE_FROM - 1;  // As a place in designs(),
-    static constexpr int Last   = STOPWATCH_EYES_PROFILE_TO - 1;    // and this one is measured too.
+    static int last()                                               // and this one is measured too.
+    {
+        return STOPWATCH_EYES_PROFILE_TO - 1;
+    }
 #else
     static constexpr bool Given = false;
     static constexpr int First  = 0;
-    static constexpr int Last   = names_in(Order) - 1;
-#endif
-    static constexpr int Count = Last - First + 1;
-    static_assert(First >= 0 && First <= Last && Last < names_in(Order), "The pack does not have these eyes");
-
-    static constexpr bool has(int eye)
+    static int last()
     {
-        return eye >= First && eye <= Last;
+        return int(designs().size()) - 1;
+    }
+#endif
+    static int count()
+    {
+        return last() - First + 1;
+    }
+    static bool has(int eye)
+    {
+        return eye >= First && eye <= last();
     }
     // The first line of the log of a part. That of a whole pack has none.
     static void tell()
     {
-#ifdef EYES_PACK
-        constexpr const char* Pack = EYES_TEXT(EYES_PACK);
-#else
-        constexpr const char* Pack = "uchiha";
-#endif
-        std::printf("PART only the eyes %d to %d of %d of the pack %s are measured:", First + 1, Last + 1,
-                    names_in(Order), Pack);
-        for (int eye = First; eye <= Last; ++eye) std::printf("%s %s", eye > First ? "," : "", designs()[eye].name);
+        std::printf("PART only the eyes %d to %d of %d of the pack %.*s are measured:", First + 1, last() + 1,
+                    int(designs().size()), int(Says.pack.size()), Says.pack.data());
+        for (int eye = First; eye <= last(); ++eye) std::printf("%s %s", eye > First ? "," : "", designs()[eye].name);
         std::printf("\n");
     }
 };

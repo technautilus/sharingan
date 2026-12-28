@@ -5,6 +5,7 @@
  */
 #pragma once
 #include "sized.h"
+#include <array>
 #include <cmath>
 
 namespace eyes {
@@ -70,6 +71,8 @@ struct Pose {
     // The pupil, if the eye has a shape that is one: 0 as it is drawn, -1 so narrow that it is gone, and 1 wide open, a
     // circle as large as the pupil is long.
     float pupil = 0.0f;
+    // How far each ink of the eye is lit, 0..1: 0 as it is drawn, and 1 in its other colour (Ink::lit).
+    float ink1 = 0.0f, ink2 = 0.0f, ink3 = 0.0f, ink4 = 0.0f;
     // How much of its own size the eye has, 0..1: nothing while it is the pattern of the pack. Only a build whose eyes
     // have sizes holds this number (sized.h).
     EYES_HAS_ITS_SIZE
@@ -120,6 +123,7 @@ inline constexpr float DimMost = 0.9f;  // Something of an eye is always to be s
 inline constexpr Bounds DimBounds{0.0f, DimMost};
 inline constexpr Bounds DarkBounds{0.0f, 1.0f};
 inline constexpr Bounds PupilBounds{-1.0f, 1.0f};
+inline constexpr Bounds InkBounds{0.0f, 1.0f};
 inline constexpr Bounds LeanBounds{-1.0f, 1.0f};  // For each number of a Lean: there is no more of a lid or of a look.
 // An eye is never larger than the pattern of its pack, which the drawing has no room for, or smaller than its style says.
 inline constexpr Bounds SizedBounds{0.0f, 1.0f};
@@ -137,6 +141,11 @@ constexpr void hold_height(Pose& pose)
     if constexpr (styles::Tall) heighten(pose, SizedBounds.hold(taller_of(pose)));
 }
 
+constexpr std::array<float, 4> inks_of(const Pose& pose)
+{
+    return {pose.ink1, pose.ink2, pose.ink3, pose.ink4};
+}
+
 constexpr Pose held(Pose pose)
 {
     pose.near  = NearBounds.hold(pose.near);
@@ -148,6 +157,10 @@ constexpr Pose held(Pose pose)
     pose.dim   = DimBounds.hold(pose.dim);
     pose.dark  = DarkBounds.hold(pose.dark);
     pose.pupil = PupilBounds.hold(pose.pupil);
+    pose.ink1  = InkBounds.hold(pose.ink1);
+    pose.ink2  = InkBounds.hold(pose.ink2);
+    pose.ink3  = InkBounds.hold(pose.ink3);
+    pose.ink4  = InkBounds.hold(pose.ink4);
     hold_size(pose);
     hold_height(pose);
     return pose;

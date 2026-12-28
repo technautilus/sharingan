@@ -107,10 +107,10 @@ void table_holds()
         need(field.least <= field.greatest && field.text[0] != 0, std::string(field.name) + " has a range and a line of text");
         for (int byte = 0; byte < field.size(); ++byte) ++fields[field.place + byte];
     }
-    // A colour is three bytes, and a flag is one. Up to the next four bytes there is a flag after them, or they are
-    // empty, and then 0 in every style.
+    // A colour is three bytes, and a flag and a count are one. Up to the next four bytes there is a flag after them, or
+    // they are empty, and then 0 in every style.
     for (const StyleField& field : StyleFields) {
-        if (field.type != StyleField::Type::Colour && field.type != StyleField::Type::Flag) continue;
+        if (!field.bytes()) continue;
         for (int after = field.place + field.size(); after % 4 != 0 && fields[after] == 0; ++after) {
             ++fields[after];
             for (const Style& style : styles::All)

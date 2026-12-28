@@ -20,7 +20,7 @@ inline std::string outside(const Style& style)
     for (const StyleField& field : StyleFields) {
         for (int i = 0; i < field.numbers(); ++i) {
             float number = 0.0f, least = field.least, greatest = field.greatest;
-            if (field.type == StyleField::Type::Colour || field.type == StyleField::Type::Flag) {
+            if (field.bytes()) {
                 number = bytes[field.place + i];
             } else {
                 std::memcpy(&number, bytes + field.place + i * sizeof(float), sizeof(float));

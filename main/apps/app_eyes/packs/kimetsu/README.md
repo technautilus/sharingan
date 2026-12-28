@@ -163,7 +163,7 @@ A still of the series shows more than this pack does. What is missing is missing
 - **Muzan's marks.** When he shows what he is, dark veins run over his cheek and his forehead and red ones over the white of the eye ([Oricon](https://www.oricon.co.jp/news/2334485/)). Nothing that stands still can be drawn on the skin.
 - **Single lashes.** Nezuko has two or three small ones at each end of the lower lid, and a second one under the long lash. A line can say one point for each corner.
 - **The shade beside the nose.**
-- **The highlights** that lie over the iris.
+- **The highlights** that lie over the iris. The engine has [lights](../../README.md#lights) for them now, and these drawings do not use them yet.
 
 ## Build it
 

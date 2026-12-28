@@ -23,8 +23,8 @@ inline uint16_t lighter(uint16_t one, uint16_t other)
 /**
  * @brief The halo of an eye that glows, where it lies in the night beyond the lids: the only light outside them.
  *
- * The halo is the light of the iris around it, strongest at the rim and gone within feel::HaloReach radii. Most of it
- * lies on the eye, where Iris has it. This is what goes on past a lid: there it is as strong as the halo is at that
+ * The halo is the light of the iris around it, strongest at the rim and gone within the HaloReach of the style. Most of
+ * it lies on the eye, where Iris has it. This is what goes on past a lid: there it is as strong as the halo is at that
  * place, by the distance from the middle of the iris, and so it is brightest where a lid stands before the iris and
  * has gone before the corners. From the lid on it fades out within feel::HaloBeyond pixels, sooner where it is weak.
  * It begins well below the tone of the eye: so the edge of a lid is as clean a line as it is without the halo. Where
@@ -102,6 +102,19 @@ private:
     int _last  = 0;
     int _part  = -1;  // What the tones are made for: so much of the light, of 256 parts, in this colour.
     Rgb _colour{};
+    // And beyond a lid with so much of the light of the style. A build whose styles all say the same holds nothing for
+    // it.
+    struct Same {
+        constexpr Same& operator=(float)
+        {
+            return *this;
+        }
+        constexpr bool operator==(float) const
+        {
+            return true;
+        }
+    };
+    [[no_unique_address]] std::conditional_t<styles::Alike<&Style::halo_night>, Same, float> _night{};
     int _lit   = 0;   // So many of the tones are not black.
     // What the columns are made for.
     const Lids* _lids = nullptr;

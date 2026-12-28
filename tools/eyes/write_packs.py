@@ -10,6 +10,8 @@
     python3 tools/eyes/write_packs.py ../../../../tests/packs/two_skins --to build/two_skins.bin
                                                    the file of a pack that lies elsewhere, as EYES_PACK names it: a build
                                                    of such a pack asks for this by itself
+    python3 tools/eyes/write_packs.py uchiha --to build/cold.bin --style cold
+                                                   with another style, or --character, in place of that of the pack
 
 It is asked for after a change of a pack.h, of the page of a pack, or of a file of styles/, characters/, effects/ or
 changes/, which may be a part of several packs. After a change of a drawing bake_eyes.py makes the table and then calls this: so one command is
@@ -205,13 +207,13 @@ def fresh(pack):
                     f"would show the old eyes. {then}")
 
 
-def written(pack, folder):
-    """The bytes of the file of a pack."""
+def written(pack, folder, instead=()):
+    """The bytes of the file of a pack. `instead`: what the compiler is told of a style or a character in place of its own."""
     program, file = folder / Path(pack).name, folder / f"{Path(pack).name}.bin"
     # A pack of the tests may have eyes that no watch has, in a table of its own.
     table = (PACKS / pack / "eye_designs.cpp").resolve()
     own = [f'-DEYES_TABLE="{table}"', f"-I{PACKS}"] if table.is_file() else []
-    made = subprocess.run([*compiler(), "-std=c++20", f"-DEYES_PACK={pack}", *own, f"-I{ROOT / 'main'}", f"-I{ROOT}",
+    made = subprocess.run([*compiler(), "-std=c++20", f"-DEYES_PACK={pack}", *own, *instead, f"-I{ROOT / 'main'}", f"-I{ROOT}",
                            str(ROOT / "tools/eyes_pack/pack_write.cpp"), "-o", str(program)],
                           capture_output=True, text=True, encoding="utf-8", errors="replace")
     if made.returncode:
@@ -248,12 +250,14 @@ def write(packs=(), check=False):
     return changed
 
 
-def write_to(pack, file):
-    """Writes the file of one pack, which may lie outside of packs/, to a place that somebody names."""
+def write_to(pack, file, style, character):
+    """Writes the file of one pack, which may lie outside of packs/, to a place that somebody names. A style or a character
+    takes the place of that of the pack, as with -DEYES_STYLE and -DEYES_CHARACTER."""
     if not (PACKS / pack / "pack.h").is_file():
         raise Wrong(f"there is no {PACKS / pack / 'pack.h'}")
+    instead = [f"-DEYES_BUILD_{part}={name}" for part, name in (("STYLE", style), ("CHARACTER", character)) if name]
     with tempfile.TemporaryDirectory() as folder:
-        file.write_bytes(written(pack, Path(folder)))
+        file.write_bytes(written(pack, Path(folder), instead))
 
 
 def main():
@@ -262,7 +266,11 @@ def main():
     parser.add_argument("--check", action="store_true", help="write nothing, and say whether the files are right")
     parser.add_argument("--fresh", metavar="PACK", help="stop if the file of this pack is older than its sources")
     parser.add_argument("--to", type=Path, metavar="FILE", help="write the file of one pack here, wherever that pack lies")
+    parser.add_argument("--style", metavar="NAME", help="with --to: this file of styles/ in place of what the pack names")
+    parser.add_argument("--character", metavar="NAME", help="with --to: this file of characters/ in the same way")
     given = parser.parse_args()
+    if (given.style or given.character) and not given.to:
+        parser.error("--style and --character are for --to: the file of a pack in its folder has what the pack names")
     if given.to and (len(given.packs) != 1 or given.check):
         parser.error("--to is for one pack, and not with --check")
     if given.fresh and (given.packs or given.check or given.to):
@@ -271,7 +279,7 @@ def main():
         if given.fresh:
             return fresh(given.fresh)
         if given.to:
-            return write_to(given.packs[0], given.to)
+            return write_to(given.packs[0], given.to, given.style, given.character)
         write(given.packs, given.check)
     except Wrong as wrong:
         sys.exit(str(wrong))

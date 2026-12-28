@@ -94,7 +94,9 @@ EYE_API const char* own_tag(int tag);
 // none, `white` is 0 for an eye without one, and `tags` has a bit for each tag.
 EYE_API void own_begin(int kind, int white, int tags, float pupil, float core_in, float core_out);
 EYE_API void own_colour(float at, int red, int green, int blue);
-EYE_API float own_shape(int drawing, int piece, int times, float out, float turn);
+// With `pupil` a shape that goes around once is the pupil that an effect narrows and opens: the shape, or its only
+// hole.
+EYE_API float own_shape(int drawing, int piece, int times, float out, float turn, int pupil);
 EYE_API void own_ring(float radius, float width, float strength);
 // In how many positions it stands upright. 0: it is free.
 EYE_API void own_stand(int upright);
@@ -103,6 +105,17 @@ EYE_API void own_stand(int upright);
 EYE_API void own_behave(int eye, int turns);
 // It has the character of this guest: guest_take(). Without this it is nobody, unless it stands for an eye of a file.
 EYE_API void own_character(int guest);
+// And this number of its character is another one: the number of a field in character_fields().
+EYE_API void own_habit(int number, double value);
+// A tap shows the powers of this guest, and none for -1. Without this it shows those of its character.
+EYE_API void own_tap(int guest);
+// The numbers of its character with all of that, by their names, as character_told() has them: a text of JSON. And the
+// rule that they break together, in the words of the reader of a pack, or "".
+EYE_API const char* own_habits();
+EYE_API const char* own_habits_wrong();
+// How often it blinks and looks aside in ten minutes in which nobody touches it: { blinks, asides }. Its life is run
+// for that without a picture. This ends the making of it, as own_still() does.
+EYE_API const char* own_day();
 // It stands at this place of the list of the eyes, whatever its place in the engine is.
 EYE_API void own_order(int place);
 // Its own change into the next eye and back: a place in change_list(), and the numbers that are to be others there.
@@ -127,8 +140,8 @@ EYE_API int own_aside();
 EYE_API const uint8_t* own_still();
 // The same eye with its lids as they lie on one of their arcs, by the number of that field.
 EYE_API const uint8_t* own_posed(int arc);
-// The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes around,
-// whether it is a hole, and its points.
+// The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes
+// around, whether it is a hole, whether it is the pupil, and its points.
 EYE_API const float* own_outlines(int eye);
 // The number of own_stand(), as an eye has it.
 EYE_API int own_stands(int eye);
@@ -150,6 +163,8 @@ EYE_API const char* pack_character();
 EYE_API int pack_turns();
 EYE_API const char* pack_effects(int eye);
 
+// All the effects that this module has, with ", " between them.
+EYE_API const char* pack_powers();
 // The eyes of this pack in their order, with ", " between them, whatever file is shown.
 EYE_API const char* pack_order();
 // The character of one of them, by its place there: a text of an object of JavaScript with `file`, its name in
@@ -164,6 +179,8 @@ EYE_API const char* character_told(int eye);
 EYE_API const char* character_fields();
 // The same character for another module, in bytes: how many, and where they are, until it is asked for the next one.
 EYE_API int character_pack(int eye);
+// One effect of pack_powers(), by its place there, in the same way: with the character of nobody.
+EYE_API int power_pack(int effect);
 EYE_API const uint8_t* character_bytes();
 // Takes such bytes out of file_room(). Returns the number of the guest for own_character(), -1 if they are not sound,
 // and -2 if there is no room for its powers beside those of the others.

@@ -36,14 +36,23 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
     need(same(a.inner, b.inner) && same(a.middle, b.middle) && same(a.outer, b.outer), which + ": its colours");
     need(same(a.pupil, b.pupil) && same(a.core_in, b.core_in) && same(a.core_out, b.core_out), which + ": its pupil and its core");
     need(a.upright == b.upright, which + ": how it stands");
-    need(a.contours.size() == b.contours.size() && a.rings.size() == b.rings.size() && a.stops.size() == b.stops.size(),
-         which + ": as many shapes, rings and stops");
-    for (std::size_t i = 0; i < a.contours.size(); ++i) {
-        const Contour &one = a.contours[i], &other = b.contours[i];
-        need(same(one.radius, other.radius) && same(one.angle, other.angle) && one.repeat == other.repeat &&
-                 one.hole == other.hole && one.pupil == other.pupil && std::equal(one.points, one.points + 2 * PointsEach, other.points),
-             which + ": its contour " + std::to_string(i));
-    }
+    need(a.contours.size() == b.contours.size() && a.lights.size() == b.lights.size() &&
+             a.rings.size() == b.rings.size() && a.stops.size() == b.stops.size(),
+         which + ": as many shapes, lights, rings and stops");
+    for (const auto shapes : {&EyeDesign::contours, &EyeDesign::lights})
+        for (std::size_t i = 0; i < (a.*shapes).size(); ++i) {
+            const Contour &one = (a.*shapes)[i], &other = (b.*shapes)[i];
+            need(same(one.radius, other.radius) && same(one.angle, other.angle) && one.repeat == other.repeat &&
+                     one.hole == other.hole && one.pupil == other.pupil && one.ink == other.ink &&
+                     std::equal(one.points, one.points + 2 * PointsEach, other.points),
+                 which + (shapes == &EyeDesign::lights ? ": its light " : ": its contour ") + std::to_string(i));
+        }
+    need(a.inks.size() == b.inks.size(), which + ": as many inks");
+    for (std::size_t i = 0; i < a.inks.size(); ++i)
+        need(same(a.inks[i].colour, b.inks[i].colour) && same(a.inks[i].strength, b.inks[i].strength) &&
+                 same(a.inks[i].lit, b.inks[i].lit) && same(a.inks[i].lit_strength, b.inks[i].lit_strength) &&
+                 same(a.inks[i].wave, b.inks[i].wave),
+             which + ": its ink " + std::to_string(i));
     for (std::size_t i = 0; i < a.rings.size(); ++i)
         need(same(a.rings[i].radius, b.rings[i].radius) && same(a.rings[i].width, b.rings[i].width) &&
                  same(a.rings[i].strength, b.rings[i].strength), which + ": its ring " + std::to_string(i));
@@ -53,6 +62,10 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
 }
 
 bool same(bool a, bool b)
+{
+    return a == b;
+}
+bool same(uint8_t a, uint8_t b)
 {
     return a == b;
 }
@@ -263,11 +276,12 @@ std::vector<int> shared(const std::vector<const EyeDesign*>& eyes)
     std::vector<const int16_t*> seen;
     std::vector<int> found;
     for (const EyeDesign* eye : eyes)
-        for (const Contour& contour : eye->contours) {
-            const auto at = std::find(seen.begin(), seen.end(), contour.points);
-            found.push_back(int(at - seen.begin()));
-            if (at == seen.end()) seen.push_back(contour.points);
-        }
+        for (const auto& shapes : {eye->contours, eye->lights})
+            for (const Contour& contour : shapes) {
+                const auto at = std::find(seen.begin(), seen.end(), contour.points);
+                found.push_back(int(at - seen.begin()));
+                if (at == seen.end()) seen.push_back(contour.points);
+            }
     return found;
 }
 
@@ -431,9 +445,12 @@ int main(int count, char** arguments)
     // The head asks for no more words than the effects need: an engine that is older than a word reads all other packs.
     uint32_t words = 0;
     std::memcpy(&words, bytes.data() + 16, sizeof words);
-    bool widens = false;
-    for (const auto& effect : from.pack.effects.effects) widens = widens || play::widens(effect.kept().effect);
-    need(words == (widens ? 2u : 1u), "the head says which words the effects need, and not " + std::to_string(words));
+    uint32_t needs = 1;
+    for (const auto& effect : from.pack.effects.effects)
+        for (const auto& track : effect.kept().effect.tracks)
+            for (const auto& out : track.outs)
+                needs = std::max(needs, play::ink_of(out.channel) > 0 ? 3u : play::widens(out.channel) ? 2u : 1u);
+    need(words == needs, "the head says which words the effects need, and not " + std::to_string(words));
     shown(from);
     there_and_back<EyeDesign>(bytes, from);
     there_and_back<Eye>(bytes, from);

@@ -11,12 +11,12 @@ file(WRITE "${OUT}" "// Written by pack_source.cmake from ${IN}.
 
 namespace eyes {
 
+alignas(4) static constexpr uint8_t PackBytes[] = {
+${bytes}
+};
 std::span<const uint8_t> pack_bytes()
 {
-    alignas(4) static constexpr uint8_t Bytes[] = {
-${bytes}
-    };
-    return Bytes;
+    return PackBytes;
 }
 
 }  // namespace eyes

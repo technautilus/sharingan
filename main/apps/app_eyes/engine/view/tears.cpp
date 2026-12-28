@@ -57,7 +57,10 @@ void Tears::set(const Lids& lids, Flow blood)
     // these are the constants of the pack, and the compiler is told so: of the same numbers told in another way, the
     // one of the watch makes other code.
     const float radius = irisRadius();
-    const std::array<Span, Streaks>& spans = styles::Sized ? streaks() : Spans;
+    const Streams& where                   = streams();
+    const std::array<Span, Streaks>& spans = where.spans;
+    const int count                        = where.count;
+    _tones.set(lids.style().blood_colour);
     const float thin  = Thin * radius * Sub;
     const auto welled = [](float part) { return std::min(part * (1.0f / Welled), 1.0f); };
     // The blood along the lid is this thick now, and so much of it has run off, from the lid downwards.
@@ -95,8 +98,8 @@ void Tears::set(const Lids& lids, Flow blood)
         std::array<Side, 2> sides;
     };
     std::array<Shape, Streaks> shapes;
-    for (int i = 0; i < Streaks; ++i) {
-        const Streak& run = Runs[i];
+    for (int i = 0; i < count; ++i) {
+        const Streak& run = where.runs[i];
         const Span span   = spans[i];
         Shape& shape      = shapes[i];
         Run& made         = _runs[i];
@@ -122,12 +125,12 @@ void Tears::set(const Lids& lids, Flow blood)
         shape.head       = drop + (end + height - drop) * ran(blood.to);
         shape.tail       = above + (end - above) * ran(blood.from);
         // Its bows are as deep as the streak is long, until they are whole, and they are gone when its end has come
-        // as far out of the lid. The inner one looks to the other streak.
+        // as far out of the lid. The inner one looks to another streak.
         const float deep  = 1.0f / (Inner.deep * radius * Sub);
         const float below = shape.head - height - (lid(i > 0 ? span.from : span.to - 1) + band_to);
         const float part  = std::clamp(std::min(below * deep, 1.0f - (shape.tail - above) * deep), 0.0f, 1.0f);
         for (int right = 0; right < 2; ++right) {
-            const Bow& bow     = (right == 1) == (i == 0) ? Inner : Outer;
+            const Bow& bow     = (right == 1 ? i < count - 1 : i > 0) ? Inner : Outer;
             const float along  = bow.along * radius * part;
             shape.sides[right] = {along, along > 0.0f ? 1.0f / along : 0.0f, bow.deep * radius * Sub * part};
         }
@@ -151,11 +154,11 @@ void Tears::set(const Lids& lids, Flow blood)
     // Then the blood along the lid: a line of it between the streaks, and the bows beside each of them.
     for (int x = From; x < To; ++x) {
         bool streak = false;
-        for (const Span span : spans) streak = streak || (x >= span.from && x < span.to);
+        for (int i = 0; i < count; ++i) streak = streak || (x >= spans[i].from && x < spans[i].to);
         if (streak) continue;
-        const bool between = x >= spans[0].to && x < spans[Streaks - 1].from;
+        const bool between = x >= spans[0].to && x < spans[count - 1].from;
         float top = lid(x) + (between ? band_from : 0.0f), bottom = lid(x) + (between ? band_to : 0.0f);
-        for (int i = 0; i < Streaks; ++i) {
+        for (int i = 0; i < count; ++i) {
             const Shape& shape      = shapes[i];
             const bool right        = x >= spans[i].to;
             const float away        = right ? x + 0.5f - spans[i].to : spans[i].from - (x + 0.5f);
@@ -173,7 +176,7 @@ int Tears::through(int top, int rows) const
     const int end = top + rows;
     if (top < _hung) return -1;
     int streaks = 0;
-    for (int i = 0; i < Streaks; ++i) {
+    for (int i = 0; i < streams().count; ++i) {
         const Run& run = _runs[i];
         if (end <= run.first || top >= run.last) continue;
         if (top < run.whole_from || end > run.whole_to) return -1;
@@ -187,8 +190,9 @@ FAST_CODE void Tears::paint(int top, int rows, int left, int width, uint16_t* pi
     const int end = top + rows;
     // Below the blood that hangs along the lid there are only the streaks, each in its columns.
     const bool hung = top < _hung;
-    const std::array<Span, Streaks>& spans = styles::Sized ? streaks() : Spans;
-    for (int i = 0; i < (hung ? 1 : Streaks); ++i) {
+    const Streams& where                   = streams();
+    const std::array<Span, Streaks>& spans = where.spans;
+    for (int i = 0; i < (hung ? 1 : where.count); ++i) {
         const int from = std::max(hung ? From : spans[i].from, left),
                   to   = std::min(hung ? To : spans[i].to, left + width);
         for (int x = from; x < to; ++x) {
@@ -202,9 +206,9 @@ FAST_CODE void Tears::paint(int top, int rows, int left, int width, uint16_t* pi
                     std::min<int>(column.bottom, (y + 1) * Lids::Sub) - std::max<int>(column.top, y * Lids::Sub);
                 // The rest of it is what lies there: the night, or the skin.
                 if constexpr (styles::Skinned)
-                    *pixel = sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1));
+                    *pixel = sum(_tones.all[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1));
                 else
-                    *pixel = Tones[part];
+                    *pixel = _tones.all[part];
             }
         }
     }

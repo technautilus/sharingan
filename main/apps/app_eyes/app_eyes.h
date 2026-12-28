@@ -68,4 +68,5 @@ private:
     void shake(uint32_t now, bool touched);
     void draw();
     void setBrightness(int brightness);
+    void logStacks();
 };

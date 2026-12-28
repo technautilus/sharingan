@@ -1,0 +1,57 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+うずまきナルト: life aedccb3a364111d5, 101 uses of the power, 30164 heavy: Grin ChakraSurge Cheer
+うずまきナルト, Grin: pictures 25f4010d7def82d3
+うずまきナルト, ChakraSurge: pictures 9dfec763d2152d8b
+うずまきナルト, Outbreak: pictures 5722a843788c57a5
+うずまきナルト, Heartbeat: pictures 91d8372ffa4216bf
+うずまきナルト, Gather: pictures c1bcdc01540c12a2
+うずまきナルト, Sense: pictures 553abfeba47823ac
+うずまきナルト, Cheer: pictures 01c8931f51ae1c90
+うずまきナルト, Sneer: pictures 650156e069943ab4
+うずまきナルト, DeepBreath: pictures 71d045bebb6ededd
+うずまきナルト, Notice: pictures a4e8ad2812e81ad9
+うずまきナルト, touched and shaken: pictures 4a32404a86bc88d8
+うずまきナルト, into the others: NewPupil/0/0 NewPupil/0/0 NewPupil/0/0
+うずまきナルト, keys: pictures 68677f76adcd5464
+九尾: life cebe8e3cec010eca, 99 uses of the power, 31682 heavy: Outbreak Heartbeat Sneer
+九尾, Grin: pictures 4d49f880a54bbc5c
+九尾, ChakraSurge: pictures 858cba228a1216d3
+九尾, Outbreak: pictures 16ef945ec2eb2123
+九尾, Heartbeat: pictures 7df541b225c146ee
+九尾, Gather: pictures 0dab092eb1202e03
+九尾, Sense: pictures 55862c46baac1f95
+九尾, Cheer: pictures 74ae9c841bdc5a71
+九尾, Sneer: pictures b3ce0bcabdda9b3f
+九尾, DeepBreath: pictures d030a4154a9efcb1
+九尾, Notice: pictures 64e7ffd4843c437b
+九尾, touched and shaken: pictures 3fb413d337e2bb48
+九尾, into the others: NewPupil</0/0 NewPupil/0/0 NewPupil/0/0
+九尾, keys: pictures 736d12672345d121
+仙人: life b8c01708d59dd1f6, 99 uses of the power, 39512 heavy: Gather DeepBreath
+仙人, Grin: pictures aa460bc74234fb70
+仙人, ChakraSurge: pictures 45e2d83c7821c6cf
+仙人, Outbreak: pictures 736eb9fd4c2c479b
+仙人, Heartbeat: pictures b294dd57436f51ce
+仙人, Gather: pictures 159a4abd6af480f3
+仙人, Sense: pictures 3bdf1b245707847d
+仙人, Cheer: pictures 1625a4bc974125b9
+仙人, Sneer: pictures 2e79661897eaed90
+仙人, DeepBreath: pictures e5a287ce24196c1c
+仙人, Notice: pictures f33953daae925f60
+仙人, touched and shaken: pictures 3e5cfa6ed45d1c13
+仙人, into the others: NewPupil</0/0 NewPupil</0/0 NewPupil/0/0
+仙人, keys: pictures c684d8fe6c10f6f5
+六道仙人: life 2088f2d785501563, 101 uses of the power, 28145 heavy: Sense Notice
+六道仙人, Grin: pictures ffd69e966748b34c
+六道仙人, ChakraSurge: pictures d931383b754498a8
+六道仙人, Outbreak: pictures dc83d39608af1fe4
+六道仙人, Heartbeat: pictures d881e7a41a3ce7dc
+六道仙人, Gather: pictures ce16a15b60ae322d
+六道仙人, Sense: pictures baadd12cc304d865
+六道仙人, Cheer: pictures 58367b3e1179deee
+六道仙人, Sneer: pictures d86ed7af0ed8361f
+六道仙人, DeepBreath: pictures 2bcbfe38705c99af
+六道仙人, Notice: pictures e4f80dc4f866322b
+六道仙人, touched and shaken: pictures 9091e72cd56a2937
+六道仙人, into the others: NewPupil</0/0 NewPupil</0/0 NewPupil</0/0
+六道仙人, keys: pictures 17bd47fda62564f2

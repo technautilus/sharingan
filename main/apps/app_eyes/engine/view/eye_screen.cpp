@@ -16,7 +16,6 @@ namespace eyes {
 
 namespace {
 
-constexpr float BreathTime = 5.2f;
 constexpr float OpenTime   = 0.35f;
 constexpr float LeaveTime  = 0.16f;
 
@@ -154,7 +153,7 @@ void EyeScreen::move(float seconds)
         _wheel.advance(seconds, {_life.casting() || _life.gesturing() || covered(_shown) ? 0 : eye.upright,
                                  _life.habits().upright_pace, _figure->turnedByHand()});
     _light  = std::clamp(_light + seconds / (_leaving ? -LeaveTime : OpenTime), 0.0f, 1.0f);
-    _breath = std::fmod(_breath + seconds / BreathTime, 1.0f);
+    _breath = std::fmod(_breath + seconds / styles::number_of<&Style::breath_time>(_life.style()), 1.0f);
 
     _life.be(eye);
     if constexpr (characters::Feels) {
@@ -220,6 +219,13 @@ void EyeScreen::pose()
     if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
     if constexpr (styles::Painted) _paint->set(*_lids, *_skin.get());
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
+    float light = _light;
+    if constexpr (changes::Roster::Darkens) light *= 1.0f - _dark;
+    if (_lidded)
+        _raster.light(*_figure, light, Effects::Dims ? _pose.dim : 0.0f, Effects::Dims ? _pose.dark : 0.0f,
+                      inks_of(_pose));
+    else
+        _raster.light(*_figure, light);
     clock.to(_times[0].pose);
 }
 

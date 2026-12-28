@@ -8,6 +8,8 @@
 #include "engine/pack/reader.h"
 #include "engine/pack/writer.h"
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 #include <deque>
@@ -100,32 +102,27 @@ std::string with_spaces(std::string_view list)
     return all;
 }
 
-std::vector<uint8_t> packed_character(int eye)
+namespace {
+// A file with one bare eye of this kind, one character, and those effects of the build that are on its lists.
+std::vector<uint8_t> packed_as(const pack::Character& character, uint8_t kind, bool white)
 {
-    const std::size_t place         = place_of(eye);
-    const characters::Lists& lists  = characters::AllLists[place];
-    const std::vector<Listed> shown = by_name(lists.effects), moves = by_name(lists.gestures);
-    std::vector<pack::Character::Word> never;
-    for (const std::string_view word : lists.never)
-        if (!word.empty()) never.push_back({word});
-    const std::vector<pack::Character> all{{characters::All[place], shown, never, moves, {}}};
-
-    // Only what is on its lists. An effect that goes with one that it does not have goes with none.
+    // An effect that goes with one that it does not have goes with none.
     const pack::EffectsOfBuild build;
     std::vector<pack::EffectSaid> effects;
-    const auto has = [&](std::string_view name) { return on(shown, name) || on(moves, name); };
+    const auto has = [&](std::string_view name) { return on(character.effects, name) || on(character.gestures, name); };
     for (const pack::EffectSaid& one : build.said) {
         if (!has(one.name)) continue;
         effects.push_back(one);
         if (!has(one.joins)) effects.back().joins = "";
     }
     std::vector<pack::Eye> eyes(1);
-    eyes[0].design.kind  = baked_designs()[eye].kind;
-    eyes[0].design.white = baked_designs()[eye].white;
+    eyes[0].design.kind  = kind;
+    eyes[0].design.white = white;
     eyes[0].design.name  = "bare";
     eyes[0].id           = "bare";
 
     const std::vector<Style> looks{styles::All[0]};
+    const std::vector<pack::Character> all{character};
 
     const std::string kinds = with_spaces(KindWords), tags = with_spaces(TagWords);
     pack::Pack<pack::Eye> whole;
@@ -137,12 +134,59 @@ std::vector<uint8_t> packed_character(int eye)
     whole.sizes      = pack::sizes_of(whole);
     return pack::write(whole);
 }
+}  // namespace
+
+std::vector<uint8_t> packed_character(int eye)
+{
+    const std::size_t place         = place_of(eye);
+    const characters::Lists& lists  = characters::AllLists[place];
+    const std::vector<Listed> shown = by_name(lists.effects), moves = by_name(lists.gestures);
+    std::vector<pack::Character::Word> never;
+    for (const std::string_view word : lists.never)
+        if (!word.empty()) never.push_back({word});
+    const EyeDesign& its = baked_designs()[eye];
+    return packed_as({characters::All[place], shown, never, moves, {}}, its.kind, its.white);
+}
+
+std::vector<uint8_t> packed_power(std::string_view effect)
+{
+    const std::vector<Listed> shown = by_name(std::array{Listed{effect}});
+    return packed_as({Habits{}, shown, {}, {}, {}}, NoKind, true);
+}
+
+std::string told_numbers(const Habits& habits)
+{
+    std::string all;
+    for (const HabitField& field : HabitFields)
+        if (in_file(field))
+            all += (all.empty() ? "{" : ", ") + quoted(field.name) + ": " + number(number_in(habits, field));
+    return all + "}";
+}
+void write_number(Habits& habits, int number, double value)
+{
+    for (const HabitField& field : HabitFields) {
+        if (field.number != number) continue;
+        const double its = std::clamp(value, double(field.least), double(field.greatest));
+        auto* const at   = reinterpret_cast<std::byte*>(&habits) + field.place;
+        if (field.type == HabitField::Type::Flag) {
+            *reinterpret_cast<bool*>(at) = its != 0.0;
+        } else if (field.type == HabitField::Type::Number) {
+            const float exact = float(its);
+            std::memcpy(at, &exact, sizeof exact);
+        } else {
+            const uint32_t whole = uint32_t(std::lround(its));
+            std::memcpy(at, &whole, sizeof whole);
+        }
+    }
+}
 
 std::string told_character(int eye)
 {
-    const std::size_t place        = place_of(eye);
-    const Habits& its              = characters::All[place];
-    const characters::Lists& lists = characters::AllLists[place];
+    static constexpr Habits Engine{};
+    static constexpr characters::Lists Nothing{};
+    const std::size_t place        = eye < 0 ? 0 : place_of(eye);
+    const Habits& its              = eye < 0 ? Engine : characters::All[place];
+    const characters::Lists& lists = eye < 0 ? Nothing : characters::AllLists[place];
     const auto list                = [](std::span<const Listed> all) {
         std::string text;
         for (const Listed& one : by_name(all))
@@ -151,13 +195,9 @@ std::string told_character(int eye)
                     "}";
         return "[" + text + "]";
     };
-    std::string never, numbers, changes, powers, pack;
+    std::string never, changes, powers, pack;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never += (never.empty() ? "" : ", ") + quoted(word);
-    for (const HabitField& field : HabitFields) {
-        if (!in_file(field)) continue;
-        numbers += (numbers.empty() ? "" : ", ") + quoted(field.name) + ": " + number(number_in(its, field));
-    }
     // The rows of its table that are not those of nobody.
     std::string events;
     const std::vector<Listed> shows = by_name(lists.effects), moves = by_name(lists.gestures);
@@ -182,6 +222,7 @@ std::string told_character(int eye)
     for (const Power& power : its.powers) powers += (powers.empty() ? "" : ", ") + row(power);
     // What a pack must build that names this character, beside that of its pack or as that one.
     for (const std::size_t one : {std::size_t(0), place}) {
+        if (eye < 0) break;
         const characters::Lists& named = characters::AllLists[one];
         for (const auto& all : {by_name(named.effects), by_name(named.gestures)})
             for (const Listed& effect : all)
@@ -203,12 +244,15 @@ std::string told_character(int eye)
 #else
     const std::string_view named = EYES_TEXT(EYES_CHARACTER);
 #endif
-    return "{\"file\": " + quoted(named) + ", \"base\": " + quoted(EYES_TEXT(EYES_CHARACTER)) +
-           ", \"power\": " + row(its.power(baked_designs()[eye].kind)) + ", \"powers\": [" + powers +
-           "], \"events\": [" + events + "], \"effects\": " + list(lists.effects) +
-           ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" + never + "], \"numbers\": {" + numbers +
-           "}, \"builds\": [" + pack + "], \"changes\": [" + changes + "], \"goes\": " + (own ? "true" : "false") +
-           ", \"every\": " + (lists.effects[0].effect == EveryEffect ? "true" : "false") + "}";
+    return "{\"file\": " + quoted(eye < 0 ? "plain" : named) +
+           ", \"base\": " + quoted(eye < 0 ? "plain" : EYES_TEXT(EYES_CHARACTER)) +
+           ", \"power\": " + row(its.power(eye < 0 ? NoKind : baked_designs()[eye].kind)) + ", \"powers\": [" + powers +
+           "], \"events\": [" + events +
+           "], \"effects\": " + list(lists.effects) + ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" +
+           never + "], \"numbers\": " + told_numbers(its) + ", \"builds\": [" + pack + "], \"changes\": [" + changes +
+           "], \"goes\": " + (own ? "true" : "false") +
+           ", \"every\": " + (!lists.effects.empty() && lists.effects[0].effect == EveryEffect ? "true" : "false") +
+           "}";
 }
 
 std::string character_fields()

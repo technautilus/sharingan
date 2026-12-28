@@ -38,7 +38,7 @@
 #include <memory>
 #include <numbers>
 #include <string>
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 #include "../../main/apps/app_eyes/pack_file.h"
 #include <cstring>
 #include <fstream>
@@ -47,7 +47,7 @@
 
 using namespace eyes;
 
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 namespace {
 std::vector<uint32_t> bytes_of_file;  // At a multiple of 4, as a file has to lie.
 std::size_t size_of_file = 0;
@@ -466,7 +466,7 @@ void sums(const std::string& name)
     }
 }
 
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
 // The first word is the name of the file. All behind it is as in every other build.
 void read_file(const char* path)
 {
@@ -483,7 +483,7 @@ void read_file(const char* path)
 
 int main(int argc, char** argv)
 {
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
     if (argc < 3) return std::printf("gaze_preview_file pack.bin, and then what every gaze_preview is asked\n"), 1;
     read_file(argv[1]);
     --argc, ++argv;
