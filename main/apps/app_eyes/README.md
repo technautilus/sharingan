@@ -12,7 +12,7 @@ The app has three places, as a game has an engine and its maps:
 - **The content** is what a watch shows: the shelves `styles/`, `characters/`, `effects/` and `changes/`, where each part is a file of its own, and `packs/`, which name the parts of a watch. What you add goes here.
 - **The front end** is the app on the watch: the files that lie beside these folders. It gives the engine the keys, the finger and the shaking, and gives the panel its pictures.
 
-`choice.h` is the one door between the engine and the content: what the pack of a build names comes in there. [`tests/folders_test.py`](../../../tests/folders_test.py) keeps it so. A few places in the engine still know the four kinds of eye of Naruto, and one effect and one change still name eyes: the test lists them, and no new one gets past it.
+`choice.h` is the one door between the engine and the content: what the pack of a build names comes in there. [`tests/folders_test.py`](../../../tests/folders_test.py) keeps it so: the engine names no eye and no series, and neither does an effect or a change. They ask for a kind or a tag, which are words of the pack. One number is left from the first eyes: the power has four prices (`Powers`), and an eye beyond the fourth kind pays as the fourth.
 
 | Place | Where | What it holds |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ An eye is a character, and its traits are its own. Before you add an eye, a char
 - [What suits whom](../../../docs/DEVELOPMENT.md#what-suits-whom): fifteen kinds of people, what is seen, the line that says it, and an eye that does it.
 - [Whose trait it is](../../../docs/DEVELOPMENT.md#whose-trait-it-is): the effects, the changes, and who they belong to.
 
-What a file or a pack leaves out is nobody's, and nothing of the Uchiha.
+What a file or a pack leaves out is nobody's, and nothing of the Uchiha. One kind of file is different: a style or a character for single eyes takes what it leaves out from the style or the character of its pack. If the eyes of a pack have little in common, give the pack neither, and each eye a whole one of its own.
 
 ## What you can add
 
@@ -194,7 +194,7 @@ using Glow = play::PlayedAs<effects::glow>;
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
-| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look, `Slant` and `Pupil` from -1 to 1, `Smile` and `Dark` from 0 to 1, and `Dim` from 0 to 0.9, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look, `Slant` and `Pupil` from -1 to 1, `Smile` and `Dark` from 0 to 1, and `Dim` from 0 to 0.9, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. And a pattern with more than about 1,600 edges is drawn once and not twice, as twice would take too long (`MostTwice` in `engine/view/eye_raster.cpp`): `Split` shows nothing in such an eye, and no test says so yet ([issue 157](https://github.com/yunho7687/irisling/issues/157)) |
 
 <a name="the-lids-and-the-look"></a>
 
@@ -250,6 +250,7 @@ using Glow = play::PlayedAs<effects::glow>;
 
 - The white, the lids and the skin keep their light.
 - An eye without a white has rings up to the corners of the screen, and no rim at which the dark could stop. There `Dark` does what `Dim` does.
+- That holds for two rings or more. With one ring or none an eye without a white ends at the rim of its iris, and `Dark` is a black hole that grows from the middle, as in any other eye. If the light is to go out evenly, take `Dim`.
 - An effect that also glows lights up what is left, and not the dark.
 - While they change, all colours of the iris are written anew for each picture, as with a glow. Not measured on a watch.
 
@@ -328,7 +329,7 @@ An effect for one eye shows its signature. Say in its comment what it stands for
    ```
 
    An eye is named by its file in `tools/eyes/patterns/`, here `itachi.py`. A last number behind the effect is the seed of the dice, `... <name> 2 7` for example: with another one the effect comes out another way. `build/out.rgb.txt` holds one line for each picture with the pose. What the previews write goes to `build/` here and below: git does not see that folder.
-5. Run the tests: see [Tests and previews](#tests-and-previews). `ctest --test-dir build/eyes_preview -R 'effect_<name>|effect_effects' --output-on-failure` runs the two that are about yours in a second. No other test has to change for a new effect. Yours is tested by its own file, by `tests/effects/effects_test.cpp`, which goes over the list and over what is picked from it, and by the tests of the screen and of the character, which let the eye use all that the list holds. `tests/eye_life_test.cpp` is the one test that counts what the eye does with its power, effect by effect. It is written for the six effects that the watch came with and is built with just those, whatever the list holds by now: a seventh would change what the dice pick, and with that every count in it.
+5. Run the tests: see [Tests and previews](#tests-and-previews). `ctest --test-dir build/eyes_preview -R 'effect_<name>|effect_effects' --output-on-failure` runs the two that are about yours in a second. No other test has to change for a new effect, but for two kinds: if yours glows, add its name to the list `glowing` in `tests/effects/effects_test.cpp`, and if it joins another one (`joins`), say so in the loop below that list. Yours is tested by its own file, by `tests/effects/effects_test.cpp`, which goes over the list and over what is picked from it, and by the tests of the screen and of the character, which let the eye use all that the list holds. `tests/eye_life_test.cpp` is the one test that counts what the eye does with its power, effect by effect. It is written for the six effects that the watch came with and is built with just those, whatever the list holds by now: a seventh would change what the dice pick, and with that every count in it.
 
 What every effect must keep:
 
@@ -469,6 +470,8 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
    `name` may be in any language. `about`, a line for the picture of all eyes in the README, may be left out.
 
    [`tools/eyes/drawing.py`](../../../tools/eyes/drawing.py) says what else an `Eye` can have, and holds what the 27 eyes are drawn with besides `path()`: `sides()` for a shape between smooth lines through points, `disc()`, `sector()`, the tomoe. All of them give shapes of [shapely](https://shapely.readthedocs.io), which can be joined and cut out of each other. The Eternal Mangekyo of a person begins with the shapes of that person's Mangekyo: `shapes=OWN.shapes + [...]`, as in `sasuke_eternal.py`.
+
+   An eye has room for 36 shapes, and each turn of a shape counts: `(BLADE, 3)` is three. With more, the file of a pack that names the eye cannot be written: *the field sizes.shapes … is out of its range*.
 2. The tool needs Python 3.12 or newer, with numpy and shapely. This makes an environment for it in `build/`, once:
 
    ```bash
@@ -573,6 +576,8 @@ A style must keep these things, because the drawing relies on them, or because t
 - The iris stays on the screen, however far the look goes: `IrisSize` × (1 + `LookWide` + `TinyJump` of the character) is less than 1. A tall iris, below, also at its furthest looks up and down.
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
+- The lids have their faces, also in an eye that never shows one, as any character may be put on. A whole smile lifts the lower lid by a third of the opening and bends it up. The upper lid goes down towards the inner corner in anger, and towards the outer one in worry. What the style leaves out is made from its lids at rest. For a round opening, whose arcs have a pull of about 0.1, the made lid leans to the wrong side: give `angry_upper` and `worried_upper` yourself.
+- Blood has a way down where the lids leave room for it.
 
 A lid may meet its corner as steeply as you like, so an eye can be round: a ball, with a pull below 0.2 and the point far out. Its edge is soft for half a pixel across it, which is several rows of a column where the lid is steep; the drawing knows them. And wide open, the lids may stand beyond the rim of the round screen, so that the screen itself is the ball: the light ends at the rim. `tests/eye_steep.h` is such an eye.
 
@@ -748,7 +753,7 @@ A character must keep this, and the test says which of it yours does not:
 - Its numbers go together, as `engine/kinds/habit_limits.h` says. The reader of a pack asks the same, and refuses a file whose character does not keep it.
 - It rests: `HoldFrom` and `HoldTo` are 0.1 or more.
 - It blinks: twenty times in ten minutes at the least, unless `BlinkOf` and `BlinkEvery` are both 0. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
-- It looks at you, or where `HomeX` and `HomeY` say: for half of its time or more.
+- It looks at you, or where `HomeX` and `HomeY` say: it comes back there within a minute. How much of its time it stays is its own affair.
 - A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
 - Shaken, it answers as it says. One that fights then finds you, glares, and a blink ends it. Any other looks at you again soon after the end.
 - Every pose that it takes is one that the drawing can draw.
@@ -1063,7 +1068,7 @@ inline constexpr float GestureEvery = 60.0f;  // And not sooner than so many sec
 inline constexpr Listed Gestures[]  = {{"NodOff", 3}, {"Twitch"}};
 ```
 
-- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and with `OnShake = Shake::Gesture` or the same for `OnShakeHard` one after another for as long as it is shaken. It lets the last one end. `GestureOf` may be 0 then: it shows them only there. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
+- All three belong together. Without a list, or with `GestureOf` 0, an eye makes no gesture by itself: so does an eye that says nothing. With `AfterShake = After::Gesture` or the same for `AfterShakeHard` it makes one of its list when shaking is over, and with `OnShake = Shake::Gesture` or the same for `OnShakeHard` one after another for as long as it is shaken. It lets the last one end. `GestureOf` may be 0 then: it shows them only there. There is one list for all of these: an eye cannot have one gesture at rest and another one for shaking. `GlanceOf`, `AwayOf`, `StareOf`, `EmberOf` and `GestureOf` are 90 together at most.
 - The names are those of `EYES_EFFECTS`: the pack has to build a gesture too. The number is its share, as in `Effects`. `{{"every"}}` and `closes_of` are not for this list.
 - The same effect may stand in both lists. An eye whose `Effects` says `{{"every"}}` shows a gesture of the pack with its power too.
 - A gesture is no use of the power. The eye does not stare before it and is not tired after it, and it may use its power right after it. Its lids and its look stay where they are, but for what the gesture does with them.
