@@ -203,7 +203,7 @@ FAULTS = {
     "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
     "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
     "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
-    "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
+    "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::rim_end(pattern_size());"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.bright * (1.0f - pose.glow)", "pose.bright"),
