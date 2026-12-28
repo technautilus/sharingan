@@ -222,6 +222,9 @@ WORDS.zh = {
   creditsKept: "文件中会写入以下来源：它原有的，以及你所用图形的原稿的。",
   eyesHeavier: "以下眼睛的绘制开销大于实测过的默认手表：{eyes}。如果某个场景无法达到每秒 59 帧，手表会自动改为稳定的每秒 30 帧。本网页始终以 59 帧显示。",
 
+  // 图形架上不属于任何眼睛包的原稿的名字。
+  drawings: { plain_shapes: "基本形状" },
+
   // main/apps/app_eyes/changes/ 里的变化：[按钮上的名字，看到的样子]。
   changes: {
     Tomoe: ["勾玉",
