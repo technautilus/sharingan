@@ -190,7 +190,7 @@ flowchart TD
     lids & habits & powers & ways & order --> fw(["一个固件"])
 ```
 
-手表播放的是一个文件。`tools/eyes/write_packs.py` 根据包里的名字生成 `pack.bin`，里面有眼睛、眼形、性格、效果和变化。编译时把这个文件原样放进固件，应用第一次打开时检查并读取它。[`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) 说明了它的格式。如果文件比它的来源旧，编译会停止，并说明要运行什么命令。操作方式 `controls.h` 和变化的规则仍然编译进固件。更换包仍然需要重新编译：把包直接装进手表[以后再做](#路线图)。
+手表播放的是一个文件。`tools/eyes/write_packs.py` 根据包里的名字生成 `pack.bin`，里面有眼睛、眼形、性格、效果和变化。编译时把这个文件原样放进固件，应用第一次打开时检查并读取它。[`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) 说明了它的格式。如果文件比它的来源旧，编译会停止，并说明要运行什么命令。按键和手指的操作仍然是代码（`app_eyes.cpp`），每种变化适用于哪两只眼睛的规则也是。更换包仍然需要重新编译：把包直接装进手表[以后再做](#路线图)。
 
 旧方式把包里的数字编译进引擎。`-DSTOPWATCH_EYES_COMPILED=ON` 用这种方式编译，单独指定眼形或性格（`-DEYES_STYLE`、`-DEYES_CHARACTER`）的编译也一样。旧方式以后会删除（[issue 162](https://github.com/yunho7687/irisling/issues/162)）。
 
