@@ -130,10 +130,10 @@ void characters_are_complete()
     for (const Power& power : Nobody.powers)
         need(power.open == 0.0f && power.strain == 0.0f && !power.tires && power.pace == Nobody.powers[0].pace,
              "the power costs nobody more than another");
-    need(eyes::Nobody.effects().size() == 1 && eyes::Nobody.effects()[0].effect == NoEffect, "nobody has an effect");
+    need(eyes::Nobody.first(Does::Power).size() == 1 && eyes::Nobody.first(Does::Power)[0].effect == NoEffect, "nobody has an effect");
     if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain") {
         need(between(characters::All[0], Habits{}).empty(), "characters/plain.h is nobody's");
-        need(characters::Share[0].share == Shares{}.share, "and has no effect");
+        need(Effects::listed(stranger, On::Tap).share == Shares{}.share, "and has no effect");
     }
     // The file of the watch as it comes says all of its numbers itself, and how it answers every event: it takes
     // nothing from nobody.

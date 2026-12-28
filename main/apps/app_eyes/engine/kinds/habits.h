@@ -255,7 +255,7 @@
     number(145, uint32_t, blink_after_power, BlinkAfterPower, 3, None, 0, 3,                                           \
            "Of three uses of its power so many end in a blink. One that tires it always does, unless this is 0")       \
     number(146, uint32_t, gesture_of, GestureOf, 0, Hundred, 0, 90,                                                    \
-           "Of a hundred times it does one of its gestures: the list Gestures")                                        \
+           "Of a hundred times it does one of its gestures: the row of On::Rest")                                    \
     number(147, float, gesture_every, GestureEvery, 20.0f, Seconds, 0.0f, 3600.0f,                                     \
            "It makes no gesture more often than this")                                                                 \
     number(148, float, droop, Droop, 0.0f, Part, 0.0f, 0.6f,                                                           \
@@ -340,7 +340,11 @@ struct Habits {
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
     // What it does at each event: the answers of its table (events.h), whose lists of effects lie elsewhere.
-    std::array<Does, EventCount> does = Nobody.does();
+    std::array<Does, EventCount> does = [] {
+        std::array<Does, EventCount> all{};
+        for (const Event& row : Nobody.to) all[std::size_t(row.on)] = row.does;
+        return all;
+    }();
 
     constexpr Does operator[](On on) const
     {
@@ -446,30 +450,11 @@ inline constexpr auto HabitFields = std::to_array<HabitField>({
 #undef EYES_ONE
 });
 
-constexpr Habits answering(Habits habits, const Answered& all)
+// The numbers with the answers of such rows. Of the two that rest may have the first stands in the numbers.
+constexpr Habits answering(Habits habits, std::span<const Row> rows)
 {
-    habits.does = all.does();
+    for (std::size_t i = rows.size(); i-- > 0;) habits[rows[i].on] = rows[i].does;
     return habits;
-}
-
-// What the life cannot do yet: another list of gestures for each event, and after shaking another power than the first
-// one of a tap. So the lists of the rows have to say the same.
-constexpr bool one_list_each(const Answered& all)
-{
-    const std::span<const Listed> effects = all.effects(), gestures = all.gestures();
-    for (const Event& row : all.to) {
-        const std::span<const Listed> list = row.list();
-        if (row.does == Does::Gesture && !list.empty()) {
-            if (list.size() != gestures.size()) return false;
-            for (std::size_t i = 0; i < list.size(); ++i)
-                if (list[i].effect != gestures[i].effect || list[i].share != gestures[i].share) return false;
-        }
-        if (row.does != Does::Power || row.on == On::Tap) continue;
-        const bool any = effects[0].effect == EveryEffect || effects[0].effect == NoEffect;
-        if (row.on == On::AfterFinger || any ? !list.empty() : list.size() != 1 || list[0].effect != effects[0].effect)
-            return false;
-    }
-    return true;
 }
 
 }  // namespace eyes

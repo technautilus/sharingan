@@ -14,7 +14,7 @@ namespace effects {
  * @brief It has noticed something about you. The lower lid comes up first, the upper one a little way after it, and the iris
  * draws together slowly, as an eye does that looks for a detail. It stays so, and then all of it lets go at once.
  *
- * It is small, and made for the list Gestures of a character: the grown Boruto Uzumaki, whose eye uncovers hidden details
+ * It is small, and made as a gesture of a character: the grown Boruto Uzumaki, whose eye uncovers hidden details
  * and knows the next move of an opponent. The look does not leave you. There is no light and no anger in it.
  */
 inline constexpr play::Effect discern = {

@@ -92,16 +92,13 @@ void same_character(const Character& its, const Habits& b, const characters::Lis
             return a.effect == b.effect && a.share == b.share && a.closes_of == b.closes_of;
         });
     };
-    need(std::equal(its.events.begin(), its.events.end(), lists.events.begin(), lists.events.end(),
+    const std::span<const Row> events = lists.events;
+    need(std::equal(its.events.begin(), its.events.end(), events.begin(), events.end(),
                     [&](const Row& one, const Row& other) {
                         return one.on == other.on && one.does == other.does && same_list(one.effects, other.effects);
                     }),
          which + ": its table of events");
-    // What the life reads of it, and the lists from which the effects are taken. Without a power there is none.
-    need(a.does == b.does, which + ": its answers");
-    const bool shows = b[On::Tap] == Does::Power;
-    need(same_list(its.effects, shows ? lists.effects : std::span<const Listed>{}), which + ": its list of effects");
-    need(same_list(its.gestures, lists.gestures), which + ": its list of gestures");
+    need(a.does == b.does, which + ": its answers");  // What the life reads of it.
     need(std::equal(its.changes.begin(), its.changes.end(), lists.changes.begin(), lists.changes.end(),
                     [](const Named& a, const Named& b) { return a.change == b.change; }),
          which + ": the changes that it names for itself");

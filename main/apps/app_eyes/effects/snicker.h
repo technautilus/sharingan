@@ -14,7 +14,7 @@ namespace effects {
  * @brief The eye laughs to itself. The look slides into a corner, the lower lid comes up as cheeks push it, and the iris
  * shakes two to four times, never evenly. Then it is back on you at once, and the grin goes last.
  *
- * It is small, and made for the list Gestures of a character: the Hollow in Ichigo, who laughs with nobody near. How far
+ * It is small, and made as a gesture of a character: the Hollow in Ichigo, who laughs with nobody near. How far
  * the lid comes up is said by the character: SmileMost. Laugh is what he does with his power: there he comes at you.
  */
 inline constexpr play::Effect snicker = {

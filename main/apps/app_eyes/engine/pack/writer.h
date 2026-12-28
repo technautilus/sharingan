@@ -164,15 +164,9 @@ struct WithEvents {
             Character& one = all[i];
             if (!one.events.empty()) continue;
             for (int k = 0; k < EventCount; ++k) {
-                const On on         = On(k);
-                const Does does     = one.habits[on];
-                Row& row            = rows[i][std::size_t(k)];
-                row                 = {on, does, {}};
-                const bool all_same = on == On::Tap || on == On::AfterFinger || one.effects.empty() ||
-                                      one.effects[0].effect == EveryEffect;
-                if (does == Does::Gesture) row.effects = one.gestures;
-                // After shaking it is the first one, and only that.
-                if (does == Does::Power) row.effects = all_same ? one.effects : one.effects.first(1);
+                const Does does = one.habits[On(k)];
+                const bool shows = does == Does::Gesture || does == Does::Power;
+                rows[i][std::size_t(k)] = {On(k), does, shows ? one.list(On(k), does) : std::span<const Listed>{}};
             }
             one.events = rows[i];
         }

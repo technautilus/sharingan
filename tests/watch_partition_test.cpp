@@ -163,9 +163,11 @@ int main(int count, char** arguments)
         assert(std::string_view(eye.name) == its.design.name);
         assert(std::memcmp(&styles::of(eye), &meant.looks.looks[its.look], sizeof(Style)) == 0);
         assert(characters::of(eye).lid_shut == is.habits.lid_shut && characters::of(eye).turns == is.habits.turns);
-        const Shares shares = play::shares_given(is.effects);
-        assert(characters::shares_of(eye).share == shares.share);
-        assert(characters::moves_of(eye).share == play::shares_given(is.gestures).share);
+        for (const Row& row : is.events) {
+            const auto list = characters::list_of(eye, row.on, row.does);
+            assert(std::equal(list.begin(), list.end(), row.effects.begin(), row.effects.end(),
+                              [](const Listed& one, const Listed& other) { return one.effect == other.effect; }));
+        }
         // An eye that names changes means those of its file, whatever the build has.
         for (std::size_t k = 0; k < is.changes.size(); ++k, ++own_ways) {
             const int place = characters::ways_of(eye).at[k] - changes::Roster::Count;

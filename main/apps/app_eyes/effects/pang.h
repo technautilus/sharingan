@@ -14,7 +14,7 @@ namespace effects {
  * @brief A pain in the eye that comes twice, the second time harder: the iris draws together, and the lids press down on it.
  * After the second one they stay nearly shut and let go slowly, as somebody rests until it has gone.
  *
- * It is small, and made for the list Gestures of a character: Toneri Otsutsuki, whose eyes hurt while they change, in
+ * It is small, and made as a gesture of a character: Toneri Otsutsuki, whose eyes hurt while they change, in
  * pulses that get worse and go when he rests. The look stays where it is, and nothing shines: tide.h is the same pulse when
  * it is a power.
  */

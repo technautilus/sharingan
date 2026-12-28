@@ -259,30 +259,55 @@ public:
         const auto& effect = (*this)[which];
         return effect.fits(eye) && (characters::AllTurn || !effect.turns() || characters::of(eye).turns);
     }
-    // Whether it shows it: it can, and its character has it on its list (engine/kinds/listed.h).
+    // What the character of this eye shows when it answers to an event with its power, or with a gesture, in the numbers
+    // of this build. The power by itself, at rest, is that of the tap if it has no row of its own. The names are looked
+    // up each time, which is once for a use of the power: so nobody has to keep nine lists for each character.
+    static Shares listed(const EyeDesign& eye, On on, Does does = Does::Power)
+    {
+        std::span<const Listed> list = characters::list_of(eye, on, does);
+        if (on == On::Rest && does == Does::Power && list.empty()) list = characters::list_of(eye, On::Tap, does);
+#ifdef EYES_CHARACTERS_LIVE
+        return play::shares_given(list);
+#else
+        return shares_in<Shares>(list, EYES_TEXT(EYES_EFFECTS));
+#endif
+    }
+    // Whether it shows it with its power: it can, and it is on the list of the tap, or on that of another event.
     bool shows(int which, const EyeDesign& eye) const
     {
-        return characters::shares_of(eye).share[which] > 0 && fits(which, eye);
+        if (!fits(which, eye)) return false;
+        for (int on = 0; on < EventCount; ++on)
+            if (listed(eye, On(on)).share[which] > 0) return true;
+        return false;
     }
-    // One time in so many it closes the power of this eye: as its character says, or else as it says itself.
-    int closes(int which, const EyeDesign& eye) const
+    // The same for its gestures.
+    bool moves(int which, const EyeDesign& eye) const
     {
-        const int own = (*this)[which].closes(), of = characters::shares_of(eye).closes_of[which];
+        if (!fits(which, eye)) return false;
+        for (int on = 0; on < EventCount; ++on)
+            if (listed(eye, On(on), Does::Gesture).share[which] > 0) return true;
+        return false;
+    }
+    // One time in so many it closes the power: as the list of the character says, or else as it says itself.
+    int closes(int which, const Shares& given) const
+    {
+        const int own = (*this)[which].closes(), of = given.closes_of[which];
         return own != 0 && of != 0 ? of : own;
     }
 
-    // What this eye shows this time. `last` is what it showed first the last time, and `wish` an effect that is
-    // asked for by its number: it is shown alone, if the eye can show it, also when it is not on the list of its
-    // character. Only films and tests wish.
-    Program pick(const EyeDesign& eye, int8_t last, Dice& dice, int8_t wish = None) const
+    // What this eye shows this time with its power, that of this event: On::Tap, On::AfterFinger or On::Rest. `last` is
+    // what it showed first the last time, and `wish` an effect that is asked for by its number: it is shown alone, if the
+    // eye can show it, also when it is not on the list of its character. Films and tests wish, and the power that is the
+    // answer to shaking: one().
+    Program pick(const EyeDesign& eye, On on, int8_t last, Dice& dice, int8_t wish = None) const
     {
         Program program;
         if (wish != None && fits(wish, eye)) {
             program.add(wish);
             return program;
         }
-        const Shares& given = characters::shares_of(eye);
-        const auto has      = [&](int8_t which) { return which != None && shows(which, eye); };
+        const Shares given = listed(eye, on);
+        const auto has     = [&](int8_t which) { return which != None && given.share[which] > 0 && fits(which, eye); };
         // The effect that each of them comes together with in this eye, or None.
         std::array<int8_t, Count> with{};
         for (int8_t i = 0; i < Count; ++i) {
@@ -290,7 +315,7 @@ public:
             with[i]           = joins != nullptr && has(named(joins)) ? named(joins) : None;
         }
         // Those that can come first: none that close the power or come together with another.
-        const auto begins = [&](int8_t i) { return closes(i, eye) == 0 && with[i] == None && has(i); };
+        const auto begins = [&](int8_t i) { return closes(i, given) == 0 && with[i] == None && has(i); };
         // One of those, but not `avoid`: the dice say which, if there is a choice, each as often as its share says.
         const auto one = [&](int8_t avoid) {
             std::array<int8_t, Count> can{};
@@ -328,7 +353,7 @@ public:
         bool glows = false;
         for (int i = 0; i < program.count; ++i) glows = glows || (*this)[program.parts[i].effect].glows();
         for (int8_t i = 0; i < Count; ++i) {
-            const int of = closes(i, eye);
+            const int of = closes(i, given);
             if (of == 0 || !has(i) || dice.next() % uint32_t(of) != 0) continue;
             if (!glows) add(i);
             break;
@@ -336,14 +361,17 @@ public:
         return program;
     }
 
-    // One of the gestures of this eye, each as often as the list of its character says, or None if there is none that
-    // it can show.
-    int8_t gesture(const EyeDesign& eye, Dice& dice) const
+    // One effect of a list, alone: a gesture, or the power that is the answer to shaking. Each comes as often as the list
+    // says. None: there is none that this eye can show. Of "every" only those that come alone.
+    int8_t one(const EyeDesign& eye, On on, Does does, Dice& dice) const
     {
-        const Shares& given = characters::moves_of(eye);
-        const auto share    = [&](int8_t i) { return fits(i, eye) ? uint32_t(given.share[i]) : 0u; };
-        uint32_t shares     = 0;
-        int8_t which        = None;
+        const Shares given = listed(eye, on, does);
+        const auto share   = [&](int8_t i) {
+            const bool alone = !given.every || ((*this)[i].closes() == 0 && !(*this)[i].joins());
+            return alone && given.share[i] > 0 && fits(i, eye) ? uint32_t(given.share[i]) : 0u;
+        };
+        uint32_t shares = 0;
+        int8_t which    = None;
         for (int8_t i = 0; i < Count; ++i)
             if (share(i) > 0) shares += share(i), which = i;
         if (which == None || shares == share(which)) return which;

@@ -278,10 +278,10 @@ void a_light_is_heavy()
 // An eye that is asked for its lists says the same as its file.
 void the_lists_are_read()
 {
-    const auto moves = [](const char* file) { return characters::moves_of(eye_of(file)).share; };
+    const auto moves = [](const char* file) { return Effects::listed(eye_of(file), On::Rest, Does::Gesture).share; };
     need(moves("itachi")[Nod] == 1 && moves("shisui")[Nod] == 3 && moves("shisui")[Turns] == 9,
          "the shares are those of the file");
-    need(characters::shares_of(eye_of("shisui")).share[Nod] == 0, "a gesture is not on the list of the power");
+    need(Effects::listed(eye_of("shisui"), On::Tap).share[Nod] == 0, "a gesture is not on the list of the power");
     // This the build says of its own pack. A pack that comes from a file has names for the engine to look up.
     need(characters::Live || characters::NotBuilt[characters::place_of(eye_of("nagato"))] == "Cero",
          "a gesture that the pack does not build is found");

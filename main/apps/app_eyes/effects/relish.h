@@ -14,7 +14,7 @@ namespace effects {
  * It pleases him. The upper lid sinks a little and the lower one comes up in a small smile, both slowly. They stay so
  * for three or four seconds, and let go as slowly. The look rests on you all the time, and nothing shines.
  *
- * It is small, and made for the list Gestures of a character: Orochimaru, who smiles with narrowed eyes. How far the
+ * It is small, and made as a gesture of a character: Orochimaru, who smiles with narrowed eyes. How far the
  * lower lid comes up is said by the character: SmileMost. An eye without a smile only lowers its lid.
  */
 inline constexpr play::Effect relish = {

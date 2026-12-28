@@ -14,7 +14,7 @@ namespace effects {
  * It looks up at the moon. The look is up there at once, a little to the side, always to the same one, and stays for
  * four or five seconds in which nothing moves. Then it is back at once. The lid only goes up as far as it follows the look.
  *
- * It is small, and made for the list Gestures of a character: Gaara, who does not sleep, sits awake at night and looks
+ * It is small, and made as a gesture of a character: Gaara, who does not sleep, sits awake at night and looks
  * at the moon.
  */
 inline constexpr play::Effect moon_gaze = {

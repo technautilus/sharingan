@@ -96,26 +96,32 @@ void used()
                  (place == 0 ? std::string(EYES_TEXT(EYES_CHARACTER))
                              : "number " + std::to_string(place) + " of EYES_CHARACTERS") +
                  ", has " + std::string(characters::NotBuilt[place]) +
-                 " on its list Effects or Gestures, and EYES_EFFECTS does not name that. Is it misspelt?");
-    // What makes a gesture: a list, how often one comes, and one that the eye can show.
+                 " in a row of its table Events, and EYES_EFFECTS does not name that. Is it misspelt?");
+    // Each row with a gesture or a power after shaking names one that the eye can show. Else the eye does nothing where
+    // its file says that it does something, and nobody is told.
     for (int eye = 0; eye < int(all.size()); ++eye) {
-        const Shares& given    = characters::moves_of(all[eye]);
         const Habits& his      = characters::of(all[eye]);
-        const bool often       = his.gesture_of > 0;
-        const bool shaken      = characters::shaken_gestures(his);
         const std::string whom = std::string("the character of the eye ") + design_file(eye);
-        int listed = 0, shows = 0;
-        for (int i = 0; i < Effects::Count; ++i)
-            listed += given.share[i] > 0, shows += given.share[i] > 0 && effects.fits(i, all[eye]);
-        need(listed > 0 || !often, whom + " says GestureOf, and none of its rows names a gesture.");
-        need(listed > 0 || !shaken, whom + " answers to shaking with a gesture, and none of its rows names one.");
-        need(listed == 0 || often || shaken, whom + " has a list Gestures, and GestureOf is 0: none of them comes.");
-        need(listed == 0 || shows > 0, whom + " has only gestures that this eye cannot show.");
-        // What makes an answer with the power: a first name on the list Effects, and an eye that can show it.
-        if (his[On::AfterShakeLight] != Does::Power && his[On::AfterShakeHard] != Does::Power) continue;
-        const int8_t first = characters::signature_of(all[eye]);
-        need(first != Effects::None, whom + " ends a shaking with its power, and its list Effects names no signature.");
-        need(effects.fits(first, all[eye]), whom + " ends a shaking with a signature that this eye cannot show.");
+        const auto can         = [&](On on, Does does) {
+            const Shares given = Effects::listed(all[eye], on, does);
+            for (int i = 0; i < Effects::Count; ++i)
+                if (given.share[i] > 0 && effects.fits(i, all[eye])) return true;
+            return false;
+        };
+        const bool often = his.gesture_of > 0;
+        need(often == (his[On::Rest] == Does::Gesture),
+             whom + (often ? " says GestureOf, and has no row {On::Rest, Does::Gesture}: none comes by itself."
+                           : " has a row {On::Rest, Does::Gesture}, and GestureOf is 0: none of them comes."));
+        need(his.stare_of > 0 || characters::list_of(all[eye], On::Rest, Does::Power).empty(),
+             whom + " has a row {On::Rest, Does::Power}, and StareOf is 0: its power by itself comes after a stare.");
+        for (int i = 0; i < EventCount; ++i) {
+            const On on       = On(i);
+            const bool strikes = his[on] == Does::Power && (on == On::AfterShakeLight || on == On::AfterShakeHard);
+            if (his[on] != Does::Gesture && !strikes) continue;
+            need(can(on, his[on]), whom + " answers to " + std::string(EventNames[i]) + " with " +
+                                       (strikes ? "its power" : "a gesture") +
+                                       ", and none of the names on that list is one that this eye can show.");
+        }
     }
     for (std::size_t place = 0; place < characters::WaysNotBuilt.size(); ++place)
         need(characters::WaysNotBuilt[place].empty(),
@@ -125,10 +131,11 @@ void used()
                  ", has " + std::string(characters::WaysNotBuilt[place]) +
                  " on its list Changes, and EYES_CHANGES does not name that. Is it misspelt?");
     for (int eye = 0; eye < int(all.size()); ++eye) {
-        const Shares& given = characters::shares_of(all[eye]);
+        const Shares given = Effects::listed(all[eye], On::Tap);
         if (!given.every) {
             int listed = 0, shows = 0;
-            for (int i = 0; i < Effects::Count; ++i) listed += given.share[i] > 0, shows += effects.shows(i, all[eye]);
+            for (int i = 0; i < Effects::Count; ++i) 
+                listed += given.share[i] > 0, shows += given.share[i] > 0 && effects.fits(i, all[eye]);
             need(listed == 0 || shows > 0,
                  std::string("the eye ") + design_file(eye) +
                      " can show none of the effects that its character has on its list: a tap shows nothing.");
@@ -150,7 +157,7 @@ void used()
     for (int8_t i = 0; i < Effects::Count; ++i) {
         bool fits = false;
         for (const EyeDesign& eye : all)
-            fits = fits || effects.shows(i, eye) || (characters::moves_of(eye).share[i] > 0 && effects.fits(i, eye));
+            fits = fits || effects.shows(i, eye) || effects.moves(i, eye);
         if (!fits)
             std::printf("carried for nothing: the effect %s, which no eye of the pack shows\n", effects[i].name());
     }

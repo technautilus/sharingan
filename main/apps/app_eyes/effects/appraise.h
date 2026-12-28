@@ -15,7 +15,7 @@ namespace effects {
  * stays on each for as long as on the others. Then the iris draws together: it has seen what there is to see. The lids
  * do nothing.
  *
- * It is small, and made for the list Gestures of a character: Ulquiorra, who analyses everything.
+ * It is small, and made as a gesture of a character: Ulquiorra, who analyses everything.
  */
 inline constexpr play::Effect appraise = {
     .name   = "appraise",

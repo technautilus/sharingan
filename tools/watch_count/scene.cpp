@@ -67,13 +67,9 @@ const Habits& characters::given(const EyeDesign& eye)
 {
     return from_memory(All, built(eye));
 }
-const Shares& characters::given_shares(const EyeDesign& eye)
+std::span<const Listed> characters::given_list(const EyeDesign& eye, On on, Does does)
 {
-    return built_shares(eye);
-}
-const Shares& characters::given_moves(const EyeDesign& eye)
-{
-    return built_moves(eye);
+    return built_list(eye, on, does);
 }
 const Places& characters::given_ways(const EyeDesign& eye)
 {

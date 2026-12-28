@@ -23,12 +23,12 @@
 // An eye shows nothing that is not on the list of its character. A list with the one word "every" is every effect of
 // the pack, each as often as the others, and one with the one word "none" is no effect at all.
 //
-// A character has a second list of this kind, its gestures: small things that it does by itself, now and then, and
-// without a tap. They are effects too, and the pack builds them in the same line:
+// The lists of its gestures are of the same kind: small things that it does by itself, now and then, or in answer to
+// something, with the look and the lids as they are. They are effects too, and the pack builds them in the same line:
 //
 //     {On::Rest, Does::Gesture, {{"NodOff", 3}, {"Grin"}}},
 //
-// How often one of them comes at all is said by GestureOf and GestureEvery (habits.h). A gesture closes nothing, and
+// How often one of them comes at rest is said by GestureOf and GestureEvery (habits.h). A gesture closes nothing, and
 // "every" is no list of gestures: the effects of the power are none.
 
 namespace eyes {
@@ -52,11 +52,6 @@ struct SharesOf {
     std::array<uint8_t, Room> share{};                  // 0: the character does not have it.
     std::array<uint8_t, Room> closes_of{};              // 0: as the effect says itself.
     bool every = false;                                 // The character says no list of its own.
-#ifdef EYES_CHARACTERS_LIVE
-    // Its signature: see signature_by(). Any other build knows it from the list itself, and only if one of its eyes
-    // asks for it (characters::signature_of).
-    int8_t first = -1;
-#endif
 };
 // A file may bring so many effects of its own. In a build that is given a file while it runs they have the numbers
 // behind those of EYES_EFFECTS: engine/play/own.h.
@@ -67,27 +62,11 @@ using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS)) + MostOwnEffects>;
 using Shares = SharesOf<names_in(EYES_TEXT(EYES_EFFECTS))>;
 #endif
 
-// The place of the signature in EYES_EFFECTS: the first name of a list. -1: the list is "every" or "none", or the pack
-// does not build that effect.
-template <typename Place>
-constexpr int8_t signature_by(std::span<const Listed> list, const Place& place)
-{
-    if (list.empty() || list[0].effect == EveryEffect || list[0].effect == NoEffect) return -1;
-    return int8_t(place(list[0].effect));
-}
-constexpr int8_t signature_in(std::span<const Listed> list, std::string_view built)
-{
-    return signature_by(list, [&](std::string_view name) { return place_in(built, name); });
-}
-
 // `place` gives the number of a name, or -1, and "every" is each of `count` numbers from `first` on.
 template <typename Numbers, typename Place>
 constexpr Numbers shares_by(std::span<const Listed> list, int first, int count, const Place& place)
 {
     Numbers all;
-#ifdef EYES_CHARACTERS_LIVE
-    all.first = signature_by(list, place);
-#endif
     if (list.size() == 1 && list[0].effect == EveryEffect) {
         all.every = true;
         for (int i = first; i < first + count && i < Numbers::Room; ++i) all.share[i] = 1;
@@ -116,14 +95,6 @@ constexpr std::string_view not_built(std::span<const Listed> list, std::string_v
     for (const Listed& one : list)
         if (place_in(built, one.effect) < 0) return one.effect;
     return {};
-}
-
-// The same for both lists of a character.
-constexpr std::string_view not_built(std::span<const Listed> shown, std::span<const Listed> made,
-                                     std::string_view built)
-{
-    const std::string_view first = not_built(shown, built);
-    return first.empty() ? not_built(made, built) : first;
 }
 
 // Whether a list is one: no effect stands in it twice, "every" and "none" stand alone, and the numbers are in their
@@ -218,13 +189,8 @@ constexpr bool sound_list(const Named (&list)[count])
     return true;
 }
 
-// The gestures as a file says them. {{"none"}} is what a character has that says nothing of them, and then the file
+// The changes as a file says them. {{"none"}} is what a character has that says nothing of them, and then the file
 // says nothing either.
-constexpr std::span<const Listed> gestures_said(std::span<const Listed> list)
-{
-    return list.size() == 1 && list[0].effect == NoEffect ? std::span<const Listed>{} : list;
-}
-// The changes of its own in the same way.
 constexpr std::span<const Named> changes_said(std::span<const Named> list)
 {
     return list.size() == 1 && list[0].change == NoChange ? std::span<const Named>{} : list;

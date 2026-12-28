@@ -14,7 +14,7 @@ namespace effects {
  * @brief The eye is sad for a while. Its upper lid sinks slowly and slants, with the inner corner up, hangs there for
  * one to two seconds, and comes back as slowly. The look stays on you, and nothing else moves.
  *
- * It is small, and made for the list Gestures of a character: Ulquiorra in his second release. How far the lid slants is
+ * It is small, and made as a gesture of a character: Ulquiorra in his second release. How far the lid slants is
  * said by the character: WorryMost. In an eye without a worry it only sinks.
  */
 inline constexpr play::Effect sorrow = {

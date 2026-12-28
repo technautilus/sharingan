@@ -14,7 +14,7 @@ namespace effects {
  * @brief It has judged you. Both lids come a little together at once, the upper one slants as if in anger, and they stay so
  * without a move, for as long every time. Then they are as before.
  *
- * It is small, and made for the list Gestures of a character: Neji Hyuga in the exams, who reads people and tells them what
+ * It is small, and made as a gesture of a character: Neji Hyuga in the exams, who reads people and tells them what
  * their fate is. The look does not leave you, and nothing shines. How far the lid slants is said by the character:
  * AngerMost.
  */

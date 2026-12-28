@@ -27,7 +27,6 @@
 
 namespace {
 eyes::pack::Table table;  // The file that is shown.
-std::vector<eyes::Shares> shares, moves;
 std::vector<eyes::Places> ways;
 
 std::size_t character_of(const eyes::EyeDesign& eye)
@@ -57,13 +56,9 @@ const Habits& characters::given(const EyeDesign& eye)
 {
     return table.character(eye)->habits;
 }
-const Shares& characters::given_shares(const EyeDesign& eye)
+std::span<const Listed> characters::given_list(const EyeDesign& eye, On on, Does does)
 {
-    return shares[character_of(eye)];
-}
-const Shares& characters::given_moves(const EyeDesign& eye)
-{
-    return moves[character_of(eye)];
+    return table.character(eye)->list(on, does);
 }
 const Places& characters::given_ways(const EyeDesign& eye)
 {
@@ -144,10 +139,8 @@ bool taken(std::span<const uint8_t> from)
     if (!pack::take_any(now->all(), make, made, why, sizeof why)) return false;
     lying.swap(now), room.swap(place);
     table = made;
-    shares.clear(), moves.clear(), ways.clear();
+    ways.clear();
     for (const pack::Character& one : table.characters()) {
-        shares.push_back(play::shares_given(one.effects));
-        moves.push_back(play::shares_given(one.gestures));
         ways.push_back(places_in<Places>(one.changes, EYES_TEXT(EYES_CHANGES)));
     }
     return true;

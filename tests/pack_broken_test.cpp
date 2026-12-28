@@ -205,7 +205,7 @@ void what_is_new_is_skipped()
     };
     need(in(ALook, &empty.pack.looks.looks[0], &style) &&
              in(ACharacter, &empty.pack.characters.characters[0], &habits) &&
-             empty.pack.characters.characters[0].effects.empty() && empty.pack.characters.characters[0].never.empty(),
+             empty.pack.characters.characters[0].list(On::Tap, Does::Power).empty() && empty.pack.characters.characters[0].never.empty(),
          "a number that a look or a character leaves out is that of the engine");
     // Both records may be missing: then all eyes have what the engine has.
     const Tried without(eyes_last().bytes());
@@ -373,12 +373,13 @@ void lists()
     const Tried tried(file.bytes());
     need(!tried.fault, "a character with two lists is sound: " + said(tried.fault));
     const Character& its = tried.pack.characters.characters[0];
-    need(its.effects.size() == 2 && its.effects[0].effect == "Glow" && its.effects[0].share == 3 &&
-             its.effects[0].closes_of == 0 && its.effects[1].effect == "Negative" && its.effects[1].share == 1 &&
-             its.effects[1].closes_of == 5 && its.never.size() == 1 && its.never[0].word == "looks away",
+    const auto shown = its.list(On::Tap, Does::Power);
+    need(shown.size() == 2 && shown[0].effect == "Glow" && shown[0].share == 3 &&
+             shown[0].closes_of == 0 && shown[1].effect == "Negative" && shown[1].share == 1 &&
+             shown[1].closes_of == 5 && its.never.size() == 1 && its.never[0].word == "looks away",
          "and has what they say, and what an effect leaves out is 1 and 0");
     // What the engine makes of it. An effect that it does not have is not shown, and without a list there is none.
-    const auto shares = shares_in<SharesOf<2>>(its.effects, "Turn, Glow");
+    const auto shares = shares_in<SharesOf<2>>(shown, "Turn, Glow");
     need(shares.share[0] == 0 && shares.share[1] == 3 && !shares.every, "an effect has its place in the build");
     const auto nothing = shares_in<SharesOf<2>>({}, "Turn, Glow");
     need(!nothing.every && nothing.share[0] == 0 && nothing.share[1] == 0, "without a list a character has no effect");
@@ -476,7 +477,7 @@ void events()
     need(!some.fault, "a character with other answers is sound: " + said(some.fault));
     const Character& its = some.pack.characters.characters[0];
     need(its.habits[On::ShakeLight] == Does::Shut && its.habits[On::AfterFinger] == Does::Blink &&
-             its.habits[On::Tap] == Does::Look && its.effects.empty() && its.events.size() == std::size_t(EventCount),
+             its.habits[On::Tap] == Does::Look && its.list(On::Tap, Does::Power).empty() && its.events.size() == std::size_t(EventCount),
          "and has them, and no power");
     // An event that is left out is answered as by nobody.
     file = File(sound());
@@ -572,8 +573,10 @@ void version_one()
         need(!one.fault, "the same character: " + said(one.fault));
         const Character& its = one.pack.characters.characters[0];
         need(its.habits[On::Tap] == Power && its.habits[On::AfterShakeLight] == Power &&
-                 its.habits[On::AfterShakeHard] == Gesture && its.effects.size() == 2 &&
-                 its.effects[1].effect == "Negative" && its.gestures.size() == 1 && its.gestures[0].effect == "Turn",
+                 its.habits[On::AfterShakeHard] == Gesture && its.list(On::Tap, Power).size() == 2 &&
+                 its.list(On::Tap, Power)[1].effect == "Negative" && its.list(On::AfterShakeLight, Power).size() == 1 &&
+                 its.list(On::AfterShakeHard, Gesture).size() == 1 &&
+                 its.list(On::AfterShakeHard, Gesture)[0].effect == "Turn",
              "its answers and its lists");
     }
     auto after = File(made).at(7).at(1).values[0].at(154).values[std::size_t(On::AfterShakeLight)].at(3).values;

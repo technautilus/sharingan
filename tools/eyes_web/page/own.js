@@ -465,7 +465,7 @@ inline constexpr std::string_view Never[] = {${like.never.map((word) => `"${word
   // told() says of its character.
   function pack(engine, eye, file, like) {
     const text = (at) => engine.UTF8ToString(at), own = character(engine, eye, file, like);
-    const builds = own ? [...new Set([...like.effects, ...like.gestures].map(({ effect }) => effect))] : like?.builds ?? [];
+    const builds = own ? like.shows : like?.builds ?? [];
     return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
 
 #define EYES_STYLE ${text(engine._pack_style())}

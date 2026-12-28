@@ -15,8 +15,8 @@ b1fffc4c62dc5242 effects/concern.h
 dc5575ad3aadd323 changes/new_pupil.h
 8543cf8d669c1004 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-0d4318821c397e76 engine/kinds/habits.h
-39d78ed9469e8aab engine/kinds/events.h
+8006282f9989d3eb engine/kinds/habits.h
+acb321e11b0f6f84 engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 277dfb4606a0ee96 engine/play/track.h
 ebf74de3a3d39ef2 engine/model/feel.h

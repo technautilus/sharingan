@@ -14,7 +14,7 @@ namespace effects {
  * @brief The eye grins, and is in no hurry. The upper lid sinks a little and slants, the lower one comes up as a cheek
  * pushes it, and so it stays for two to three seconds, with the look on you and without a blink. Then it lets go.
  *
- * It is small, and made for the list Gestures of a character: Grimmjow, who grins with lowered lids. How far the lids go
+ * It is small, and made as a gesture of a character: Grimmjow, who grins with lowered lids. How far the lids go
  * is said by the character: SmileMost and AngerMost. In an eye without them only the upper lid sinks.
  */
 inline constexpr play::Effect smirk = {

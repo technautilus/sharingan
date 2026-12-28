@@ -209,25 +209,18 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
     if (its >= 0) return own::visitor->table.characters()[its].habits;
     return own::visitor ? Engine : built(eye);
 }
-const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
+std::span<const eyes::Listed> eyes::characters::given_list(const EyeDesign& eye, On on, Does does)
 {
-    static constexpr Shares Nothing{};
-    const int made = own::room_of(own::place_of(eye));
-    if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr) return like->shares;
-    if (made >= 0 && !own::visitor) return Nothing;
-    const int its = own::character_in_file(eye);
-    if (its >= 0) return own::visitor->shares[its];
-    return own::visitor ? own::visitor->every : built_shares(eye);
-}
-const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
-{
-    static constexpr Shares Nothing{};
-    const int made = own::room_of(own::place_of(eye));
-    if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr) return like->moves;
-    if (made >= 0 && !own::visitor) return Nothing;
-    const int its = own::character_in_file(eye);
-    if (its >= 0) return own::visitor->moves[its];
-    return own::visitor ? Nothing : built_moves(eye);
+    // Without a character an eye of a file has every effect of it: an empty list would be none at all.
+    static constexpr Listed Any[] = {{.effect = EveryEffect}};
+    const int made                = own::room_of(own::place_of(eye));
+    if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr)
+        return like->character().list(on, does);
+    if (made >= 0 && !own::visitor) return {};
+    if (const int its = own::character_in_file(eye); its >= 0)
+        return own::visitor->table.characters()[its].list(on, does);
+    if (!own::visitor) return built_list(eye, on, does);
+    return on == On::Tap && does == Does::Power ? std::span<const Listed>(Any) : std::span<const Listed>{};
 }
 const eyes::Places& eyes::characters::given_ways(const EyeDesign& eye)
 {
@@ -271,12 +264,7 @@ void visit(std::unique_ptr<Visitor> next_one)
         take_changes(&brought);
         ways.assign(its.changes.begin(), its.changes.end());
 #ifdef EYES_CHARACTERS_LIVE
-        // An empty list would be no effect at all.
-        static constexpr Listed Any[] = {{.effect = EveryEffect}};
-        visitor->every                = play::shares_given(Any);
         for (const pack::Character& one : visitor->table.characters()) {
-            visitor->shares.push_back(play::shares_given(one.effects));
-            visitor->moves.push_back(play::shares_given(one.gestures));
             visitor->ways.push_back(places_given(one.changes));
         }
 #endif

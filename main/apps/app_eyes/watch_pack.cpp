@@ -29,20 +29,16 @@ pack::Table table;
 // The styles, the characters, the effects and the changes are those of the file, too. Not so in a build with
 // STOPWATCH_EYES_COMPILED.
 #ifdef EYES_CHARACTERS_LIVE
-// The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, their
-// gestures, asked for when one is due, and the changes that they name for themselves, asked for at a key. They are 5
-// KB, too many for the fast memory: they lie behind the table, in the same room.
+// The changes that its characters name for themselves, as numbers of this build, asked for at a key. They lie behind the
+// table, in the same room, as the fast memory has none to give away.
 struct Lists {
-    std::array<Shares, pack::MostCharacters> shares, moves;
     std::array<Places, pack::MostCharacters> ways;
 };
 Lists* lists = nullptr;
 void share_out()
 {
     for (std::size_t i = 0; i < table.characters().size(); ++i) {
-        lists->shares[i] = play::shares_given(table.characters()[i].effects);
-        lists->moves[i]  = play::shares_given(table.characters()[i].gestures);
-        lists->ways[i]   = places_given(table.characters()[i].changes);
+        lists->ways[i] = places_given(table.characters()[i].changes);
     }
 }
 #endif
@@ -142,15 +138,10 @@ const Habits& characters::given(const EyeDesign& eye)
     const auto* const its = table.character(eye);
     return its ? its->habits : built(eye);
 }
-const Shares& characters::given_shares(const EyeDesign& eye)
+std::span<const Listed> characters::given_list(const EyeDesign& eye, On on, Does does)
 {
     const auto* const its = table.character(eye);
-    return its ? lists->shares[std::size_t(its - table.characters().data())] : built_shares(eye);
-}
-const Shares& characters::given_moves(const EyeDesign& eye)
-{
-    const auto* const its = table.character(eye);
-    return its ? lists->moves[std::size_t(its - table.characters().data())] : built_moves(eye);
+    return its ? its->list(on, does) : built_list(eye, on, does);
 }
 const Places& characters::given_ways(const EyeDesign& eye)
 {

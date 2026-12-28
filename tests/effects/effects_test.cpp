@@ -77,7 +77,7 @@ int main()
         const auto alone  = [&](int8_t effect) {
             return fits(effect, eye) && !effects[effect].closes() && !(ringed && effect == turn);
         };
-        const Shares& given = characters::shares_of(eye);
+        const Shares given = Effects::listed(eye, On::Tap);
         int shares = 0, least = MostShare;
         std::array<int, Effects::Count> first{}, closed{};
         int followed = 0, plain = 0, uses = 0, can = 0;
@@ -90,7 +90,7 @@ int main()
         int8_t last = Effects::None;
         // So often that the rarest of a long list comes often enough to be counted.
         for (const int most = std::max(400, 80 * can); uses < most; ++uses) {
-            const Effects::Program program = effects.pick(eye, last, dice);
+            const Effects::Program program = effects.pick(eye, On::Tap, last, dice);
             // Every eye shows its power with something, and only with what it can show.
             assert(program.count >= 1 && program.count <= int(program.parts.size()) && !program.parts[0].together);
             // One thing or two, the second after the first and not the same. Only the turn of the last eyes comes
@@ -135,7 +135,7 @@ int main()
         constexpr float Enough = 15.0f;
         float left = 1.0f;
         for (int8_t i = 0; i < Effects::Count; ++i) {
-            const int of = effects.closes(i, eye);
+            const int of = effects.closes(i, given);
             if (of == 0 || !fits(i, eye)) {
                 assert(closed[i] == 0);
                 continue;
@@ -154,7 +154,7 @@ int main()
             assert(alone(i) ? first[i] > uses * given.share[i] / (2 * shares) : first[i] == 0);
         // Asked for, an effect is shown alone: but not one that the eye cannot show.
         for (int8_t wish = 0; wish < Effects::Count; ++wish) {
-            const Effects::Program program = effects.pick(eye, last, dice, wish);
+            const Effects::Program program = effects.pick(eye, On::Tap, last, dice, wish);
             assert(program.count >= 1);
             if (effects.fits(wish, eye))
                 assert(program.count == 1 && program.parts[0].effect == wish);

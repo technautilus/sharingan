@@ -24,7 +24,7 @@
 // Whoever gives an eye its looks and its character is the test. They are those of the build, but for the list of
 // effects.
 namespace {
-eyes::Shares listed;
+std::span<const eyes::Listed> listed;
 const eyes::Style* look = nullptr;  // Another look than that of the build.
 }  // namespace
 const eyes::Style& eyes::styles::given(const EyeDesign& eye)
@@ -39,13 +39,9 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 {
     return built(eye);
 }
-const eyes::Shares& eyes::characters::given_shares(const EyeDesign&)
+std::span<const eyes::Listed> eyes::characters::given_list(const EyeDesign& eye, On on, Does does)
 {
-    return listed;
-}
-const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
-{
-    return built_moves(eye);
+    return does == Does::Power ? listed : built_list(eye, on, does);
 }
 const eyes::Places& eyes::characters::given_ways(const EyeDesign& eye)
 {
@@ -108,7 +104,6 @@ void a_name_is_that_of_the_file()
          "without a file the build has its own");
     Shares shares = play::shares_given(list);
     need(shares.share[glow] == 3 && shares.share[blood] == 1 && shares.closes_of[blood] == 4, "and a list means them");
-    need(shares.first == glow, "and the first of it is the signature");
     shares = play::shares_given(every);
     for (int i = 0; i < Effects::Count; ++i)
         need(shares.share[i] == (i < Effects::Built), "every is each of the build");
@@ -130,7 +125,6 @@ void a_name_is_that_of_the_file()
     need(shares.share[first] == 2 && shares.share[first + 1] == 3 && shares.share[glow] == 0 &&
              shares.share[blood] == 1 && shares.closes_of[blood] == 4,
          "a list means those of the file first, and then those of the build");
-    need(shares.first == first + 1, "and so does its first name, the signature of the eye");
     shares = play::shares_given(every);
     for (int i = 0; i < Effects::Count; ++i)
         need(shares.share[i] == (i >= first && i < first + 3),
@@ -302,7 +296,7 @@ void a_stranger_may_write_what_is_sound(int rounds)
             mine.push_back(own(Names[i], effect));
         }
         take_effects(mine, true);
-        listed        = play::shares_given(every);
+        listed        = every;
         const int eye = int(dice.next() % designs().size());
         Shown shown{std::make_unique<EyeScreen>(eye, dice.next())};
         EyeScreen* const screen = shown.screen.get();

@@ -41,10 +41,10 @@ std::vector<Listed> by_name(std::span<const Listed> list)
 }
 // The rows of its table with such lists.
 struct ByName {
-    std::array<Row, EventCount> rows;
-    std::array<std::vector<Listed>, EventCount> lists;
+    std::vector<Row> rows;
+    std::vector<std::vector<Listed>> lists;
 
-    explicit ByName(const std::array<Row, EventCount>& table) : rows(table)
+    explicit ByName(std::span<const Row> table) : rows(table.begin(), table.end()), lists(rows.size())
     {
         for (std::size_t i = 0; i < rows.size(); ++i) lists[i] = by_name(rows[i].effects), rows[i].effects = lists[i];
     }
@@ -54,9 +54,22 @@ bool on(std::span<const Listed> list, std::string_view effect)
 {
     return std::any_of(list.begin(), list.end(), [&](const Listed& one) { return one.effect == effect; });
 }
+bool same(std::span<const Listed> one, std::span<const Listed> other)
+{
+    return std::equal(one.begin(), one.end(), other.begin(), other.end(), [](const Listed& a, const Listed& b) {
+        return a.effect == b.effect && a.share == b.share && a.closes_of == b.closes_of;
+    });
+}
 std::string quoted(std::string_view text)
 {
     return "\"" + std::string(text) + "\"";
+}
+// The names on all lists of a table, each once.
+void add_names(std::string& all, const ByName& table)
+{
+    for (const auto& list : table.lists)
+        for (const Listed& one : list)
+            if (all.find(quoted(one.effect)) == std::string::npos) all += (all.empty() ? "" : ", ") + quoted(one.effect);
 }
 std::string number(double value)
 {
@@ -169,10 +182,15 @@ std::string told_character(int eye)
     const ByName table(lists.events);
     for (const Row& its : table.rows) {
         if (its.does == Nobody[its.on].does) continue;
-        // A list that is that of the first row with this answer is left out, as in a file. Beside a power it is said.
-        const auto first =
-            std::find_if(table.rows.begin(), table.rows.end(), [&](const Row& one) { return one.does == its.does; });
-        const bool said = &*first == &its || (its.does == Does::Power && its.on != On::AfterFinger);
+        // A list that is that of the first row with this answer is left out, as in a file: Answered::first().
+        const auto first = [&](On from) {
+            return std::find_if(table.rows.begin(), table.rows.end(),
+                                [&](const Row& one) { return one.does == its.does && one.on >= from; });
+        };
+        auto stands = first(On::Rest);
+        if (const auto tap = first(On::Tap); its.does == Does::Power && tap != table.rows.end() && tap->on == On::Tap)
+            stands = tap;
+        const bool said = &*stands == &its || !same(stands->effects, its.effects);
         events += (events.empty() ? "" : ", ") + ("{\"on\": " + quoted(EventNames[int(its.on)])) +
                   ", \"does\": " + quoted(AnswerNames[int(its.does)]) +
                   ", \"list\": " + list(said ? its.effects : std::span<const Listed>{}) + "}";
@@ -185,16 +203,16 @@ std::string told_character(int eye)
     // What a pack must build that names this character, beside that of its pack or as that one.
     for (const std::size_t one : {std::size_t(0), place}) {
         const characters::Lists& named = characters::AllLists[one];
-        for (const auto& all : {by_name(named.effects), by_name(named.gestures)})
-            for (const Listed& effect : all)
-                if (pack.find(quoted(effect.effect)) == std::string::npos)
-                    pack += (pack.empty() ? "" : ", ") + quoted(effect.effect);
+        add_names(pack, ByName(named.events));
         for (const Named& change : named.changes)
             if (!change.change.empty() && change.change != NoChange &&
                 changes.find(quoted(change.change)) == std::string::npos)
                 changes += (changes.empty() ? "" : ", ") + quoted(change.change);
         if (place == 0) break;
     }
+    std::string shows;
+    add_names(shows, table);
+    const std::span<const Listed> tap = list_in(lists.events, On::Tap, Does::Power);
     const bool own =
         std::any_of(lists.changes.begin(), lists.changes.end(), [](const Named& one) { return !one.change.empty(); });
 #ifdef EYES_CHARACTERS
@@ -207,10 +225,10 @@ std::string told_character(int eye)
 #endif
     return "{\"file\": " + quoted(named) + ", \"base\": " + quoted(EYES_TEXT(EYES_CHARACTER)) +
            ", \"power\": " + row(its.power(baked_designs()[eye].kind)) + ", \"powers\": [" + powers +
-           "], \"events\": [" + events + "], \"effects\": " + list(lists.effects) +
-           ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" + never + "], \"numbers\": {" + numbers +
+           "], \"events\": [" + events + "], \"effects\": " + list(tap) +
+           ", \"shows\": [" + shows + "], \"never\": [" + never + "], \"numbers\": {" + numbers +
            "}, \"builds\": [" + pack + "], \"changes\": [" + changes + "], \"goes\": " + (own ? "true" : "false") +
-           ", \"every\": " + (lists.effects[0].effect == EveryEffect ? "true" : "false") + "}";
+           ", \"every\": " + (!tap.empty() && tap[0].effect == EveryEffect ? "true" : "false") + "}";
 }
 
 std::string character_fields()
@@ -309,8 +327,6 @@ int take_guest(std::span<const uint8_t> file)
     its.habits                       = character.habits;
     // The kinds of another pack are others: what the power costs this eye is what it costs the one that it is like.
     its.habits.powers.fill(character.habits.power(its.said.eyes.eyes[0].design.kind));
-    its.shares = shares_by<Shares>(character.effects, 0, 0, known);
-    its.moves  = shares_by<Shares>(character.gestures, 0, 0, known);
     take_effects(std::span(brought).first(count), true);
     return int(guests.size()) - 1;
 }

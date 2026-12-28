@@ -40,13 +40,9 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
     quiet.turns = 0;
     return still ? quiet : built(eye);
 }
-const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
+std::span<const eyes::Listed> eyes::characters::given_list(const EyeDesign& eye, On on, Does does)
 {
-    return built_shares(eye);
-}
-const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
-{
-    return built_moves(eye);
+    return built_list(eye, on, does);
 }
 const eyes::Places& eyes::characters::given_ways(const EyeDesign& eye)
 {

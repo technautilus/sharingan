@@ -69,7 +69,7 @@ Counted count(const char* file)
     Counted all;
     int8_t last = Effects::None;
     for (int use = 0; use < Uses; ++use) {
-        const Effects::Program program = effects.pick(eye, last, dice);
+        const Effects::Program program = effects.pick(eye, On::Tap, last, dice);
         if (program.count == 0) {
             ++all.empty;
             continue;
@@ -166,7 +166,7 @@ int main()
 
     // A film may ask for any effect that the eye can show, also for one that is not on the list.
     Dice dice(3);
-    const Effects::Program wish = effects.pick(eye_of("itachi"), Effects::None, dice, effects.named("turn"));
+    const Effects::Program wish = effects.pick(eye_of("itachi"), On::Tap, Effects::None, dice, effects.named("turn"));
     need(wish.count == 1 && wish.parts[0].effect == effects.named("turn"), "who asks for one effect gets it");
 
     // And the life of an eye shows it so.

@@ -14,7 +14,7 @@ namespace effects {
  * @brief The eye beams at you: the lower lid comes up at once, as cheeks push it, the upper one stays high, and a light
  * is in the look for as long. Then the smile sinks and the light goes out after it.
  *
- * It is small, and made for the list Gestures of a character: Kyojuro Rengoku, bright and cheerful, has it when a fight
+ * It is small, and made as a gesture of a character: Kyojuro Rengoku, bright and cheerful, has it when a fight
  * is over. How far the lid comes up is said by the character: SmileMost. An eye without a smile only shines.
  */
 inline constexpr play::Effect beam = {

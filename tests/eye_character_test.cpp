@@ -183,7 +183,7 @@ void asked()
         }
         // A character that holds nothing after a tap (CastHoldTo = 0) and has no effect in this build: nothing is seen.
         Dice dice(1);
-        const bool nothing = f::CastHoldTo == 0.0f && life.effects().pick(eye_of(kind), Effects::None, dice).count == 0;
+        const bool nothing = f::CastHoldTo == 0.0f && life.effects().pick(eye_of(kind), On::Tap, Effects::None, dice).count == 0;
         if (nothing && began < 0) continue;
         need(began >= 0 && began * Refresh < 3.0f,
              "a tap is answered within three seconds, and also when a blink comes first: "

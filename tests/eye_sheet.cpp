@@ -149,6 +149,22 @@ std::string row(On on, const std::string& does, const std::string& effects = "")
     return "{On::" + std::string(EventNames[int(on)]) + ", Does::" + does +
            (effects.empty() ? "" : ", {" + effects + "}") + "}";
 }
+// A list of effects. The first name keeps its place, and the others always come in the same order: two files that say
+// the same say it in the same words.
+std::string written(std::span<const Listed> list)
+{
+    std::vector<std::string> all;
+    for (const Listed& one : list) {
+        std::string text = "{.effect = \"" + std::string(one.effect) + "\"";
+        if (one.share != 1) text += ", .share = " + std::to_string(one.share);
+        if (one.closes_of != 0) text += ", .closes_of = " + std::to_string(one.closes_of);
+        all.push_back(text + "}");
+    }
+    if (!all.empty()) std::sort(all.begin() + 1, all.end());
+    std::string line;
+    for (const std::string& one : all) line += (line.empty() ? "" : ", ") + one;
+    return line;
+}
 // The row that says how it answers: one of its own, or of the pack, or that of nobody. `own` and `pack` are the tables
 // as they are seen from the namespace of a file, and are the same one if that has none.
 const Event& row_of(On on, std::span<const Event> own, std::span<const Event> pack)
@@ -173,8 +189,20 @@ All with_rows(All all, std::span<const Event> own, std::span<const Event> pack)
         {On::AfterShakeHard, "What it does when the shaking is over and has been hard"}};
     for (const auto& [on, text] : Told) {
         const Event& said = row_of(on, own, pack);
-        all.push_back({&said, row(on, std::string(AnswerNames[int(said.does)])), text, std::string(EventNames[int(on)]),
-                       on == On::AfterFinger && said.does == Does::Nothing});
+        std::vector<std::string> names;
+        for (const Listed& one : said.list()) names.emplace_back(one.effect);
+        all.push_back({&said, row(on, std::string(AnswerNames[int(said.does)]), written(said.list())), text,
+                       std::string(EventNames[int(on)]), on == On::AfterFinger && said.does == Does::Nothing, names});
+    }
+    // Its own power at rest, if that is another one than at a tap.
+    for (const std::span<const Event> rows : {own, pack}) {
+        const Event& rest = row_of(On::Rest, rows, rows);
+        if (rest.does == Does::Nothing && &rest == &Nobody[On::Rest]) continue;
+        for (const Event& one : rows)
+            if (one.on == On::Rest && one.does == Does::Power)
+                all.push_back({&one, row(On::Rest, "Power", written(one.list())), "Its power by itself: CastEvery", "Rest",
+                               false});
+        break;
     }
     return all;
 }
@@ -185,26 +213,16 @@ std::string shown(const Said& one)
     return one.line.starts_with("{On::") ? one.line.substr(1, one.line.find(',') - 1) : one.name;
 }
 
-// The list of effects. The first is the signature of the eye, and the others always come in the same order: two files
-// that say the same say it in the same words.
+// The row of the tap. The first name of a power is the signature of the eye.
 Said said_power(std::span<const Event> own, std::span<const Event> pack)
 {
     const Event& tap                   = row_of(On::Tap, own, pack);
     static constexpr Listed None[]     = {{NoEffect}};
     const std::span<const Listed> list = tap.does == Does::Power ? tap.list() : std::span<const Listed>(None);
-    std::vector<std::string> names, all;
-    for (const Listed& one : list) {
-        std::string text = "{.effect = \"" + std::string(one.effect) + "\"";
-        if (one.share != 1) text += ", .share = " + std::to_string(one.share);
-        if (one.closes_of != 0) text += ", .closes_of = " + std::to_string(one.closes_of);
-        all.push_back(text + "}");
-        names.emplace_back(one.effect);
-    }
-    std::sort(all.begin() + 1, all.end());
-    std::string line;
-    for (const std::string& one : all) line += (line.empty() ? "" : ", ") + one;
+    std::vector<std::string> names;
+    for (const Listed& one : list) names.emplace_back(one.effect);
     return {&tap,
-            tap.does == Does::Power ? row(On::Tap, "Power", line) : row(On::Tap, "Look"),
+            row(On::Tap, std::string(AnswerNames[int(tap.does)]), written(tap.list())),
             "What its power shows, and how often: \"every\" is every effect of the pack, each as often as the others",
             "Effects",
             false,
@@ -482,7 +500,7 @@ std::array<int, Effects::Count> shown_by(const EyeDesign& eye)
     Dice dice(1);
     int8_t last = Effects::None;
     for (int use = 0; use < Uses; ++use) {
-        const Effects::Program program = all.pick(eye, last, dice);
+        const Effects::Program program = all.pick(eye, On::Tap, last, dice);
         if (program.count > 0) last = program.parts[0].effect;
         for (int i = 0; i < program.count; ++i) ++seen[program.parts[i].effect];
     }
@@ -506,32 +524,48 @@ void effects(const EyeDesign& eye)
     line("effects", shown.empty() ? "none" : joined(shown) + "  (in so many of 100 uses of its power)");
     if (!idle.empty()) line("", "built, but never seen in this eye: " + joined(idle));
 }
-// And its gestures, which it makes by itself or when it is shaken: how often each comes in so many.
-std::array<int, Effects::Count> made_by(const EyeDesign& eye)
+// And its gestures, which it makes by itself or as an answer: how often each comes in so many.
+std::array<int, Effects::Count> made_at(const EyeDesign& eye, On on)
 {
     static const Effects all;
-    const Habits& habits = characters::of(eye);
     std::array<int, Effects::Count> seen{};
-    if (habits.gesture_of == 0 && habits[On::ShakeLight] != Does::Gesture && habits[On::ShakeHard] != Does::Gesture &&
-        habits[On::AfterShakeLight] != Does::Gesture && habits[On::AfterShakeHard] != Does::Gesture)
-        return seen;
+    if (on == On::Rest && characters::of(eye).gesture_of == 0) return seen;
     Dice dice(1);
     for (int use = 0; use < Uses; ++use)
-        if (const int which = all.gesture(eye, dice); which != Effects::None) ++seen[which];
+        if (const int which = all.one(eye, on, Does::Gesture, dice); which != Effects::None) ++seen[which];
     return seen;
+}
+std::array<int, Effects::Count> made_by(const EyeDesign& eye)
+{
+    std::array<int, Effects::Count> all{};
+    for (int i = 0; i < EventCount; ++i) {
+        const auto seen = made_at(eye, On(i));
+        for (int k = 0; k < Effects::Count; ++k) all[k] += seen[k];
+    }
+    return all;
 }
 void gestures(const EyeDesign& eye)
 {
-    const std::array<int, Effects::Count> seen = made_by(eye);
-    std::vector<std::string> made;
-    for (int i = 0; i < Effects::Count; ++i)
-        if (seen[i] > 0) made.push_back(effect(i) + " " + std::to_string((seen[i] * 100 + Uses / 2) / Uses));
-    if (made.empty()) return;
     static const Effects all;
-    std::vector<std::string> light;
-    for (int i = 0; i < Effects::Count; ++i)
-        if (seen[i] > 0 && all[i].glows()) light.push_back(effect(i));
-    line("gestures", joined(made) + "  (in so many of 100)" + (light.empty() ? "" : "; with light: " + joined(light)));
+    std::vector<std::pair<std::string, std::string>> told;  // What it makes, and at which events.
+    for (int i = 0; i < EventCount; ++i) {
+        const auto seen = made_at(eye, On(i));
+        std::vector<std::string> made, light;
+        for (int k = 0; k < Effects::Count; ++k) {
+            if (seen[k] > 0) made.push_back(effect(k) + " " + std::to_string((seen[k] * 100 + Uses / 2) / Uses));
+            if (seen[k] > 0 && all[k].glows()) light.push_back(effect(k));
+        }
+        if (made.empty()) continue;
+        const std::string text = joined(made) + "  (in so many of 100)" +
+                                 (light.empty() ? "" : "; with light: " + joined(light));
+        const auto same = std::find_if(told.begin(), told.end(), [&](const auto& one) { return one.first == text; });
+        if (same == told.end())
+            told.emplace_back(text, EventNames[i]);
+        else
+            same->second += ", " + std::string(EventNames[i]);
+    }
+    for (std::size_t i = 0; i < told.size(); ++i)
+        line(i == 0 ? "gestures" : "", (told.size() > 1 ? told[i].second + ": " : "") + told[i].first);
 }
 // What people know an eye by: the first name on the list of its character, whatever its share is. Nothing if the list
 // has no name of its own.
@@ -674,6 +708,7 @@ std::string under_finger(const EyeDesign& eye, const Habits& habits)
             break;
     }
     if (habits[On::AfterFinger] == Does::Blink) text += ", blinks when it leaves";
+    if (habits[On::AfterFinger] == Does::Gesture) text += ", makes a gesture when it leaves and was more than a tap";
     if (habits[On::AfterFinger] == Does::Power) text += ", uses its power when it leaves and was more than a tap";
     return text;
 }
@@ -736,9 +771,10 @@ void show(int number)
                                                 : part(habits.ember_from) + " to " + part(habits.ember_to) + ", " +
                                                       part(habits.ember_every) + " s apart or more"));
     const auto answer = [&](const char* name) {
-        const std::string row  = said_at(characters::Worn_by.of[number], name).line;
-        const std::string does = row.substr(row.find("Does::"), row.size() - 1 - row.find("Does::"));
-        return does == "Does::AsLight" ? "the same" : does;
+        const Said said        = said_at(characters::Worn_by.of[number], name);
+        const std::string row  = said.line.substr(said.line.find("Does::"));
+        const std::string does = row.substr(0, row.find_first_of(",}"));
+        return (does == "Does::AsLight" ? "the same" : does) + (said.names.empty() ? "" : " of " + joined(said.names));
     };
     line("shaken", "lightly " + answer("ShakeLight") + ", then " + answer("AfterShakeLight") + "; hard " +
                        answer("ShakeHard") + ", then " + answer("AfterShakeHard"));
@@ -1100,16 +1136,16 @@ std::string broken(std::string_view word, int number)
         const auto made = made_by(eye);
         for (int i = 0; i < Effects::Count; ++i)
             if (made[i] > 0 && effects[i].glows())
-                return "it makes the gesture " + effect(i) + ", which glows. Take it off the list Gestures";
+                return "it makes the gesture " + effect(i) + ", which glows. Take it off that row of Events";
         if (seen.light > 0) return "it glows in ten minutes in which nobody touches it";
         if (glows_after_fight(eye)) return "it glows after a fight. Write: inline constexpr float GlareGlow = 0.0f;";
         const auto shown = shown_by(eye);
         for (int i = 0; i < Effects::Count; ++i)
             if (shown[i] > 0 && effects[i].glows())
-                return "its power shows " + effect(i) + ", which glows. Take it off the list Effects";
+                return "its power shows " + effect(i) + ", which glows. Take it off the row of On::Tap";
     }
     if (const int which = place_in(EYES_TEXT(EYES_EFFECTS), word); which >= 0 && shown_by(eye)[which] > 0)
-        return "its power shows it. Take it off the list Effects";
+        return "its power shows it. Take it off the row of On::Tap";
     if (place_in(EYES_TEXT(EYES_CHANGES), word) >= 0 && count > 1)
         for (const int other : {(number + 1) % count, (number + count - 1) % count})
             if (change(number, other) == word || change(other, number) == word)

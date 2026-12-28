@@ -23,8 +23,12 @@
 //     };
 //
 // An event without a row is answered as by the character of the pack, and if that has none either, as by nobody:
-// Nobody, below. A gesture without a list has that of the first row that has one. How often, how long and how hard are
-// numbers of the character, as ever: GestureOf, CastEvery, HardFrom, AfterFrom.
+// Nobody, below. Each row has a list of its own, and one without has that of the first row with the same answer: for a
+// power that is the row of the tap, if it has one. How often, how long and how hard are numbers of the character, as
+// ever: GestureOf, CastEvery, HardFrom, AfterFrom.
+//
+// Only at rest an eye may do two things, now and then each: a gesture, and its power. They are two rows, in this order.
+// Its power by itself (CastEvery) is that of the tap, and needs a row only if it is another one.
 namespace eyes {
 
 enum class On : uint8_t {
@@ -45,8 +49,9 @@ enum class Does : uint8_t {
     Nothing = 0,     // It goes on with what it does.
     Look    = 1,     // At a tap at you, and at a finger along with it.
     Gesture = 2,     // One of its list, and while it is shaken one after another. Without any that it can show it looks
-                     // at you, or blinks when the shaking is over.
-    Power     = 3,   // It uses its power. After shaking it blinks if it cannot, or has only just done so.
+                     // at you, or blinks when the finger has gone or the shaking is over.
+    Power     = 3,   // It uses its power. After shaking that is one effect of the list, alone, and it blinks if it can
+                     // show none, or has only just used it.
     Blink     = 4,   // Once.
     SlowBlink = 5,   // It waits a moment and blinks once, slowly.
     Glare     = 6,   // The lids narrow and the eye glows, a blink ends that, and for a while it is more awake.
@@ -99,10 +104,10 @@ constexpr uint32_t bits(std::initializer_list<On> events)
 inline constexpr uint32_t WhileShaken   = bits({On::ShakeLight, On::ShakeHard}),
                           WhenOver      = bits({On::AfterShakeLight, On::AfterShakeHard});
 inline constexpr Possible EveryAnswer[] = {
-    {Does::Nothing, Takes::Nothing, bits({On::Rest, On::Finger, On::AfterFinger})},
+    {Does::Nothing, Takes::Nothing, bits({On::Rest, On::Tap, On::Finger, On::AfterFinger})},
     {Does::Look, Takes::Nothing, bits({On::Tap, On::Finger})},
-    {Does::Gesture, Takes::Effects, bits({On::Rest}) | WhileShaken | WhenOver},
-    {Does::Power, Takes::Effects, bits({On::Tap, On::AfterFinger}) | WhenOver},
+    {Does::Gesture, Takes::Effects, bits({On::Rest, On::Tap, On::AfterFinger}) | WhileShaken | WhenOver},
+    {Does::Power, Takes::Effects, bits({On::Rest, On::Tap, On::AfterFinger}) | WhenOver},
     {Does::Blink, Takes::Nothing, bits({On::AfterFinger}) | WhenOver},
     {Does::SlowBlink, Takes::Nothing, WhenOver},
     {Does::Glare, Takes::Nothing, WhenOver},
@@ -148,16 +153,27 @@ struct Row {
     std::span<const Listed> effects;
 };
 
-// Whether a table is one: no event stands in it twice, each answer is one that its event may have, and only an answer
-// that shows effects has a list of them.
+// Two rows of one table, in this order: each event stands there once, in the order of their numbers, and only rest may
+// have both a gesture and a power.
+constexpr bool in_order(const Row& one, const Row& next)
+{
+    return one.on < next.on || (one.on == On::Rest && next.on == On::Rest && one.does == Does::Gesture &&
+                                next.does == Does::Power);
+}
+
+// Whether a table is one: no event stands in it twice, but for the two rows of rest, each answer is one that its event
+// may have, and only an answer that shows effects has a list of them. Each list is one, too: that of a gesture has the
+// names of its effects, and closes nothing.
 constexpr bool sound_events(std::span<const Event> rows)
 {
     for (std::size_t i = 0; i < rows.size(); ++i) {
         if (!possible(rows[i].on, rows[i].does)) return false;
-        const bool shows = rows[i].does == Does::Gesture || rows[i].does == Does::Power;
-        if (!shows && !rows[i].list().empty()) return false;
+        const std::span<const Listed> list = rows[i].list();
+        const bool gesture = rows[i].does == Does::Gesture, power = rows[i].does == Does::Power;
+        if (!list.empty() && !(gesture ? sound_gestures(list) : power && sound_list(list))) return false;
         for (std::size_t other = 0; other < i; ++other)
-            if (rows[other].on == rows[i].on) return false;
+            if (rows[other].on == rows[i].on && !in_order({rows[other].on, rows[other].does, {}}, {rows[i].on, rows[i].does, {}}))
+                return false;
     }
     return true;
 }
@@ -166,53 +182,68 @@ constexpr bool sound_events(std::span<const Event> rows)
 // together.
 struct Answered {
     std::array<Event, EventCount> to;
+    Event by_itself = {On::Rest, Does::Nothing};  // Its power at rest, if it has a row of its own.
 
     constexpr const Event& operator[](On on) const
     {
         return to[std::size_t(on)];
     }
-    // The same with the rows of a character put in the place of these.
+    // The same with the rows of a character put in the place of these. Who says what it does at rest says all of it.
     constexpr Answered with(std::span<const Event> rows) const
     {
         Answered all = *this;
-        for (const Event& row : rows) all.to[std::size_t(row.on)] = row;
+        for (const Event& row : rows)
+            if (row.on == On::Rest) all.to[0] = all.by_itself = {On::Rest, Does::Nothing};
+        for (const Event& row : rows)
+            (row.on == On::Rest && row.does == Does::Power ? all.by_itself : all.to[std::size_t(row.on)]) = row;
         return all;
     }
-    constexpr std::array<Does, EventCount> does() const
-    {
-        std::array<Does, EventCount> all{};
-        for (std::size_t i = 0; i < all.size(); ++i) all[i] = to[i].does;
-        return all;
-    }
-    // Its power is what a tap shows.
-    constexpr std::span<const Listed> effects() const
+    // The list of the first row with this answer, the tap before the others. None: {{"none"}}.
+    constexpr std::span<const Listed> first(Does does) const
     {
         const Event& tap = (*this)[On::Tap];
-        return tap.does == Does::Power && !tap.list().empty() ? tap.list() : std::span<const Listed>(None);
-    }
-    constexpr std::span<const Listed> gestures() const
-    {
+        if (does == Does::Power && tap.does == does && !tap.list().empty()) return tap.list();
+        if (by_itself.does == does && !by_itself.list().empty()) return by_itself.list();
         for (const Event& row : to)
-            if (row.does == Does::Gesture && !row.list().empty()) return row.list();
+            if (row.does == does && !row.list().empty()) return row.list();
         return None;
     }
-    // Complete: what a list that is left out stands for is said, and a power beside a list of its own keeps that. A row
-    // points into this value.
-    constexpr std::array<Row, EventCount> rows() const
-    {
-        std::array<Row, EventCount> all{};
-        for (std::size_t i = 0; i < all.size(); ++i) {
-            const Event& row = to[i];
-            all[i]           = {row.on, row.does, row.list()};
-            if (all[i].effects.empty() && row.does == Does::Gesture) all[i].effects = gestures();
-            if (all[i].effects.empty() && row.does == Does::Power) all[i].effects = effects();
+    // Complete, in the order of the events: what a list that is left out stands for is said. They point into this value.
+    struct Rows {
+        std::array<Row, EventCount + 1> all{};
+        std::size_t count = 0;
+
+        constexpr operator std::span<const Row>() const
+        {
+            return {all.data(), count};
         }
-        return all;
+    };
+    constexpr Rows rows() const
+    {
+        Rows rows;
+        const auto add = [&](const Event& row) {
+            Row& one = rows.all[rows.count++];
+            one      = {row.on, row.does, row.list()};
+            if (one.effects.empty() && (row.does == Does::Gesture || row.does == Does::Power))
+                one.effects = first(row.does);
+        };
+        const bool power = by_itself.does == Does::Power;
+        if (!power || to[0].does != Does::Nothing) add(to[0]);
+        if (power) add(by_itself);
+        for (std::size_t i = 1; i < to.size(); ++i) add(to[i]);
+        return rows;
     }
 
 private:
     static constexpr Listed None[] = {{NoEffect}};
 };
+// The list of an answer to an event in such rows. Empty: it has none, or does not do that then.
+constexpr std::span<const Listed> list_in(std::span<const Row> rows, On on, Does does)
+{
+    for (const Row& row : rows)
+        if (row.on == on && row.does == does) return row.effects;
+    return {};
+}
 inline constexpr Answered Nobody = {{{{On::Rest, Does::Nothing},
                                       {On::Tap, Does::Look},
                                       {On::Finger, Does::Look},

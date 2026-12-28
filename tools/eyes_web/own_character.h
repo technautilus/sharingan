@@ -28,7 +28,6 @@ struct Guest {
     std::vector<pack::Eye> room;
     pack::Pack<pack::Eye> said;  // It points into those two.
     Habits habits;
-    Shares shares, moves;  // Its lists in the numbers of this build: see below.
     const pack::Character& character() const
     {
         return said.characters.characters[0];

@@ -82,17 +82,19 @@ public:
         wear(eye);
         behave_as(eye);
     }
-    // It is asked for its power, and uses it as soon as it is at rest. Not while it does so already, nor sooner than
-    // Habits::cast_again after that, nor in a fight or behind lids that the shaking has shut: false then, and nothing
-    // happens. The films and the tests may ask for one effect by its number in Effects: it is shown alone then, if the
+    // A tap: it is asked for its power, and uses it as soon as it is at rest, or does what its character says instead.
+    // Not while it uses its power already, nor sooner than Habits::cast_again after that, nor in a fight or behind lids
+    // that the shaking has shut, nor if a tap is nothing to it: false then, and nothing happens. The films and the tests may ask for one effect by its number in Effects: it is shown alone then, if the
     // eye can show it. A tap has a place, as that of a finger below: some eyes look there first.
     bool cast(int8_t effect = Effects::None, Look place = {0.0f, 0.0f})
     {
         come(_alone);
-        if (!feel::Alive || _fight || casting() || hides(_answering) || _since_cast < _habits->cast_again) return false;
-        _asked = true;
-        _wish  = effect;
-        mark(_tapped, place);
+        if (!feel::Alive || _fight || casting() || hides(_answering)) return false;
+        const Does answer = effect == Effects::None ? does(On::Tap) : Does::Power;
+        if (answer == Does::Nothing) return false;
+        // A gesture that it makes already goes on to its end.
+        if (answer == Does::Gesture ? gesturing() : _since_cast < _habits->cast_again) return false;
+        ask(On::Tap, effect, place);
         return true;
     }
     const Effects& effects() const
@@ -374,7 +376,8 @@ private:
     const EyeDesign* _eye = &designs().front();
     Effects _effects;
     Lean _lean{};                       // Where they take the lids and the look in this picture.
-    bool _asked      = false;          // For it, and it has not begun.
+    bool _asked      = false;          // For it, and it has not begun:
+    On _asks         = On::Tap;        // by this event, a tap or a finger that has gone.
     int8_t _wish     = Effects::None;  // The effect that is asked for, if it is one.
     // Where the tap was that asked for it. In a build in which no eye looks there, there is nothing of it.
     struct Nowhere {};
@@ -431,7 +434,8 @@ private:
         bool was  = false;        // One was on the glass in the last picture,
         bool hand = false;        // and has been more than a tap.
         bool goes = false;        // The look or the iris goes with it.
-        bool back = false;        // It has gone, and what follows that has not been shown.
+        bool back = false;        // It has gone, and what follows that has not been shown:
+        bool nods = false;        // a gesture, as it was more than a tap.
         Look from{0.0f, 0.0f};    // Where the finger came down,
         Look looked{0.0f, 0.0f};  // and the look when it began to go with it.
         Soft tight;               // The pattern draws together a little under it.
@@ -469,6 +473,13 @@ private:
     };
     [[no_unique_address]] std::conditional_t<characters::Beats, Beating, Even> _beat;
 
+    void ask(On event, int8_t effect = Effects::None, Look place = {0.0f, 0.0f})
+    {
+        come(_alone);
+        _asked = true, _asks = event;
+        _wish = effect;
+        mark(_tapped, place);
+    }
     // From where everything is now to rest, at an even speed.
     void leave()
     {
@@ -489,7 +500,7 @@ private:
     void anew()
     {
         Life fresh(_dice.state());
-        fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
+        fresh._eye = _eye, fresh._asked = _asked, fresh._asks = _asks, fresh._wish = _wish, fresh._shown = _shown;
         fresh._tapped = _tapped;
         if constexpr (characters::Strikes) {
             if (!_asked) fresh._wish = Effects::None;  // The answer to the shaking is not for another rest.
@@ -608,8 +619,7 @@ private:
             const bool gentle = !was || !my.hard;
             my.hard           = !gentle || my.worn >= _habits->hard_from;
             if (!was) my.sprung = my.breaks = false, my.drawn = 0.0f;
-            const Does hard = does(On::ShakeHard);
-            const Does now = my.hard && hard != Does::AsLight && hard != Does::KnockedOut ? hard : does(On::ShakeLight);
+            const Does now    = does(during(my));
             if (!was || now != my.now) {
                 my.now  = now;
                 my.held = 0.0f;
@@ -642,6 +652,12 @@ private:
         }
         const bool waits = my.now == Does::Unmoved || my.now == Does::Gesture || (my.now == Does::Dizzy && my.over);
         if (my.due && _count > 0 && !blinks && !moves && !(waits && casting()) && !acts(_gesture, my)) plan();
+    }
+    // Which row it answers by while it is shaken. Knocked out it is for a moment only, and beside the other answer.
+    On during(const Answering& my) const
+    {
+        const Does hard = does(On::ShakeHard);
+        return my.hard && hard != Does::AsLight && hard != Does::KnockedOut ? On::ShakeHard : On::ShakeLight;
     }
     // An eye whose answer is a gesture ends the one that it makes: it does not break off a laugh, neither to begin
     // with one nor because nobody shakes it any more. Only shaking that gets hard breaks one off: that is seen at once.
@@ -794,7 +810,7 @@ private:
                 add(Act::Away, 0.25f, {0.0f, 0.0f});
                 behind(Sign::None);
                 add(Act::Wait, 0.4f);
-                if (after(my) == Does::Blink) my.over = false, _last = 0;
+                if (does(after(my)) == Does::Blink) my.over = false, _last = 0;
                 return true;
             }
         }
@@ -851,7 +867,7 @@ private:
                 add(Act::See, 0.0f);
                 if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
                 add(Act::Lock, std::max(first ? 0.0f : between(feel::AgainFrom, feel::AgainTo), _effects.left()));
-                gesture(_gesture);  // If it can show none, it goes on looking at you.
+                gesture(_gesture, during(my));  // If it can show none, it goes on looking at you.
                 break;
             case Does::Unmoved:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
@@ -944,13 +960,13 @@ private:
         return _habits->gesture_of > 0 && !my.on && my.since >= _habits->gesture_every;
     }
     // One of them, while the look and the lids go on as they are. False: this eye can show none.
-    bool gesture(Calm&)
+    bool gesture(Calm&, On)
     {
         return false;
     }
-    bool gesture(Gesturing& my)
+    bool gesture(Gesturing& my, On event)
     {
-        const int8_t which = _effects.gesture(*_eye, _dice);
+        const int8_t which = _effects.one(*_eye, event, Does::Gesture, _dice);
         if (which == Effects::None) return false;
         const float varies = between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies);
         const Times times  = _effects[which].plan({*_eye, _habits->power(_eye->kind).pace * varies, *_habits}, _dice);
@@ -1040,8 +1056,11 @@ private:
         const bool went = my.goes && !counts;
         if (went) my.goes = false;
         if (!takes || (!went && !left)) return;
-        if (left && my.hand && does(On::AfterFinger) == Does::Power) cast();
-        my.back = went || (does(On::AfterFinger) == Does::Blink && !casting());
+        const Does after = does(On::AfterFinger);
+        if (left && my.hand && after == Does::Power && !casting() && _since_cast >= _habits->cast_again)
+            ask(On::AfterFinger);
+        my.nods = my.hand && after == Does::Gesture;
+        my.back = went || ((after == Does::Blink || my.nods) && !casting());
         if (my.back && !_asked) plan();
     }
     static bool waits(const Fights&)
@@ -1080,6 +1099,13 @@ private:
         if (!my.back) return false;
         my.back = false;
         if (_look.x != 0.0f || _look.y != 0.0f) add(Act::Back, 5.0f / _habits->finger_back);
+        if (my.nods) {
+            // An eye that was only a pattern opens first.
+            if (!_awake) blink(Lid::Calm, Blink::Plain);
+            _seen = true;
+            nod(On::AfterFinger);
+            return true;
+        }
         if (does(On::AfterFinger) == Does::Blink) blink();
         add(Act::Wait, between(0.4f, 1.0f));
         _last = 0;
@@ -1146,30 +1172,53 @@ private:
         add(Act::See, 0.0f, {0.0f, my.drawn}, Lid::Calm, feel::BlowBack);
         add(Act::Lock, time - feel::BlowIn);
     }
-    // What a character does when the shaking is over: On::AfterShakeLight, or On::AfterShakeHard. The look is on you.
-    Does after(const Fights&) const
+    // By which row it answers when the shaking is over. The look is on you.
+    On after(const Fights&) const
     {
-        return does(On::AfterShakeLight);
+        return On::AfterShakeLight;
     }
-    Does after(const Answering& my) const
+    On after(const Answering& my) const
     {
-        const Does hard = does(On::AfterShakeHard);
-        return my.hard && hard != Does::AsLight ? hard : does(On::AfterShakeLight);
+        return my.hard && does(On::AfterShakeHard) != Does::AsLight ? On::AfterShakeHard : On::AfterShakeLight;
+    }
+    // An answer that is one gesture, a moment after what it did before: that of a tap comes at once. Without one that it
+    // can show it blinks.
+    void nod(On event)
+    {
+        const float quiet = event == On::Tap ? 0.0f : between(0.2f, 0.4f);
+        add(Act::Lock, std::max(quiet, _effects.left()));
+        if (!gesture(_gesture, event)) blink();
+        _last = 0;
+    }
+    // A tap on an eye that answers with a gesture. The look comes to you, and the lids to their rest.
+    void nod_at_tap()
+    {
+        forget(_finger);
+        const bool whole = std::exchange(_awake, true);
+        _seen            = true;
+        if (characters::Signs && sign() != Sign::None) {
+            behind(Sign::None);
+            if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
+        } else {
+            lids(Lid::Calm, _habits->lid_pace);
+            const Look from = heed(tapped(_tapped), whole);
+            if (from.x != 0.0f || from.y != 0.0f) comes(from);
+        }
+        add(Act::See, 0.0f);
+        nod(On::Tap);
     }
     void ends()
     {
+        const On event = after(_answering);
         ending(_slant, true);
         if constexpr (characters::Strikes) {
-            if (after(_answering) == Does::Power && strikes()) return;
+            if (does(event) == Does::Power && strikes(event)) return;
         }
-        switch (after(_answering)) {
-            case Does::Gesture: {
+        switch (does(event)) {
+            case Does::Gesture:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
-                const float quiet = between(0.2f, 0.4f);
-                add(Act::Lock, std::max(quiet, _effects.left()));
-                if (!gesture(_gesture)) blink();
+                nod(event);
                 break;
-            }
             case Does::Glare:
                 glare();
                 break;
@@ -1199,15 +1248,16 @@ private:
         }
         _last = 0;
     }
-    // It looks at you for a moment, and what plan() does next is the power, with its signature. False: it has none, or
-    // has only just used its power.
-    bool strikes()
+    // It looks at you for a moment, and what plan() does next is the power, with one effect of that row, alone. False: it
+    // can show none, or has only just used its power.
+    bool strikes(On event)
     {
-        const int8_t first = characters::signature_of(*_eye);
-        if (first == Effects::None || !_effects.fits(first, *_eye) || _since_cast < _habits->cast_again) return false;
+        if (_since_cast < _habits->cast_again) return false;
+        const int8_t which = _effects.one(*_eye, event, Does::Power, _dice);
+        if (which == Effects::None) return false;
         if (_awake) lids(Lid::Calm, _habits->settle_pace);
         add(Act::Lock, between(0.2f, 0.4f));
-        _wish = first;
+        _wish = which;
         _last = 0;
         return true;
     }
@@ -1612,13 +1662,14 @@ private:
         if (_asked) {
             _asked = false;
             clear(_answering);
-            return power(true);
+            if (_asks == On::Tap && _wish == Effects::None && does(On::Tap) == Does::Gesture) return nod_at_tap();
+            return power(true, _asks);
         }
         if (answers(_answering) || felt(_finger)) return;
         if constexpr (characters::Strikes) {
             if (answer != Effects::None) {
                 _wish = answer;
-                return power(false);
+                return power(false, On::Rest);
             }
         }
         if (spent) {
@@ -1691,7 +1742,8 @@ private:
         case 3:
             _since_stare = 0.0f;
             // Now and then the stare is the beginning of the power.
-            if (_since_cast >= _habits->cast_every && next() % _habits->cast_of == 0) return power(false);
+            if (_since_cast >= _habits->cast_every && next() % _habits->cast_of == 0)
+                return power(false, On::Rest);
             if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
             add(Act::Lock, 0.10f);
             lids(Lid::Wide, _habits->snap_pace);
@@ -1718,7 +1770,7 @@ private:
             if (blinks(_habits->blink_ends)) blink();
             break;
         case 5:
-            if (gesture(_gesture)) break;
+            if (gesture(_gesture, On::Rest)) break;
             _last = 0;
             [[fallthrough]];
         default: {
@@ -1740,8 +1792,30 @@ private:
         }
         }
     }
-    // The power: the stare, and then what shows it. Asked for, it begins at once.
-    void power(bool at_once)
+    // Some look to the place of a tap first, and stay there for a moment, or for as long as they let you wait. What says
+    // at once that the eye has felt it is the matter of the finger (finger_tight). Where the look is after that. An eye
+    // that was only a pattern has its lids in the meantime.
+    Look heed(Look place, bool whole)
+    {
+        const bool there = place.x != 0.0f || place.y != 0.0f, waits = _habits->tap_wait_to > 0.0f;
+        if (!whole && (there || waits)) lids(Lid::Calm, _habits->lid_pace);
+        const Look from = there ? jump(_look, place, false) : _look;
+        if (waits)
+            add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));
+        else if (there)
+            add(Act::Lock, between(0.12f, 0.25f));
+        return from;
+    }
+    // From there to you.
+    void comes(Look from)
+    {
+        if (_habits->tap_comes > 0.0f)
+            add(Act::Away, _habits->tap_comes, {0.0f, 0.0f});
+        else
+            jump(from, {0.0f, 0.0f}, false);
+    }
+    // The power: the stare, and then what shows it, by the row of that event. Asked for, it begins at once.
+    void power(bool at_once, On event)
     {
         const Power& power = _habits->power(_eye->kind);
         const bool whole         = _awake;
@@ -1762,21 +1836,9 @@ private:
         _awake = _seen = true;
         // A sign in the place of the pattern goes behind a blink, whatever the character says.
         const bool signs = characters::Signs && sign() != Sign::None;
-        // Some look to the place of a tap first, and stay there for a moment, or for as long as they let you wait.
         const Look place       = at_once && !signs ? tapped(_tapped) : Look{0.0f, 0.0f};
         const bool looks_there = place.x != 0.0f || place.y != 0.0f;
-        Look from              = _look;
-        if (looks_there) {
-            if (!whole) lids(Lid::Calm, _habits->lid_pace);
-            from = jump(from, place, false);
-            if (_habits->tap_wait_to == 0.0f) add(Act::Lock, between(0.12f, 0.25f));
-        }
-        // Somebody may let you wait after a tap. What says at once that the eye has felt it is the matter of the finger
-        // (finger_tight). An eye that was only a pattern has its lids in the meantime.
-        if (at_once && _habits->tap_wait_to > 0.0f) {
-            if (!whole) lids(Lid::Calm, _habits->lid_pace);
-            add(Act::Lock, between(_habits->tap_wait_from, _habits->tap_wait_to));
-        }
+        Look from              = at_once ? heed(place, whole) : _look;
         // What comes before the stare: nothing, a blink that opens into it, or the look goes aside for a moment
         // first. A blink would give away an eye that was only a pattern.
         const uint32_t before = whole ? next() % 4 : 0;
@@ -1789,12 +1851,7 @@ private:
             from           = jump(from, aside(side, between(0.3f, 0.55f)), false);
             add(Act::Lock, between(0.12f, 0.25f));
         }
-        if (from.x != 0.0f || from.y != 0.0f) {
-            if (_habits->tap_comes > 0.0f)
-                add(Act::Away, _habits->tap_comes, {0.0f, 0.0f});
-            else
-                jump(from, {0.0f, 0.0f}, false);
-        }
+        if (from.x != 0.0f || from.y != 0.0f) comes(from);
         if (begins) {
             blink(Lid::Stare, Blink::Plain);
         } else {
@@ -1808,7 +1865,7 @@ private:
         // What shows the power this time: Effects picks it. Each effect throws its own dice now, and begins when
         // those before it are over, or together with the one before it. The lids strain from the first one on, and
         // let go while the last of it runs out.
-        const Effects::Program program = _effects.pick(*_eye, _shown, _dice, _wish);
+        const Effects::Program program = _effects.pick(*_eye, event, _shown, _dice, _wish);
         _wish = Effects::None;
         // The eye is never quite as fast as the last time.
         const Cue cue{*_eye, power.pace * between(1.0f - _habits->pace_varies, 1.0f + _habits->pace_varies), *_habits};

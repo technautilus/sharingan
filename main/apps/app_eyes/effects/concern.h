@@ -14,7 +14,7 @@ namespace effects {
  * Somebody is on her mind. The look goes aside with wide, worried lids and stays there for a moment. Then it is back,
  * the worry goes, and she smiles a little: all is well.
  *
- * It is small, and made for the list Gestures of a character: Sakura, who worries about others. It begins as her
+ * It is small, and made as a gesture of a character: Sakura, who worries about others. It begins as her
  * `single_blow` does, and ends in relief and not in a decision. How far the lids worry and smile is said by the
  * character: WorryMost and SmileMost.
  */

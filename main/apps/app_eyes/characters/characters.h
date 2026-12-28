@@ -59,16 +59,9 @@
                   "row of its table Events: python3 tools/eyes/to_events.py <file> rewrites it");            \
     static_assert(sound_events(Events),                                                                      \
                   "The table Events of a character has an event twice, an answer that its event "            \
-                  "cannot have, or effects beside an answer that shows none");                               \
-    static_assert(one_list_each(To),                                                                         \
-                  "Two rows of the table Events of a character have other gestures, or a power "             \
-                  "that is not that of the tap: no eye can do that yet (README.md of the app)");             \
-    static_assert(sound_list(To.effects()),                                                                  \
-                  "The effects of the tap of a character name one twice, or beside \"every\" or "            \
-                  "\"none\", or have a share that is not 1 to 100");                                         \
-    static_assert(sound_gestures(To.gestures()),                                                             \
-                  "The gestures of a character name one twice, or beside \"none\", or say "                  \
-                  "\"every\" or closes_of, or have a share that is not 1 to 100");                           \
+                  "cannot have, effects beside an answer that shows none, or a list that is none: "          \
+                  "an effect twice, \"every\" or \"none\" beside another, \"every\" or closes_of for a "       \
+                  "gesture, or a share that is not 1 to 100");                                               \
     static_assert(sound_list(Changes), "The list Changes of a character names a change twice, or beside \"none\"")
 
 namespace eyes::characters {
@@ -93,12 +86,17 @@ constexpr bool same_place(const Said& said, const Own& own)
 }
 // The lists of a character that the file of a pack has too, with the names: for the tools that write one.
 struct Lists {
-    std::array<Row, EventCount> events;
-    std::span<const Listed> effects;
+    Answered::Rows events;
     std::span<const std::string_view> never;
-    std::span<const Listed> gestures;
     std::span<const Named> changes;
 };
+// The first name on the lists of its rows that the pack does not build, or an empty one.
+constexpr std::string_view not_built(const Answered::Rows& rows, std::string_view built)
+{
+    for (const Row& row : std::span<const Row>(rows))
+        if (const std::string_view name = ::eyes::not_built(row.effects, built); !name.empty()) return name;
+    return {};
+}
 }  // namespace eyes::characters
 
 // The character of the pack. Its file is written in the namespace eyes::feel, as every part of the shelf is, and is
@@ -112,24 +110,18 @@ namespace pack {
 // For a name that is asked with its namespace, as feel::GlanceOf is: what the file leaves out is the engine's.
 using namespace eyes::characters;
 inline constexpr Answered To    = Nobody.with(Events);
-inline constexpr Habits Whole   = answering(EYES_HABITS_HERE, To);
+inline constexpr Habits Whole   = answering(EYES_HABITS_HERE, To.rows());
 inline constexpr Written Places = EYES_HABIT_PLACES;
-inline constexpr Shares Share   = shares_in<Shares>(To.effects(), EYES_TEXT(EYES_EFFECTS));
-inline constexpr Shares Moves   = shares_in<Shares>(To.gestures(), EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
-inline constexpr std::string_view NotBuilt     = not_built(To.effects(), To.gestures(), EYES_TEXT(EYES_EFFECTS));
+inline constexpr std::string_view NotBuilt     = characters::not_built(To.rows(), EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
-inline constexpr Lists Said = {To.rows(), To.effects(), Never, gestures_said(To.gestures()), changes_said(Changes)};
+inline constexpr Lists Said = {To.rows(), Never, changes_said(Changes)};
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.
 template <int place>
 inline constexpr Habits Slot = pack::Whole;
-template <int place>
-inline constexpr Shares SlotShare = pack::Share;
-template <int place>
-inline constexpr Shares SlotMoves = pack::Moves;
 template <int place>
 inline constexpr std::string_view SlotNotBuilt = pack::NotBuilt;
 template <int place>
@@ -216,9 +208,8 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // character at the same place, for as long as it is the same: by the place the life knows whether the next eye has
 // another one. A watch is built so, too (watch_pack.cpp), unless STOPWATCH_EYES_COMPILED is given.
 const Habits& given(const EyeDesign& eye);
-const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power,
-const Shares& given_moves(const EyeDesign& eye);   // what it does by itself,
-const Places& given_ways(const EyeDesign& eye);    // and the changes that it names for itself.
+std::span<const Listed> given_list(const EyeDesign& eye, On on, Does does);  // And what it shows then: list_in(),
+const Places& given_ways(const EyeDesign& eye);  // and the changes that it names for itself.
 // Any number can change here, so nothing may be left out because no character of the pack has it: every switch that is
 // asked of All when the code is compiled begins with "Live ||", as with the styles.
 inline constexpr bool Live = true;
@@ -233,21 +224,6 @@ constexpr std::array<Habits, sizeof...(place)> all(std::index_sequence<place...>
 }
 inline constexpr std::array<Habits, 1 + Beside> All = all(std::make_index_sequence<1 + Beside>{});
 
-// The effects of each of them, in the same order: what it shows of its power, and how often (engine/kinds/listed.h).
-// Beside its numbers and not among them, as only who picks an effect asks for it: once for a use of the power.
-template <std::size_t... place>
-constexpr std::array<Shares, sizeof...(place)> all_shares(std::index_sequence<place...>)
-{
-    return {{SlotShare<int(place)>...}};
-}
-inline constexpr std::array<Shares, 1 + Beside> Share = all_shares(std::make_index_sequence<1 + Beside>{});
-// And what it does by itself, in the same way.
-template <std::size_t... place>
-constexpr std::array<Shares, sizeof...(place)> all_moves(std::index_sequence<place...>)
-{
-    return {{SlotMoves<int(place)>...}};
-}
-inline constexpr std::array<Shares, 1 + Beside> Moves = all_moves(std::make_index_sequence<1 + Beside>{});
 // The first name on the lists of each of them that the pack does not build, or an empty one. For the test of a pack.
 template <std::size_t... place>
 constexpr std::array<std::string_view, sizeof...(place)> all_not_built(std::index_sequence<place...>)
@@ -330,18 +306,12 @@ constexpr bool one_feels()
 }
 inline constexpr bool Feels = Live || one_feels();
 
-// Whether this one makes gestures while the watch is shaken, or when that is over.
-constexpr bool shaken_gestures(const Habits& habits)
-{
-    return habits[On::ShakeLight] == Does::Gesture || habits[On::ShakeHard] == Does::Gesture ||
-           habits[On::AfterShakeLight] == Does::Gesture || habits[On::AfterShakeHard] == Does::Gesture;
-}
-// Whether some eye of the build makes a gesture, by itself or for shaking. If not, the build has nothing of it.
+// Whether some eye of the build makes a gesture. If not, the build has nothing of it.
 constexpr bool one_moves()
 {
     for (std::size_t place = 0; place < All.size(); ++place)
-        for (const uint8_t share : Moves[place].share)
-            if (share > 0 && (All[place].gesture_of > 0 || shaken_gestures(All[place]))) return true;
+        for (const Row& row : std::span<const Row>(AllLists[place].events))
+            if (row.does == Does::Gesture && (row.on != On::Rest || All[place].gesture_of > 0)) return true;
     return false;
 }
 inline constexpr bool Gesture = Live || one_moves();
@@ -428,40 +398,21 @@ inline const Habits& built(const EyeDesign& eye)
 {
     return All[Beside > 0 ? place_of(eye) : 0];
 }
-inline const Shares& built_shares(const EyeDesign& eye)
+inline std::span<const Listed> built_list(const EyeDesign& eye, On on, Does does)
 {
-    return Share[Beside > 0 ? place_of(eye) : 0];
-}
-inline const Shares& built_moves(const EyeDesign& eye)
-{
-    return Moves[Beside > 0 ? place_of(eye) : 0];
+    return list_in(AllLists[Beside > 0 ? place_of(eye) : 0].events, on, does);
 }
 inline const Places& built_ways(const EyeDesign& eye)
 {
     return Ways[Beside > 0 ? place_of(eye) : 0];
 }
-// What the character of an eye shows of its power.
-inline const Shares& shares_of(const EyeDesign& eye)
+// What an eye shows when it answers to an event with its power or with a gesture: a list of names, or nothing.
+inline std::span<const Listed> list_of(const EyeDesign& eye, On on, Does does)
 {
 #ifdef EYES_CHARACTERS_LIVE
-    return given_shares(eye);
+    return given_list(eye, on, does);
 #else
-    return built_shares(eye);
-#endif
-}
-// The signature of an eye by its place in EYES_EFFECTS, or -1 (engine/kinds/listed.h). Only asked if Strikes.
-inline int8_t signature_of(const EyeDesign& eye)
-{
-#ifdef EYES_CHARACTERS_LIVE
-    return shares_of(eye).first;
-#else
-    static constexpr auto First = [] {
-        std::array<int8_t, AllLists.size()> first{};
-        for (std::size_t i = 0; i < first.size(); ++i)
-            first[i] = signature_in(AllLists[i].effects, EYES_TEXT(EYES_EFFECTS));
-        return first;
-    }();
-    return First[Beside > 0 ? place_of(eye) : 0];
+    return built_list(eye, on, does);
 #endif
 }
 // The changes that the character of an eye names for itself.
@@ -487,16 +438,6 @@ inline bool both_turn(const EyeDesign& one, const EyeDesign& other)
 {
     return AllTurn || (of(one).turns && of(other).turns);
 }
-// What it does by itself.
-inline const Shares& moves_of(const EyeDesign& eye)
-{
-#ifdef EYES_CHARACTERS_LIVE
-    return given_moves(eye);
-#else
-    return built_moves(eye);
-#endif
-}
-
 }  // namespace characters
 
 }  // namespace eyes

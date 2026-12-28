@@ -528,21 +528,23 @@ inline constexpr Values ALook = [] {
  */
 struct Character {
     Habits habits{};
-    std::span<const Listed> effects;
     struct Word {
         std::string_view word;
     };
     std::span<const Word> never;  // Words for people and for a check. The engine does not read them.
-    std::span<const Listed> gestures;
     std::span<const Named> changes;
-    // What it does at each event. The two lists of effects and Habits::does are made of it.
+    // What it does at each event. Habits::does is made of it.
     std::span<const Row> events;
-    // What a file of version 1 says in the place of that, by the numbers that the answers had then.
+    // What a file of version 1 says in the place of that, by the numbers that the answers had then: one list for every
+    // power and one for every gesture.
     struct Before {
+        std::span<const Listed> effects, gestures;
         uint32_t on_shake, on_shake_hard, after_shake, after_shake_hard, on_finger, finger_blinks, finger_casts;
     } before{};
 
     void settle();
+    // What it shows then: list_in() of its rows.
+    std::span<const Listed> list(On on, Does does) const;
 };
 
 // The answers of version 1 in the order of their numbers.
@@ -556,7 +558,8 @@ inline constexpr Does FingerBefore[] = {Does::Look, Does::Push, Does::Nothing};
 inline void Character::settle()
 {
     if (events.empty()) {
-        habits[On::Rest]            = habits.gesture_of > 0 && !gestures.empty() ? Does::Gesture : Does::Nothing;
+        const auto& effects         = before.effects;
+        habits[On::Rest]            = habits.gesture_of > 0 && !before.gestures.empty() ? Does::Gesture : Does::Nothing;
         habits[On::Tap]             = effects.empty() || effects[0].effect == NoEffect ? Does::Look : Does::Power;
         habits[On::Finger]          = FingerBefore[before.on_finger];
         habits[On::AfterFinger]     = before.finger_casts    ? Does::Power
@@ -568,12 +571,17 @@ inline void Character::settle()
         habits[On::AfterShakeHard]  = OverBefore[before.after_shake_hard];
         return;
     }
-    effects = {}, gestures = {};
-    for (const Row& row : events) {
-        habits[row.on] = row.does;
-        if (row.on == On::Tap && row.does == Does::Power) effects = row.effects;
-        if (row.does == Does::Gesture && gestures.empty()) gestures = row.effects;
-    }
+    habits = answering(habits, events);
+}
+inline std::span<const Listed> Character::list(On on, Does does) const
+{
+    if (!events.empty()) return list_in(events, on, does);
+    // At that time a gesture was one of the one list, whatever it answered to. After shaking its power was the first
+    // name on the list of the tap, and nothing if that was "every".
+    if (does == Does::Gesture) return before.gestures;
+    if (on == On::Rest || on == On::Tap || on == On::AfterFinger) return before.effects;
+    return before.effects.empty() || before.effects[0].effect == EveryEffect ? std::span<const Listed>{}
+                                                                             : before.effects.first(1);
 }
 
 inline constexpr auto ListedFields = std::to_array<Field>({
@@ -645,9 +653,9 @@ inline constexpr auto RowFields = std::to_array<Field>({
 inline constexpr Values ARow    = [] {
     Values row  = values<Row>("event", RowFields);
     row.follows = [](const void* before, const void* next) {
-        return !before || !next || static_cast<const Row*>(before)->on < static_cast<const Row*>(next)->on;
+        return !before || !next || in_order(*static_cast<const Row*>(before), *static_cast<const Row*>(next));
     };
-    row.rule    = "each event is there once, in the order of their numbers";
+    row.rule    = "each event is there once, in the order of their numbers, and only rest with a gesture and then a power";
     row.against = [](const void* value, uint32_t, const Sizes&) -> const char* {
         const Row& one     = *static_cast<const Row*>(value);
         const bool gesture = one.does == Does::Gesture;
@@ -676,9 +684,9 @@ inline constexpr auto BeforeFields = [] {
         {124, "after_shake_hard", Type::U32, 1, Held::Same, Unit::None, 5.0f, 0.0f, float(std::size(OverBefore) - 1),
                      place(offsetof(Before, after_shake_hard)), "When that is over, and was hard"},
         {150, "effects", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed),
-                     offsetof(Character, effects), "What its power shows, and how often each", &AListed, 1, &Sizes::listed},
+                     place(offsetof(Before, effects)), "What its power shows, and how often each", &AListed, 1, &Sizes::listed},
         {152, "gestures", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed),
-                     offsetof(Character, gestures), "What it does by itself, and how often each", &AGesture, 1, &Sizes::listed},
+                     place(offsetof(Before, gestures)), "What it does by itself, and how often each", &AGesture, 1, &Sizes::listed},
         {161, "on_finger", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(std::size(FingerBefore) - 1),
                      place(offsetof(Before, on_finger)), "Under a finger, if its pattern does not turn"},
         {166, "finger_blinks", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f,
@@ -694,7 +702,7 @@ inline constexpr auto CharacterLists = std::to_array<Field>({
      "What its eye never does", &ANever, 1, &Sizes::never},
     {153, "changes", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Character, changes),
      "Its own changes into the next eye, in the order in which they are asked", &ANamed, 1, &Sizes::listed},
-    {154, "events", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(EventCount), offsetof(Character, events),
+    {154, "events", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(EventCount + 1), offsetof(Character, events),
      "What it does at each event: without one what nobody does", &ARow, 1, &Sizes::listed},
 });
 
