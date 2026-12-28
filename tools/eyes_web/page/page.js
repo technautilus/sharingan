@@ -139,6 +139,7 @@ function place(item) {
 // The pack with this name, or the file of a visitor in it: visitor.js.
 async function open(name, wanted, file = null) {
   pack = name, visitor = file;
+  get("edit").disabled = true;  // The eye on the screen is still one of the pack before.
   for (const tab of get("packs").children) tab.setAttribute("aria-pressed", file ? tab === file.tab : tab.dataset.pack === name);
   if (!file) get("visitor").hidden = true;  // Its tab brings the words about a file back.
   const loaded = await load(name);
@@ -165,6 +166,7 @@ async function open(name, wanted, file = null) {
   }
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
+  get("edit").disabled = false;
 }
 
 // The address has the pack and the eye, #pack/eye, and opens the page there. Another one that is put into the open page

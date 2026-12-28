@@ -19,6 +19,11 @@ const why = (read) => { try { read(); } catch (error) { return error.words?.[0] 
 const words = (key) => ask(`word("${key}")`);
 
 await opened("gaara"), pictures(40);
+// Nothing is copied while another pack loads: the eye on the screen is none of that pack.
+[...get("packs").children].find((tab) => tab.dataset.pack === "hollow").click();
+need(get("edit").disabled, "an eye can be copied while another pack loads");
+await opened("hollow"), need(!get("edit").disabled, "no eye can be copied once the pack is there");
+await go("gaara"), pictures(40);
 get("edit").click(), pictures(70);
 const eye = () => ask("shown.own"), saved = () => ask("Own.save(shown.own)");
 
