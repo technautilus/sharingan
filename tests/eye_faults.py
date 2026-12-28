@@ -37,6 +37,7 @@ ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 LISTED = "engine/kinds/listed.h"
 PACK_CHECK, PACK_FIELDS, LONGEST = "engine/pack/check.h", "engine/pack/fields.h", "engine/play/longest.h"
+PACK_WRITER = "engine/pack/writer.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
@@ -578,7 +579,12 @@ SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
 # With all changes that ask for a word, and with the words of the build in an order that makes no sense.
 SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
              "-DEYES_TAGS=kamui, bleeds"]
-STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
+# Two that move the pupil, and the eyes that have one, as the library eyes_pupils has them.
+PUPILS = ["-UEYES_EFFECTS", "-UEYES_CHARACTER", "-DEYES_PACK=../../../../tests/packs/pupils", "-include", "../tests/eye_pupils.h"]
+FIGURE_H, PUPIL = "engine/view/eye_figure.h", "engine/view/pupil.h"
+# These packs have their eyes in a table of their own.
+OWN_TABLES = {"-DEYES_PACK=../../../../tests/packs/standing": "tests/packs/standing/eye_designs.cpp",
+              "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp"}
 # The pack of tests/CMakeLists.txt that is broken in every way.
 BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
 ELSEWHERE = {
@@ -760,6 +766,19 @@ ELSEWHERE = {
     "the dark stops in the middle of rings that go on": ((IRIS_H, "if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;", ""), "eye_dims_test", DIMS),
     "the dark goes in one picture when a finger comes": ((LIFE, "if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;", ""), "eye_dims_test", DIMS),
     "nothing is left of an iris that gets darker": ((POSE, "pose.dim   = DimBounds.hold(pose.dim);", ""), "eye_dims_test", DIMS),
+    "a lying pupil gets narrow from its ends": ((PUPIL, "(right - left > bottom - top ? quarter : 0.0f)", "0.0f"), "eye_pupils_test", PUPILS),
+    "a pupil gets narrow in the frame of its outline": ((PUPIL, " : 0.0f) - contour.angle};", " : 0.0f)};"), "eye_pupils_test", PUPILS),
+    "a pupil opens inside out": ((PUPIL, "left_of ? -side : side", "left_of ? side : -side"), "eye_pupils_test", PUPILS),
+    "the points of an open pupil lie as those of the drawing do": ((PUPIL, "half_sine(left_of ? k * each - 0.5f : 0.5f - (k - first) * back)", "at.y / half"), "eye_pupils_test", PUPILS),
+    "a fast turn draws the pupil as it is at rest": ((FIGURE, "return other ? pupil[k] : drawn(k);", "return drawn(k);"), "eye_pupils_test", PUPILS),
+    "the next eye has the pupil of the last one": ((FIGURE, "                mark(shape.to, *place.contour);\n                lead", "                lead"), "eye_pupils_test", PUPILS),
+    "a pupil that comes with a change does not know what it is": ((FIGURE, "        mark(shape.to, *place.contour);\n        take", "        take"), "eye_pupils_test", PUPILS),
+    "a second key forgets how much of a shape is the pupil": ((PUPIL, "from.share += (to.share - from.share) * part;", ""), "eye_pupils_test", PUPILS),
+    "a second key forgets which way the pupil gets narrow": ((PUPIL, "from.across += (to.across - from.across) * part;", ""), "eye_pupils_test", PUPILS),
+    "a pupil that moves is drawn as it was kept": ((FIGURE_H, " && !in_motion(*this);", ";"), "eye_pupils_test", PUPILS),
+    "an eye without a pupil has no rest while one would move": ((FIGURE_H, "return shape.from.share > 0.0f || shape.to.share > 0.0f;", "return true || shape.bare;"), "eye_pupils_test", PUPILS),
+    "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyWidens || play::has_pupil(eye));", ";"), "eye_pupils_test", PUPILS),
+    "two effects turn a pupil inside out": ((POSE, "pose.pupil = PupilBounds.hold(pose.pupil);", ""), "eye_pupils_test", PUPILS),
     "a smile of an effect does not reach the lids": ((LIFE, "const float smile  = _lean.smile +", "const float smile  = 0.0f +"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
@@ -897,10 +916,28 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("nobody sees that a file has effects of its own", PACK_CHECK, "_has_effects |= kind == EffectsKind;", "", "pack_broken_test"),
     ("a file has effects and does not say which words they need", PACK_CHECK, "if (number(_at, 4) == 0)", "if (false)", "pack_broken_test"),
     ("an effect of a file forgets which eyes it is for", PACK_FIELDS, "own.tags         = tags;", "", "eye_bytes_test"),
+    ("the head of every pack asks for the newest words", PACK_WRITER, "effects ? vocabulary : 0", "effects ? play::Vocabulary : 0", "eye_bytes_test"),
     ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
     ("nobody counts how far a value swings", LONGEST, "fast += fast_pace * way / E;", "", "effects/longest_test"),
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
 )})
+
+# The changes in the file of a pack.
+ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
+    ("a file has a change that the drawing cannot use", PACK_FIELDS, "if (const char* const wrong = limits::wrong(one.how)) return wrong;", "", "pack_broken_test"),
+    ("a file has a change that takes a minute", PACK_FIELDS, "limits::too_long(one.how)", "false", "pack_broken_test"),
+    ("a change of a file is called none", PACK_FIELDS, "if (one.name == NoChange)", "if (false)", "pack_broken_test"),
+    ("two changes of a file have one name", PACK_CHECK, "if (of_name(own.changes[i].name) != own.changes.begin() + long(i))", "if (false)", "pack_broken_test"),
+    ("the change for all is one that the file does not have", PACK_CHECK, "if (common == own.changes.end())", "if (false)", "pack_broken_test"),
+    ("the change for all is one that not every two eyes can have", PACK_CHECK, "return needs_of(common->how) == Needs::Nothing ||", "return true ||", "pack_broken_test"),
+    ("a change with guests does not say that it needs an eye", "engine/kinds/own_change.h", "change.guests.to > change.guests.from ? Needs::Own", "false ? Needs::Own", "eye_bytes_test"),
+)})
+
+PUPILS_BYTES = [*PUPILS, f"-I{ROOT}", '-DEYES_TABLE="tests/packs/pupils/eye_designs.cpp"']
+ELSEWHERE.update({
+    "the head of a pack does not say that it needs a new word": ((PACK_WRITER, "vocabulary = std::max(vocabulary, words_of(field, bits));", ""), "eye_bytes_test", PUPILS_BYTES),
+    "a file forgets which shape is the pupil": ((PACK_FIELDS, "0.0f, 0.0f, 1.0f, offsetof(Contour, pupil)", "0.0f, 0.0f, 1.0f, offsetof(Contour, hole)"), "eye_bytes_test", PUPILS_BYTES),
+})
 
 # The compiler watches the memory.
 ELSEWHERE["somebody works with an effect of a file before it is refused"] = (
@@ -921,9 +958,20 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
     ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
     ("an effect of a file takes no light from the iris", EFFECTS, "bool Dims = characters::Live || ", "bool Dims = "),
+    ("an effect of a file does not move the pupil", EFFECTS, "bool Widens = characters::Live || ", "bool Widens = "),
     ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
     ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
     ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),
+)})
+OWN_CHANGE, CHANGES_H, SCREEN_CPP = "engine/kinds/own_change.h", "changes/changes.h", "engine/view/eye_screen.cpp"
+ELSEWHERE.update({name: ((file, old, new), "own_changes_test", OWN_FILE) for name, file, old, new in (
+    ("the build has a change by a name before the file does", OWN_CHANGE, "return place >= 0 ? names_in(Built) + place : place_in(Built, name);", "return place_in(Built, name) >= 0 ? place_in(Built, name) : place >= 0 ? names_in(Built) + place : -1;"),
+    ("a file that says nothing of changes has those of the build", CHANGES_H, "if (given_changes().given) return given::pick(", "if (given_changes().common >= 0) return given::pick("),
+    ("a change of a file goes to eyes that do not name it", CHANGES_H, "one.asked ? built(one) : -1", "built(one)"),
+    ("shapes of a file join a pattern that is not there", CHANGES_H, "if (needs_of(one.how) != Needs::Own) return upward(from, to);", "return upward(from, to);"),
+    ("a blur of a file stands in an eye that does not turn", CHANGES_H, "(!turns && all.changes[std::size_t(all.common)].how.lives_by_its_turn())", "false"),
+    ("a change of a file takes no light from the iris", CHANGES_H, "Darkens = characters::Live ||", "Darkens ="),
+    ("the changes of the last file stay", TAKE_WORDS, "taken::changes = {};", ""),
 )})
 
 # What the numbers of a change may be, and how long it takes.
@@ -985,7 +1033,7 @@ def attempt(name):
     # The tests of the engine ask for an eye of a kind and not for somebody: so all eyes have one character, as in
     # tools/eyes_preview/CMakeLists.txt.
     flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", "-DEYES_CHARACTER=uchiha",
-             f"-I{copy}/main", f"-I{ROOT}/main",
+             f"-I{copy}/main", f"-I{app}/packs", f"-I{ROOT}/main",
              *(f"-D{given}" for given, _ in build), *(elsewhere[2] if elsewhere else [])]
 
     def found(test, objects):
@@ -1005,8 +1053,9 @@ def attempt(name):
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             code = [f"{app}/{source}.cpp"]
-            if elsewhere and elsewhere[2] is STANDING and source == "packs/eye_designs":
-                code = [f"-I{app}/packs", f"{copy}/{STANDING_TABLE}"]
+            own = [OWN_TABLES[flag] for flag in (elsewhere[2] if elsewhere else []) if flag in OWN_TABLES]
+            if own and source == "packs/eye_designs":
+                code = [f"{copy}/{own[0]}"]
             compiled(["c++", *flags, "-c", *code, "-o", objects[-1]])
         for test in [elsewhere[1]] if elsewhere else build[0][1] if build else PICTURE_TESTS:
             if found(test, objects):

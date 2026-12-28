@@ -3,9 +3,9 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// The eyes, the looks, the characters and the effects of a pack as bytes and back (engine/pack/): they are the same, to
-// the last bit. For every pack. With a file behind its name it also asks whether that file, the pack.bin of the pack,
-// holds those of this build.
+// The eyes, the looks, the characters, the effects and the changes of a pack as bytes and back (engine/pack/): they are
+// the same, to the last bit. For every pack. With a file behind its name it also asks whether that file, the pack.bin
+// of the pack, holds those of this build.
 #include "apps/app_eyes/engine/pack/json.h"
 #include "apps/app_eyes/engine/pack/table.h"
 #include "eye_pictures.h"
@@ -41,7 +41,7 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
     for (std::size_t i = 0; i < a.contours.size(); ++i) {
         const Contour &one = a.contours[i], &other = b.contours[i];
         need(same(one.radius, other.radius) && same(one.angle, other.angle) && one.repeat == other.repeat &&
-                 one.hole == other.hole && std::equal(one.points, one.points + 2 * PointsEach, other.points),
+                 one.hole == other.hole && one.pupil == other.pupil && std::equal(one.points, one.points + 2 * PointsEach, other.points),
              which + ": its contour " + std::to_string(i));
     }
     for (std::size_t i = 0; i < a.rings.size(); ++i)
@@ -228,6 +228,35 @@ void same_effects(const Pack<Kept>& pack)
     need(next == pack.effects.effects.size() && next == pack.sizes.effects, "and no other effect");
 }
 
+// The changes of the build, in its order, by the names of its list.
+void same_changes(const OwnChanges& own, const Sizes& sizes)
+{
+    using changes::Roster;
+    need(own.changes.size() == std::size_t(Roster::Count) && sizes.changes == Roster::Count,
+         "the file has the changes of the pack, at the pace of their cost");
+    need(own.common == name_in(EYES_TEXT(EYES_CHANGES), Roster::Count - 1),
+         "the last one of the list is for every two eyes");
+    for (int i = 0; i < Roster::Count; ++i) {
+        const OwnChange& its = own.changes[std::size_t(i)];
+        const std::string which(its.name);
+        need(which == name_in(EYES_TEXT(EYES_CHANGES), i), "the change " + which + " is in its place");
+        need(its.asked, which + ": the engine knows which eyes it is for");
+        const Change &a = its.how, &b = *Roster::All[std::size_t(i)];
+        const auto piece = [](Span one, Span other) { return same(one.from, other.from) && same(one.to, other.to); };
+        need(same(a.turn, b.turn) && same(a.pace, b.pace) && same(a.bounce, b.bounce) && same(a.pull, b.pull) &&
+                 same(a.flare, b.flare) && same(a.shutter, b.shutter) && same(a.smear, b.smear) &&
+                 same(a.dissolve, b.dissolve) && same(a.swell, b.swell) && same(a.swing, b.swing) &&
+                 same(a.dark, b.dark) && same(a.pupil, b.pupil) && a.colours == b.colours && a.in_place == b.in_place,
+             which + ": its numbers");
+        need(piece(a.morph, b.morph) && piece(a.rings, b.rings) && piece(a.swollen, b.swollen) &&
+                 piece(a.guests, b.guests) && piece(a.spread, b.spread) && piece(a.sink, b.sink) &&
+                 piece(a.darkened, b.darkened),
+             which + ": its pieces of the way");
+        need(needs_of(a) == Roster::at(i, Way::Forward, true).needs,
+             which + ": what it needs follows from its numbers");
+    }
+}
+
 // The engine finds out by the place of the points whether one eye has the outline of another.
 std::vector<int> shared(const std::vector<const EyeDesign*>& eyes)
 {
@@ -286,6 +315,7 @@ void there_and_back(const std::vector<uint8_t>& bytes, const Compiled& from)
     need(shared(before) == shared(after), "eyes that have an outline together have it together in the bytes too");
     same_parts(pack);
     same_effects(pack);
+    same_changes(pack.changes, pack.sizes);
     need(pack.about.title == from.pack.about.title && pack.about.credits == from.pack.about.credits &&
              pack.about.author.empty(), "the texts about the pack");
     if constexpr (std::is_same_v<Kept, EyeDesign>)
@@ -369,6 +399,7 @@ void the_file(const char* name)
     need(!read(bytes, room.span(), pack), "the file is read");
     same_parts(pack);
     same_effects(pack);
+    same_changes(pack.changes, pack.sizes);
     const Compiled now(pack.about);
     need(write(now.pack) == bytes, "the pack is another one than in " + again);
     // And the table that an engine draws from says of each eye what the build says of it.
@@ -397,6 +428,12 @@ int main(int count, char** arguments)
     if (count > 1) the_file(arguments[1]);
     const Compiled from({.title = "写轮眼 · Ōtsutsuki", .author = {}, .licence = {}, .credits = "somebody\nand somebody else"});
     const std::vector<uint8_t> bytes = write(from.pack);
+    // The head asks for no more words than the effects need: an engine that is older than a word reads all other packs.
+    uint32_t words = 0;
+    std::memcpy(&words, bytes.data() + 16, sizeof words);
+    bool widens = false;
+    for (const auto& effect : from.pack.effects.effects) widens = widens || play::widens(effect.kept().effect);
+    need(words == (widens ? 2u : 1u), "the head says which words the effects need, and not " + std::to_string(words));
     shown(from);
     there_and_back<EyeDesign>(bytes, from);
     there_and_back<Eye>(bytes, from);

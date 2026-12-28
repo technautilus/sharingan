@@ -170,22 +170,35 @@ struct PlacesOf {
         return all;
     }
 };
+// The changes that a file may bring. A build that is given its characters has places for them in every list, behind
+// those of EYES_CHANGES: see GivenChanges in own_change.h.
+inline constexpr int MostOwnChanges = 16;
+#ifdef EYES_CHARACTERS_LIVE
+using Places = PlacesOf<names_in(EYES_TEXT(EYES_CHANGES)) + MostOwnChanges>;
+#else
 using Places = PlacesOf<names_in(EYES_TEXT(EYES_CHANGES))>;
+#endif
 
-template <typename Numbers>
-constexpr Numbers places_in(std::span<const Named> list, std::string_view built)
+// `place` says the place of a name, or -1.
+template <typename Numbers, typename Place>
+constexpr Numbers places_by(std::span<const Named> list, const Place& place_of)
 {
     Numbers all;
     int known = 0;
     for (const Named& one : list) {
         // As with the effects: what the pack does not build is left out, and its test asks for it.
-        const int place = place_in(built, one.change);
+        const int place = place_of(one.change);
         // A file may name one twice, and that is asked once: so there is always room for every change of the build.
         bool again = place < 0;
         for (int i = 0; i < known; ++i) again = again || all.at[i] == place;
         if (!again) all.at[known++] = int8_t(place);
     }
     return all;
+}
+template <typename Numbers>
+constexpr Numbers places_in(std::span<const Named> list, std::string_view built)
+{
+    return places_by<Numbers>(list, [&](std::string_view name) { return place_in(built, name); });
 }
 
 // As above, for the changes: the first name that the pack does not build, and whether a list is one.

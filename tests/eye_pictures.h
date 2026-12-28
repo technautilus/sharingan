@@ -220,6 +220,7 @@ struct PosedEye {
     void draw(const Life::Pose& pose, Picture& picture, bool lidded = true)
     {
         this->pose(pose, lidded);
+        if constexpr (Effects::Widens) figure.open(lidded ? pose.pupil : 0.0f);
         iris->set(1.0f, EyeScreen::glareLight(pose), 0.0f);
         for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
         raster->begin(figure, 1.0f, 0.0f, lidded ? pose.split : 0.0f);
