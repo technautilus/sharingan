@@ -289,6 +289,8 @@ WORDS.en = {
       "The halo reaches too far for an iris of this size.",
     "there are 0.3 radii of the iris between two streaks of blood":
       "Two streaks of blood are too close to each other.",
+    "a line around a round opening has no tips":
+      "The line has tips, but a round opening has no corners for them.",
     "no iris is larger than that of the first look":
       "An iris must not be larger than that of the first shape of the eye.",
     "\"every\" and \"none\" stand alone on a list of effects":

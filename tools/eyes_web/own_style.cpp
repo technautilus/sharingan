@@ -179,6 +179,7 @@ std::string wrong(const Style& style, bool all, const Style& pack)
     need(styles::blood_fits(style),
          "two streaks of blood stand too near to each other: they need " + said(styles::BloodApart) +
              " radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.");
+    need(styles::ends_fit(style), "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.");
     // The rules count in the pixels of the screen: so they are asked at the size of that pack, which is not shown yet.
     const AsPack size_of_pack(pack);
     if (first.empty()) style_well_shaped(style, need);

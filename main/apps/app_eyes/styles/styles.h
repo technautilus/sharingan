@@ -202,6 +202,9 @@ static_assert(
     std::all_of(All.begin(), All.end(), blood_fits),
     "Two streaks of blood stand too near to each other. BloodLeft is left of BloodRight, and between two of the "
     "BloodStreaks there are 0.3 radii of the iris or more.");
+static_assert(std::all_of(All.begin(), All.end(), ends_fit),
+              "The line of a style has tips, but its opening has no corners from which they could go on. With Round, "
+              "leave out TipIn, TipOut and TipOutDrop.");
 
 // The style that the pack of the build gives an eye. An eye that is not one of designs() has that of the pack.
 inline const Style& built(const EyeDesign& eye)

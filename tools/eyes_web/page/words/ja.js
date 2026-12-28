@@ -305,12 +305,15 @@ WORDS.ja = {
     blood_left_wide: ["左端の筋の幅", "最も左の筋の幅"],
     blood_right: ["右端の筋の位置", "最も右の筋の中心の位置。この筋が最初に流れる。1 本だけのときはここに流れる"],
     blood_right_wide: ["右端の筋の幅", "最も右の筋の幅"],
+    round: ["目の端の丸さ", "目の両端がどれだけ丸いか。0 なら目頭と目尻があり、1 ならどちらもない。高さと幅が同じなら、1 で円になる"],
   },
   refusals: {
     "HaloReach is {a}. In this pack it can be {b} at most.":
       "HaloReach は {a} です。このパックでは {b} までです。",
     "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
       "血の筋どうしが近すぎます。間に虹彩の半径の {a} 倍が必要です。BloodStreaks を減らすか、筋を細くするか、BloodLeft と BloodRight を離してください。",
+    "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
+      "Round を使うと、目の線に先端は付きません。TipIn、TipOut、TipOutDrop を 0 にしてください。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "「{name}」は {value} です。{least} から {most} までにしてください。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
@@ -429,6 +432,8 @@ WORDS.ja = {
       "この大きさの虹彩では、光の輪が遠くまで届きすぎます。",
     "there are 0.3 radii of the iris between two streaks of blood":
       "血の筋どうしが近すぎます。",
+    "a line around a round opening has no tips":
+      "目の端が丸く、目頭も目尻もないので、線に先端は付けられません。",
     "no iris is larger than that of the first look":
       "虹彩は、最初の目の形の虹彩より大きくできません。",
     "\"every\" and \"none\" stand alone on a list of effects":

@@ -109,11 +109,32 @@ void Skin::mix()
     }
 }
 
+// The rows of a column in which an edge of the eye or of its line runs, and those in which all is the eye or its line:
+// it is all skin before `from` and from `to` on, and there is none from `eye_from` on and before `eye_to`.
+struct Skin::Rows {
+    int from, eye_from, eye_to, to;
+    LidLine::Edges rim;
+    Lids::Edges eye;
+    Lids::Across across;  // Of the edges of the eye.
+};
+
 void Skin::look(const Lids& lids)
 {
     for (int piece = 0; piece < int(_near.size()); ++piece) {
         // The edges go straight through a piece: what holds at both of its ends holds between them.
         const int x = piece * Piece;
+        if (lids.is_round(x)) {
+            // But at a round end each column is one by itself.
+            Near& near = _near[piece] = {ScreenSize, 0, ScreenSize, 0};
+            for (int column = x; column < std::min(x + Piece, ScreenSize); ++column) {
+                const Rows its = rows(lids, column);
+                near.from      = int16_t(std::min<int>(near.from, its.from)),
+                near.to        = int16_t(std::max<int>(near.to, its.to));
+                near.eye_from  = int16_t(std::max<int>(near.eye_from, its.eye_from));
+                near.eye_to    = int16_t(std::min<int>(near.eye_to, its.eye_to));
+            }
+            continue;
+        }
         const LidLine::Edges one = lids.rim(x), other = lids.rim(std::min(x + Piece, ScreenSize) - 1);
         Near& near = _near[piece] = {ScreenSize, ScreenSize, 0, ScreenSize};
         if (one.lower <= one.upper && other.lower <= other.upper) continue;
@@ -138,14 +159,6 @@ int Skin::full(int top, int end) const
     return std::min(_full[from_middle(top)], _full[from_middle(end - 1)]);
 }
 
-// The rows of a column in which an edge of the eye or of its line runs, and those in which all is the eye or its line:
-// it is all skin before `from` and from `to` on, and there is none from `eye_from` on and before `eye_to`.
-struct Skin::Rows {
-    int from, eye_from, eye_to, to;
-    LidLine::Edges rim;
-    Lids::Edges eye;
-    Lids::Across across;  // Of the edges of the eye.
-};
 FAST_CODE Skin::Rows Skin::rows(const Lids& lids, int x)
 {
     Rows rows{ScreenSize, ScreenSize, ScreenSize, ScreenSize, lids.rim(x), lids.at(x), lids.across(x)};
