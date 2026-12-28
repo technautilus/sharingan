@@ -280,7 +280,7 @@ function makeOwn() {
     const numbers = (value, count) => Array.isArray(value) && value.length === count && value.every(Number.isFinite);
     for (const { name, type } of fields.filter(({ name }) => name in style)) {
       const value = style[name];
-      need(type === "number" ? Number.isFinite(value) : type === "flag" ? typeof value === "boolean" :
+      need(type === "number" ? Number.isFinite(value) : type === "count" ? Number.isInteger(value) : type === "flag" ? typeof value === "boolean" :
            type === "colour" ? /^#[0-9a-f]{6}$/i.test(value) : numbers(value, type === "arc" ? 3 : 2), "styleValue", { name });
       eye.style[name] = type === "colour" ? value.toLowerCase() : value;
     }
@@ -382,7 +382,7 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
     const line_of = ({ file, name, type, unit, text }) =>
       `// ${text}${unit === "pixels" ? ", in pixels" : ""}.\n` + `inline constexpr ` +
       (type === "colour" ? `Rgb ${file} = {${rgbOf(all[name]).join(", ")}}` :
-       type === "flag" ? `bool ${file} = ${all[name]}` : `float ${file} = ${float(all[name])}`) + ";\n";
+       type === "flag" ? `bool ${file} = ${all[name]}` : type === "count" ? `int ${file} = ${all[name]}` : `float ${file} = ${float(all[name])}`) + ";\n";
     const shape = outline.length ? `// The outline of the lids: the inner corner and the outer one, and then arcs, each the point that pulls it and how hard.
 inline constexpr Outline Shape = {
     ${outline.filter(({ type }) => type === "point").map(({ name }) => all[name].map(float).join(", ")).join(", ")},

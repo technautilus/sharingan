@@ -63,7 +63,7 @@ In `engine/view/`:
 | `paint` | What is painted on that skin and moves with the lids, for a style that has it: a shade around the line, and the fold above the upper lid. |
 | `halo` | The halo of an eye that glows, where it lies beyond the lids. |
 | `inversion` | A ring of the finished picture as its negative, at half the light. |
-| `tears` | Blood that hangs from the lower lid and runs down into the night: one flat, dark red. |
+| `tears` | Blood that hangs from the lower lid and runs down into the night, in one flat colour and as many streaks as the style says. |
 | `eyeball.h` | Puts the flat pattern on a ball that turns with the look. |
 | `panel.h` | A colour as the panel gets it, and the pattern of thresholds that hides how few colours it has. |
 | `fast_math.h`, `fast_memory.h`, `part_times.h` | Roots without a division, the fast memory of the chip, and a stopwatch for the parts of a picture. |
@@ -153,7 +153,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 
 The glow is not only for the power. The life uses the same number by itself: in the glare after a fight, and now and then when the eye is calm (`GlareGlow` and `Ember…` in the character of the eye). Without any glow, `GlareLight` of the character makes the iris lighter whenever the lids narrow: 0.30 in `uchiha`, and nothing in `plain`.
 
-What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. The numbers are `Glow…` and `Halo…` in `engine/model/feel.h`.
+What a glow looks like is taken from the halo in the middle of the launcher's Settings icon: a bright core, and one soft light around it that falls off with the distance and has no edge anywhere. The core is the iris. The halo is the light of the iris in its colour: it is strongest at the rim of the iris, falls off as the square of what is left of its way, and has ended `HaloReach` radii further out, 0.85 unless the style says otherwise. On the white of the eye it lies as light of that colour, and rings that go on from the iris are lighter in it. Where a lid stands in its way, it goes on into the night beyond the lid, much darker, so that the lid stays a clean line, and fades out within `HaloBeyond` pixels. How strong it is and how far it goes is a matter of the style: [The light and the blood](#make-a-style). How fast a glow of its own comes and goes is one of the character: `GlowIn` and `GlowOut`.
 
 If your effect needs something new in the picture, such as a new light or something drawn over the eye, the pose gets a new number and `engine/view/` learns to draw it. That is a change to the foundation: please open an issue first.
 
@@ -706,6 +706,39 @@ inline constexpr float IrisTall = 1.25f;  // The iris of the whole eye is so man
 - A pack can say it in the style of all its eyes, or in a [style for single eyes](packs/README.md#a-tall-iris).
 - What it costs. A build with one style that is not tall is byte for byte what it was; a pack with styles for single eyes holds 4 bytes more for each style. With a tall iris, the drawing is asked for more where the iris is. For the eye of the tests at 1.25, and at 1.4 in brackets: up to 7 % (12 %) more edges of the outlines in the strips, 11 % (18 %) more pixels that the outlines run through, 24 % (32 %) more pixels looked up in the colour tables where the lids leave the iris free, a halo of up to 18 % (21 %) more pixels, and a red middle that is larger by the height. No more pixels are lit, since the lids hold what is lit. The ball of a tall iris is drawn as a ball is that a lid presses flat, only the other way: no way of drawing is new, and the pattern alone, which has a short way of its own, stays round.
 - An afterimage draws every outline twice, and a tall eye near you has more edges in its outlines. If they have no room, it is drawn as any eye with too many edges is: [What the drawing leaves out](#what-the-drawing-leaves-out).
+
+**The light and the blood.** How the light of the iris breathes, how strong a glow is, how far its halo reaches, and what runs down from an eye that bleeds are numbers of the style too. The numbers here are what an eye has that says nothing:
+
+![One eye eight times. Above, with the whole glow: the halo as it is without a word, a short one, a wide one, and none. Below, bleeding: two streaks as without a word, one, three, and four in blue](../../../docs/images/light-and-blood.png)
+
+```cpp
+inline constexpr float BreathTime     = 5.20f;   // Seconds in which the light of the iris swells and fades once: 0.5 to 60.
+inline constexpr float BreathDeep     = 0.16f;   // It loses this part of its light then. 0: an even light, which does not breathe.
+inline constexpr float BreathLag      = 0.30f;   // The rim is this part of a breath behind the middle. Below zero it is ahead of it.
+
+inline constexpr float GlowLight      = 0.30f;   // An iris that glows is lighter by this part,
+inline constexpr float GlowHeat       = 0.30f;   // and its colour goes this part of the way to white.
+inline constexpr float HaloLight      = 0.85f;   // The white has this part of the light of the glow at the rim of the iris,
+inline constexpr float HaloTint       = 0.25f;   // and goes this part of the way to its colour besides.
+inline constexpr float HaloReach      = 0.85f;   // The halo ends so far from the rim, in radii of the iris: 0.05 to 2.
+inline constexpr float HaloNight      = 0.42f;   // Beyond a lid it has this part of its light. 0: none in the night.
+
+inline constexpr Rgb BloodColour      = {126, 10, 14};
+inline constexpr int BloodStreaks     = 2;       // 1 to 4.
+inline constexpr float BloodLeft      = -1.12f;  // The middle of the streak furthest to the left, in radii of the iris from
+inline constexpr float BloodLeftWide  = 0.26f;   // the middle of the screen, and how wide it is.
+inline constexpr float BloodRight     = 1.42f;   // The same for the one furthest to the right. It breaks loose first.
+inline constexpr float BloodRightWide = 0.34f;
+```
+
+- On a pale iris without a pupil the breath shows as a lighter spot in the middle that comes and goes, much like a pupil: there `BreathDeep = 0.0f` helps.
+- For an eye without a halo, `HaloLight`, `HaloTint` and `HaloNight` are 0. Its iris still glows.
+- The halo must end before the corner of the screen. `IrisSize` of the style of the pack × (1 + `HaloReach`) is 1.406 at most: up to 2 radii with an iris of 0.46, and 0.85 with the largest one, 0.76. The build says so if it does not.
+- With three or four streaks those between stand evenly between the left one and the right one, and are as wide as it goes from one to the other. A single streak stands at `BloodRight`. Between two of them there are 0.3 radii or more, or the build refuses them: each leaves the lid in a bow.
+- Which eyes bleed is not said here. That is a matter of the effect [`blood`](effects/README.md) and of the character.
+- In a style for a right eye, exchange the left and the right numbers by hand, and turn their signs.
+- How fast an eye that glows by itself does so is a number of its [character](#make-a-character): `GlowIn`, 5 without a word, and `GlowOut`, 2.2. Twice the number is twice as fast.
+- What it costs: a halo that reaches further has more pixels to light, on the white and in the night, and more blood is more columns. This is not measured on a watch. The cost sheet counts both: "pixels of the halo in the night" and "pixels of blood".
 
 **A new number for all styles** is one line in the list `EYES_STYLE_NUMBERS` of [`engine/kinds/style.h`](engine/kinds/style.h): its number in the table, which no other field has had, its type, its name in the value and in a file, its default, its unit and its range. The default is what gives the picture of today, so that no style of the folder has to say it. The value, the table, the reading of the files and the test of the ranges follow from that line. The part that draws it reads `_style-><name>`, and puts the style on where its neighbours do.
 

@@ -391,6 +391,10 @@ WORDS.en = {
       "Only a shape with the whole eye may have an iris of another size than the first one.",
     "an iris is at least 0.6 of that of the first look":
       "The iris must be at least 0.6 of the size of that of the first shape of the eye.",
+    "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most":
+      "The halo reaches too far for an iris of this size.",
+    "there are 0.3 radii of the iris between two streaks of blood":
+      "Two streaks of blood are too close to each other.",
     "no iris is larger than that of the first look":
       "An iris must not be larger than that of the first shape of the eye.",
     "\"every\" and \"none\" stand alone on a list of effects":

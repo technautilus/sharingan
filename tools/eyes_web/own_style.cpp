@@ -84,7 +84,7 @@ std::array<float, 3> values(const Style& style, const StyleField& field)
 {
     std::array<float, 3> all{};
     const auto* at = reinterpret_cast<const unsigned char*>(&style) + field.place;
-    if (field.type == StyleField::Type::Colour || field.type == StyleField::Type::Flag)
+    if (field.bytes())
         std::copy_n(at, field.numbers(), all.begin());
     else
         std::memcpy(all.data(), at, field.numbers() * sizeof(float));
@@ -95,8 +95,8 @@ std::array<float, 3> values(const Style& style, const StyleField& field)
 
 std::string fields()
 {
-    constexpr const char *Types[] = {"number", "flag", "colour", "point", "arc"},
-                         *Units[] = {"none", "iris", "screen", "part", "times", "colour"};
+    constexpr const char *Types[] = {"number", "flag", "colour", "point", "arc", "count"},
+                         *Units[] = {"none", "iris", "screen", "part", "times", "colour", "seconds"};
     std::string all;
     for (const StyleField& field : StyleFields) {
         if (of_a_face(field)) continue;
@@ -150,7 +150,7 @@ void write(Style& style, int number, const std::array<float, 3>& as_written)
             const float value = said_of(field).read(as_written[i]);
             if (field.type == StyleField::Type::Flag)
                 to[i] = value != 0.0f;
-            else if (field.type == StyleField::Type::Colour)
+            else if (field.bytes())
                 to[i] = uint8_t(std::clamp(value, 0.0f, 255.0f));
             else
                 std::memcpy(to + i * sizeof(float), &value, sizeof(float));
@@ -173,6 +173,12 @@ std::string wrong(const Style& style, bool all, const Style& pack)
     need(size != styles::SizeOf::Small, "IrisSize is " + said(style.iris_size) + ". A single eye can be as small as " +
                                             said(styles::OwnSizeLeast * pack.iris_size) + " in this pack, not smaller.");
     need(size != styles::SizeOf::NoWhite, "without WholeEye an eye cannot have an IrisSize of its own.");
+    need(styles::halo_fits(pack.iris_size, style), "HaloReach is " + said(style.halo_reach) +
+                                                       ". In this pack it can be " +
+                                                       said(styles::HaloMost / pack.iris_size - 1.0f) + " at most.");
+    need(styles::blood_fits(style),
+         "two streaks of blood stand too near to each other: they need " + said(styles::BloodApart) +
+             " radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.");
     // The rules count in the pixels of the screen: so they are asked at the size of that pack, which is not shown yet.
     const AsPack size_of_pack(pack);
     if (first.empty()) style_well_shaped(style, need);

@@ -557,6 +557,35 @@ void looks_and_characters()
     refused("such an eye, and sizes knows it", [&](File& f) { irises(0.4f, 0.5f)(f), f.at(2).at(9).f32(0.5f); }, Wrong::Rule, 6);
     refused("a sizes with a larger iris than there is", [](File& f) { f.at(2).at(9).f32(0.7f); }, Wrong::Rule, 6);
     lists();
+    // The halo of a look ends before the tables of its colours do, which are made for the iris of the first look.
+    const auto halos = [&](float iris, float reach) {
+        return [=](File& f) { irises(iris, iris)(f), f.at(6).at(1).values[1].at(82).f32(reach); };
+    };
+    const auto fits = [](const std::function<void(File&)>& change) {
+        File f(sound());
+        change(f);
+        return !Tried(f.bytes()).fault;
+    };
+    need(fits(halos(0.76f, 0.85f)) && fits(halos(0.5f, 1.8f)), "a halo may reach as far as the tables of the iris");
+    refused("a halo that goes on beyond them", halos(0.76f, 0.86f), Wrong::Rule, 6);
+    refused("the same with a smaller iris", halos(0.5f, 1.82f), Wrong::Rule, 6);
+    refused("a halo without a way", halos(0.5f, 0.0f), Wrong::Range, 6, "halo_reach");
+    // Streaks of blood, each 0.3 wide: so many, from one place to another.
+    const auto blood = [&](int streaks, float left, float right) {
+        return [=](File& f) {
+            look(86, left)(f), look(87, 0.3f)(f), look(88, right)(f), look(89, 0.3f)(f);
+            f.at(6).at(1).values[0].at(85).data[0] = uint8_t(streaks);
+        };
+    };
+    need(fits(blood(2, -0.3f, 0.3f)) && fits(blood(4, -0.9f, 0.9f)) && fits(blood(1, 0.5f, -0.5f)),
+         "there are 0.3 radii between two streaks of blood, and a single one stands where it likes");
+    refused("two streaks that are too near", blood(2, -0.28f, 0.3f), Wrong::Rule, 6);
+    refused("four streaks where three have room", blood(4, -0.8f, 0.8f), Wrong::Rule, 6);
+    refused("a left streak at the right", blood(2, 1.0f, -1.0f), Wrong::Rule, 6);
+    refused("five streaks", blood(5, -3.0f, 3.0f), Wrong::Range, 6, "blood_streaks");
+    refused("no streak", blood(0, -3.0f, 3.0f), Wrong::Range, 6, "blood_streaks");
+    refused("a breath that takes no time", look(75, 0.0f), Wrong::Range, 6, "breath_time");
+    refused("a glow that never comes", character(181, 0.0f), Wrong::Range, 7, "glow_in");
     refused("a corner that is no number", look(1, NaN, 1), Wrong::Finite, 6, "inner");
     refused("a corner that is far away", look(2, 4.5f), Wrong::Range, 6, "outer");
     refused("an arc that nothing pulls", look(9, 0.0f, 2), Wrong::Rule, 6);

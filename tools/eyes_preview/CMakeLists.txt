@@ -94,7 +94,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
     eyes_dims eyes_slants eyes_given_sizes eyes_many_outlines eyes_many_shapes eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
-    eyes_given_little eyes_painted_one eyes_painted eyes_pupils eyes_unlike
+    eyes_given_little eyes_painted_one eyes_painted eyes_light eyes_given_light eyes_pupils eyes_unlike
     eyes_unlike_lamp eyes_unlike_goat eyes_unlike_shutter eyes_of_a_file
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
@@ -238,6 +238,8 @@ target_compile_options(eyes_beyond_sizes PUBLIC "SHELL:-include \"${repo}/tests/
 # (tests/eye_skinned_tall.h): the pose of its ball holds the number for it, though it has one style.
 target_compile_definitions(eyes_tall PUBLIC EYES_PACK=../../../../tests/packs/tall)
 target_compile_definitions(eyes_skinned_tall PUBLIC EYES_STYLE=../../../../tests/eye_skinned_tall)
+# One whose eyes have another light, other tears, and paces of their own for their glow.
+target_compile_definitions(eyes_light PUBLIC EYES_PACK=../../../../tests/packs/light)
 # And two with characters for single eyes, in the same way. In same_characters every second eye has a character of its
 # own with the numbers of the first. In three_characters the eyes have three characters in turn:
 # tests/eye_curious_turning.h, which is that of the pack, veteran, and tests/eye_short_temper.h, which says a few things
@@ -276,6 +278,9 @@ endforeach()
 target_compile_definitions(eyes_given_gestures PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE
                            EYES_EFFECTS=Glow,NodOff,Sulk,Turn EYES_ORDER=three_tomoe,itachi,shisui,sasuke_eternal,nagato,sasuke,madara,sarada)
 target_compile_options(eyes_given_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_leaning.h\"")
+# The one that is given the file of light has its eyes, in the style and the character of the watch as it comes.
+target_compile_definitions(eyes_given_light PUBLIC EYES_STYLES_LIVE EYES_CHARACTERS_LIVE EYES_EFFECTS=Blood
+                           EYES_ORDER=three_tomoe,itachi,sasuke,shisui)
 # The watch as it comes, with other words than its file: a build that has them in an order that makes no sense, and the
 # usual build with the file of the pack other_tags, which has its tags in another order, and one more. Both show what the
 # watch as it comes shows, as the words are looked up in the file.
@@ -294,7 +299,7 @@ endforeach()
 # name begins with style_ are the watch as it comes with that style, for the builds that are given one.
 set(test_packs same_styles three_styles three_sizes smaller two_lines two_skins drawn six_eyes same_characters three_characters
     own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
-    many_characters style_kimetsu style_gaara painted many_shapes pupils unlike)
+    many_characters style_kimetsu style_gaara painted many_shapes light pupils unlike)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -332,6 +337,7 @@ set(eyes_of_eyes_given_sizes test_three_sizes)
 set(eyes_of_eyes_given_large test_style_kimetsu)
 set(eyes_of_eyes_given_little test_style_gaara)
 set(eyes_of_eyes_given_tall test_tall)
+set(eyes_of_eyes_given_light test_light)
 set(eyes_of_eyes_given_changes test_own_changes)
 set(eyes_of_eyes_given_gestures test_gestures)
 foreach(pack uchiha ${packs})
@@ -830,6 +836,10 @@ add_eye_test(eye_character_test eyes_one_character eye_character_test)
 add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 # The lids and the look in an effect.
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
+# The light of an eye and its blood, by its style and its character: compiled, and from the file of that pack.
+add_eye_test(eye_light_test eyes_light eye_light_test)
+add_eye_test(eye_light_test_given_light eyes_given_light eye_light_test)
+add_eye_test(eye_styles_test_light eyes_light eye_styles_test)
 # The light of the iris in one.
 add_eye_test(eye_dims_test eyes_dims eye_dims_test)
 # The pupil in one.

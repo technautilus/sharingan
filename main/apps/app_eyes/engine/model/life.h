@@ -354,7 +354,7 @@ private:
     Soft _upper, _lower, _glare, _follow, _near, _tight, _glow;
     float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = 1.0f;
     float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = 1.0f;
-    float _glow_to = 0.0f, _glow_pace = feel::GlowOut;
+    float _glow_to = 0.0f, _glow_pace = characters::GlowOut;
     float _white    = 0.0f;
     bool _awake     = false;
     float _shaken   = 0.0f;
@@ -1220,9 +1220,9 @@ private:
     {
         lift(_habits->lift_in_fight);
         lids(Lid::Glare, _habits->glare_pace);
-        add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);
+        add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, characters::number_of<&Habits::glow_in>(*_habits));
         add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
-        add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
+        add(Act::Glow, 0.0f, {}, Lid::Calm, characters::number_of<&Habits::glow_out>(*_habits));
         _alert = _habits->alert_time + 4.0f;
         if (blinks(_habits->blink_ends)) blink();
     }
@@ -1707,9 +1707,10 @@ private:
             add(Act::Lock, between(0.2f, 0.5f));
             _narrow = between(0.0f, _habits->ember_narrow);
             lids(Lid::Narrow, _habits->settle_pace);
-            add(Act::Glow, 0.0f, {between(_habits->ember_from, _habits->ember_to), 0.0f}, Lid::Calm, feel::GlowIn);
+            add(Act::Glow, 0.0f, {between(_habits->ember_from, _habits->ember_to), 0.0f}, Lid::Calm,
+                characters::number_of<&Habits::glow_in>(*_habits));
             add(Act::Lock, between(_habits->ember_held_from, _habits->ember_held_to));
-            add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
+            add(Act::Glow, 0.0f, {}, Lid::Calm, characters::number_of<&Habits::glow_out>(*_habits));
             lids(Lid::Calm, _habits->settle_pace);
             add(Act::Wait, between(_habits->ember_out_from, _habits->ember_out_to));
             if (blinks(_habits->blink_ends)) blink();

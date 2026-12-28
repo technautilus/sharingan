@@ -418,6 +418,8 @@ constexpr Unit unit_of(StyleField::Unit unit)
         case StyleField::Unit::Part: return Unit::Part;
         case StyleField::Unit::Times: return Unit::Times;
         case StyleField::Unit::Colour: return Unit::Colour;
+        case StyleField::Unit::Seconds:
+            return Unit::Seconds;
         default: return Unit::None;
     }
 }
@@ -439,10 +441,9 @@ constexpr Unit unit_of(HabitField::Unit unit)
 // a flag one. Its line of text stays there: the watch reads these tables too, and would carry all of them for nobody.
 constexpr Field field_of(const StyleField& one)
 {
-    const bool bytes = one.type == StyleField::Type::Flag || one.type == StyleField::Type::Colour;
     return {.number   = one.number,
             .name     = one.name,
-            .type     = bytes ? Type::U8 : Type::F32,
+            .type     = one.bytes() ? Type::U8 : Type::F32,
             .count    = uint8_t(one.numbers()),
             .held     = Held::Same,
             .unit     = unit_of(one.unit),
@@ -497,8 +498,7 @@ inline constexpr Values ALook = [] {
         const Style& one = *static_cast<const Style*>(value);
         if (place == 0) {
             if (!styles::pack_size_fits(one)) return "the iris of the first look is 0.27 to 0.76 of the screen";
-            return one.iris_size == sizes.iris ? nullptr
-                                               : "the first look has the largest iris, and sizes says how large";
+            if (one.iris_size != sizes.iris) return "the first look has the largest iris, and sizes says how large";
         }
         Style first     = one;
         first.iris_size = sizes.iris;
@@ -510,8 +510,12 @@ inline constexpr Values ALook = [] {
             case styles::SizeOf::Small:
                 return "an iris is at least 0.6 of that of the first look";
             default:
-                return nullptr;
+                break;
         }
+        if (!styles::halo_fits(sizes.iris, one))
+            return "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most";
+        if (!styles::blood_fits(one)) return "there are 0.3 radii of the iris between two streaks of blood";
+        return nullptr;
     };
     return look;
 }();

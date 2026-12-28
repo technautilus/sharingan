@@ -188,7 +188,7 @@ FAULTS = {
     "an effect for eyes without a white is shown by all": (TRACK, "eye.white == (those.white > 0)", "eye.white >= (those.white > 0)"),
     "an effect asks for tags, and every eye shows it": (TRACK, " &&\n           has_tags(eye, tags);", ";"),
     "the screen draws no halo": (SCREEN, "    _halo->draw(top, rows, left, width, first);\n", ""),
-    "the halo is as bright as the eye": (FEEL, "HaloNight   = 0.42f", "HaloNight   = 1.00f"),
+    "the halo is as bright as the eye": (STYLE_KIND, "HaloNight, 0.42f", "HaloNight, 1.00f"),
     "the halo reaches twice as far": (HALO_H, "PerStep * across / Lids::Sub : 1;", "PerStep * across / Lids::Sub / 2 : 1;"),
     "the halo is as bright over a narrow eye": (HALO, "(open * left >> 8)", "(255 * left >> 8)"),
     "the halo is as bright at a lid far from the iris": (HALO, "* 256 / Reach, 0, 256);", "* 256 / Reach, 256, 256);"),
@@ -201,14 +201,14 @@ FAULTS = {
     "a flank of the halo ends in the column where it began": (HALO, "(in[1].to > 0 ? in[1] : in[0]).to = int16_t(x);", ""),
     "the second flank of the halo begins anew after every gap": (HALO, "            if (run.to == 0) run.from = int16_t(x);\n", "            run.from = int16_t(x);\n"),
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
-    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
+    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, characters::number_of<&Habits::glow_in>(*_habits));", ""),
     "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= _habits->ember_every", "dice < glows"),
     "the iris of an eye that glows is no lighter": (IRIS, "Effects::Dims ? _light * _shine * _shade : _light * _shine;", "Effects::Dims ? _light * _shade : _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "the halo on a white has the steps of the panel's colours": (IRIS, "even           = !_ringed && halo == 0;", "even           = !_ringed;"),
     "a white has no halo": (IRIS, "const int halo     = _ringed ? 0 : _halo;", "const int halo     = 0;"),
     "the halo on a white ends with a step": (IRIS, "const int lit = halo * left * left / (HaloSteps * HaloSteps);", "const int lit = left > 0 ? halo : 0;"),
-    "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
+    "the halo makes a white darker": (STYLE_KIND, "HaloTint, 0.25f", "HaloTint, 1.00f"),
     "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
     "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
     "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::rim_end(pattern_size());"),
@@ -308,8 +308,8 @@ FAULTS = {
     "the screen draws no blood": (SCREEN, "    _tears->draw(top, rows, left, width, first);\n", ""),
     "an eye that is only its pattern bleeds": (SCREEN, "tears.set(lids, whole ? pose.blood : Flow{});", "tears.set(lids, pose.blood);"),
     "the blood touches the lid": (TEARS_H, "LidLine = 3.0f;", "LidLine = 0.0f;"),
-    "the blood is as red as the iris": (TEARS_H, "Colour = {126, 10, 14};", "Colour = {230, 20, 20};"),
-    "the blood has a hard edge": (TEARS, "*pixel = Tones[part];", "*pixel = Tones[Lids::Sub];"),
+    "the blood is as red as the iris": (STYLE_KIND, "::eyes::Rgb{126, 10, 14}", "::eyes::Rgb{230, 20, 20}"),
+    "the blood has a hard edge": (TEARS, "*pixel = _tones.all[part];", "*pixel = _tones.all[Lids::Sub];"),
     "the blood runs on beyond the round screen": (TEARS, "        bottom           = std::min(bottom, Middle * Sub + half);\n", ""),
     "the streaks hang in the air": (TEARS, "bottom = lid(x) + (between ? band_to : 0.0f);", "bottom = lid(x);"),
     "the end of a streak waits above the lid": (TEARS, "shape.tail       = above + (end - above) * ran(blood.from);", "shape.tail       = above - 4.0f * height + (end - above + 4.0f * height) * ran(blood.from);"),
@@ -412,7 +412,7 @@ FAULTS = {
     "the edge of the shade is soft the wrong way round": (PAINT, "edge.below ? edge.across : -edge.across;\n    int way", "edge.below ? -edge.across : edge.across;\n    int way", PAINTED),
     "the edge of the shade lies a row too high": (PAINT, "edge.start + way / (2 * Piece)", "edge.start - Sub + way / (2 * Piece)", PAINTED),
     "there is a light seam between the shade and the line": (PAINT, "soft(edge.across), below, true}", "soft(edge.across), below, false}", PAINTED),
-    "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
+    "blood on the skin has a dark edge": (TEARS, "sum(_tones.all[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "_tones.all[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
     "an upright eye goes to the position nearest to where it is": (TURNTABLE, "_speed * (0.5f * feel::UprightEase + 0.5f / (_damping * stands.pace))", "0.0f"),
@@ -469,7 +469,7 @@ FAULTS.update({
     "a small eye smiles with the cheek of a large one": (LIDS, "if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger, lifts *= 1.0f + pose.larger;", "", THREE_SIZES),
     "the line of a small eye begins in the rows of the pattern's corners": (LINE, "slopes.inner * times", "slopes.inner", THREE_SIZES),
     "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * pattern_size();", THREE_SIZES),
-    "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
+    "blood runs down in the columns of the pattern's eye": (TEARS_H, "return (StreamsOf[&_lids->style() - styles::All.data()]);", "return (First);", THREE_SIZES),
     "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
     "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
 })
@@ -1010,6 +1010,34 @@ ELSEWHERE.update({name: ((file, old, new), "eye_changes_test", []) for name, fil
     ("a shape may be told to do two things", CHANGE_LIMITS, "int(change.sinks()) > 1", "int(change.sinks()) > 2"),
     ("a change takes as long with a bounce as without", CHANGE_LIMITS, "damping(change.bounce)", "damping(0.0f)"),
     ("a change may take ten seconds", CHANGE_LIMITS, "LongestChange = 4.0f", "LongestChange = 10.0f"),
+)})
+
+# The light of an eye and what it sheds: each number of its style and its character is that of the eye, not of the pack.
+LIGHT = ["-DEYES_PACK=../../../../tests/packs/light"]
+ELSEWHERE.update({name: ((file, old, new), "eye_light_test", LIGHT) for name, file, old, new in (
+    ("every eye breathes as fast as the pack", SCREEN, "styles::number_of<&Style::breath_time>(_life.style())", "styles::All[0].breath_time"),
+    ("the light of every eye breathes as deep", IRIS, "styles::number_of<&Style::breath_deep>(*_style)", "styles::All[0].breath_deep"),
+    ("the rim of every eye breathes as late", IRIS, "styles::number_of<&Style::breath_lag>(*_style)", "styles::All[0].breath_lag"),
+    ("every iris is as light when it glows", IRIS_H, "styles::number_of<&Style::glow_light>(*_style)", "styles::All[0].glow_light"),
+    ("every iris is as white when it glows", IRIS_H, "styles::number_of<&Style::glow_heat>(*_style)", "styles::All[0].glow_heat"),
+    ("the light of every glow is as white", IRIS, "styles::number_of<&Style::glow_heat>(*_style)", "styles::All[0].glow_heat"),
+    ("every white has as much of a halo", IRIS_H, "styles::number_of<&Style::halo_light>(*_style)", "styles::All[0].halo_light"),
+    ("the halo on a white reaches as far in every eye", IRIS_H, "styles::number_of<&Style::halo_reach>(style)", "styles::All[0].halo_reach"),
+    ("the halo in the night reaches as far in every eye", HALO, "styles::number_of<&Style::halo_reach>(lids.style())", "styles::All[0].halo_reach"),
+    ("the night has as much of a halo in every eye", HALO, "styles::number_of<&Style::halo_night>(lids.style())", "styles::All[0].halo_night"),
+    ("an eye keeps the halo in the night of the last eye", HALO, "part != _part || !(_night == night)", "part != _part"),
+    ("every eye sheds blood", TEARS, "_tones.set(lids.style().blood_colour);", "_tones.set(styles::All[0].blood_colour);"),
+    ("every eye bleeds in the streaks of the pack", TEARS_H, "return (StreamsOf[&_lids->style() - styles::All.data()]);", "return (First);"),
+    ("a single streak stands at the left", TEARS_H, "/ float(style.blood_streaks - 1) : 1.0f;", "/ float(style.blood_streaks - 1) : 0.0f;"),
+    ("all streaks run at the same time", TEARS_H, "between(0.30f, 0.14f)", "between(0.14f, 0.14f)"),
+    ("the glow of every eye comes as fast", LIFE, "characters::number_of<&Habits::glow_in>(*_habits)", "characters::All[0].glow_in"),
+    ("the glow of every eye goes as fast", LIFE, "characters::number_of<&Habits::glow_out>(*_habits)", "characters::All[0].glow_out"),
+)})
+# And what a file may say of them.
+ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for name, file, old, new in (
+    ("a file has a halo that goes on beyond the tables", PACK_FIELDS, "if (!styles::halo_fits(sizes.iris, one))", "if (false)"),
+    ("a file has streaks of blood that touch each other", PACK_FIELDS, "if (!styles::blood_fits(one))", "if (false)"),
+    ("the streaks of blood are counted from one to the next but one", STYLE_KIND, "/ float(one.blood_streaks - 1);", "/ float(one.blood_streaks);"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
