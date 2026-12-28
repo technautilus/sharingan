@@ -36,6 +36,7 @@ HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", 
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 LISTED = "engine/kinds/listed.h"
+HABIT_LIMITS = "engine/kinds/habit_limits.h"
 PACK_CHECK, PACK_FIELDS, LONGEST = "engine/pack/check.h", "engine/pack/fields.h", "engine/play/longest.h"
 PACK_WRITER = "engine/pack/writer.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
@@ -910,7 +911,17 @@ ELSEWHERE.update({
 # The effects in the file of a pack.
 ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
     ("a file has an effect that nobody can play", PACK_CHECK, "if (const play::Broken broken = play::broken(one)) return wrong(Wrong::Rule, broken.rule);", "", "pack_broken_test"),
-    ("a file has an effect that lasts for an hour", PACK_CHECK, "return play::longest(one) <= MostSeconds ||", "return true ||", "pack_broken_test"),
+    ("a file has an effect that lasts for an hour", PACK_CHECK, "if (!(play::longest(one) <= MostSeconds))", "if (false)", "pack_broken_test"),
+    ("an effect of a file lasts for an hour in a slow eye", PACK_CHECK, "play::longest(one, slowest())", "play::longest(one)", "pack_broken_test"),
+    ("nobody asks whether the numbers of a character go together", PACK_FIELDS, "return broken(static_cast<const Character*>(value)->habits);", "return static_cast<const char*>(value ? nullptr : \"\");", "pack_broken_test"),
+    ("an eye of a file rests for no time", HABIT_LIMITS, "if (std::min(habits.hold_from, habits.hold_to) < LeastHold)", "if (false)", "pack_broken_test"),
+    ("a lid that smiles is pulled by nothing", PACK_FIELDS, "shape.shut, shape.smile_lower, shape.smile_shut,", "shape.shut,", "pack_broken_test"),
+    ("a lid that worries is pulled by nothing", PACK_FIELDS, "shape.worried_upper, shape.angry_upper}", "shape.angry_upper}", "pack_broken_test"),
+    ("an eye has more edges than there is room for", PACK_CHECK, "if (of.edges && (edges += of.edges(now, *_sizes))", "if (of.edges && (edges = 0.0f)", "pack_broken_test"),
+    ("nobody counts how often a shape with many edges is repeated", PACK_FIELDS, "return float(contour.repeat) * (float(PointsEach)", "return (float(PointsEach)", "pack_broken_test"),
+    ("the edges of a shape count only as it is drawn, and not as it may stand", PACK_FIELDS, "most = std::max(most, along)", "most = along", "pack_broken_test"),
+    ("nobody counts that a slow eye goes back slowly", LONGEST, "key.pace_per == Per::Pace ? key.pace * eye_pace : key.pace", "key.pace", "effects/longest_test"),
+    ("nobody counts that a slow eye waits longer", LONGEST, "time.per == Per::Pace ? length / eye_pace : length", "length", "effects/longest_test"),
     ("two effects of a file have one name", PACK_CHECK, "if (of_name(name_of(all[i])) != all.begin() + long(i))", "if (false)", "pack_broken_test"),
     ("two effects of a file wait for each other", PACK_CHECK, "if ((on && on[0] != 0) || closes_of(*other) > 0)", "if (closes_of(*other) > 0)", "pack_broken_test"),
     ("a file has effects and does not say which words they need", PACK_CHECK, "if (number(_at, 4) == 0)", "if (false)", "pack_broken_test"),

@@ -173,7 +173,7 @@ for (const [record, field, factor] of [[6, 23, 0.5], [7, 21, 3]]) {  // The ligh
 // Every reason of the engine has its words: those of its list, and those that are not in one of its tables.
 const reasons = new Set(JSON.parse(engines[PACKS[0]].UTF8ToString(engines[PACKS[0]]._file_reasons())));
 need(reasons.size > 25, `the engine gives only ${reasons.size} reasons`);
-for (const file of ["pack/check.h", "pack/fields.h", "play/track.h", "kinds/change_limits.h"]) {
+for (const file of ["kinds/change_limits.h", "kinds/habit_limits.h", "pack/check.h", "pack/fields.h", "play/track.h"]) {
   const code = readFileSync(join(root, "main/apps/app_eyes/engine", file), "utf8").replace(/^\s*(\/\/|\*).*$/gm, "");
   for (const [, texts] of code.matchAll(/(?:\brule\s*=|\breturn\s*\{?|\?|\bnullptr\s*:|Wrong::\w+,)\s*((?:"(?:[^"\\]|\\.)*"\s*)+)/g))
     reasons.add([...texts.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(([, text]) => JSON.parse(`"${text}"`)).join(""));
