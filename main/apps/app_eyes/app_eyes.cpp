@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #include "app_eyes.h"
+#include "by_itself.h"
 #include "engine/model/feel.h"
 #include "engine/model/opening.h"
 #include "profile.h"
@@ -136,6 +137,9 @@ void AppEyes::onOpen()
 #ifdef STOPWATCH_EYES_SOAK
     profile.open(_now);
 #endif
+#ifdef STOPWATCH_EYES_OPENS
+    eyes::by_itself.open(_now, int(eyes::designs().size()));
+#endif
 }
 
 #ifdef STOPWATCH_EYES_SOAK
@@ -163,13 +167,22 @@ void AppEyes::onRunning()
     const auto touch = profile.point();
     const auto input = _input.update({.now = now, .left = profile.left(), .right = profile.right(), .dark = was_off});
 #else
-    const auto touch = GetHAL().getTouchPoint();
+    auto touch = GetHAL().getTouchPoint();
+    bool left = GetHAL().isButtonADown(), right = GetHAL().isButtonBDown();
+#ifdef STOPWATCH_EYES_OPENS
+    left |= eyes::by_itself.left(now), right |= eyes::by_itself.right(now);
+    if (eyes::by_itself.taps(now)) touch = {.num = 1, .x = eyes::ScreenSize / 2, .y = eyes::ScreenSize / 2};
+#endif
     const auto input = _input.update({
         .now   = now,
-        .left  = GetHAL().isButtonADown(),
-        .right = GetHAL().isButtonBDown(),
+        .left  = left,
+        .right = right,
         .dark  = was_off,
     });
+#ifdef STOPWATCH_EYES_OPENS
+    // Before the eye changes: how deep the stacks have been until now.
+    if (input.step != 0) logStacks();
+#endif
 #endif
     if (input.pressed || touch.num > 0) _last_active = now;
     if (input.leave && !_leaving) {
@@ -381,9 +394,12 @@ void AppEyes::draw()
 void AppEyes::onClose()
 {
     const int frames = std::max(_frames, 1);
-    mclog::tagInfo(LogTag, "on close: {:.1f} frames per second, {:.1f} ms each to draw, stack left: {}",
-                   frames * 1e6f / std::max<int64_t>(esp_timer_get_time() - _opened, 1), _work_us / 1000.0f / frames,
-                   _partner ? _partner->stackLeft() : 0);
+    mclog::tagInfo(LogTag, "on close: {:.1f} frames per second, {:.1f} ms each to draw",
+                   frames * 1e6f / std::max<int64_t>(esp_timer_get_time() - _opened, 1), _work_us / 1000.0f / frames);
+    logStacks();
+#ifdef STOPWATCH_EYES_OPENS
+    if (eyes::by_itself.close()) mclog::tagInfo(LogTag, "opened by itself: done");
+#endif
 
     _partner.reset();
     _screen.reset();
@@ -392,6 +408,13 @@ void AppEyes::onClose()
 
     // The launcher must repaint the pixels drawn here.
     GetHAL().invalidateMooncakeFrame();
+}
+
+// The least that each stack has had left since the watch is on. The main task draws the launcher too.
+void AppEyes::logStacks()
+{
+    mclog::tagInfo(LogTag, "eye {}: stack left: {} of the main task, {} of the other core", _eye,
+                   uxTaskGetStackHighWaterMark(nullptr), _partner ? _partner->stackLeft() : 0);
 }
 
 void AppEyes::setBrightness(int brightness)

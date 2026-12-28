@@ -30,6 +30,7 @@ function(add_small_test name)
     add_test(NAME ${name} COMMAND ${name})
 endfunction()
 
+add_small_test(by_itself_test)
 add_small_test(eye_input_test)
 add_small_test(eye_opening_test)
 add_small_test(eye_rhythm_test)
