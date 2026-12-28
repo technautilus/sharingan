@@ -46,6 +46,12 @@ function makeHelp(Own) {
     ["LidShade has no more", [one("lid_shade", once(({ lid_shade, skin }) => ({ lid_shade: darker(lid_shade, skin) })))]],
     ["the fold has the colour", [one("lid_line", once(({ lid_line, skin }) => ({ lid_line: darker(lid_line, skin) })))]],
     ["without WholeEye", [one("whole_eye", once(() => ({ whole_eye: true }))), one("iris_size", once((_, pack) => ({ iris_size: pack })))]],
+    ["HaloReach is", [one("halo_reach", less("halo_reach", 0.04, 0.05))]],
+    ["two streaks of blood", [[["blood_left_wide", "blood_right_wide"], ({ blood_left_wide: left, blood_right_wide: right }, i) =>
+      i > 32 ? null : { blood_left_wide: Own.round(Math.max(left - 0.03 * i, 0.05), 3), blood_right_wide: Own.round(Math.max(right - 0.03 * i, 0.05), 3) }],
+      one("blood_streaks", less("blood_streaks", 1, 1))]],
+    // Round ends have no tips. Who gives the line a tip wants corners.
+    ["with Round", [[["tip_in", "tip_out", "tip_out_drop"], once(() => ({ tip_in: 0, tip_out: 0, tip_out_drop: 0 }))], one("round", once(() => ({ round: 0 })))]],
     ["IrisSize is", [one("iris_size", once(({ iris_size }, pack) => ({ iris_size: Math.min(Math.max(iris_size, Own.round(pack * 0.6 + 0.0005, 3)), pack) })))]],
   ];
   const Steps = [1, 2, 4, 8, 16, 32], MostRules = 8;  // So many steps of one number, and so many rules one after the other.

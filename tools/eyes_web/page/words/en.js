@@ -499,6 +499,12 @@ WORDS.en = {
       "This pack has no iris as small as {a}: {b} is the least. The iris is shown larger here. The files of the eye keep its size.",
     "without WholeEye an eye cannot have an IrisSize of its own.":
       "With “Whole eye” off, the iris has the size of the pack.",
+    "HaloReach is {a}. In this pack it can be {b} at most.":
+      "“Halo reach” is {a}. In this pack it can be {b} at most.",
+    "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
+      "Two streaks of blood are too near to each other. Make “Blood streaks” or their width smaller, or move the left and the right one apart.",
+    "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
+      "With “Round” the eye has no corners, so the line along the lids has no tips: “Tip in”, “Tip out” and “Tip out drop” have to be 0.",
   },
   // Why a pack file is refused, by the sentences of engine/pack/ and engine/play/track.h in main/apps/app_eyes/: those
   // are for whoever reads its code.
