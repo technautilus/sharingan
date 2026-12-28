@@ -1,0 +1,24 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+b80602a470129fa4 pack.bin
+597298d2e8c2bde8 packs/espada/pack.h
+c1fc034e0dd6828f packs/left_out.h
+f95b1a647ed7d2c4 styles/ulquiorra.h
+31d1a0beb5180e78 styles/ulquiorra_segunda.h
+27642424a20ee252 characters/ulquiorra.h
+c88d4449488dd126 characters/ulquiorra_segunda.h
+e317cf9f9b385ed9 effects/cero.h
+e8c010442e1d75e3 effects/eclipse.h
+34f2de46481f4c73 effects/afterimage.h
+54b261ea2bd794f7 effects/appraise.h
+3b314f8df26c68b3 effects/sorrow.h
+dc5575ad3aadd323 changes/new_pupil.h
+634c64bc1e2acb21 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+963244d7ac61b3f6 engine/kinds/habits.h
+be50f74341b25539 engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+45f3cb4081dfa756 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+b28d7021fd9be209 the drawing of ulquiorra
+bf10dd8e6e3bf12b the drawing of ulquiorra_segunda
+760cf0aeeb4ff5d3 its title, its author and its credits

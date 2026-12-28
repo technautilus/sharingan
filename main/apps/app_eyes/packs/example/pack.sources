@@ -1,0 +1,23 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+096ad946687d25f3 pack.bin
+b4d6b52db063f893 packs/example/pack.h
+c1fc034e0dd6828f packs/left_out.h
+1b9f850772004778 styles/round.h
+460a241eb48be604 styles/dark.h
+1077c1c313b51853 characters/restless.h
+8de82c70067c659a characters/still.h
+695d27ee3236f101 effects/turn.h
+ac76f088a81af96f effects/glow.h
+79e73d330ce4bfa2 changes/awakening.h
+7c2a6f2e116d061f changes/rings.h
+634c64bc1e2acb21 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+963244d7ac61b3f6 engine/kinds/habits.h
+be50f74341b25539 engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+45f3cb4081dfa756 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+a395af3fc759fa67 the drawing of three_tomoe
+446a086386f66a0e the drawing of example
+88c7b9044f4571e1 the drawing of sasuke_eternal
+0fd0dc9c7bce5898 its title, its author and its credits

@@ -1,0 +1,31 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+edb5dfc61f958296 pack.bin
+81a7e5c74d005dfa packs/kimetsu/pack.h
+c1fc034e0dd6828f packs/left_out.h
+635526b48735ea70 styles/tanjiro.h
+708b3c4b9e7e8fb4 styles/nezuko.h
+70fe280a0c4ddca5 styles/rengoku.h
+0b4616ae4010fd77 styles/muzan.h
+4a9b6e8af3b94b4d characters/tanjiro.h
+d472129ec9bfc552 characters/nezuko.h
+f9c477c68ee99471 characters/rengoku.h
+07d083baab5bf378 characters/muzan.h
+34f2de46481f4c73 effects/afterimage.h
+ac76f088a81af96f effects/glow.h
+c83d21023c037337 effects/heartbeat.h
+52d8266367677814 effects/negative.h
+18b6550f054b7189 effects/beam.h
+de3f39223cea517b changes/kindle.h
+eeae4583e0e6d298 changes/dilate.h
+634c64bc1e2acb21 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+963244d7ac61b3f6 engine/kinds/habits.h
+be50f74341b25539 engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+45f3cb4081dfa756 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+a8a97b32d9588230 the drawing of tanjiro
+30034c7dccccc721 the drawing of nezuko
+4fd61d6bf8464536 the drawing of rengoku
+762f7cbb3c9a6fef the drawing of muzan
+8a7c4d94402d6364 its title, its author and its credits

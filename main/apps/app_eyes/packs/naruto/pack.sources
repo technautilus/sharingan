@@ -1,0 +1,35 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+8cfb75b2bd171f36 pack.bin
+2a1b01fd6a57b99a packs/naruto/pack.h
+c1fc034e0dd6828f packs/left_out.h
+3c096c1e276c4970 styles/naruto.h
+13e12d2cc1c9bcf0 styles/kyuubi.h
+3734bbccb93a64ed styles/sennin.h
+7021ac9b88a102f7 styles/rikudo_sennin.h
+0c5fd5ab4eede829 characters/naruto.h
+3743d8f0566a2556 characters/kyuubi.h
+c99153e92f602c41 characters/sennin.h
+95c810d909c3ae9c characters/rikudo_sennin.h
+25e7a0ff91803e8d effects/grin.h
+8b12d40de32206a9 effects/chakra_surge.h
+c7256a9d2a9215c5 effects/outbreak.h
+c83d21023c037337 effects/heartbeat.h
+22542d7569d7d8dc effects/gather.h
+16922c91cf819ca2 effects/sense.h
+25fd7f4aff78c2e0 effects/cheer.h
+8117453a29ce3ee5 effects/sneer.h
+9681a0a724ea841b effects/deep_breath.h
+a417d9dfa879566f effects/notice.h
+dc5575ad3aadd323 changes/new_pupil.h
+634c64bc1e2acb21 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+963244d7ac61b3f6 engine/kinds/habits.h
+be50f74341b25539 engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+45f3cb4081dfa756 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+882d110b4ac3115d the drawing of naruto
+929c0198c2576491 the drawing of kyuubi
+ddb14c535a57b3c7 the drawing of sennin
+64a7b5bf95254430 the drawing of rikudo_sennin
+c25559a1cee5bdbc its title, its author and its credits

@@ -41,17 +41,26 @@ if(STOPWATCH_EYES_SOAK)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
 endif()
-option(STOPWATCH_EYES_FROM_FILE "The eyes have the styles, the characters and the effects of the file of their pack, not those that were compiled" OFF)
-if(STOPWATCH_EYES_FROM_FILE)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
-endif()
 
 # What the eye of this watch is: -DEYES_PACK=<name>, or one style or character alone. See apps/app_eyes/choice.cmake.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/choice.cmake")
 eyes_choice(eyes_chosen eyes_built)
+# Its styles, characters, effects and changes are those of the file of its pack. The older way compiles them into the
+# engine. It stays behind this option until issue 162 is through. A style or a character that the build names itself is
+# not in that file: so such a build has them compiled, too.
+option(STOPWATCH_EYES_COMPILED "Irisling: the styles, characters, effects and changes are compiled, and not read from the file of the pack" OFF)
+if(STOPWATCH_EYES_COMPILED OR EYES_STYLE OR EYES_CHARACTER)
+    set(eyes_way "Its eyes are compiled.")
+else()
+    set(eyes_way "Its eyes are those of its file, pack.bin.")
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+endif()
+string(REGEX REPLACE "\\.?$" ". ${eyes_way}" eyes_built "${eyes_built}")
 message(STATUS "${eyes_built}")
 if(eyes_chosen)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_chosen})
+endif()
+if(eyes_chosen OR STOPWATCH_EYES_COMPILED)
     # The build folder remembers a choice: so every build of it says what it builds.
     add_custom_target(eyes_built ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_built}" VERBATIM)
 endif()
@@ -59,6 +68,7 @@ set(eyes_pack uchiha)
 if(EYES_PACK)
     set(eyes_pack "${EYES_PACK}")
 endif()
+idf_build_get_property(EYES_PYTHON PYTHON)
 eyes_pack_file(eyes_file "${eyes_pack}")
 eyes_pack_source("${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp" "${eyes_file}")
 target_sources(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp")
