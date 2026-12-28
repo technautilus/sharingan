@@ -36,6 +36,20 @@ float inside(float distance, float radius, float size = pattern_size())
     return std::clamp((radius - distance) * size + 0.5f, 0.0f, 1.0f);
 }
 
+// Whether an eye of the build has a white and no line around its iris: a switch of the build like Sized (sized.h).
+constexpr bool has_no_line(const Style& style)
+{
+    return style.whole_eye && style.rim_line == 0.0f;
+}
+constexpr bool Unlined = styles::Live || std::any_of(styles::All.begin(), styles::All.end(), has_no_line);
+
+// Without a line the iris goes over into the white in the last pixel of the screen before the white begins, at Edge.
+// This much of a distance there is iris, 0..256. The white has the rest, so nothing dark lies between them.
+[[maybe_unused]] uint16_t met(float distance, float edge, float each)
+{
+    return uint16_t(256.0f * std::clamp((edge - distance) * each, 0.0f, 1.0f));
+}
+
 // How much light a distance has where the eye is seen as a whole: all of it, up to the black line around the iris.
 // The line is so wide, in parts of the radius of the screen.
 uint16_t lined(float distance, float line)
@@ -150,6 +164,9 @@ Iris::Iris()
     for (int s = RimStep; s < Steps; ++s) {
         _rim[s - RimStep]  = uint16_t(256.0f * (1.0f - smooth((distance(s) - RimFrom) / (RimTo - RimFrom))));
         _line[s - RimStep] = lined(distance(s), _style->rim_line);
+        if constexpr (Unlined) {
+            if (has_no_line(*_style)) _line[s - RimStep] = met(distance(s), RimEdge, pattern_size());
+        }
     }
     // The front is a black line. Behind it the waves get weaker, and the last one ends where the table does.
     for (int i = 0; i < EdgeSteps; ++i) _dark[i] = uint16_t(256 * (i + 1) / (EdgeSteps + 1));
@@ -295,6 +312,9 @@ void Iris::lookBeyond()
                 _line[s - RimStep] = lined(distance(s), _style->rim_line, each);
             else
                 _line[s - RimStep] = lined(distance(s), _style->rim_line);
+            if constexpr (Unlined) {
+                if (has_no_line(*_style)) _line[s - RimStep] = met(distance(s), RimEdge, each);
+            }
         }
     _outside   = _ringed ? design.middle : white();
     _glowing   = heated(design.middle, int(256.0f * feel::GlowHeat));
@@ -307,9 +327,13 @@ void Iris::lookBeyond()
     const Onward onward(design);
     for (int i = 0; i < int(_beyond.size()); ++i) {
         const float d = distance(Steps + i);
-        // The white begins at the black line around the iris, with an edge of one pixel of the screen.
-        const float part = _ringed ? ringed(design, d, &onward) : std::min((d - Radius) * each, 1.0f);
-        _beyond[i]       = uint8_t(255.0f * part + 0.5f);
+        // The white begins at the black line around the iris, with an edge of one pixel of the screen. Without a line it
+        // has begun already, in the last pixel of the iris.
+        float part = _ringed ? ringed(design, d, &onward) : std::min((d - Radius) * each, 1.0f);
+        if constexpr (Unlined) {
+            if (!_ringed && has_no_line(*_style)) part = 1.0f;
+        }
+        _beyond[i] = uint8_t(255.0f * part + 0.5f);
     }
     // An eye without a white is of one colour from the middle of the iris on, with its rings.
     const Light middle{float(design.middle.r), float(design.middle.g), float(design.middle.b)};
@@ -440,6 +464,10 @@ void Iris::make(int job)
     const bool bare = _bare.on && whole > 0;
     // An eye without an iris has nothing that could go dark.
     const int night = bare ? 0 : _night;
+    // Without a line around the iris its last pixel is shared with the white, which has this colour and light there.
+    const bool meets           = Unlined && lined && !bare && has_no_line(*_style);
+    const Rgb white_there      = meets ? mixed(_outside, _aglow, _halo) : Rgb{};
+    const uint32_t white_light = meets ? uint32_t(256.0f * _light * (whole * (1.0f / 256.0f))) * 255 >> 8 : 0;
     for (int s = inner ? 0 : NearSteps; s < (outer ? Steps : NearSteps); ++s) {
         if (s % LightEach == 0) {
             const float turn = (_phase - (s / StepsEach) * (WaveLag / Radius)) * 2.0f * std::numbers::pi_v<float>;
@@ -477,6 +505,17 @@ void Iris::make(int job)
             if (heat > 0 && std::abs(s - HotStep) < HotSteps) {
                 const int off = (s - HotStep) * 256 / HotSteps, hot = 65536 - off * off;
                 colour        = heated(colour, heat * (hot >> 8) * (hot >> 8) >> 16);
+            }
+            if constexpr (Unlined) {
+                if (s >= RimStep && meets && _line[s - RimStep] < 256) {
+                    // The white, as light as it is beyond the rim, in what the iris leaves of this pixel.
+                    const uint32_t light = white_light * uint32_t(256 - _line[s - RimStep]) >> 8;
+                    const auto both      = [&](uint8_t iris, uint8_t white) {
+                        return uint8_t(std::min<uint32_t>((iris * gain + white * light) >> 8, 255));
+                    };
+                    colour = {both(colour.r, white_there.r), both(colour.g, white_there.g), both(colour.b, white_there.b)};
+                    gain   = 256;
+                }
             }
             write(near, near_end, colour);
             write(far, far_end, colour);
