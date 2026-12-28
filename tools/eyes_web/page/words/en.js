@@ -122,7 +122,7 @@ WORDS.en = {
   wholeSheet: "The whole sheet",
   counting: "Counting\u2026",
   counted: "{verdict} ({part} counted)",
-  heavier: "This eye takes more work to draw than the default watch, which was measured. So the pack that the editor writes shows its power and its fights at 30 pictures a second on a watch, and all else at 59. The movement is less smooth there, but even. This page always shows 59.",
+  heavier: "This eye takes more work to draw than the default watch, which was measured. Where a scene is too much for 59 pictures a second, the watch goes on at an even 30 by itself. The movement is less smooth there, but even. This page always shows 59.",
   notHeavierYet: "No heavier than the measured watch up to now.",
   notHeavier: "No heavier than the watch as it comes, which was measured in time.",
   isNew: "new",
@@ -229,9 +229,7 @@ WORDS.en = {
   packUnsaved: "The open file has changes that are not saved. Save it or close it first.",
   packOfFile: "The file has all its eyes ({n}), the changed ones as you see them now. Their characters are those of the file.",
   creditsKept: "These credits are written into the file: its own, and those of the drawings that you took shapes from.",
-  eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. A pack with them needs the line EYES_AT_30 in its pack.h. A watch then shows its powers and its fights at 30 pictures a second, and all else at 59.",
-  // The same of a file that says itself which scenes have 30 pictures a second.
-  eyesAt30: "These eyes take more work to draw than the default watch, which was measured: {eyes}. The file has a watch show its powers and its fights at 30 pictures a second. The movement is less smooth there, but even. This page always shows 59.",
+  eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. Where a scene is too much for 59 pictures a second, the watch goes on at an even 30 by itself. This page always shows 59.",
 
   // The changes of main/apps/app_eyes/changes/, as [name on a button, what is seen].
   changes: {

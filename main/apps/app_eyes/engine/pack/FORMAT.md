@@ -67,7 +67,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 5 | eyes | yes | The eyes in the order of the watch, and which one is first. | here |
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
 | 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
-| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick, and which scenes have 30 pictures in a second. | here. What a description means: [`track.h`](../play/track.h) |
+| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick. | here. What a description means: [`track.h`](../play/track.h) |
 | 9 | changes | yes | How one eye turns into another, and which change every two eyes get when nothing says another one. Not yet: the rules which two eyes get which change. | here. What the numbers do: [`change.h`](../kinds/change.h) |
 | 10 | habits | yes | What the eye does by itself. | not yet |
 | 11 | controls | yes | What a key, a tap, a turn and a shake do. | not yet |
@@ -264,6 +264,9 @@ A look has the fields of [`style.h`](../kinds/style.h), with the numbers and the
 register of them, as this page is for all else: whoever needs a new number for a look takes it there. Every number is what
 the value of the engine has: `rim_line` is in parts of the radius of the screen, not in pixels as a file of `styles/` says it.
 
+The number 74, `even_30`, is *gone*: it was 1 for an eye that had 30 pictures a second in all that it does. A reader skips it, no
+writer writes it, and nothing else gets the number.
+
 | In `style.h` | In the file |
 |---|---|
 | a number (`float`) | f32 |
@@ -347,7 +350,7 @@ writer leaves out none.
 
 | Field | Name | Type | What |
 |---|---|---|---|
-| 1 | at_30 | u8 | Which scenes have 30 pictures in a second, and not 59: 0 none, 1 the heavy ones (the power, a fight, light of its own), 2 all. 1 is the default: nothing in a file says what an effect costs, so one that is too much for a refresh of the panel is not torn. |
+| 1 | at_30 | *gone* | It said which scenes have 30 pictures in a second. A reader skips it, and no writer writes it: the engine finds the pace of each scene by itself. |
 | 2 | effects | list | The effects, in the order in which the dice pick. |
 
 An effect is a description as [`track.h`](../play/track.h) has it, with the same members: there it says what each of them
@@ -425,13 +428,13 @@ effect and the reason, if
 - two effects have one name, or one is called `every` or `none`;
 - an effect goes with one that the pack does not have, that goes with another itself, or that closes the power.
 
-It is not refused for what it costs the watch: a reader cannot know that. That is what `at_30` is for, and
-`tools/eyes/write_packs.py` writes there what the pack says in its line `EYES_AT_30`. Nor for an effect that no eye can show.
+It is not refused for what it costs the watch: a reader cannot know that. The engine draws such a scene at 30 pictures a second
+by itself ([the pace](../../../../../docs/ARCHITECTURE.md#the-pace)). Nor is it refused for an effect that no eye can show.
 
 A pack without this record has the effects of the engine that shows it.
 
 An engine that takes the effects of a file plays five of them at once, each with its own player. More than the power, its
-ending, a gesture and what still fades of the last ones do not come together. It also takes the word `at_30` of the file. The
+ending, a gesture and what still fades of the last ones do not come together. The
 order of the effects is that in which their values are added to a pose.
 
 ### changes (9)
@@ -529,7 +532,7 @@ was built with.
   watch, with the default pack and three of its eyes (28 December 2026, the last at ecb86917), had no picture torn or late. Another
   pack, and an iris of another size, have not been measured in this way.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
-  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
+  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The watch of today shows the effects that it was
   built with. The run named above played the effects of the file, too.
 - **The watch of today does not play the changes of a file.** It checks them, and shows those that it was built with. The
   living page plays them, and so does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The second has not run on a watch yet.

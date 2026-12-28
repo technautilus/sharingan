@@ -251,8 +251,7 @@ void visit(std::unique_ptr<Visitor> next_one)
     // The effects and the changes of the build look their words up in those of the file, which brings effects of its own.
     if (visitor) {
         take_words({visitor->table.words().kinds, visitor->table.words().tags});
-        const uint8_t at_30 = visitor->table.at_30();
-        take_effects(visitor->table.effects(), at_30 != pack::NoWordAt30, At30(at_30));
+        take_effects(visitor->table.effects(), visitor->table.has_effects());
         const auto& its = visitor->table.changes();
         const ChangesOfFile brought{its.changes, its.common};
         take_changes(&brought);
@@ -269,7 +268,7 @@ void visit(std::unique_ptr<Visitor> next_one)
 #endif
     } else {
         take_words(BuildWords);
-        take_effects({}, false, At30::EYES_AT_30);
+        take_effects({}, false);
         take_changes(nullptr);
         ways.clear();
     }

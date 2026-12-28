@@ -14,9 +14,9 @@ const PackFile = (() => {
     return bytes.length;
   }
 
-  // What is in a file: { size, title, author, licence, credits, tool, kinds, tags, iris, looks, characters, effects, at_30, changes, style,
-  // first, eyes: [{ id, name, look, character }, ...] }. `effects` is how many it has, and `at_30` its word for the heavy
-  // scenes; both are null in a file from before there were any. `changes` is how many changes it has, or null. `style` is what the tests of a build would say against one of its looks
+  // What is in a file: { size, title, author, licence, credits, tool, kinds, tags, iris, looks, characters, effects, changes,
+  // style, first, eyes: [{ id, name, look, character }, ...] }. `effects` is how many it has, and `changes` how many changes;
+  // each is null in a file that says nothing of them. `style` is what the tests of a build would say against one of its looks
   // beside the pack of this engine, or "". A file that is not sound gives { fault: { reason, record, one, field, at } }.
   const read = (engine, bytes) => JSON.parse(engine.UTF8ToString(engine._file_open(put(engine, bytes))));
 
