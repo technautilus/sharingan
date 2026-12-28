@@ -61,6 +61,8 @@ The browser gives the motion sensor only to a page with an `https` address, and 
 
 ![The part of the editor that is called Character: a list in which Rengoku is chosen, and three sentences that say what is typical, what never happens, and what shaking does](../../docs/images/editor-character.png)
 
+![The part of the editor that is called How it behaves: lists for a tap, light and hard shaking and what follows, six sliders, and a sentence that says how often the eye blinks and looks aside in ten minutes](../../docs/images/editor-behaviour.png)
+
 ![The part of the editor that is called How it comes and goes: a button for each change, one of them chosen, a sentence that says what is seen, and five sliders](../../docs/images/editor-change.png)
 
 ![What the page says of an eye with a skin: it takes more work to draw than the default watch](../../docs/images/editor-heavy.png)
