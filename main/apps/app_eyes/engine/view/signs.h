@@ -144,6 +144,8 @@ struct Signed {
         design.contours                                 = sign == Sign::Spiral  ? std::span<const Contour>(Spiral)
                                                           : sign == Sign::Cross ? std::span<const Contour>(Cross)
                                                                                 : std::span<const Contour>(Pinpoint);
+        design.inks                                     = {};
+        design.lights                                   = {};
     }
 };
 

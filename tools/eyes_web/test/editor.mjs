@@ -15,6 +15,7 @@ const go = async (pack) => { [...get("packs").children].find((tab) => tab.datase
 // open() has a promise: the page has the pack as soon as its eyes are in the row.
 const opened = async (pack) => { await settle(() => ask(`pack === "${pack}" && shown && items[0].file === engine.UTF8ToString(engine._eye_name(0)) && NAMES["${pack}"].eyes[items[0].file]`)); pictures(5); };
 const labelled = (text) => get("style").everything.find((one) => one.tag === "label" && one.children.some((part) => part.textContent === text));
+const why = (read) => { try { read(); } catch (error) { return error.words?.[0] ?? error.message; } return ""; };
 const words = (key) => ask(`word("${key}")`);
 
 await opened("gaara"), pictures(40);
@@ -40,6 +41,22 @@ canvas.getContext = () => ({ putImageData: ({ data }) => { posed = Buffer.from(d
   follows("colour", () => { get("colour").value = "#40c0ff", get("colour").send("input"); });
   follows("pupil", () => move("pupil", 0, 0.45));
   follows("ring", () => get("rings").lastChild.click());
+}
+
+// Which of its shapes is the pupil: one at most, that goes around once. It is kept in the file of the eye and in that of a pack.
+{
+  const last = get("shapes").children.length - 2, slide = (value) => { const input = get("shape").children[0].children[1]; input.value = value, input.send("input"), pictures(5); };
+  const tick = () => get("opens").everything.find((one) => one.type === "checkbox"), set = (on) => { tick().checked = on, tick().send("change"), pictures(5); };
+  const marked = () => eye().shapes.flatMap(({ pupil }, i) => pupil ? [i] : []).join();
+  const count = () => ask("(() => { const at = engine._own_outlines(engine._eye_current()) >> 2; return Array.from({ length: engine.HEAPF32[at] }, (_, i) => engine.HEAPF32[at + 1 + 133 * i + 4]).reduce((a, b) => a + b, 0); })()");
+  get("shapes").children[last].click(), slide(1);
+  need(!get("opens").hidden, "a shape that stands once cannot be the pupil");
+  set(true), pictures(70);
+  need(marked() === String(last) && count() === 1, `the shapes ${marked()} are the pupil, and the engine has ${count()}`);
+  need(ask("Own.save(Own.read(engine, Own.save(shown.own))) === Own.save(shown.own)") && /    slit=/.test(ask('Own.pattern(engine, shown.own, "x")')), "the files of the eye do not say which shape is the pupil");
+  need(why(() => ask("Own.read(engine, JSON.stringify({ ...JSON.parse(Own.save(shown.own)), shapes: shown.own.shapes.map((one) => ({ ...one, times: 2, pupil: true })) }))")) === "onePupil", "a file has a pupil that goes around twice");
+  slide(2), need(marked() === "" && get("opens").hidden, "a shape that goes around twice is still the pupil");
+  slide(1), need(!tick().checked, "the tick comes back by itself");
 }
 
 // 4: the colour of the skin.

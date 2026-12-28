@@ -12,9 +12,11 @@
 #include <esp_timer.h>
 #include <mooncake_log.h>
 
-// A build whose eyes wear all that their file says takes the file of any pack, too: one that lies in the partition
-// `packs`. The measuring firmware does not look there, as it names the eyes that it measures by the pack of the build.
-#if defined(EYES_STYLES_LIVE) && defined(EYES_CHARACTERS_LIVE) && !defined(STOPWATCH_EYES_PROFILE)
+static_assert(eyes::styles::Live && eyes::characters::Live, "The watch has all from its file: eyes_of_any_file()");
+
+// The watch takes the file of any pack: also one that lies in the partition `packs`. The measuring firmware does not
+// look there, as it names the eyes that it measures by the pack of the build (pack_says.h).
+#ifndef STOPWATCH_EYES_PROFILE
 #define EYES_FROM_PARTITION
 #include <algorithm>
 #include <esp_partition.h>
@@ -26,11 +28,8 @@ namespace {
 
 pack::Table table;
 
-// The styles, the characters, the effects and the changes are those of the file, too. Not so in a build with
-// STOPWATCH_EYES_COMPILED.
-#ifdef EYES_CHARACTERS_LIVE
-// The changes that its characters name for themselves, as numbers of this build, asked for at a key. They lie behind the
-// table, in the same room, as the fast memory has none to give away.
+// The changes that the characters of the file name for themselves, as numbers of this build, asked for at a key. They lie
+// behind the table, in the same room, as the fast memory has none to give away.
 struct Lists {
     std::array<Places, pack::MostCharacters> ways;
 };
@@ -41,20 +40,34 @@ void share_out()
         lists->ways[i] = places_given(table.characters()[i].changes);
     }
 }
-#endif
 
 // The table is small and is read once for a picture. The fast memory has no room to give away: it lies in the other
 // one.
 std::byte* make_room(std::size_t size)
 {
-#ifdef EYES_CHARACTERS_LIVE
     size             = (size + alignof(Lists) - 1) / alignof(Lists) * alignof(Lists);
     void* const room = heap_caps_malloc(size + sizeof(Lists), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     if (room) lists = new (static_cast<std::byte*>(room) + size) Lists;
-#else
-    void* const room = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-#endif
     return static_cast<std::byte*>(room);
+}
+
+// Takes the eyes of a file, and all that they wear and do. If it cannot, `why` says why, and there is no eye.
+bool take(std::span<const uint8_t> bytes, std::byte*& room, char* why, std::size_t size)
+{
+    room = nullptr;
+    pack::Table made;
+    const auto here = [&](std::size_t size) { return room = make_room(size); };
+    if (pack::take_any(bytes, here, made, why, size)) {
+        if (!made.looks().empty() && !made.characters().empty()) {
+            table = made;
+            share_out();
+            return true;
+        }
+        // Else its eyes would wear what this engine has for nobody.
+        std::snprintf(why, size, "it does not say how its eyes look and behave");
+    }
+    heap_caps_free(room);
+    return false;
 }
 
 #ifdef EYES_FROM_PARTITION
@@ -83,23 +96,13 @@ bool open_place(const esp_partition_t* partition, int place)
         return false;
     }
     const std::size_t length = bytes[8] | bytes[9] << 8 | bytes[10] << 16 | std::size_t(bytes[11]) << 24;
-    std::byte* room          = nullptr;
+    std::byte* room;
     char why[200];
-    pack::Table made;
-    const bool sound = pack::take_any(
-        {bytes, std::min(length, most)}, [&](std::size_t size) { return room = make_room(size); }, made, why,
-        sizeof why);
-    if (sound && (made.looks().empty() || made.characters().empty())) {
-        // Else its eyes would wear what the pack of the build has, each that of another eye.
-        std::snprintf(why, sizeof why, "it does not say how its eyes look and behave");
-    } else if (sound) {
-        table = made;
-        share_out();
+    if (take({bytes, std::min(length, most)}, room, why, sizeof why)) {
         mclog::tagInfo("Irisling", "{} eyes from place {} of the partition for packs, {} bytes: a table of {} bytes",
                        table.eyes().size(), place + 1, length, table.size());
         return true;
     }
-    heap_caps_free(room);
     esp_partition_munmap(mapped);
     mclog::tagError("Irisling", "the pack in place {} of the partition cannot be shown: {}", place + 1, why);
     return false;
@@ -121,7 +124,6 @@ std::span<const EyeDesign> designs()
     return table.eyes();
 }
 
-#ifdef EYES_STYLES_LIVE
 const Style& styles::given(const EyeDesign& eye)
 {
     const Style* const its = table.look(eye);
@@ -131,8 +133,6 @@ const Style& styles::given_pack()
 {
     return table.looks().empty() ? All[0] : table.looks()[0];
 }
-#endif
-#ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)
 {
     const auto* const its = table.character(eye);
@@ -148,7 +148,6 @@ const Places& characters::given_ways(const EyeDesign& eye)
     const auto* const its = table.character(eye);
     return its ? lists->ways[std::size_t(its - table.characters().data())] : built_ways(eye);
 }
-#endif
 
 int first_eye()
 {
@@ -162,18 +161,12 @@ bool open_pack()
     if (open_partition()) return true;
 #endif
     const int64_t begin = esp_timer_get_time();
-    std::byte* room     = nullptr;
+    std::byte* room;
     char why[200];
-    const bool taken =
-        pack::take(pack_bytes(), [&](std::size_t size) { return room = make_room(size); }, table, why, sizeof why);
-    if (!taken) {
-        heap_caps_free(room);
+    if (!take(pack_bytes(), room, why, sizeof why)) {
         mclog::tagError("Irisling", "the eyes of this pack cannot be shown: {}", why);
         return false;
     }
-#ifdef EYES_CHARACTERS_LIVE
-    share_out();
-#endif
     mclog::tagInfo("Irisling", "{} eyes from a pack of {} bytes: a table of {} bytes at {}, in {} us",
                    table.eyes().size(), pack_bytes().size(), table.size(), static_cast<void*>(room),
                    esp_timer_get_time() - begin);

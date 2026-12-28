@@ -158,7 +158,7 @@ inline constexpr uint16_t Major = 2, Minor = 0, FirstMajor = 1;
 // What the head says of the words that a pack needs: those of its effects, and 0 without that record.
 inline constexpr uint32_t Vocabulary   = play::Vocabulary;
 inline constexpr uint16_t Needed     = 1;  // The mark of a record.
-inline constexpr uint16_t EffectsKind = 8, ChangesKind = 9;
+inline constexpr uint16_t EyesKind = 5, EffectsKind = 8, ChangesKind = 9;
 inline constexpr std::size_t RoomAlign = alignof(Eye);
 
 // The size of the largest value that a pack has, of this kind or in its lists.
@@ -188,7 +188,8 @@ public:
         if (records(Records<Kept>, &pack) && as_many(6, pack.sizes.looks, pack.looks.looks.size()) &&
             as_many(7, pack.sizes.characters, pack.characters.characters.size())) {
             pack.effects.given = _has_effects;
-            static_cast<void>(effects(pack.effects.effects, pack.effects.given) && changes(pack.changes));
+            static_cast<void>(inks(pack.eyes.eyes) && effects(pack.effects.effects, pack.effects.given) &&
+                              changes(pack.changes));
         }
         return _fault;
     }
@@ -236,6 +237,38 @@ private:
     {
         _here = {.record = record};
         return said == are || wrong(Wrong::Sizes, "the record sizes says another number of them");
+    }
+    // Every shape has an ink that its eye has, and every light has one. And there is room for all of them together:
+    // each of the two lists was held against it alone. It is asked where the eyes lie in the room, with their lists.
+    template <typename Kept>
+    bool inks(std::span<const Kept> all)
+    {
+        if (!_room) return true;
+        _at = begin_of(EyesKind);
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            const EyeDesign* design;
+            if constexpr (std::is_same_v<Kept, EyeDesign>)
+                design = &all[i];
+            else
+                design = &all[i].design;
+            _here = {.record = EyesKind, .one = int(i), .value = "contour"};
+            for (const Contour& contour : design->contours)
+                if (contour.ink > design->inks.size()) return wrong(Wrong::Rule, "a shape has an ink that its eye has");
+            if (design->lights.empty()) continue;
+            int shapes  = 0;
+            float edges = 0.0f;
+            for (const auto& all_of_them : {design->contours, design->lights})
+                for (const Contour& contour : all_of_them)
+                    shapes += contour.repeat, edges += AContour.edges(&contour, *_sizes);
+            for (const Contour& contour : design->lights)
+                if (contour.ink == 0 || contour.ink > design->inks.size() || contour.pupil)
+                    return wrong(Wrong::Rule, "a light has an ink that its eye has, and is not the pupil");
+            if (shapes > MostShapes) return wrong(Wrong::Rule, "an eye has no more than 36 shapes with its lights");
+            if (edges > edges_for(iris_for_edges(*_sizes)))
+                return wrong(Wrong::Rule,
+                             "the shapes of an eye have more edges than an iris of this size has room for");
+        }
+        return true;
     }
     // What no single number of an effect can say: whether the player can carry it out, and what the effects of a pack
     // must keep among themselves. It is asked where they lie in the room, as they are played: one of them is too large

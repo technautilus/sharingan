@@ -26,11 +26,7 @@ pack::Table read_here()
         room.resize(size / sizeof(pack::Eye) + 1);
         return reinterpret_cast<std::byte*>(room.data());
     };
-#ifdef EYES_FILE_BY_NAME
-    const bool taken = pack::take_any(pack_bytes(), place, table, why, sizeof why);  // Of a program that is given one.
-#else
     const bool taken = pack::take(pack_bytes(), place, table, why, sizeof why);
-#endif
     if (!taken) {
         std::fprintf(stderr, "The eyes of this build cannot be shown: %s.\nIn the file pack.bin of the pack. Is it up to "
                              "date? python3 tools/eyes/write_packs.py writes it.\n", why);

@@ -14,10 +14,12 @@
 #include "engine/pack/table.h"
 #include <array>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace eyes::own {
@@ -94,6 +96,16 @@ void behave_as(int eye);
 void be_like(int guest);
 // Its character is that one, but for its number Turns: nothing turns its pattern.
 void stay();
+// And but for this number of it, by its number in the table of engine/kinds/habits.h.
+void behave(int number, double value);
+// And but for what it does at this event.
+void answer(On on, Does does);
+// A tap shows what is on the list of this guest and not what is on the one of its character: below zero nothing.
+void tap_shows(int guest);
+// Its character with all that was said of it here: that of the eye that is being made. And the first rule of the reader
+// that it breaks (engine/kinds/habit_limits.h), or nullptr.
+Habits behaviour();
+const char* behaviour_wrong();
 // Whether the character of an eye lets its pattern turn, stay() aside.
 bool could_turn(int eye);
 // It stands at this place of the list, whatever its place in the table is: of two eyes of one kind the one that stands
@@ -133,7 +145,7 @@ std::string changes_of(int eye);
 
 // A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
 // middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
-float shape(int eye, int number, int times, float out, float turn);
+float shape(int eye, int number, int times, float out, float turn, bool pupil);
 // All shapes of an eye together have room for so many outlines, each counted as often as it goes around.
 inline constexpr int MostOutlines = EyeFigure::MaxShapes;
 
@@ -150,7 +162,18 @@ struct Made {
     int like       = -1;  // This guest.
     bool stays     = false;
     bool could     = false;  // What could_turn() says of it, once it has its place.
-    Habits habits{};         // Its own character, if it stays.
+    Habits habits{};         // Its own character, if anything of it is not that of the one it is like.
+    std::vector<std::pair<int, double>> numbers;  // Those that are others, in the order of the table.
+    std::map<On, Does> answers;                   // The same for what it does at an event.
+    std::optional<int> tap;                       // This guest has the list of what a tap shows.
+    bool own() const
+    {
+        return stays || !numbers.empty() || !answers.empty() || tap;
+    }
+    Habits applied(Habits to) const;  // Such a character with what is another here.
+    // The rows of such a character with the answers that are others here, and with the list of the tap, if this eye has
+    // one of its own: every power that it uses shows that.
+    std::vector<Row> rows(const pack::Character& base, std::span<const Listed> shows) const;
     int order = -1;          // Its place in the list, if it is not that in the table.
     std::optional<OwnChange> change;
 };

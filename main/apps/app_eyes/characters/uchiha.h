@@ -217,6 +217,9 @@ inline constexpr float EmberHeldTo   = 2.6f;
 inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
+// How fast the light comes and goes when it glows by itself or in the glare: at 5 most of it is there in half a second.
+inline constexpr float GlowIn  = 5.0f;
+inline constexpr float GlowOut = 2.2f;
 
 // Only for an eye that is drawn to stand upright (upright in its drawing): how fast it swings back when the finger has
 // gone. At 6 a quarter turn takes about a second until the eye sees it stand, at 12 a little more than half of that.

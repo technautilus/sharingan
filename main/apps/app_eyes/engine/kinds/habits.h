@@ -293,7 +293,11 @@
     number(179, uint32_t, away_most, AwayMost, 0, Hundred, 0, 90,                                                      \
            "It gets bored: when nobody comes, AwayOf grows to this. 0: it stays as it is")                             \
     number(180, float, bored_after, BoredAfter, 120.0f, Seconds, 1.0f, 3600.0f,                                        \
-           "It has grown so far after this time without a tap, a key, a finger or shaking")
+           "It has grown so far after this time without a tap, a key, a finger or shaking")                            \
+    number(181, float, glow_in, GlowIn, 5.0f, Pace, 1.0f, 200.0f,                                                      \
+           "How fast the light comes when the eye glows by itself or in the glare")                                    \
+    number(182, float, glow_out, GlowOut, 2.2f, Pace, 1.0f, 200.0f,                                                    \
+           "And how fast it goes")
 
 namespace eyes {
 

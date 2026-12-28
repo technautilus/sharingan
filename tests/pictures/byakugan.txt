@@ -1,0 +1,53 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+白眼: life 39a15101275b8154, 101 uses of the power, 44459 heavy: SoftBeats ShySmile
+白眼, SoftBeats: pictures c168f74a4d764f0b
+白眼, Farsight: pictures 9fcdf24b9a83dfbf
+白眼, Tide: pictures b3a82b7bfadc88ec
+白眼, Omen: pictures 65fe5824f23a089c
+白眼, Glow: pictures 87b8de0160fa98ad
+白眼, ShySmile: pictures f305f2439246e31f
+白眼, Verdict: pictures 2894ab9714d26022
+白眼, Pang: pictures d772b4b822c13257
+白眼, Discern: pictures 757ec9caa46d358c
+白眼, touched and shaken: pictures ccb3636fcedfd676
+白眼, into the others: Surface/0/0 Bloom/0/0 Kindle/0/0
+白眼, keys: pictures 9074c6facca9daae
+白眼 · 开: life 498aa0a14e2931d4, 99 uses of the power, 22359 heavy: Farsight Verdict
+白眼 · 开, SoftBeats: pictures 93165dcd2caff409
+白眼 · 开, Farsight: pictures 52c207a6807fdaff
+白眼 · 开, Tide: pictures 7d41e29ab94a29b3
+白眼 · 开, Omen: pictures a03509d0f128d076
+白眼 · 开, Glow: pictures 910bd70d01004911
+白眼 · 开, ShySmile: pictures 262eef07a845c605
+白眼 · 开, Verdict: pictures 890470ccb35834ac
+白眼 · 开, Pang: pictures 096a6a2ceaa62dfa
+白眼 · 开, Discern: pictures bfdd036662ed3416
+白眼 · 开, touched and shaken: pictures ebaf2819b3a6b89b
+白眼 · 开, into the others: Surface</0/0 Bloom/0/0 Kindle/0/0
+白眼 · 开, keys: pictures 232b7c406d69c16d
+转生眼: life 87fa2d8b41dd0c68, 99 uses of the power, 59764 heavy: Tide Glow Pang
+转生眼, SoftBeats: pictures 0db5a8092e0a633f
+转生眼, Farsight: pictures 0dd8e56231546ae2
+转生眼, Tide: pictures 10e5197ce2e58aa3
+转生眼, Omen: pictures 63990a2de38b454a
+转生眼, Glow: pictures 8e545e0b5005c64f
+转生眼, ShySmile: pictures 51a725600c1bca51
+转生眼, Verdict: pictures aca7339ebfaa6cda
+转生眼, Pang: pictures 6bae0acdb3f37e82
+转生眼, Discern: pictures 814f7b465ca3e92a
+转生眼, touched and shaken: pictures f3d10ea4695409ab
+转生眼, into the others: Bloom</0/0 Bloom</0/0 Kindle/0/0
+转生眼, keys: pictures 550c90b37972b743
+净眼: life 156d80d47c7f24da, 99 uses of the power, 40859 heavy: Omen Glow Discern
+净眼, SoftBeats: pictures 05988dad609d61e1
+净眼, Farsight: pictures 274c3182b0dfbedf
+净眼, Tide: pictures 63356f0d251178ae
+净眼, Omen: pictures 13e3b0cf0355abff
+净眼, Glow: pictures cfe41c0894ddc631
+净眼, ShySmile: pictures 1b7993a3041fb461
+净眼, Verdict: pictures e08b2b92a4a886cf
+净眼, Pang: pictures 2f520d3b63692318
+净眼, Discern: pictures 641c7df83447e4a1
+净眼, touched and shaken: pictures a0fe0c212372ae68
+净眼, into the others: Kindle</0/0 Kindle</0/0 Kindle</0/0
+净眼, keys: pictures 59b143ae78880235

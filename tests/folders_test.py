@@ -37,7 +37,7 @@ WORDS = ("tomoe", "mangek", "eternal", "rinne", "sharingan", "byakugan", "tensei
          "brother", "last eyes")
 # Names that are parts of other words, as whole words only.
 SHORT_WORDS = ("shin", "naka", "rai", "baru")
-APP_FILES = ("app_eyes.cpp", "app_eyes.h", "partner.h", "profile.h", "soak.h")
+APP_FILES = ("app_eyes.cpp", "app_eyes.h", "partner.h", "profile.h", "soak.h", "by_itself.h")
 SAID = re.compile("|".join(WORDS) + r"|(?<![a-z])(?:" + "|".join(SHORT_WORDS) + ")(?![a-z])", re.IGNORECASE)
 
 def code_of(text):

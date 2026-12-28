@@ -28,6 +28,8 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 #include "own_character.h"
 #include "own_eyes.h"
 #include "own_style.h"
+#include "engine/kinds/habit_limits.h"
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <numbers>
@@ -82,6 +84,18 @@ int first_way()
 {
     return int(ways.size()) - int(rooms.size());
 }
+// The character of an eye that was made, before anything of it was said to be another: that of its guest or of the eye
+// of the file for which it stands, or nobody's.
+const Habits& character_of(const Made& made)
+{
+    static constexpr Habits Engine{};
+#ifdef EYES_CHARACTERS_LIVE
+    if (const Guest* const like = guest(made.like)) return like->habits;
+#endif
+    if (!visitor || visitor->table.characters().empty()) return Engine;
+    if (made.behaves_as < 0) return visitor->table.characters()[0].habits;
+    return visitor->table.character(visitor->table.eyes()[made.behaves_as])->habits;
+}
 // Its name says whose it is: a file may have one that is called like it.
 void put_change(int room, const std::optional<OwnChange>& change)
 {
@@ -96,12 +110,9 @@ int put(int room)
     rooms[room].style           = drawable(rooms[room].style);
     EyeDesign& eye              = table()[pack_size() + room];
     eye                         = rooms[room].design;
-    // Until it stays, it has the character that it stands for.
-    const bool stays   = std::exchange(rooms[room].stays, false);
-    Habits habits      = characters::of(eye);
-    rooms[room].could  = habits.turns != 0;
-    habits.turns       = 0;
-    rooms[room].habits = habits, rooms[room].stays = stays;
+    const Habits& its           = character_of(rooms[room]);
+    rooms[room].could           = its.turns != 0;
+    rooms[room].habits          = rooms[room].applied(its);
     put_change(room, std::exchange(rooms[room].change, std::nullopt));
     return pack_size() + room;
 }
@@ -202,8 +213,7 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
     static constexpr Habits Engine{};
     const int made = own::place_of(eye) - own::pack_size();
     const bool here = made >= 0 && made < int(own::rooms.size());
-    if (here && own::rooms[made].stays) return own::rooms[made].habits;
-    if (const own::Guest* const like = here ? own::guest(own::rooms[made].like) : nullptr) return like->habits;
+    if (here) return own::rooms[made].own() ? own::rooms[made].habits : own::character_of(own::rooms[made]);
     if (made >= 0 && !own::visitor) return Engine;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->table.characters()[its].habits;
@@ -213,14 +223,21 @@ std::span<const eyes::Listed> eyes::characters::given_list(const EyeDesign& eye,
 {
     // Without a character an eye of a file has every effect of it: an empty list would be none at all.
     static constexpr Listed Any[] = {{.effect = EveryEffect}};
-    const int made                = own::room_of(own::place_of(eye));
-    if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr)
-        return like->character().list(on, does);
-    if (made >= 0 && !own::visitor) return {};
-    if (const int its = own::character_in_file(eye); its >= 0)
-        return own::visitor->table.characters()[its].list(on, does);
+    const bool all                = on == On::Tap && does == Does::Power;
+    const int at = own::place_of(eye), its = own::character_in_file(eye);
+    if (const int made = own::room_of(at); made >= 0) {
+        const own::Made& one         = own::rooms[made];
+        const own::Guest* const like = own::guest(one.like);
+        const own::Guest* const tap  = one.tap ? own::guest(*one.tap) : nullptr;
+        if (!like && its < 0 && own::visitor && !one.own()) return all ? std::span<const Listed>(Any) : std::span<const Listed>{};
+        static constexpr pack::Character Nobody{};
+        const pack::Character& base = like ? like->character() : its >= 0 ? own::visitor->table.characters()[its] : Nobody;
+        // The lists stay where they are, in the file of the guest or of the visitor.
+        return list_in(one.rows(base, tap ? tap->character().list(On::Tap, Does::Power) : std::span<const Listed>{}), on, does);
+    }
+    if (its >= 0) return own::visitor->table.characters()[its].list(on, does);
     if (!own::visitor) return built_list(eye, on, does);
-    return on == On::Tap && does == Does::Power ? std::span<const Listed>(Any) : std::span<const Listed>{};
+    return all ? std::span<const Listed>(Any) : std::span<const Listed>{};
 }
 const eyes::Places& eyes::characters::given_ways(const EyeDesign& eye)
 {
@@ -378,6 +395,68 @@ void stay()
 {
     making.stays = true;
 }
+void behave(int number, double value)
+{
+    auto& all     = making.numbers;
+    const auto at = std::lower_bound(all.begin(), all.end(), std::pair{number, -HUGE_VAL});
+    if (at != all.end() && at->first == number)
+        at->second = value;
+    else
+        all.insert(at, {number, value});
+}
+void answer(On on, Does does)
+{
+    making.answers[on] = does;
+}
+void tap_shows(int guest)
+{
+    making.tap = guest;
+}
+Habits Made::applied(Habits to) const
+{
+    if (stays) to.turns = 0;
+    for (const auto& [number, value] : numbers) write_number(to, number, value);
+    for (const auto& [on, does] : answers) to[on] = does;
+#ifdef EYES_CHARACTERS_LIVE
+    if (tap) to[On::Tap] = guest(*tap) ? Does::Power : Does::Look;
+#endif
+    return to;
+}
+std::vector<Row> Made::rows(const pack::Character& base, std::span<const Listed> shows) const
+{
+    const std::vector<Row> its = pack::rows_of(base);
+    // A list that the character has for this answer at another event, that of the tap before the others.
+    const auto other = [&](Does does) {
+        std::span<const Listed> list = list_in(its, On::Tap, does);
+        for (const Row& row : its)
+            if (list.empty() && row.does == does) list = row.effects;
+        return list;
+    };
+    const Habits to = applied(base.habits);
+    std::vector<Row> rows;
+    for (int i = 0; i < EventCount; ++i) {
+        const On on = On(i);
+        if (answers.contains(on) || (tap && on == On::Tap)) {
+            rows.push_back({on, to[on], other(to[on])});
+        } else {
+            for (const Row& row : its)
+                if (row.on == on) rows.push_back(row);
+        }
+    }
+    if (tap)
+        for (Row& row : rows)
+            if (row.does == Does::Power) row.effects = shows;
+    return rows;
+}
+Habits behaviour()
+{
+    return making.applied(character_of(making));
+}
+const char* behaviour_wrong()
+{
+    const Habits its = behaviour();
+    return broken(its);
+}
 bool could_turn(int eye)
 {
     const int made = eye - pack_size();
@@ -483,16 +562,26 @@ std::string changes_of(int eye)
     return all;
 }
 
-float shape(int eye, int number, int times, float out, float turn)
+float shape(int eye, int number, int times, float out, float turn, bool pupil)
 {
     const auto contours = piece(eye, number);
     int used            = 0;
     for (const Contour& contour : making.contours) used += contour.repeat;
     times = contours.empty() ? 0 : std::min(times, (MostOutlines - used) / int(contours.size()));
     if (times < 1) return 0.0f;
+    // A piece that is the pupil is one outline, or has it as its only hole.
+    const auto opens = [&](std::size_t i) {
+        return pupil && times == 1 && contours.size() <= 2 && i + 1 == contours.size();
+    };
     if (out == 0.0f && turn == 0.0f) {
         // The same outline as that of the eye it comes from: by that the engine knows eyes that belong together.
-        for (Contour contour : contours) contour.repeat = uint8_t(times), making.contours.push_back(contour);
+        for (std::size_t i = 0; i < contours.size(); ++i) {
+            Contour contour = contours[i];
+            contour.repeat  = uint8_t(times);
+            contour.pupil   = opens(i);
+            contour.ink     = 0;  // The editor has no inks yet: every shape of an own eye is black.
+            making.contours.push_back(contour);
+        }
         return 0.0f;
     }
     std::vector<std::vector<std::array<float, 2>>> outlines;
@@ -518,6 +607,7 @@ float shape(int eye, int number, int times, float out, float turn)
         contour.points  = making.points.back().data();
         contour.repeat  = uint8_t(times);
         contour.hole    = contours[i].hole;
+        contour.pupil   = opens(i);
         making.contours.push_back(contour);
     }
     return out;

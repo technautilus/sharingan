@@ -4,20 +4,20 @@
 
 const Counting = (() => {
   // This is the whole worker. It is made of the text of its parts, as a page from the disk may not load one from a file.
-  // It gets { own }, an eye of the editor, with the bytes of its character, `like`, or those of the file if it is one of a file; or { bytes, places }: a file,
+  // It gets { own }, an eye of the editor, with its guests, `likes`: each with its bytes, or with those of the file if it is one of a file; or { bytes, places }: a file,
   // and which of its eyes to count in which order.
   // { next } puts one of these before the others. For every scene it says { place, part, beyond, counts }, and for an eye
   // that cannot be counted { place, failed }.
   function work(make, Own) {
     let left = [];
-    async function begin({ own, bytes, like }) {
+    async function begin({ own, bytes, likes = [] }) {
       const engine = await make();
       if (bytes) {
         engine.HEAPU8.set(bytes, engine._file_room(bytes.length));
         engine._file_open(bytes.length), engine._file_show();
       }
       if (!own) return [engine];
-      if (like) Own.take(engine, own.character, like);
+      for (const [guest, its] of likes) Own.take(engine, guest, its);
       Own.give(engine, own), engine._own_place();
       Own.give(engine, own);
       return [engine, engine._own_place()];
@@ -122,9 +122,12 @@ const Cost = (() => {
     get("cost").classList.add("old");
     write(get("verdict"), "counting");
     timer = setTimeout(async () => {
-      const { own } = shown, from = !visitor && own.character && await load(own.character.pack).catch(() => null);
-      const like = from ? Own.packed(from, own.character) : null;
-      if (own === shown?.own && !await counter.start(pack, { own: JSON.parse(JSON.stringify(own)), bytes: visitor?.bytes, like })) write(get("verdict"), "noSheet");
+      const { own } = shown, likes = [];
+      for (const guest of visitor ? [] : Own.guestsOf(own)) {
+        const from = await load(guest.pack).catch(() => null), its = from && Own.packed(from, guest);
+        if (its) likes.push([{ ...guest }, its]);
+      }
+      if (own === shown?.own && !await counter.start(pack, { own: JSON.parse(JSON.stringify(own)), bytes: visitor?.bytes, likes })) write(get("verdict"), "noSheet");
     }, 900);
   }
   function tell({ failed, part, beyond, counts }) {

@@ -30,7 +30,7 @@ For every pack or part:
 
 ### The engine
 
-- [ ] The films of the default are the same before and after, or I say below what is different.
+- [ ] The sums in `tests/pictures/` are as they were, or I say below which eyes show something else, and why.
 - [ ] The objects of the default firmware: the same, different (which ones), or not compared.
 - [ ] If the drawing has something new: what it costs every watch, in cycles and in bytes of the fast memory.
 - [ ] The tests find deliberate faults in it: I have added some to `tests/eye_faults.py`.

@@ -4,12 +4,12 @@
  * SPDX-License-Identifier: MIT
  */
 // Which pack the watch shows when the partition for packs holds something (app_eyes/watch_pack.cpp). The arguments are
-// the files of two packs, neither of them that of this build, and what lies in the two places. The watch opens its pack
-// once, so each case is a program of its own. All files that cannot be shown come first: they leave nothing behind.
+// the file of the pack that is in the firmware, those of two others, and what lies in the two places. The watch opens
+// its pack once, so each case is a program of its own. All files that cannot be shown come first: they leave nothing
+// behind.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "apps/app_eyes/pack_file.h"
 #include "apps/app_eyes/watch_pack.h"
-#include "tools/eyes_pack/compiled.h"
 #include "pack_tree.h"
 #include <cassert>
 #include <cstdio>
@@ -65,9 +65,9 @@ extern "C" const char* __asan_default_options()
 int main(int count, char** arguments)
 {
     using namespace eyes;
-    assert(count == 4);
-    const Bytes one = read(arguments[1]), other = read(arguments[2]);
-    const std::string places = arguments[3];
+    assert(count == 5);
+    const Bytes good = read(arguments[1]), one = read(arguments[2]), other = read(arguments[3]);
+    const std::string places = arguments[4];
 
     // As long as the firmware has no pack either, nothing is shown, and it can be asked for again. `errors` are those
     // of the partition: one more is that of the firmware.
@@ -94,10 +94,9 @@ int main(int count, char** arguments)
         std::memcpy(&bad[8], &length, 4);
         erase(), write(bad, 1), none(1, "a length is not what is there");
     }
-    const pack::Compiled compiled({.title = "one"});
-    // A file may leave out how its eyes behave, or how they look too. They would wear what the pack of the build has.
+    // A file may leave out how its eyes behave, or how they look too. They would wear what is nobody's.
     for (const std::size_t records : {5, 6}) {
-        tree::File file(pack::write(compiled.pack));
+        tree::File file(good);
         file.records.resize(records);
         file.at(2).at(8).data = {0, 0};
         for (tree::Value& eye : file.at(5).at(2).values) eye.at(12).data = {0, 0};
@@ -110,7 +109,6 @@ int main(int count, char** arguments)
     chip_no_pages = true, none(2, "cannot be read"), chip_no_pages = false;
 
     // Now the firmware has a pack.
-    const Bytes good = pack::write(compiled.pack);
     own.assign(good.size() / 4, 0);
     std::memcpy(own.data(), good.data(), good.size());
     erase();

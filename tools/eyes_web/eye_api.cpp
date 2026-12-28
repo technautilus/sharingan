@@ -291,9 +291,15 @@ const char* shelf_eye(int drawing)
     std::vector<Stop> stops(eye.stops.begin(), eye.stops.end());
     if (stops.empty()) stops = three;
     int piece = 0;
-    std::vector<std::pair<int, int>> shapes;  // The number of the piece, and how often it goes around.
-    for (const Contour& contour : eye.contours)
-        if (!contour.hole) shapes.push_back({piece++, contour.repeat});
+    struct Shape {
+        int piece, times;
+        bool pupil;  // It is the pupil, or its only hole is.
+    };
+    std::vector<Shape> shapes;
+    for (const Contour& contour : eye.contours) {
+        if (!contour.hole) shapes.push_back({piece++, contour.repeat, false});
+        if (contour.pupil && contour.repeat == 1 && !shapes.empty()) shapes.back().pupil = true;
+    }
     std::vector<int> tags;
     for (int i = 0; i < own_tags(); ++i)
         if (eye.tags >> i & 1) tags.push_back(i);
@@ -305,8 +311,9 @@ const char* shelf_eye(int drawing)
            listed(shapes,
                   [&](const auto& shape) {
                       return std::string("{\"from\": \"") + shelf_name(drawing) +
-                             "\", \"piece\": " + std::to_string(shape.first) +
-                             ", \"times\": " + std::to_string(shape.second) + ", \"out\": 0, \"turn\": 0}";
+                             "\", \"piece\": " + std::to_string(shape.piece) +
+                             ", \"times\": " + std::to_string(shape.times) + ", \"out\": 0, \"turn\": 0" +
+                             (shape.pupil ? ", \"pupil\": true}" : "}");
                   }) +
            ", \"rings\": " +
            listed(eye.rings,
@@ -353,9 +360,9 @@ void own_colour(float at, int red, int green, int blue)
 {
     own::colour(at, {uint8_t(red), uint8_t(green), uint8_t(blue)});
 }
-float own_shape(int drawing, int piece, int times, float out, float turn)
+float own_shape(int drawing, int piece, int times, float out, float turn, int pupil)
 {
-    return own::shape(drawing, piece, times, out, turn);
+    return own::shape(drawing, piece, times, out, turn, pupil != 0);
 }
 void own_ring(float radius, float width, float strength)
 {
@@ -373,6 +380,53 @@ void own_behave(int eye, int turns)
 void own_character(int guest)
 {
     own::be_like(guest);
+}
+void own_habit(int number, double value)
+{
+    own::behave(number, value);
+}
+void own_answer(int on, int does)
+{
+    if (on < 0 || on >= EventCount || !possible(On(on), Does(does))) return;
+    own::answer(On(on), Does(does));
+}
+void own_tap(int guest)
+{
+    own::tap_shows(guest);
+}
+const char* own_habits()
+{
+    static std::string text;
+    const Habits its = own::behaviour();
+    text             = "{\"numbers\": " + own::told_numbers(its) + ", \"does\": " + own::told_answers(its) + "}";
+    return text.c_str();
+}
+const char* own_habits_wrong()
+{
+    const char* const wrong = own::behaviour_wrong();
+    return wrong ? wrong : "";
+}
+const char* own_day()
+{
+    // As the test of a character counts it (tests/eye_character_test.cpp), without a picture.
+    constexpr float Minutes = 10.0f, Shut = 0.97f;
+    const int place = own::place_still();
+    Life life(1);
+    life.be(designs()[place]);
+    const float wide = std::max(styles::of(designs()[place]).look_wide, 0.01f);
+    int blinks = 0, asides = 0;
+    bool shut = false, aside = false;
+    for (int i = 0; i < int(Minutes * 60.0f / OnePicture); ++i) {
+        life.update(OnePicture, true);
+        const Pose pose = life.pose();
+        const Look home{characters::of(designs()[place]).home_x * wide, 0.0f};
+        const bool now = pose.upper >= Shut, off = std::fabs(pose.look.x - home.x) > 0.15f * wide;
+        blinks += now && !shut, asides += off && !aside;
+        shut = now, aside = off;
+    }
+    static std::string text;
+    text = "{\"blinks\": " + std::to_string(blinks) + ", \"asides\": " + std::to_string(asides) + "}";
+    return text.c_str();
 }
 void own_order(int place)
 {
@@ -429,7 +483,8 @@ const float* own_outlines(int eye)
     const auto contours = designs()[eye].contours;
     all                 = {float(contours.size())};
     for (const Contour& contour : contours) {
-        for (const float value : {contour.radius, contour.angle, float(contour.repeat), float(contour.hole)})
+        for (const float value :
+             {contour.radius, contour.angle, float(contour.repeat), float(contour.hole), float(contour.pupil)})
             all.push_back(value);
         all.insert(all.end(), contour.points, contour.points + 2 * PointsEach);
     }
@@ -487,6 +542,10 @@ const char* pack_effects(int eye)
     return text.c_str();
 }
 
+const char* pack_powers()
+{
+    return EYES_TEXT(EYES_EFFECTS);
+}
 const char* pack_order()
 {
     return EYES_TEXT(EYES_ORDER);

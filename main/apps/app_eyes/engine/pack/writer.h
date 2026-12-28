@@ -152,22 +152,30 @@ inline std::vector<int16_t> outlines_of(std::span<const Eye> eyes)
     return all;
 }
 
+// The rows of a character. One of version 1 has none in its file: they are its answers, with the lists that it had.
+inline std::vector<Row> rows_of(const Character& one)
+{
+    std::vector<Row> rows(one.events.begin(), one.events.end());
+    for (int k = 0; one.events.empty() && k < EventCount; ++k) {
+        const Does does  = one.habits[On(k)];
+        const bool shows = does == Does::Gesture || does == Does::Power;
+        rows.push_back({On(k), does, shows ? one.list(On(k), does) : std::span<const Listed>{}});
+    }
+    return rows;
+}
+
 // The characters of a pack, each with its table of events. One that was read from a file of version 1 has none: its
 // rows are made of its answers and of its two lists.
 struct WithEvents {
     std::vector<Character> all;
-    std::vector<std::array<Row, EventCount>> rows;
+    std::vector<std::vector<Row>> rows;
 
     explicit WithEvents(std::span<const Character> given) : all(given.begin(), given.end()), rows(given.size())
     {
         for (std::size_t i = 0; i < all.size(); ++i) {
             Character& one = all[i];
             if (!one.events.empty()) continue;
-            for (int k = 0; k < EventCount; ++k) {
-                const Does does = one.habits[On(k)];
-                const bool shows = does == Does::Gesture || does == Does::Power;
-                rows[i][std::size_t(k)] = {On(k), does, shows ? one.list(On(k), does) : std::span<const Listed>{}};
-            }
+            rows[i]    = rows_of(one);
             one.events = rows[i];
         }
     }

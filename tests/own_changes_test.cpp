@@ -5,7 +5,7 @@
  */
 // The changes that a file brings, in a build that takes them (engine/kinds/own_change.h, changes/changes.h): the watch
 // as it comes, with its six changes, is given others. That a file shows the same as the build of its pack is asked by
-// the tests own_changes_*, which compare films. Here is what those cannot see:
+// the tests pictures_*, which compare sums of films. Here is what those cannot see:
 //
 //   - Which change a name is, if the file and the build both have one.
 //   - A file that says nothing of changes, or names none for all, has a quiet one, and never those of the build.

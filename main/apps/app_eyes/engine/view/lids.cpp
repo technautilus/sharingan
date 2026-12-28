@@ -8,6 +8,7 @@
 #include "fast_memory.h"
 #include <algorithm>
 #include <climits>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <optional>
@@ -86,7 +87,7 @@ constexpr bool beyond_rim(const Style& style)
            out(style.shape.wide_lower.lower(style.lower_follow * down));
 }
 // Asked once, when the code is compiled: a watch whose lids all stay on the screen has nothing of it.
-constexpr bool RimCuts = styles::Live || std::any_of(styles::All.begin(), styles::All.end(), beyond_rim);
+constexpr bool RimCuts = styles::Rounded || std::any_of(styles::All.begin(), styles::All.end(), beyond_rim);
 
 float smooth(float part)
 {
@@ -193,6 +194,28 @@ void Lids::set(const Pose& pose, int from, int to)
         if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger, lifts *= 1.0f + pose.larger;
     }
     const int over = int(Over * up.closed * low.closed);
+    // An opening without corners: near its ends each lid stands further from the middle between the two, by as much as
+    // makes a half of a circle of an arc. So the opening ends upright there, and round, however far it is open.
+    bool same_ends = true;
+    [[maybe_unused]] LidLine::End ends[2]{};
+    [[maybe_unused]] float half_way = 1.0f;  // From the one end to the middle of the way to the other, in pixels.
+    if constexpr (styles::Rounded) {
+        int round_from = _from, round_to = _to;
+        if (styles::is_round(*_style)) {
+            const float unit = Radius * pattern_size() * (1.0f + pose.larger);
+            ends[0]          = {Radius + o.inner_x * unit, Radius + o.inner_y * unit};
+            ends[1]          = {Radius + o.outer_x * unit, Radius + o.outer_y * unit};
+            half_way         = 0.5f * (ends[1].x - ends[0].x);
+            // From here on to its end an edge is no longer straight for the width of a piece.
+            const float straight = 0.8f * half_way, middle = ends[0].x + half_way - _from;
+            round_from = std::clamp(_from + Piece * int(std::ceil((middle - straight) * (1.0f / Piece))), _from, _to);
+            round_to =
+                std::clamp(_from + Piece * int(std::floor((middle + straight) * (1.0f / Piece))), round_from, _to);
+        }
+        Round& its = _round.its;
+        same_ends  = round_from == its.from && round_to == its.to;
+        its.from = round_from, its.to = round_to;
+    }
 
     const auto low_at = [&](float u) {
         const int lid = lower_line.at(u);
@@ -206,6 +229,20 @@ void Lids::set(const Pose& pose, int from, int to)
         const float u   = (x - Radius) * (1.0f / (Radius * pattern_size()));
         const int upper = upper_line.at(u) + over;
         // The shadow is never above the lid that throws it, not by a part of a pixel near a corner.
+        if constexpr (styles::Rounded) {
+            if (styles::is_round(*_style)) {
+                const int top = upper - over, bottom = low_at(u), middle = (top + bottom) / 2;
+                const float side = (x - ends[0].x) * quick_inverse(half_way) - 1.0f, room = 1.0f - side * side;
+                // Beyond the ends there is nothing between the lids.
+                const float more = room > 0.0f ? 1.0f + _style->round * (inverse_root(room) - 1.0f) : 0.0f;
+                const auto away  = [&](int row) {
+                    return std::clamp(middle + int(float(row - middle) * more), -Sub, 2 * Middle + Sub);
+                };
+                const int lid = away(top) + over;
+                return Asked{int16_t(lid), int16_t(away(bottom) - over),
+                             int16_t(std::max(away(shade_line.at(u)) + over, lid))};
+            }
+        }
         return Asked{int16_t(upper), int16_t(low_at(u) - over), int16_t(std::max(shade_line.at(u) + over, upper))};
     };
     // All else follows from what the arcs say at these places. A lid that follows the look comes nearer to it for
@@ -216,9 +253,36 @@ void Lids::set(const Pose& pose, int from, int to)
         stand             = stand && asked == _asked[place];
         _asked[place]     = asked;
     }
+    if constexpr (styles::Rounded) {
+        // At a round end the arcs are asked on both sides of each column.
+        stand            = stand && same_ends;
+        const auto steep = [](int rise) {
+            const float slope = rise * (1.0f / Sub);
+            return uint8_t(std::max(int(Sub * inverse_root(1.0f + slope * slope)), 1));
+        };
+        const auto ask = [&](int x, int to) {
+            if (x >= to) return;
+            for (Asked here = edges(x), next; x < to; ++x, here = next) {
+                next             = edges(x + 1);
+                const auto mean  = [](int one, int other) { return int16_t((one + other) / 2); };
+                Column& column   = _columns[x];
+                const Column now = {mean(here.upper, next.upper),
+                                    mean(here.lower, next.lower),
+                                    mean(here.shade, next.shade),
+                                    steep(next.upper - here.upper),
+                                    steep(next.lower - here.lower),
+                                    column.top,
+                                    column.bottom};
+                stand  = stand && now.upper == column.upper && now.lower == column.lower && now.shade == column.shade;
+                column = now;
+            }
+        };
+        ask(_from, round_from()), ask(round_to(), _to);
+    }
     if constexpr (styles::Lined) stand = stand && !_line.stale();
     if (stand) return;
     ++_made;
+    if constexpr (styles::Rounded) std::copy(ends, ends + 2, _round.its.ends);
     // How much of a pixel is lit changes across the edge, and so more slowly along a column where the edge is steep.
     const auto across = [](int rise) {
         const float slope = rise * (1.0f / (Piece * Sub));
@@ -237,13 +301,23 @@ void Lids::set(const Pose& pose, int from, int to)
     for (int piece = _from; piece < _to; piece += Piece) {
         const Asked& here = _asked[(piece - _from) / Piece];
         const Asked& next = _asked[(piece - _from) / Piece + 1];
-        const uint8_t up = across(next.upper - here.upper), down = across(next.lower - here.lower);
+        uint8_t up = across(next.upper - here.upper), down = across(next.lower - here.lower);
         for (int x = piece; x < std::min(piece + Piece, _to); ++x) {
             const int part = 2 * (x - piece) + 1;  // The middle of the column, in eighths of the piece.
             const auto at  = [part](int from, int to) { return int16_t(from + (to - from) * part / (2 * Piece)); };
             Column& column = _columns[x];
-            column = {at(here.upper, next.upper), at(here.lower, next.lower), at(here.shade, next.shade), up, down,
-                      int16_t(ScreenSize), 0};
+            if (is_round(x)) {
+                up = column.up, down = column.down;
+                column.top = int16_t(ScreenSize), column.bottom = 0;
+            } else {
+                column = {at(here.upper, next.upper),
+                          at(here.lower, next.lower),
+                          at(here.shade, next.shade),
+                          up,
+                          down,
+                          int16_t(ScreenSize),
+                          0};
+            }
             if (column.lower <= column.upper) continue;
             const Zones zones = zonesOf(column);
             int top           = std::clamp(zones.shade_from - 2 * Soft[up] - 1, 0, ScreenSize);
@@ -323,9 +397,18 @@ void Lids::set(const Pose& pose, int from, int to)
         if (_from > 0 || _to < ScreenSize) {
             _line.forget();
         } else {
-            LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before, lower_line.after, o.inner_y, o.outer_y};
-            enlarge(slopes, pose.larger);
-            _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
+            bool goes_round = false;
+            if constexpr (styles::Rounded) {
+                goes_round = styles::is_round(*_style);
+                if (goes_round)
+                    _line.go_round(*_style, *this, _asked.data(), _round.its.ends, LidLine::share(*_style, up.closed));
+            }
+            if (!goes_round) {
+                LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before,
+                                 lower_line.after,  o.inner_y,        o.outer_y};
+                enlarge(slopes, pose.larger);
+                _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
+            }
         }
     }
 }
