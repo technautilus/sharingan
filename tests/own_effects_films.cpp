@@ -48,11 +48,11 @@ struct Sum {
 // show them.
 void add(Sum& sum, const Pose& pose)
 {
-    const std::array numbers{pose.look.x,     pose.look.y,  pose.upper, pose.lower,         pose.glare,
-                             pose.bright,     pose.follow,  pose.white, float(pose.press),  pose.near,
-                             pose.tight,      pose.split,   pose.turn,  pose.glow,          pose.smile,
-                             pose.slant,      pose.dim,     pose.dark,  pose.negative.from, pose.negative.to,
-                             pose.blood.from, pose.blood.to};
+    const std::array numbers{pose.look.x,      pose.look.y,     pose.upper,   pose.lower,        pose.glare,
+                             pose.bright,      pose.follow,     pose.white,   float(pose.press), pose.near,
+                             pose.tight,       pose.split,      pose.turn,    pose.glow,         pose.smile,
+                             pose.slant,       pose.dim,        pose.dark,    pose.pupil,        pose.negative.from,
+                             pose.negative.to, pose.blood.from, pose.blood.to};
     static_assert(sizeof(Pose) == (numbers.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
                   "a new number of the pose is missing in this list");
     sum.add(numbers.data(), sizeof numbers);

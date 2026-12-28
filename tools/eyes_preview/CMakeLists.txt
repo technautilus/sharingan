@@ -96,8 +96,8 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_beyond eyes_shaken eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_one_character eyes_leaning eyes_faces
     eyes_dims eyes_slants eyes_given_sizes eyes_many_outlines eyes_many_shapes eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
-    eyes_given_little eyes_painted_one eyes_painted eyes_even_30 eyes_unlike eyes_unlike_lamp eyes_unlike_goat
-    eyes_unlike_shutter ${given_libraries}
+    eyes_given_little eyes_painted_one eyes_painted eyes_even_30 eyes_pupils eyes_unlike
+    eyes_unlike_lamp eyes_unlike_goat eyes_unlike_shutter ${given_libraries}
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -195,6 +195,9 @@ target_compile_options(eyes_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_
 # And two that take light from the iris: see tests/eye_dims.h.
 target_compile_definitions(eyes_dims PUBLIC EYES_EFFECTS=Glow,Dusk,Nightfall)
 target_compile_options(eyes_dims PUBLIC "SHELL:-include \"${repo}/tests/eye_dims.h\"")
+# And two that move the pupil, in a pack whose eyes have one: see tests/packs/pupils and tests/eye_pupils.h.
+target_compile_definitions(eyes_pupils PUBLIC EYES_PACK=../../../../tests/packs/pupils)
+target_compile_options(eyes_pupils PUBLIC "SHELL:-include \"${repo}/tests/eye_pupils.h\"")
 # And one that moves the faces of the lids, in a pack with characters that have them: see tests/eye_faces.h.
 target_compile_definitions(eyes_faces PUBLIC EYES_PACK=../../../../tests/packs/faces EYES_EFFECTS=Glow,Moods)
 target_compile_options(eyes_faces PUBLIC "SHELL:-include \"${repo}/tests/eye_faces.h\"")
@@ -254,16 +257,12 @@ endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
 # For the file of each pack, which these programs are given by its name. They have nothing of what its eyes show: no effect,
-# one style and one character, which are nobody's (tests/own_effects_films.cpp). Only the changes are those of the pack, as
-# a file does not bring them: an eye opens with one.
+# one style and one character, which are nobody's (tests/own_effects_films.cpp). They have every change, in an order that
+# is that of no pack: which eyes a change is for is still said by its code, and all else about it by the file.
 foreach(pack ${given_packs})
-    eyes_named(changes EYES_CHANGES ${pack})
-    list(JOIN changes "," changes)
     target_compile_definitions(eyes_given_effects_${pack} PUBLIC EYES_PACK=../../../../tests/packs/bare EYES_STYLES_LIVE
-                               EYES_CHARACTERS_LIVE EYES_FILE_BY_NAME)
-    if(changes)
-        target_compile_definitions(eyes_given_effects_${pack} PUBLIC EYES_CHANGES=${changes})
-    endif()
+                               EYES_CHARACTERS_LIVE EYES_FILE_BY_NAME
+                               EYES_CHANGES=Snap,Kamui,Rings,Dilate,NewPupil,Bloom,Kindle,Eternal,Awakening,Tomoe,Waves,Ripples,Surface)
 endforeach()
 # The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
 target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
@@ -302,7 +301,7 @@ endforeach()
 # name begins with style_ are the watch as it comes with that style, for the builds that are given one.
 set(test_packs same_styles three_styles three_sizes smaller two_lines two_skins drawn six_eyes same_characters three_characters
     own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
-    many_characters style_kimetsu style_gaara painted even_30 many_shapes unlike)
+    many_characters style_kimetsu style_gaara painted even_30 many_shapes pupils unlike)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -326,8 +325,8 @@ set(eyes_of_eyes_upright test_standing)
 set(standing_table EYES_TABLE="tests/packs/standing/eye_designs.cpp")
 target_compile_definitions(pack_write_standing PRIVATE ${standing_table})
 target_include_directories(pack_write_standing PRIVATE "${eyes}/packs")
-# And so are those of many_outlines, of many_shapes and of unlike.
-foreach(pack many_outlines many_shapes unlike)
+# And so are those of many_outlines, of many_shapes, of pupils and of unlike.
+foreach(pack many_outlines many_shapes pupils unlike)
     target_compile_definitions(pack_write_${pack} PRIVATE EYES_TABLE="tests/packs/${pack}/eye_designs.cpp")
     target_include_directories(pack_write_${pack} PRIVATE "${eyes}/packs")
 endforeach()
@@ -379,9 +378,9 @@ endif()
 # of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
 # gaze_preview_one_character shows the eyes of the watch with one character for all of them, and gaze_preview_fingers
 # those that do not turn under a finger. gaze_preview_tall shows those of the pack of the tests whose irises have three
-# heights, and gaze_preview_many_shapes those with 36 and 24 shapes.
+# heights, gaze_preview_many_shapes those with 36 and 24 shapes, and gaze_preview_pupils those whose pupils narrow and open.
 foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_drooping
-        eyes_three_sizes eyes_small eyes_smallest eyes_tall eyes_one_character eyes_many_shapes
+        eyes_three_sizes eyes_small eyes_smallest eyes_tall eyes_pupils eyes_one_character eyes_many_shapes
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
@@ -491,7 +490,7 @@ foreach(pack ${test_packs})
 endforeach()
 target_compile_definitions(eye_bytes_test_standing PRIVATE ${standing_table})
 target_include_directories(eye_bytes_test_standing PRIVATE "${eyes}/packs")
-foreach(pack many_outlines many_shapes unlike)
+foreach(pack many_outlines many_shapes pupils unlike)
     target_compile_definitions(eye_bytes_test_${pack} PRIVATE EYES_TABLE="tests/packs/${pack}/eye_designs.cpp")
     target_include_directories(eye_bytes_test_${pack} PRIVATE "${eyes}/packs")
 endforeach()
@@ -821,6 +820,9 @@ add_eye_test(eye_bounds_test eyes_beyond eye_bounds_test)
 add_eye_test(eye_leaning_test eyes_leaning eye_leaning_test)
 # The light of the iris in one.
 add_eye_test(eye_dims_test eyes_dims eye_dims_test)
+# The pupil in one.
+add_eye_test(eye_pupils_test eyes_pupils eye_pupils_test)
+add_eye_test(eye_pack_test_pupils eyes_pupils eye_pack_test)
 # What an eye does by itself: the pack whose eyes have gestures.
 add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
 add_eye_test(eye_gesture_test_given_gestures eyes_given_gestures eye_gesture_test)  # From the file of that pack.
@@ -840,17 +842,34 @@ foreach(pack ${given_packs})
                      -DOTHER=$<TARGET_FILE:own_effects_films_given_${pack}> "-DSAY_OTHER=${file_of_${pack}}"
                      -P "${repo}/tests/same_output.cmake")
 endforeach()
-# What the films cannot see, and what a stranger may write: the watch as it comes is given effects while it runs. The
-# compiler watches the memory.
-add_executable(own_effects_test "${repo}/tests/own_effects_test.cpp" ${eyes_engine} "${eyes}/packs/eye_designs.cpp")
-target_compile_features(own_effects_test PRIVATE cxx_std_20)
-target_compile_options(own_effects_test PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
-                       -fno-sanitize-recover=undefined  # The last line: see tests/CMakeLists.txt.
-                       "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
-target_link_options(own_effects_test PRIVATE -fsanitize=address,undefined)
-target_compile_definitions(own_effects_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
-target_include_directories(own_effects_test PRIVATE "${repo}/main")
-add_test(NAME own_effects_test COMMAND own_effects_test)
+# The same for the changes between its eyes.
+foreach(pack ${given_packs})
+    set(library eyes_pack_${pack})
+    if(pack STREQUAL "${watch}")
+        set(library eyes)
+    endif()
+    add_executable(own_changes_films_${pack} "${repo}/tests/own_changes_films.cpp")
+    target_link_libraries(own_changes_films_${pack} PRIVATE ${library})
+    add_executable(own_changes_films_given_${pack} "${repo}/tests/own_changes_films.cpp")
+    target_link_libraries(own_changes_films_given_${pack} PRIVATE eyes_given_effects_${pack})
+    add_test(NAME own_changes_${pack}
+             COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:own_changes_films_${pack}>
+                     -DOTHER=$<TARGET_FILE:own_changes_films_given_${pack}> "-DSAY_OTHER=${file_of_${pack}}"
+                     -P "${repo}/tests/same_output.cmake")
+endforeach()
+# What the films cannot see, and what a stranger may write: the watch as it comes is given effects and
+# changes while it runs. The compiler watches the memory.
+foreach(own own_effects_test own_changes_test)
+    add_executable(${own} "${repo}/tests/${own}.cpp" ${eyes_engine} "${eyes}/packs/eye_designs.cpp")
+    target_compile_features(${own} PRIVATE cxx_std_20)
+    target_compile_options(${own} PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
+                           -fno-sanitize-recover=undefined  # The last line: see tests/CMakeLists.txt.
+                           "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
+    target_link_options(${own} PRIVATE -fsanitize=address,undefined)
+    target_compile_definitions(${own} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+    target_include_directories(${own} PRIVATE "${repo}/main")
+    add_test(NAME ${own} COMMAND ${own})
+endforeach()
 # What it does with a tap, and where its look rests.
 add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)
