@@ -1,0 +1,7 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+Nova: life 91769a80ffd24d54, 99 uses of the power, 30934 heavy: Twinkle Glow
+Nova, Twinkle: pictures b7fbdfbea1370823, 0 at 30
+Nova, Glow: pictures b0e7d75592c74814, 0 at 30
+Nova, touched and shaken: pictures bca0c9224efc6713
+Nova, into the others:
+Nova, keys: pictures f154f74d936f90c1, 0 at 30

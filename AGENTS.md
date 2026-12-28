@@ -17,7 +17,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 | | A pack | The engine |
 | --- | --- | --- |
 | What it is | A new pack, or a change to one: drawings, a `pack.h`, styles, characters, effects and changes, the page of the pack | Something new that a pack may say: a field of an eye, a number of a style or a character, a part of the drawing, a block of the player of effects |
-| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` and `pack.sources` of your pack, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
+| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` and `pack.sources` of your pack, its sums in `tests/pictures/`, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
 | It never touches | `main/apps/app_eyes/engine/`, and `packs/uchiha/`, which is the watch that everybody gets | `packs/uchiha/`, and any name of an eye or a series in `engine/` |
 | What proves it | The [profile](#understand-the-character-first) of each eye, its tests, its page, its cost sheet, a picture or a GIF | The films of the default are the same picture for picture, what it costs every watch is counted, deliberate faults are found, and a maintainer makes a measuring run on a watch |
 | The rule | It uses what the engine has | A pack that does not use the new thing stays the same, picture for picture, and the pull request says what the new thing costs every watch |
@@ -68,7 +68,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 | `main/apps/app_launcher/`, `main/apps/app_setup/`, `main/apps/common/` | The launcher, Settings, and what the apps share. Mostly M5Stack's code | The eye |
 | `main/hal/` | The hardware: display, touch, keys, sound, motion, power. `main/hal/direct_display.h` is the fast way to the panel | Anything about eyes. Tidying of M5Stack's files |
 | `main/assets/` | Fonts, icons, the startup sound | Files without a known licence |
-| `tests/` | The tests, which run on the computer. `tests/effects/` and `tests/changes/` have one for each part, `tests/packs/` has packs that are only for tests | Anything that needs a watch |
+| `tests/` | The tests, which run on the computer. `tests/effects/` and `tests/changes/` have one for each part, `tests/packs/` has packs that are only for tests, and `tests/pictures/` the sums of what every pack shows | Anything that needs a watch |
 | `tools/eyes/` | The drawings (`tools/eyes/patterns/`), and the tool that bakes them into C++ | |
 | `tools/eyes_preview/` | Previews and films, built from the engine and the content as they are | A second copy of any drawing code |
 | `tools/eyes_web/` | The living page: the engine as WebAssembly, and the editor for eyes. Its words, in English, Chinese and Japanese, are in `tools/eyes_web/page/words/` | Words in its code |
@@ -150,6 +150,12 @@ python3 tools/eyes/write_packs.py            # writes pack.bin and pack.sources 
 python3 tools/eyes/write_packs.py --check    # only says whether they are up to date
 ```
 
+**What the packs show.** `tests/pictures/<pack>.txt` keeps it as sums, to the bit. The tests `pictures_*` name each eye and each effect that shows something else than before. If that was meant, look at it, and write the sums anew:
+
+```bash
+python3 tests/pictures.py                    # of all packs; or name one. Commit them with the change
+```
+
 **The firmware**, in a shell in which ESP-IDF v5.5.5 is active. Building is safe; flashing is not yours to decide, see below.
 
 ```bash
@@ -174,7 +180,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 2. **What a pack does not use changes nothing in its pictures, and what it costs is said.** A new number has a default that means "as before". The watch plays a file that may ask for anything, so every watch has the code of a new thing in the drawing: the pull request says what that costs every watch, in cycles and in bytes of the fast memory. *Else every new idea makes every watch slower, and nobody notices.*
 3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
 4. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
-5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp`, a `pack.bin` or a `pack.sources` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`: a build stops if you forget it. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
+5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp`, a `pack.bin` or a `pack.sources` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`: a build stops if you forget it. Then `tests/pictures.py`, if the eyes are to look or behave in another way. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
 6. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file names the fields by these numbers, and the words of a description by theirs.*
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*

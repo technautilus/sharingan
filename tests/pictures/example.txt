@@ -1,0 +1,19 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+三勾玉: life 7eae1921088961ae, 99 uses of the power, 23294 heavy: Turn Glow
+三勾玉, Turn: pictures a3287bbf8f6d8db3, 0 at 30
+三勾玉, Glow: pictures 6b370f452c00a32d, 0 at 30
+三勾玉, touched and shaken: pictures 3bf72e3c06899841
+三勾玉, into the others: Awakening/0/6.63225 Awakening/0/6.63225
+三勾玉, keys: pictures 08cf5047270469ea, 0 at 30
+example: life 6b21896810e1dbfb, 99 uses of the power, 26825 heavy: Turn Glow
+example, Turn: pictures f6eb4ae764605fd6, 0 at 30
+example, Glow: pictures 32492579d37ac39d, 0 at 30
+example, touched and shaken: pictures 975f73b6df5f6b10
+example, into the others: Awakening</0/6.63225 Rings/0/5.23599
+example, keys: pictures 5b47d70aeff116ac, 0 at 30
+佐助 · 永恒: life d5d5d82f2965da39, 99 uses of the power, 31889 heavy: Glow
+佐助 · 永恒, Turn: pictures 74019ff652bc34a9, 0 at 30
+佐助 · 永恒, Glow: pictures ab138ba1dd1a4991, 0 at 30
+佐助 · 永恒, touched and shaken: pictures b121bbfbd614dc57
+佐助 · 永恒, into the others: Awakening</0/6.63225 Rings</0/5.23599
+佐助 · 永恒, keys: pictures 7cae14ff01e046b2, 0 at 30

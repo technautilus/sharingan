@@ -1,0 +1,8 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+玛奇玛: life a1a6961dc74e5cd9, 101 uses of the power, 30654 heavy: Glow Heartbeat Negative
+玛奇玛, Glow: pictures 80da016f7c161742, 240 at 30
+玛奇玛, Heartbeat: pictures 67cbf4773d9723ad, 153 at 30
+玛奇玛, Negative: pictures 2d9233ee444bead3, 54 at 30
+玛奇玛, touched and shaken: pictures 8b77640deb362015
+玛奇玛, into the others:
+玛奇玛, keys: pictures daaa3535c5e57e0d, 0 at 30

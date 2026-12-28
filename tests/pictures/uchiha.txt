@@ -1,0 +1,216 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+一勾玉: life a68dd20d0591e2cf, 101 uses of the power, 20789 heavy: Turn Glow
+一勾玉, Turn: pictures 2d2db3dd3e94c5f4, 0 at 30
+一勾玉, Afterimage: pictures fd47b5885ffa88ee, 0 at 30
+一勾玉, Glow: pictures c34a430adaecbe38, 0 at 30
+一勾玉, Negative: pictures 82a86c9dd655959a, 0 at 30
+一勾玉, touched and shaken: pictures 082b5ef98ed7bd9c
+一勾玉, into the others: Tomoe/0/2.0944 Tomoe/0/2.0944 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+一勾玉, keys: pictures 16e8dbbaae7cffcd, 0 at 30
+二勾玉: life 1ad87dfdb02f592e, 99 uses of the power, 19105 heavy: Turn Glow
+二勾玉, Turn: pictures ae069821f683ca33, 0 at 30
+二勾玉, Afterimage: pictures 221dac72a6846ccd, 0 at 30
+二勾玉, Glow: pictures 2761e0ae9646af5f, 0 at 30
+二勾玉, Negative: pictures f8d8903f9029a4fe, 0 at 30
+二勾玉, touched and shaken: pictures cafd8fe8ec48d456
+二勾玉, into the others: Tomoe</0/2.0944 Tomoe/0/2.0944 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+二勾玉, keys: pictures 9cbc22d9dc0a8acc, 0 at 30
+三勾玉: life 5ad5e9beb0ede841, 99 uses of the power, 19837 heavy: Turn Afterimage Glow
+三勾玉, Turn: pictures 96a2900b95e21488, 0 at 30
+三勾玉, Afterimage: pictures dc88a308e66663cc, 0 at 30
+三勾玉, Glow: pictures f97f15737340fc2f, 0 at 30
+三勾玉, Negative: pictures c0830a181f131b70, 0 at 30
+三勾玉, touched and shaken: pictures 94e1e0b8c7b679f6
+三勾玉, into the others: Tomoe</0/2.0944 Tomoe</0/2.0944 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Awakening/0/6.63225 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+三勾玉, keys: pictures 74c5298e32392a2c, 0 at 30
+宇智波鼬: life c8bd4899f8710819, 99 uses of the power, 27709 heavy: Turn Negative Blood
+宇智波鼬, Turn: pictures 16c3bf81870273e1, 0 at 30
+宇智波鼬, Afterimage: pictures 4bb87b76f48e1db6, 0 at 30
+宇智波鼬, Glow: pictures fbb38f4b9d037afc, 0 at 30
+宇智波鼬, Negative: pictures 26218a157918b8b0, 0 at 30
+宇智波鼬, Blood: pictures de64ed90b2870307, 0 at 30
+宇智波鼬, touched and shaken: pictures ed00efbf4be187e8
+宇智波鼬, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波鼬, keys: pictures 6b63ee336270594a, 0 at 30
+宇智波佐助: life 9420c01cc4b3a604, 99 uses of the power, 33661 heavy: Turn Blood
+宇智波佐助, Turn: pictures 662a9c7486b6ac40, 0 at 30
+宇智波佐助, Afterimage: pictures a8cb33254f514d39, 0 at 30
+宇智波佐助, Glow: pictures f8dcd1b108f06ea5, 0 at 30
+宇智波佐助, Negative: pictures a327f93f7343daab, 0 at 30
+宇智波佐助, Blood: pictures 9fb62c8e4516bdaa, 0 at 30
+宇智波佐助, touched and shaken: pictures 6acb775ac3e146ee
+宇智波佐助, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Eternal/2/4.18879 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波佐助, keys: pictures 17181eadd59ecbac, 0 at 30
+佐助 · 永恒: life 93b10837696e0099, 99 uses of the power, 24489 heavy: Turn Afterimage Blood
+佐助 · 永恒, Turn: pictures a76a9003fdc2ce00, 0 at 30
+佐助 · 永恒, Afterimage: pictures 53261b733989e855, 0 at 30
+佐助 · 永恒, Glow: pictures bba0fe5b4899dd19, 0 at 30
+佐助 · 永恒, Negative: pictures e0a490c334eb0cfd, 0 at 30
+佐助 · 永恒, Blood: pictures 25cbda6367d88855, 0 at 30
+佐助 · 永恒, touched and shaken: pictures 49536396d4acbab0
+佐助 · 永恒, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Eternal</2/4.18879 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+佐助 · 永恒, keys: pictures 235155bf51536ca2, 0 at 30
+宇智波佐良娜: life 5a86a58554d744e4, 99 uses of the power, 21141 heavy: Turn Glow
+宇智波佐良娜, Turn: pictures 246c6c2a16db4f15, 0 at 30
+宇智波佐良娜, Afterimage: pictures 00194ed077239a1d, 0 at 30
+宇智波佐良娜, Glow: pictures aaa7f8f50a854a65, 0 at 30
+宇智波佐良娜, Negative: pictures d069b24a0f072948, 0 at 30
+宇智波佐良娜, touched and shaken: pictures f7b92c711689723a
+宇智波佐良娜, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波佐良娜, keys: pictures fceec0d1cbf2fafa, 0 at 30
+宇智波富岳: life 696c5f9614c9a04e, 101 uses of the power, 11960 heavy: Afterimage Glow
+宇智波富岳, Turn: pictures 73501a0ce4309118, 0 at 30
+宇智波富岳, Afterimage: pictures 147dc91a985db17e, 0 at 30
+宇智波富岳, Glow: pictures 6c22c9fa05e3009d, 0 at 30
+宇智波富岳, Negative: pictures 1445202053cd5234, 0 at 30
+宇智波富岳, touched and shaken: pictures feae6cbce5744097
+宇智波富岳, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波富岳, keys: pictures a1abf03c704d3442, 0 at 30
+宇智波止水: life 5a14e88c0b70e3d9, 78 uses of the power, 47912 heavy: Turn Afterimage
+宇智波止水, Turn: pictures 84e6a4913879956c, 0 at 30
+宇智波止水, Afterimage: pictures afe6181b8fd227a0, 0 at 30
+宇智波止水, Glow: pictures abf0fe679e8365f1, 0 at 30
+宇智波止水, Negative: pictures c8636f6b5af8e1aa, 0 at 30
+宇智波止水, touched and shaken: pictures 0c927dc242004a52
+宇智波止水, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波止水, keys: pictures 1fcba073a697aed5, 0 at 30
+带土 · 卡卡西: life 249eb34f306c426e, 101 uses of the power, 17311 heavy: Turn Afterimage
+带土 · 卡卡西, Turn: pictures e7040fc632c1b2a1, 0 at 30
+带土 · 卡卡西, Afterimage: pictures 0537d0e2beae1e57, 0 at 30
+带土 · 卡卡西, Glow: pictures 630f969dd20ea81f, 0 at 30
+带土 · 卡卡西, Negative: pictures 3b6977d1b4f02d09, 0 at 30
+带土 · 卡卡西, touched and shaken: pictures 538927d368bbc772
+带土 · 卡卡西, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+带土 · 卡卡西, keys: pictures 8941f08fb50ddaf5, 0 at 30
+宇智波信: life 96257cb5e3975ebd, 99 uses of the power, 19593 heavy: Afterimage Glow
+宇智波信, Turn: pictures b16ac945f5ca35b4, 0 at 30
+宇智波信, Afterimage: pictures f12044b215f45573, 0 at 30
+宇智波信, Glow: pictures c0f712de26256bf2, 0 at 30
+宇智波信, Negative: pictures 11b2ef1eef9995e5, 0 at 30
+宇智波信, touched and shaken: pictures 4be1db5525c8de9b
+宇智波信, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波信, keys: pictures 7636fa9222ca2ffd, 0 at 30
+宇智波治里: life 4aad072cbb9cd9d1, 99 uses of the power, 27372 heavy: Turn Afterimage Glow Negative
+宇智波治里, Turn: pictures e915d73eac456745, 0 at 30
+宇智波治里, Afterimage: pictures 401140b8b03ad714, 0 at 30
+宇智波治里, Glow: pictures 11dc45785e9e3d48, 0 at 30
+宇智波治里, Negative: pictures f77dd2d996e91f2b, 0 at 30
+宇智波治里, touched and shaken: pictures d3d8be231558fa22
+宇智波治里, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波治里, keys: pictures fa2db73df9d58535, 0 at 30
+宇智波南贺: life 6a7d8ab9a77c9e25, 99 uses of the power, 26994 heavy: Turn Afterimage Glow Negative
+宇智波南贺, Turn: pictures d66f42dec1cfdaf2, 0 at 30
+宇智波南贺, Afterimage: pictures b801c07b2bbcb486, 0 at 30
+宇智波南贺, Glow: pictures d35b1cdf7a62a8ba, 0 at 30
+宇智波南贺, Negative: pictures 965773e81df3637f, 0 at 30
+宇智波南贺, touched and shaken: pictures 9a742eb6e491f0ad
+宇智波南贺, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波南贺, keys: pictures 5a82be2d471be91a, 0 at 30
+宇智波雷: life 133e9f4ed2734585, 99 uses of the power, 29340 heavy: Turn Afterimage Glow Negative
+宇智波雷, Turn: pictures 706e974bbb7fb6bd, 0 at 30
+宇智波雷, Afterimage: pictures 36ba8d00c9600ebd, 0 at 30
+宇智波雷, Glow: pictures 39b3e71d0efc7520, 0 at 30
+宇智波雷, Negative: pictures 44ba9894deee6596, 0 at 30
+宇智波雷, touched and shaken: pictures 08a36a31031b6daa
+宇智波雷, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波雷, keys: pictures a702d2d2236a45ea, 0 at 30
+宇智波巴鲁: life 1151fa3a8e6af03a, 99 uses of the power, 27107 heavy: Turn Afterimage Glow Negative
+宇智波巴鲁, Turn: pictures 4b5a0365c07033d7, 0 at 30
+宇智波巴鲁, Afterimage: pictures 95725e3507e003a6, 0 at 30
+宇智波巴鲁, Glow: pictures e59c771ea55d2f88, 0 at 30
+宇智波巴鲁, Negative: pictures 8c4b6aa9a3d747f8, 0 at 30
+宇智波巴鲁, touched and shaken: pictures 66f02bb6eb86e2fb
+宇智波巴鲁, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波巴鲁, keys: pictures e8bf3425d6e38cb5, 0 at 30
+无名 · 宇智波光: life ef3c176c48abe7e4, 99 uses of the power, 27183 heavy: Turn Glow Negative
+无名 · 宇智波光, Turn: pictures 614358b971a5569f, 0 at 30
+无名 · 宇智波光, Afterimage: pictures 48836fc9919d107d, 0 at 30
+无名 · 宇智波光, Glow: pictures d5f043bace8729d0, 0 at 30
+无名 · 宇智波光, Negative: pictures 060aaf53704df0f5, 0 at 30
+无名 · 宇智波光, touched and shaken: pictures a02f9f6c678c7643
+无名 · 宇智波光, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+无名 · 宇智波光, keys: pictures e84a023098e51b42, 0 at 30
+大筒木因陀罗: life 5fef28469705eda1, 99 uses of the power, 32284 heavy: Turn Glow
+大筒木因陀罗, Turn: pictures 4ee0ad2238f8637b, 0 at 30
+大筒木因陀罗, Afterimage: pictures 3da6abb5481a41a4, 0 at 30
+大筒木因陀罗, Glow: pictures 932f4a8df42677a3, 0 at 30
+大筒木因陀罗, Negative: pictures 99525190f85df88f, 0 at 30
+大筒木因陀罗, touched and shaken: pictures 77561266b920073d
+大筒木因陀罗, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+大筒木因陀罗, keys: pictures 2e4c8ef64a540f2a, 0 at 30
+宇智波泉奈: life 5530fb403a1827aa, 99 uses of the power, 24083 heavy: Turn Afterimage
+宇智波泉奈, Turn: pictures 8bf9073fdce22d7a, 0 at 30
+宇智波泉奈, Afterimage: pictures 13da5705cdcf70be, 0 at 30
+宇智波泉奈, Glow: pictures e0df3a29611e76d8, 0 at 30
+宇智波泉奈, Negative: pictures 8833130f94e45132, 0 at 30
+宇智波泉奈, touched and shaken: pictures 99061d3271ca2e76
+宇智波泉奈, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings/0/5.23599 Rings/0/5.23599 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波泉奈, keys: pictures 7e6026b3ee88cafa, 0 at 30
+宇智波斑: life f6e07816eae6b561, 99 uses of the power, 28661 heavy: Turn Afterimage Glow Negative
+宇智波斑, Turn: pictures 0a7143821253574f, 0 at 30
+宇智波斑, Afterimage: pictures 3a4e865178f79aea, 0 at 30
+宇智波斑, Glow: pictures 912575756b21ec17, 0 at 30
+宇智波斑, Negative: pictures 0a491734dbaa03bd, 0 at 30
+宇智波斑, touched and shaken: pictures 7ebff0ef13c29a90
+宇智波斑, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Eternal/2/4.18879 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+宇智波斑, keys: pictures 034b11b112c8b614, 0 at 30
+斑 · 永恒: life 8f2f79ad03027cb9, 99 uses of the power, 46075 heavy: Turn Glow
+斑 · 永恒, Turn: pictures 301299f53febaf64, 0 at 30
+斑 · 永恒, Afterimage: pictures 614516f00bcb4f84, 0 at 30
+斑 · 永恒, Glow: pictures ce61cecaf40d8790, 0 at 30
+斑 · 永恒, Negative: pictures 09a63fb90a6482e4, 0 at 30
+斑 · 永恒, touched and shaken: pictures ca403724824d30e4
+斑 · 永恒, into the others: Awakening</0/6.63225 Awakening</0/6.63225 Awakening</0/6.63225 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Rings</0/5.23599 Eternal</2/4.18879 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+斑 · 永恒, keys: pictures 95e65400fe8774f5, 0 at 30
+长门 · 斑: life 9572e5c92ad12cc8, 95 uses of the power, 23829 heavy: RingPush Glow
+长门 · 斑, RingPush: pictures e785056e9d286b7d, 0 at 30
+长门 · 斑, Glow: pictures 69c3493e8d1513e3, 0 at 30
+长门 · 斑, Negative: pictures 9c2c1204a9a8b062, 0 at 30
+长门 · 斑, touched and shaken: pictures d1bd16425b50dca3
+长门 · 斑, into the others: Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves/1/0 Waves/1/0 Waves/1/0 Waves/1/0 Waves/1/0 Waves/1/0
+长门 · 斑, keys: pictures 6c3405e20294e506, 0 at 30
+佐助 · 六勾玉: life e8d4292d17ddb4b5, 99 uses of the power, 21342 heavy: RingPush
+佐助 · 六勾玉, Turn: pictures 3c8eea02ce060d41, 0 at 30
+佐助 · 六勾玉, RingPush: pictures cdfe5de4431a92ae, 0 at 30
+佐助 · 六勾玉, Glow: pictures e55e5d32d5d7913c, 0 at 30
+佐助 · 六勾玉, Negative: pictures 89c3472c73339e5c, 0 at 30
+佐助 · 六勾玉, touched and shaken: pictures 6b22b0c6bf1db8c9
+佐助 · 六勾玉, into the others: Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Waves</1/0 Waves/1/0 Waves/1/0 Ripples/1/1.0472 Waves/1/0 Ripples/1/1.0472
+佐助 · 六勾玉, keys: pictures 43dccf3ac9a81d00, 0 at 30
+大筒木桃式: life 47d4066f0d28b13e, 101 uses of the power, 45927 heavy: Glow
+大筒木桃式, RingPush: pictures 1baee4877c2cdf3d, 0 at 30
+大筒木桃式, Glow: pictures f5bbcdcf70f5a850, 0 at 30
+大筒木桃式, Negative: pictures 55287884580c75c7, 0 at 30
+大筒木桃式, touched and shaken: pictures 965f555ccba788c8
+大筒木桃式, into the others: Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves/1/0 Waves/1/0 Waves/1/0 Waves/1/0
+大筒木桃式, keys: pictures 28c8d256ca2866a9, 0 at 30
+桃式 · 金色: life aee0d79e3e904843, 101 uses of the power, 18171 heavy: RingPush Glow
+桃式 · 金色, RingPush: pictures bdeb4a48c1edc6d1, 0 at 30
+桃式 · 金色, Glow: pictures 80f0e66d6f2f849c, 0 at 30
+桃式 · 金色, Negative: pictures c9a0e9596b2bc1e6, 0 at 30
+桃式 · 金色, touched and shaken: pictures 1df0a083b3a67e0e
+桃式 · 金色, into the others: Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves/1/0 Waves/1/0 Waves/1/0
+桃式 · 金色, keys: pictures 92103fdd372a1224, 0 at 30
+大筒木浦式: life 3a4b92d5574b1abf, 99 uses of the power, 27338 heavy: RingPush Glow
+大筒木浦式, Turn: pictures 924ac8af7d01bbbd, 0 at 30
+大筒木浦式, RingPush: pictures 7620ab09b243b117, 0 at 30
+大筒木浦式, Glow: pictures caca4fdd351d9187, 0 at 30
+大筒木浦式, Negative: pictures ac09262f0d40891f, 0 at 30
+大筒木浦式, touched and shaken: pictures 99977c95045e3c92
+大筒木浦式, into the others: Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Waves</1/0 Ripples</1/1.0472 Waves</1/0 Waves</1/0 Waves/1/0 Ripples/1/1.0472
+大筒木浦式, keys: pictures dc4bea36bfa1ee48, 0 at 30
+浦式 · 蓝色: life 0936733097af0636, 99 uses of the power, 31472 heavy: RingPush Glow
+浦式 · 蓝色, RingPush: pictures df684f1ea2eb426d, 0 at 30
+浦式 · 蓝色, Glow: pictures a055a774ec2be2c5, 0 at 30
+浦式 · 蓝色, Negative: pictures 68c18180beb8024d, 0 at 30
+浦式 · 蓝色, touched and shaken: pictures d1814c7981250d66
+浦式 · 蓝色, into the others: Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves</1/0 Waves/1/0
+浦式 · 蓝色, keys: pictures 8a11deafc5dcd56c, 0 at 30
+辉夜 · 十尾 · 斑: life c6552324827bbd4f, 101 uses of the power, 55136 heavy: Glow
+辉夜 · 十尾 · 斑, Turn: pictures 45746766e713a9ad, 0 at 30
+辉夜 · 十尾 · 斑, RingPush: pictures 22c8ee7711e82ca5, 0 at 30
+辉夜 · 十尾 · 斑, Glow: pictures b8efeb089e6fcd14, 0 at 30
+辉夜 · 十尾 · 斑, Negative: pictures c18de1f344cb78dd, 0 at 30
+辉夜 · 十尾 · 斑, touched and shaken: pictures 71c930d0a2043f7b
+辉夜 · 十尾 · 斑, into the others: Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Ripples</1/1.0472 Waves</1/0 Ripples</1/1.0472 Waves</1/0 Waves</1/0 Ripples</1/1.0472 Waves</1/0
+辉夜 · 十尾 · 斑, keys: pictures df05156381838c2a, 0 at 30

@@ -1,0 +1,17 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+内なる虚: life 8f65053ca0d6dfa5, 99 uses of the power, 26716 heavy: Laugh Snicker
+内なる虚, Laugh: pictures f4f61290e4225cc3, 0 at 30
+内なる虚, Pounce: pictures cf15aa9306cccc2f, 0 at 30
+内なる虚, Snicker: pictures 1c5996400495f805, 0 at 30
+内なる虚, Smirk: pictures fd2696368605a5cf, 0 at 30
+内なる虚, touched and shaken: pictures ef3331a0e565c5cb
+内なる虚, into the others: NewPupil/0/0
+内なる虚, keys: pictures f4bc0e5e555ebde9, 0 at 30
+グリムジョー: life ac59cd0d3565aeb8, 99 uses of the power, 27047 heavy: Pounce Smirk
+グリムジョー, Laugh: pictures 9aa5338a075fbb6a, 0 at 30
+グリムジョー, Pounce: pictures 96f01555080a452b, 0 at 30
+グリムジョー, Snicker: pictures 06fadaa819bd43ae, 0 at 30
+グリムジョー, Smirk: pictures 67a6582673075dcc, 0 at 30
+グリムジョー, touched and shaken: pictures 52a5d461fa95dffb
+グリムジョー, into the others: NewPupil</0/0
+グリムジョー, keys: pictures c0008a7018e56b05, 0 at 30

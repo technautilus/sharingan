@@ -136,6 +136,14 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    ```
 
    That is `pack.bin`: the pack as bytes, with its eyes, their styles, their characters, their effects, their changes, the title and the words under "Made by". The watch plays this file. Beside it the tool writes `pack.sources`, which says what the file was made from: commit both. Write them again whenever `pack.h`, a style, a character, an effect or a change that it names, or these lines change. Else the build stops and says what to run.
+
+   Then keep what your eyes show:
+
+   ```bash
+   python3 tests/pictures.py <name>
+   ```
+
+   That writes `tests/pictures/<name>.txt`, sums of the pictures of your pack. Commit it. From then on a test says if a change of the engine makes one of your eyes look or behave in another way. Write it again when you change your eyes.
 5. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 6. Look at it: film every eye of it, and read its cost sheet. [Cover the pattern](../../../../docs/DEVELOPMENT.md#the-character-of-an-eye): could one still tell who it is?
 7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.

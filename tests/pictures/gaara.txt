@@ -1,0 +1,8 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+我爱罗: life 4cb77a0d283d29db, 99 uses of the power, 42769 heavy: SandCoffin Clench MoonGaze
+我爱罗, SandCoffin: pictures 67e52a56ace99a7b, 0 at 30
+我爱罗, Clench: pictures cc81532774d19c27, 0 at 30
+我爱罗, MoonGaze: pictures ab0da43538b365a3, 0 at 30
+我爱罗, touched and shaken: pictures d43d1abeadc99291
+我爱罗, into the others:
+我爱罗, keys: pictures 88ddaa1e76e6c04e, 0 at 30

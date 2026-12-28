@@ -1,0 +1,36 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+灶门炭治郎: life 6738762cde3d5bed, 101 uses of the power, 24972 heavy: Afterimage Glow Heartbeat Negative
+灶门炭治郎, Afterimage: pictures f9793e081e462b49, 124 at 30
+灶门炭治郎, Glow: pictures 4dfeed33a33e21fd, 240 at 30
+灶门炭治郎, Heartbeat: pictures e8b41acc2418293c, 153 at 30
+灶门炭治郎, Negative: pictures ca0ef5918c698e59, 78 at 30
+灶门炭治郎, Beam: pictures d2402e9cd2a922b1, 189 at 30
+灶门炭治郎, touched and shaken: pictures e468c73c9678ee3e
+灶门炭治郎, into the others: Dilate/0/0 Dilate/0/0 Kindle/0/0
+灶门炭治郎, keys: pictures 0972fa62ebf063d4, 0 at 30
+灶门祢豆子: life 93ff3b388f9cdde8, 99 uses of the power, 18851 heavy: Afterimage Glow Heartbeat Negative
+灶门祢豆子, Afterimage: pictures 96299a3dbb023281, 81 at 30
+灶门祢豆子, Glow: pictures a521fe6a57b6be8b, 230 at 30
+灶门祢豆子, Heartbeat: pictures 1777798f5e4bc709, 107 at 30
+灶门祢豆子, Negative: pictures 49c244d1c37863b3, 40 at 30
+灶门祢豆子, Beam: pictures e5f725f7fd1625be, 175 at 30
+灶门祢豆子, touched and shaken: pictures a3e492c6467eb903
+灶门祢豆子, into the others: Dilate</0/0 Dilate/0/0 Kindle/0/0
+灶门祢豆子, keys: pictures f12b10c9ec9ce4d7, 77 at 30
+炼狱杏寿郎: life 5a177838e9706302, 99 uses of the power, 27212 heavy: Glow Heartbeat Negative Beam
+炼狱杏寿郎, Glow: pictures 16b2d0da39831a87, 213 at 30
+炼狱杏寿郎, Heartbeat: pictures bd343eab66752b4e, 97 at 30
+炼狱杏寿郎, Negative: pictures 5ddc5bbc7c209f66, 37 at 30
+炼狱杏寿郎, Beam: pictures 4ec38f3a51787504, 172 at 30
+炼狱杏寿郎, touched and shaken: pictures fa72076891336819
+炼狱杏寿郎, into the others: Dilate</0/0 Dilate</0/0 Kindle/0/0
+炼狱杏寿郎, keys: pictures a07a78496078d08c, 346 at 30
+鬼舞辻无惨: life c4d5bcf68ddd7fbf, 99 uses of the power, 29330 heavy: Afterimage Glow Heartbeat Negative
+鬼舞辻无惨, Afterimage: pictures 755534c66f82f609, 240 at 30
+鬼舞辻无惨, Glow: pictures 1faa668f7b448ba2, 240 at 30
+鬼舞辻无惨, Heartbeat: pictures 0f66480e2dd2180f, 240 at 30
+鬼舞辻无惨, Negative: pictures 1fe38967088b0d85, 240 at 30
+鬼舞辻无惨, Beam: pictures 122a258d23c6e399, 240 at 30
+鬼舞辻无惨, touched and shaken: pictures 282c086dda80ad3b
+鬼舞辻无惨, into the others: Kindle</0/0 Kindle</0/0 Kindle</0/0
+鬼舞辻无惨, keys: pictures 8a25fec2e65bbdfb, 257 at 30

@@ -446,7 +446,18 @@ Two questions decide which proofs a change needs:
 
 One rule applies to all changes: **what an old pack does not use changes nothing in its pictures.** Its films stay as they were. Its code does not: every watch has all that the engine can do, because the file may ask for it. So a new thing in the drawing says what it costs every watch, in cycles and in bytes of the fast memory: with `tools/watch_count/count.py` and `tools/fast_memory.py`, before and after.
 
-### 1. Compare the films
+### 1. Compare the pictures
+
+**The sums.** `tests/pictures/<pack>.txt` keeps what every pack shows, as sums: twenty minutes of the life of each eye, each effect that it can show, a finger, a hand that shakes, and the keys. One bit in one pixel makes another sum. The tests `pictures_*` compare, and name the eyes and the effects that show something else. If that is what you wanted, look at them, write the sums anew, and commit them with your change:
+
+```bash
+python3 tests/pictures.py              # of all packs; or name one
+git diff --stat tests/pictures         # which packs look different now
+```
+
+The sums are the same on every computer. For that these programs have a sine, a logarithm and the like of their own, `tests/same_math.cpp`: those of macOS and of Linux differ in the last bit now and then. In a merge conflict take either side and write them anew. If two changes meet, both of which look different, the sums of neither are right: write them after the merge.
+
+**The films.** The sums do not show what is different. A film does.
 
 The engine throws its own dice from a fixed seed. The same code always makes the same film, so two films can be compared byte for byte. Make them before and after the change:
 
@@ -537,6 +548,7 @@ What tools say, what it most likely is, and what to do. The messages are those o
 | --- | --- | --- |
 | Another pack than expected, and `Irisling: the pack kimetsu. This build folder keeps that choice until another one is given.` | The build folder was given a pack earlier. It keeps it, also when the command does not name one. | A folder for each pack (`-B build/<pack>`), or `-DEYES_PACK=uchiha` to go back |
 | `EYES_PACK=…: there is no …/pack.h. The packs are: …` | The name is misspelt, or the folder of the pack has no `pack.h` | Take a name from the list in the message |
+| `… does not show what tests/pictures/….txt says` | Eyes of this pack look or behave in another way than before. The lines after it name them. | If you meant it: look at them, `python3 tests/pictures.py <pack>`, and commit the file. If not, your change has a fault |
 | `Run this, and build again: python3 tools/eyes/write_packs.py …` | Something that the file of the pack is made from has changed: its `pack.h`, a style, a character, an effect, a change, a drawing. The lines before it name what. | Run the command, and commit `pack.bin` and `pack.sources` with your change |
 | `The page needs Emscripten (emcc)`, or at the end `Not checked: page` | Emscripten is not installed or not active. Only this part needs it. | Leave this check to GitHub, and say so in the pull request. Or install it: [the page of the living page](../tools/eyes_web/README.md) |
 | `The firmware needs a shell where ESP-IDF v5.5.5 is active` | The shell does not know ESP-IDF | Activate it, or leave the check to GitHub |
@@ -602,7 +614,7 @@ People and agents work on this repository at the same time. These rules keep the
 
 **Announce changes in shared places early.** Several branches change these: `effects/effects.h`, `changes/changes.h`, the lists in `engine/kinds/style.h` and `engine/kinds/habits.h`, `tests/eye_faults.py`, `tests/cost_measured.txt`, and the guide. New lines at the end merge by themselves in most cases, but two branches may take the same number for a field: whoever joins second takes the next one.
 
-**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin` and `pack.sources`, run `tools/eyes/bake_eyes.py` and `tools/eyes/write_packs.py`, and commit what they write: the table, and the two files of each pack.
+**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin` and `pack.sources`, run `tools/eyes/bake_eyes.py` and `tools/eyes/write_packs.py`, and commit what they write: the table, and the two files of each pack. Then write the sums of the pictures: `python3 tests/pictures.py`.
 
 **A large move** is done by a script and not by hand, so that branches can cross it. When the folders of the app got their present form (`cd4cee9`), `tools/move_folders.py` moved the files and changed all paths, and nothing else was in that commit. Every open branch then crossed in four steps:
 
