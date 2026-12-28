@@ -54,6 +54,7 @@ In `engine/view/`:
 | `eye_screen` | The whole screen: it holds the parts below, and makes one picture of them. |
 | `eye_figure` | The shapes of an eye, how they turn, and how one eye becomes another. |
 | `eye_raster` | Fills the shapes, pixel by pixel. |
+| `pupil.h` | The pupil that an effect narrows and opens: where the points of its outline go. |
 | `iris` | The colours, which depend only on the distance from the middle. |
 | `signs.h` | What stands in the place of the pattern of a dizzy eye: a spiral, an X, or a dot in a white eye. |
 | `lids` | The two lids. They are never drawn: they take the light away where they stand. |
@@ -145,6 +146,7 @@ An effect draws nothing. It changes numbers of the pose, and `engine/view/` draw
 | `split` | The pattern is seen twice, this many radians apart, up to 1. |
 | `near`, `tight` | The ball comes nearer by this part, and its pattern draws together around the pupil by this part. Below zero the ball goes back, and the pattern widens. `near` is drawn from -0.5 to 0.5 and `tight` from -0.2 to 0.2, whatever the pose says: further out the pattern would not be where it should be, by a pixel at 0.33. The life sets both for the stare already (`StareNear`, `StareTight`): an effect adds to that, and takes away what it added. |
 | `glow` | The eye glows, 0 to 1: its iris is lighter and whiter, and its halo lies around it. |
+| `pupil` | The pupil gets narrower, down to -1, or opens to a circle, at 1. 0 is as it was drawn. Only an eye whose drawing says which shape is its pupil shows it: see [The pupil that narrows and opens](#the-pupil). |
 | `negative` | A ring around the middle of the screen in which the picture is its negative, from one distance to another: 0 is the middle and 1 the rim. |
 | `blood` | Blood hangs from the lower lid and runs down to the rim of the screen. Two parts of its way, 0 to 1: how far its head has come, and how far its end, which follows when it runs off. |
 | `look`, `upper`, `lower`, `glare`, `smile`, `slant` | Where the eye looks, how its lids stand and which face they make. The life sets these. An effect does not write them: it says how far it takes them from there (`Lean` in `engine/model/pose.h`), and the life puts both together. See [The lids and the look](#the-lids-and-the-look). |
@@ -181,18 +183,18 @@ using Glow = play::PlayedAs<effects::glow>;
 
 | Part | What it says |
 | --- | --- |
-| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, with `.white = 1` only those with a white and with `.white = 0` only those without one, and with `.tags = "glows"` only those that carry this tag. Two tags are `"glows, sings"`: then an eye needs both. They are words of the pack: see [The words of a pack](packs/README.md#the-words-of-a-pack). A pack that names the effect lists its words in `EYES_TAGS`, and the test of the pack fails for one that it does not list. Without `fits`, every eye does. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. |
+| `fits` | Which eyes can show it: with `shapes` only those that have shapes in their pattern, with `.white = 1` only those with a white and with `.white = 0` only those without one, and with `.tags = "glows"` only those that carry this tag. Two tags are `"glows, sings"`: then an eye needs both. They are words of the pack: see [The words of a pack](packs/README.md#the-words-of-a-pack). A pack that names the effect lists its words in `EYES_TAGS`, and the test of the pack fails for one that it does not list. Without `fits`, every eye does. A description that turns the pattern by more than 0.1 radians is besides only for eyes that [may be turned](#an-eye-that-stands-upright): the engine finds that out by itself. In the same way a description that moves nothing but `Pupil` is only for eyes [with a pupil that can move](#the-pupil). |
 | A **track** | A value that rests at zero and follows its keys. An effect has one to four tracks, and they are as many effects at once. If one `follows`, it is one movement with the track before it: its time begins with the last key of that one, and the two are over together. |
 | A **key** | From its moment `at` on, the value goes `to` a target at a `pace`, through the spring that the lids use. `varies` and `of` are what the dice pick from, each time anew. A time or a pace is in seconds, or with `Per::Pace` in paces of the eye: a strong eye is slow. With `held` and `back` the value goes back to rest after so many seconds, at that pace. `like` gives a key the target of an earlier one, times a number. With `other_way` the dice send it to the other side of rest, one time in so many. A target may lie below zero: below zero `Tight` drives the pattern outwards. |
 | A number of the **character** | The power begins with the stare, in which the ball is nearer already and its pattern drawn together, and each character of the eye has its own numbers for that. A description names them: `.less = play::Character::StareNear` on an out that adds to `Near`, or `StareTight` on one that adds to `Tight`, takes off what the stare has done, so with it the number comes to `times`. The dice then give a part of the way from where the stare is to there. `play::Character::SettlePace` as `back` or `cut_pace` is the pace at which the eye settles. A target can name the stare too (`.to = {.times = …, .less = …}`), as in the push of the rings: then the dice give the whole of the way, with the stare in it. That is only for a track with one out, which adds the value itself. In a new description the out names the stare. |
 | `curve` | A value on a spring comes as near to its target as one likes. With `Curve::Settle` it is there exactly after `SettleEnd` times 1 / its pace, and nothing cuts it short: so the turn lies as it lay. Its track says so: `.after = {…, .left = play::SettleEnd, .per = play::Per::Key}`. Such a key is the only one of its track, and no other track follows it. |
 | Room | A track has up to 8 keys and 4 outs, and an effect up to 4 tracks. While it plays, it takes the memory of the tracks that it has. With `beats`, the keys of all beats together are at most 8. More does not compile. |
 | `beats`, `every` | The keys so many times, one beat after the other, and the time from one beat to the next. |
-| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, for the faces of the lids `Smile` and `Slant`, and for the light of the iris `Dim` and `Dark`. Steps are for `Turn` alone, and it takes nothing else. |
+| An **out** | A number of the pose gets so many times the value: added to what is there (`Mix::Add`), the larger of the two (`Mix::Most`), or only what the value has moved since the last picture (`Mix::Step`). The numbers are `Split`, `Glow`, `Near`, `Tight` and `Turn`, for the lids and the look `Upper`, `Lower`, `LookX` and `LookY`, for the faces of the lids `Smile` and `Slant`, for the light of the iris `Dim` and `Dark`, and for the pupil `Pupil`. Steps are for `Turn` alone, and it takes nothing else. |
 | `cut`, `cut_pace` | Cut short, the value goes to rest at once at this pace (`Cut::Rest`), or no further key is taken and what is under way ends as it would by itself (`Cut::Finish`). |
 | `gone` | At rest again, the track is over when less than this is left of its value. |
 | `after` | Counted from the last key: when the lids let go (`held`), when another effect may follow (`over`), and when nothing of it is seen any more (`left`). In seconds, `left` is also what a cut is given: a track that goes back more slowly at its `cut_pace` than by itself is still seen for a moment when it says that nothing is left. |
-| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look and `Slant` from -1 to 1, `Smile` and `Dark` from 0 to 1, and `Dim` from 0 to 0.9, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
+| Limits | An effect takes `Split` from 0 to 1 radian, `Glow` from 0 to 1, `Near` from -0.5 to 0.3, `Tight` from -0.2 to 0.2, `Turn` by 12.6 radians to each side, the lids, the look, `Slant` and `Pupil` from -1 to 1, `Smile` and `Dark` from 0 to 1, and `Dim` from 0 to 0.9, all its tracks together and with what it names of the stare. `limits()` in `track.h` has these numbers. A description that goes further does not compile. The pose may still come to more: a stare that the description does not name lies under it, and another effect may be seen at the same time. What is drawn is then held, `Near` from -0.5 to 0.5 and the others at their limits (`held()` in `engine/model/pose.h`). So an effect that takes `Tight` to 0.2 and does not name the stare stops before its value does: name it with `.less`. |
 
 <a name="the-lids-and-the-look"></a>
 
@@ -251,13 +253,42 @@ using Glow = play::PlayedAs<effects::glow>;
 - An effect that also glows lights up what is left, and not the dark.
 - While they change, all colours of the iris are written anew for each picture, as with a glow. Not measured on a watch.
 
+<a name="the-pupil"></a>
+**The pupil that narrows and opens.** The slit of a snake or a cat, or the lying bar of a goat:
+
+<img src="../../../docs/images/pupil.gif" width="480" alt="Two eyes, a red one with an upright slit and a golden one with a lying bar: both pupils draw together to a thin line, come back, open to a circle, and come back">
+
+*Two eyes of [`tests/packs/pupils`](../../../tests/packs/pupils). The effects are in [`tests/eye_pupils.h`](../../../tests/eye_pupils.h).*
+
+| `Pupil` | What is seen |
+| --- | --- |
+| Below 0 | It gets narrower by this part and keeps its length: at -0.8 a fifth of its width is left, at -1 nothing |
+| 0 | It is as it was drawn |
+| Above 0 | It opens. At 1 it is a circle, as wide as the pupil is long |
+
+```cpp
+// It draws together to a hair, stays so for a second, and lets go.
+{.keys = {{.to = {.times = -0.8f}, .pace = 9.0f, .held = 1.2f, .back = 5.0f}},
+ .outs = {{play::Channel::Pupil}},
+ .cut_pace = 20.0f, .gone = 0.004f, .after = {.held = 0.3f, .over = 1.2f, .left = 1.8f}},
+```
+
+- The drawing says which of its shapes is the pupil, with [`slit=`](#the-pupil-of-a-drawing). No other shape moves.
+- It gets narrow across its shorter side: an upright slit from left and right, a lying bar from above and below. The engine sees that from the shape.
+- Its middle stays where it is, and it turns with its eye.
+- An effect that moves nothing but the pupil is not shown by an eye without such a shape. One that also does something else is shown there without the pupil.
+- A key may come while it is narrow: it goes back while one eye turns into the other.
+- A round pupil that is a number, `pupil=24`, does not move.
+- An eye at rest has its pupil as it was drawn. No number of a character or a style holds it narrow.
+- A pack without such an effect pays nothing for it. With one, the outline of the pupil is made anew for each picture in which it moves, and not more is done for a row or a pixel. Not measured on a watch.
+
 **`Near` or `Tight`.** Both make a pattern look larger, and in an eye with a white they are not the same. `Near` brings the whole ball nearer: the rim of the iris goes with it, over the white. `Tight` moves only what lies inside the rim, most near the pupil and not at all at the rim, so the iris stays as large as it is and the white stands still. The drawing is right between -0.2 and 0.2, together with what the stare does. So a push of the rings in an eye with a white is a `Tight` below zero, as in [`effects/ring_wave.h`](effects/ring_wave.h), and a swelling iris is a `Near`, as in [`effects/heartbeat.h`](effects/heartbeat.h), which has a little of both. In an eye that is rings from corner to corner, `Near` moves all of them: [`effects/ring_push.h`](effects/ring_push.h).
 
 Here the glow comes up to between 0.80 and 1.00 at once. After 1.0 to 1.9 seconds it goes out at half the pace of the eye, and its times after that are counted in that pace. [`engine/play/track.h`](engine/play/track.h) has a comment for each field. A description that the player cannot carry out, or that would never end, does not compile: `broken()` in that file lists what it must keep, each rule in words.
 
 The last line makes the class that the roster needs. [`effects/ring_push.h`](effects/ring_push.h) is one with two tracks, and [`effects/turn.h`](effects/turn.h) one that settles. [`tests/effects/played_test.cpp`](../../../tests/effects/played_test.cpp) plays the afterimage, the heartbeat and the push of the rings beside classes that are written by hand and do the same with the same numbers, and every picture is the same, bit for bit.
 
-The words of a description have numbers in [`engine/play/track.h`](engine/play/track.h): the channels, the curves, the motions and the others. A pack file says them by these numbers, so they never change. If you add a word to the engine, it goes to the end of its list with the next number, and into [`tests/effects/vocabulary_test.cpp`](../../../tests/effects/vocabulary_test.cpp). `Vocabulary` in the same file goes up by one then: by that an engine that does not have the word yet refuses the file.
+The words of a description have numbers in [`engine/play/track.h`](engine/play/track.h): the channels, the curves, the motions and the others. A pack file says them by these numbers, so they never change. If you add a word to the engine, it goes to the end of its list with the next number, and into [`tests/effects/vocabulary_test.cpp`](../../../tests/effects/vocabulary_test.cpp). `Vocabulary` in the same file goes up by one then, and `words_of()` says which words need the new number. The head of a pack file has the lowest number that its effects need: by that an engine that does not have the word yet refuses the file, and every other file still opens.
 
 Two effects are not a value that comes and goes: the negative and the blood. Their time belongs to how they are drawn and to the refresh of the panel, so their way is a **motion** of the engine, in `engine/play/moved.h`. Such a description has no tracks. It names the motion and gives its numbers, as [`effects/negative.h`](effects/negative.h) does:
 
@@ -429,6 +460,9 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
    `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
 
    What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
+
+   <a name="the-pupil-of-a-drawing"></a>
+   If effects are to narrow and open that shape, name it once more: `slit=SLIT`. It must be one of the `shapes` and stand once, or be the hole that `a.difference(SLIT)` cuts into one of them. What that looks like is under [The pupil that narrows and opens](#the-pupil). Without the line the pupil stays as it is.
 
    If the pattern does not turn, or must not lie aslant, as a slit, say so: see [An eye that stands upright](#an-eye-that-stands-upright).
 

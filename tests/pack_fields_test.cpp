@@ -133,8 +133,8 @@ void tables_are_whole()
     whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings,
           pupil, core_in, core_out, stops, upright);
     const Contour contour{};
-    const auto& [points, radius, angle, repeat, hole] = contour;
-    whole(AContour, 0, contour, points, radius, angle, repeat, hole);
+    const auto& [points, radius, angle, repeat, hole, pupil_shape] = contour;
+    whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape);
     const Ring ring{};
     const auto& [ring_radius, width, strength] = ring;
     whole(ARing, 0, ring, ring_radius, width, strength);

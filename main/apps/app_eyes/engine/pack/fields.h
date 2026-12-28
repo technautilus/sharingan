@@ -247,7 +247,7 @@ inline constexpr auto RingFields = std::to_array<Field>({
      "How much of the light it takes"},
 });
 
-// 6 is the ink. 7 and 8 are kept for the share of the turn and a turn of its own.
+// 6 is the ink. 7 and 8 are kept for the share of the turn and a turn of its own. 9 is the last one.
 inline constexpr auto ContourFields = std::to_array<Field>({
     {1, "outline", Type::U16, 1, Held::Points, Unit::None, 0.0f, 0.0f, float(MostOutlines - 1), offsetof(Contour, points),
      "Its place in the outlines of the pack"},
@@ -259,6 +259,8 @@ inline constexpr auto ContourFields = std::to_array<Field>({
      "How often it is repeated around the middle"},
     {5, "hole", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(Contour, hole),
      "1: it takes away from the shape around it"},
+    {9, "pupil", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f, offsetof(Contour, pupil),
+     "1: it is the pupil, which an effect may narrow and open"},
 });
 
 // Whether all of a contour lies within Farthest of the middle of the eye.
@@ -711,6 +713,11 @@ inline constexpr auto OutFields = std::to_array<Field>({
     {4, "less", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, LastNamed, offsetof(play::Out, less),
      "What the stare has done already and is taken off that: a name of the character by its number"},
 });
+// The vocabulary that a number in a file asks for: only the word of a channel may be newer than the others.
+inline uint32_t words_of(const Field& field, uint32_t number)
+{
+    return &field == OutFields.data() ? play::words_of(play::Channel(number)) : 1;
+}
 inline constexpr Values AKey = values<play::Key>("key", KeyFields), AnOut = values<play::Out>("out", OutFields);
 
 // The table takes some rows of members as one field each, and a word as one byte.
