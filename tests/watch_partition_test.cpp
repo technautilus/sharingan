@@ -125,9 +125,12 @@ int main(int count, char** arguments)
         write(one, 0), write(Bytes(Sector, 0xFF), 0), write(other, 1), shown = &other;
     } else if (places == "torn") {  // The first place, as when the power went while it was written.
         write(bad, 0), write(other, 1), shown = &other, errors = 1;
-    } else {
-        assert(places == "none");
+    } else if (places == "none") {
         write(bad, 0), write(bad, 1), errors = 2;
+    } else if (places == "old") {  // A watch whose table of partitions knows no place for packs.
+        chip_flash.clear();
+    } else {
+        assert(places == "empty");  // As every watch is that nobody has written a pack to. It is no fault.
     }
     chip_errors = 0;
     assert(open_pack() && chip_errors == errors && chip_rooms == 1 && chip_mapped == (shown ? 1 : 0));

@@ -52,7 +52,7 @@ target_compile_options(watch_partition_test PRIVATE -Wall -Wextra -fsanitize=add
 target_link_options(watch_partition_test PRIVATE -fsanitize=address)
 target_compile_definitions(watch_partition_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
 target_include_directories(watch_partition_test PRIVATE "${repo}/main" chip "${repo}")
-foreach(places both erased torn none)
+foreach(places both erased torn none empty old)
     add_test(NAME watch_partition_test_${places}
              COMMAND watch_partition_test "${repo}/main/apps/app_eyes/packs/gaara/pack.bin"
                      "${repo}/main/apps/app_eyes/packs/kimetsu/pack.bin" ${places})
