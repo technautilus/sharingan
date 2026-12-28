@@ -206,9 +206,10 @@ const Visitor = (() => {
   });
   get("save-all").addEventListener("change", offer);
   get("saving-done").addEventListener("click", () => get("saving").close());
-  get("save-file").addEventListener("click", () => {
+  get("save-file").addEventListener("click", async () => {
     const eyes = visitor ? [...visitor.changed.values()] : chosen(), refuse = (words) => write(get("save-wrong"), words);
     offer();
+    if (!visitor && !await meetAll(eyes)) return refuse("manyPowers");
     for (const eye of eyes) {
       const reason = Own.wrong(engine, eye);
       if (reason) return refuse(["packEyeWrong", { eye: eye.name || word("noName"), reason: [reason] }]);

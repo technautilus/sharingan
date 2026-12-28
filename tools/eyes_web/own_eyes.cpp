@@ -25,6 +25,7 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 
 }  // namespace eyes
 
+#include "own_character.h"
 #include "own_eyes.h"
 #include "own_style.h"
 #include <array>
@@ -200,13 +201,20 @@ const eyes::Habits& eyes::characters::given(const EyeDesign& eye)
 {
     static constexpr Habits Engine{};
     const int made = own::place_of(eye) - own::pack_size();
-    if (made >= 0 && made < int(own::rooms.size()) && own::rooms[made].stays) return own::rooms[made].habits;
+    const bool here = made >= 0 && made < int(own::rooms.size());
+    if (here && own::rooms[made].stays) return own::rooms[made].habits;
+    if (const own::Guest* const like = here ? own::guest(own::rooms[made].like) : nullptr) return like->habits;
+    if (made >= 0 && !own::visitor) return Engine;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->table.characters()[its].habits;
     return own::visitor ? Engine : built(eye);
 }
 const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
 {
+    static constexpr Shares Nothing{};
+    const int made = own::room_of(own::place_of(eye));
+    if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr) return like->shares;
+    if (made >= 0 && !own::visitor) return Nothing;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->shares[its];
     return own::visitor ? own::visitor->every : built_shares(eye);
@@ -214,6 +222,9 @@ const eyes::Shares& eyes::characters::given_shares(const EyeDesign& eye)
 const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
 {
     static constexpr Shares Nothing{};
+    const int made = own::room_of(own::place_of(eye));
+    if (const own::Guest* const like = made >= 0 ? own::guest(own::rooms[made].like) : nullptr) return like->moves;
+    if (made >= 0 && !own::visitor) return Nothing;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->moves[its];
     return own::visitor ? Nothing : built_moves(eye);
@@ -247,6 +258,9 @@ namespace eyes::own {
 
 void visit(std::unique_ptr<Visitor> next_one)
 {
+#ifdef EYES_CHARACTERS_LIVE
+    forget_guests();
+#endif
     std::swap(visitor, next_one);
     // The effects and the changes of the build look their words up in those of the file, which brings effects of its own.
     if (visitor) {
@@ -368,6 +382,10 @@ Style& style()
 void behave_as(int eye)
 {
     making.behaves_as = eye < pack_size() ? eye : -1;
+}
+void be_like(int guest)
+{
+    making.like = guest;
 }
 void stay()
 {

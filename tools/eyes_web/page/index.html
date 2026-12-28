@@ -46,13 +46,14 @@
       <output id="name"></output>
       <button id="after" data-label="nextEye">&#8250;</button>
     </div>
-    <dl id="who" hidden>
+    <dl id="who" class="told" hidden>
       <div><dt data-word="signature"></dt> <dd id="who-signature"></dd></div>
       <div><dt data-word="never"></dt> <dd id="who-never"></dd></div>
       <div><dt data-word="shaken"></dt> <dd id="who-shaken"></dd></div>
     </dl>
+    <p id="like" class="quiet" hidden></p>
     <ul id="hints">
-      <li><b data-word="tap"></b> <span data-word="tapDoes"></span></li>
+      <li><b data-word="tap"></b> <span id="tap-does"></span></li>
       <li><b data-word="drag"></b> <span id="drag-does"></span></li>
       <li id="keys"><b>&larr; &rarr;</b> <span data-word="keysDo"></span></li>
       <li><button id="shake" class="shaker"><i></i><span data-word="shake"></span></button> <span data-word="shakeDoes"></span></li>
@@ -100,6 +101,16 @@
         <p id="style-text" class="quiet"></p>
       </div>
       <div id="style"></div>
+    </section>
+    <section id="behaves">
+      <h2 data-word="behaves"></h2>
+      <select id="character" data-label="behaves"></select>
+      <p id="character-text" class="quiet"></p>
+      <dl id="character-told" class="told">
+        <div><dt data-word="signature"></dt> <dd id="told-signature"></dd></div>
+        <div><dt data-word="never"></dt> <dd id="told-never"></dd></div>
+        <div><dt data-word="shaken"></dt> <dd id="told-shaken"></dd></div>
+      </dl>
     </section>
     <section id="comes">
       <h2 data-word="comes"></h2>

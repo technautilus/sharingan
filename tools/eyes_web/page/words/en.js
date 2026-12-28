@@ -12,6 +12,7 @@ WORDS.en = {
   nextEye: "The next eye",
   tap: "Tap",
   tapDoes: "it uses its power",
+  tapLooks: "it looks at you",
   drag: "Drag",
   dragDoes: "turn the pattern",
   dragLooks: "it looks at your finger",
@@ -71,6 +72,18 @@ WORDS.en = {
   uprightWays: "{n} ways",
   mayTurn: "Its pattern may turn",
   standsStill: "The character of this eye never turns its pattern. It stands as it is drawn.",
+
+  // Its character.
+  likeWhom: "Behaves like {eye}.",
+  likeNobody: "This eye has no character yet. The editor has a list to choose one from.",
+  behaves: "Character",
+  characterNone: "No character",
+  characterText: "The eye behaves like this one, with its powers, in every pack.",
+  characterNoneText: "This eye has no character. It looks about and blinks, and a tap makes it look at you. It has no power. Choose from the list whose character it gets.",
+  characterInFile: "This eye has the character that the file gives it.",
+  characterMissing: "This eye has no character. Its pack is a watch whose eye has no power. The section Character has a list to choose from.",
+  noCharacter: "This eye has the character of an eye that this page does not have.",
+  manyPowers: "The characters of these eyes have too many powers together for one file. Save fewer eyes in one file.",
 
   // The eye around its pattern.
   around: "The eye around it",
@@ -216,7 +229,7 @@ WORDS.en = {
   yourLicence: "Licence",
   mayBeEmpty: "These three lines may stay empty.",
   allMyEyes: "All my eyes ({n})",
-  packAsShown: "The file has the eyes as the pack \"{pack}\" shows them now, with the character of that pack.",
+  packAsShown: "The file has the eyes as the pack \"{pack}\" shows them now. Each has its own character.",
   creditsWritten: "These credits are written into the file, because shapes of the eyes come from these drawings:",
   packNotSaved: "The file cannot be saved. {reason}",
   packEyeWrong: "The eye \"{eye}\" breaks a rule. {reason}",

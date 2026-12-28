@@ -59,7 +59,7 @@ const Editor = (() => {
     engine._eye_go(place(shown), 1);
     sayFinger();  // Its pattern may turn now, or no longer.
     sync();
-    if (editing) drawChanges();  // It may go with another one now.
+    if (editing) drawStands(), drawChanges();  // It may go with another one now.
     const picture = shown.button.querySelector("canvas");
     picturize(get("eyes"), picture, () => drawItem(shown.own ? shown : items[0]));
   }
@@ -132,6 +132,13 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
+    drawStands();
+    drawAround();
+    drawCharacter();
+    drawChanges();
+  }
+  // Its character says whether its pattern may turn at all.
+  function drawStands() {
     get("may-turn").hidden = !engine._eye_could_turn();
     const stands = () => { get("stands-still").hidden = !(get("upright").hidden = !engine._eye_could_turn() || !eye.turns); };
     stands();
@@ -140,8 +147,6 @@ const Editor = (() => {
            (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));
     get("turns").checked = eye.turns;
     get("turns").onchange = (event) => { eye.turns = event.target.checked; stands(), change(); };
-    drawAround();
-    drawChanges();
   }
 
   function drawColours() {
@@ -503,6 +508,40 @@ const Editor = (() => {
     sliders.push(put);
   }
 
+  // -------------------------------------------------- Its character ------------------------------------------------
+
+  // Every eye of every pack, and nobody. Who they are is said on the pages of the packs.
+  const nameOfCharacter = ({ pack, eye }) => `${pack}/${eye}`;
+  function drawCharacter() {
+    const list = get("character"), now = eye.character, inFile = eye.place !== undefined;
+    list.hidden = inFile;
+    if (!list.children.length) {
+      const offer = (parent, value, words) => {
+        const one = document.createElement("option");
+        one.value = value, write(one, words), parent.append(one);
+      };
+      offer(list, "", "characterNone");
+      for (const name of PACKS) {
+        const group = document.createElement("optgroup");
+        write(group, () => packName(name), "label");
+        for (const file in NAMES[name].eyes) offer(group, nameOfCharacter({ pack: name, eye: file }), () => eyeName(file));
+        list.append(group);
+      }
+    }
+    list.value = now ? nameOfCharacter(now) : "";
+    write(get("character-text"), inFile ? "characterInFile" : now ? "characterText" : "characterNoneText");
+    const told = !inFile && now && NAMES[now.pack]?.told[now.eye];
+    get("character-told").hidden = !told;
+    if (told) for (const line in told) write(get(`told-${line}`), () => inLanguage(told[line]));
+  }
+  get("character").addEventListener("change", async ({ target: { value } }) => {
+    const own = eye, [name, file] = value.split("/");
+    if (name) await load(name);
+    if (eye !== own) return;
+    eye.character = name ? { pack: name, eye: file } : null;
+    drawCharacter(), sayLike(), change();
+  });
+
   // ---------------------------------------------- How it comes and goes --------------------------------------------
 
   let played = null;  // The change is shown: { to, side, there, rest }, an eye beside this one and whether it is there.
@@ -517,6 +556,7 @@ const Editor = (() => {
   // Where the engine has such an eye, for a question about it. One that was made here gets a place that nobody sees.
   function asideOf(item) {
     if (!item.own) return item.place;
+    meet(item.own);
     Own.give(engine, item.own);
     engine._own_order(items.indexOf(item));
     return engine._own_aside();
@@ -641,11 +681,12 @@ const Editor = (() => {
     write(get("file-wrong"), bad || (() => ""));
     texts.replaceChildren();
     if (bad) return;
-    if (Own.powers(engine, engine._eye_current()).length < 2)
-      write(get("file-wrong"), "onePower");
-    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file);
+    const from = eye.character && ready[eye.character.pack], like = from ? Own.told(from, eye.character) : null;
+    if (!like) write(get("file-wrong"), "characterMissing");
+    else if (like.every && Own.powers(engine, engine._eye_current()).length < 2) write(get("file-wrong"), "onePower");
+    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file, like);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
-                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current(), Cost.heavy())],
+                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, like, Cost.heavy())],
                                 ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : [],
                                 ...character ? [[`main/apps/app_eyes/characters/${file}.h`, character]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
@@ -661,7 +702,7 @@ const Editor = (() => {
   get("edit").addEventListener("click", () => {
     if (!shown) return;
     if (!eye && visitor) return editing = true, changeInFile();
-    if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack });
+    if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack, character: { pack, eye: shown.file } });
     editing = true;
     layout();
   });
@@ -687,6 +728,8 @@ const Editor = (() => {
       // It is read by the pack in which it was made, and shown there: the rest of its style is that of this pack.
       const text = await file.text(), home = PACKS.includes(Own.packOf(text)) ? Own.packOf(text) : pack, its = await load(home);
       const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
+      const { character } = own, from = character && PACKS.includes(character.pack) ? await load(character.pack) : null;
+      if (character && !(from && Own.told(from, character))) throw Own.trouble("noCharacter");
       if (home !== pack) await open(home);
       complain(""), begin(own);
     } catch (error) { complain(error.words ?? (() => error.message)); }
