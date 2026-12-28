@@ -181,6 +181,7 @@ void not_every_two_can_have_it()
 struct Played {
     std::unique_ptr<EyeScreen> screen;
     uint32_t now = 1000;
+    float passed = 0.0f;  // The seconds of all its pictures: a slow one stands for two refreshes.
     bool finger  = false;
     int across   = 100;
 
@@ -191,6 +192,7 @@ struct Played {
         if (finger) across += 9;
         screen->touch(finger, across, 300, now);
         const float seconds = (at_30 ? 2 : 1) * Refresh;
+        passed += seconds;
         if (seen)
             draw(*screen, *seen, seconds);
         else
@@ -301,10 +303,11 @@ void a_stranger_may_write_what_is_sound(int count)
         for (int i = 0; i < 260; ++i) played.picture();  // It opens.
         for (const int step : {1, -1}) {
             played.screen->step(step);
-            float seconds = 0.0f;
+            const float from = played.passed;
             for (int i = 0; i == 0 || played.screen->figure().changing(); ++i) {
-                played.picture(i % 3 == 0 ? &picture : nullptr), seconds += 2 * Refresh;
-                need(seconds <= limits::LongestChange + 0.1f, "a change that the check lets through ends in time");
+                played.picture(i % 3 == 0 ? &picture : nullptr);
+                need(played.passed - from <= limits::LongestChange + 0.1f,
+                     "a change that the check lets through ends in time");
             }
             need(played.screen->figure().formed(), "with the whole eye");
         }
@@ -313,10 +316,10 @@ void a_stranger_may_write_what_is_sound(int count)
             played.screen->step(one_in(2) ? 1 : -1);
             for (uint32_t k = dice.next() % 12; k > 0; --k) played.picture(k % 3 == 0 ? &picture : nullptr);
         }
-        float seconds = 0.0f;
-        for (; played.screen->figure().changing(); seconds += 2 * Refresh) {
+        const float from = played.passed;
+        while (played.screen->figure().changing()) {
             played.picture();
-            need(seconds < 2 * limits::LongestChange, "and after quick keys the eye comes to rest");
+            need(played.passed - from < 2 * limits::LongestChange, "and after quick keys the eye comes to rest");
         }
         ++drawn;
         lit += std::count_if(picture.begin(), picture.end(), [](uint16_t pixel) { return pixel != 0; });
