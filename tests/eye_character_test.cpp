@@ -212,8 +212,8 @@ void answers()
             life.update(Refresh, true, strength);
             assert(sound(life.pose()));
             if (life.fighting())
-                assert(characters::pack::Whole.on_shake == Shake::Fight ||
-                       characters::pack::Whole.on_shake_hard == Shake::Fight);
+                assert(characters::pack::Whole[On::ShakeLight] == Does::Fight ||
+                       characters::pack::Whole[On::ShakeHard] == Does::Fight);
         }
         int on             = 0;
         const int pictures = int((f::AfterTo + 20.0f) / Refresh);

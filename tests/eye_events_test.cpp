@@ -60,21 +60,22 @@ int main()
     assert(One.effects().size() == 1 && One.effects()[0].effect == NoEffect);
     assert(One.gestures()[0].effect == "Nod");
 
-    // What it is in the numbers that the life reads.
+    // What the life reads of it.
     const Habits habits = answering(Habits{}, One), of_pack = answering(Habits{}, Pack);
-    assert(habits.on_shake == Shake::Fight && habits.on_shake_hard == Shake::Shut);
-    assert(habits.after_shake == After::Blink && habits.after_shake_hard == After::AsWeak);
-    assert(of_pack.after_shake_hard == After::Power && of_pack.on_shake_hard == Shake::AsWeak);
+    assert(habits[On::ShakeLight] == Does::Fight && habits[On::ShakeHard] == Does::Shut);
+    assert(habits[On::AfterShakeLight] == Does::Blink && habits[On::AfterShakeHard] == Does::AsLight);
+    assert(of_pack[On::AfterShakeHard] == Does::Power && of_pack[On::ShakeHard] == Does::AsLight);
 
-    // And back.
+    // What the file of a pack has: every event, and each list that stands for another one is said.
+    const auto rows = Pack.rows();
     for (int i = 0; i < EventCount; ++i)
-        for (const Possible& one : EveryAnswer) {
-            const On on = On(i);
-            if (!possible(on, one.does)) continue;
-            const Answered all = Nobody.with(std::array{Event{on, one.does, {{"Beat"}}}});
-            assert(answer_of(answering(Habits{}, all), on, on == On::Tap && one.does == Does::Power,
-                             on == On::Rest && one.does == Does::Gesture) == one.does);
-        }
+        assert(rows[std::size_t(i)].on == On(i) && rows[std::size_t(i)].does == Pack[On(i)].does);
+    static constexpr Answered Short =
+        Pack.with(std::array{Event{On::ShakeLight, Does::Gesture}, Event{On::AfterFinger, Does::Power}});
+    const auto full = Short.rows();
+    assert(full[std::size_t(On::ShakeLight)].effects[0].effect == "Nod");
+    assert(full[std::size_t(On::AfterFinger)].effects.size() == 2 && full[std::size_t(On::Finger)].effects.empty());
+    assert(full[std::size_t(On::AfterShakeHard)].effects.size() == 1);
 
     // Refused: an event twice, an answer that its event cannot have, and effects beside an answer that shows none.
     assert(sound(OfPack) && sound(OfOne));

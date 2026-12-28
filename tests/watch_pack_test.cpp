@@ -68,8 +68,8 @@ int main()
     std::vector<pack::Character> characters(compiled.characters);
     for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
     const Listed glow[]   = {{"Glow", 3}};
-    characters[0].effects  = glow;
-    characters[0].gestures = glow;
+    const Row rows[]       = {{On::Rest, Does::Gesture, glow}, {On::Tap, Does::Power, glow}};
+    characters[0].events   = rows;
     const Named own[]      = {{"Kindle"}, {"Rings"}};  // Neither the build nor the file has the first one.
     characters[0].changes  = own;
     other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;

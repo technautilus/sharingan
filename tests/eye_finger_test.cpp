@@ -181,7 +181,7 @@ void taps()
     // The blink for a finger that has gone is not for a tap: nothing shuts the lids while the power is seen.
     for (uint32_t seed = 1; seed <= 6; ++seed) {
         Watched blinks("shisui", seed);
-        need(blinks.habits.finger_blinks, "this eye blinks when a finger has gone");
+        need(blinks.habits[On::AfterFinger] == Does::Blink, "this eye blinks when a finger has gone");
         blinks.run(5, true, 150, 150);
         while (blinks.casts == 0) blinks.step();
         blinks.blinks = 0;

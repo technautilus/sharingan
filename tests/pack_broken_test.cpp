@@ -58,8 +58,7 @@ struct Tried {
         const Fault again = read(bytes, {room.get(), needs}, pack);
         // What an effect is as a whole, and what the changes are among themselves, is only asked where they lie in the
         // room.
-        if (!fault && (again.record == EffectsKind || again.record == ChangesKind) && again.what == Wrong::Rule)
-            fault = again;
+        if (!fault && again.record >= 7 && again.what == Wrong::Rule) fault = again;
         need(again.what == fault.what && again.at == fault.at, "the reader says what the check says");
         std::unique_ptr<std::byte[]> place;
         Table table;
@@ -97,6 +96,17 @@ File eyes_last()
     file.at(2).at(7).data = {0, 0}, file.at(2).at(8).data = {0, 0};
     file.at(2).at(9).f32(0.0f);
     return file;
+}
+
+// The row of this event in the table of a character.
+tree::Value& row(tree::Value& character, On on)
+{
+    return character.at(154).values.at(std::size_t(on));
+}
+void answer(tree::Value& character, On on, Does does, const std::vector<tree::Value>& list = {})
+{
+    row(character, on).at(2).data   = {uint8_t(does)};
+    row(character, on).at(3).values = list;
 }
 
 int refusals = 0;
@@ -187,7 +197,7 @@ void what_is_new_is_skipped()
     const Habits habits{};
     const auto in = [](const Values& table, const void* a, const void* b) {
         for (const Field& field : table.fields)
-            if (field.count > 0 &&
+            if (field.begins &&
                 std::memcmp(static_cast<const char*>(a) + field.place, static_cast<const char*>(b) + field.place,
                             size_of(field.type) * field.count) != 0)
                 return false;
@@ -228,7 +238,7 @@ void heads()
     refused("no file", Bytes{}, Wrong::Length);
     refused("half a head", Bytes(sound().begin(), sound().begin() + 23), Wrong::Length);
     refused("another mark", with(3, 'Q', 1), Wrong::Mark);
-    refused("a later major version", with(4, 2, 2), Wrong::Version);
+    refused("a later major version", with(4, 3, 2), Wrong::Version);
     refused("an earlier major version", with(4, 0, 2), Wrong::Version);
     need(eyes_of(with(6, 7, 2)) == eyes_of(sound()), "a later minor version is read");
     refused("a length beyond the file", with(8, uint32_t(sound().size()) + 4, 4), Wrong::Length);
@@ -352,8 +362,8 @@ void lists()
     const auto with = [&](std::vector<tree::Value> effects) {
         return [=](File& f) {
             tree::Value& its    = f.at(7).at(1).values[0];
-            f.at(2).at(10).data = {uint8_t(effects.size()), 0}, f.at(2).at(11).data = {1, 0};
-            its.at(150).values = effects, its.at(151).values = {{{text(1, "looks away")}}};
+            f.at(2).at(10).data = {EventCount, 0}, f.at(2).at(11).data     = {1, 0};
+            answer(its, On::Tap, Does::Power, effects), its.at(151).values = {{{text(1, "looks away")}}};
         };
     };
     const tree::Value glow{{text(1, "Glow"), small(2, 3)}}, last{{text(1, "Negative"), small(3, 5)}},
@@ -384,9 +394,8 @@ void lists()
     refused("an effect that comes too often", with({{{text(1, "Glow"), small(2, 101)}}}), Wrong::Range, 7, "share");
     refused("an effect that closes too seldom", with({{{text(1, "Glow"), small(3, 256)}}}), Wrong::Range, 7,
             "closes_of");
-    refused(
-        "more effects than sizes says", [&](File& f) { with({glow, last})(f), f.at(2).at(10).data[0] = 1; },
-        Wrong::Sizes, 7, "effects");
+    refused("more effects than sizes says", with(std::vector<tree::Value>(EventCount + 1, glow)), Wrong::Sizes, 7,
+            "effects");
     refused(
         "more words than sizes says", [&](File& f) { with({glow})(f), f.at(2).at(11).data[0] = 0; }, Wrong::Sizes, 7,
         "never");
@@ -394,8 +403,7 @@ void lists()
     const auto moving = [&](std::vector<tree::Value> gestures) {
         return [=](File& f) {
             with({glow})(f);
-            f.at(2).at(10).data                    = {uint8_t(std::max<std::size_t>(gestures.size(), 1)), 0};
-            f.at(7).at(1).values[0].at(152).values = gestures;
+            answer(f.at(7).at(1).values[0], On::Rest, Does::Gesture, gestures);
         };
     };
     const tree::Value nod{{text(1, "NodOff"), small(2, 4)}}, light{{text(1, "Glow")}};
@@ -413,14 +421,13 @@ void lists()
     refused("none in front of a gesture", moving({none, nod}), Wrong::Rule, 7);
     refused("none behind a gesture", moving({nod, none}), Wrong::Rule, 7);
     refused("a gesture that never comes", moving({{{text(1, "Glow"), small(2, 0)}}}), Wrong::Range, 7, "share");
-    refused(
-        "more gestures than sizes says", [&](File& f) { moving({nod, light})(f), f.at(2).at(10).data[0] = 1; },
-        Wrong::Sizes, 7, "gestures");
+    refused("more gestures than sizes says", moving(std::vector<tree::Value>(EventCount + 1, nod)), Wrong::Sizes, 7,
+            "effects");
+    refused("a gesture that closes the power", moving({last}), Wrong::Rule, 7);
     // And the changes that it names for itself.
     const auto turning = [&](std::vector<tree::Value> changes) {
         return [=](File& f) {
             with({glow})(f);
-            f.at(2).at(10).data                    = {uint8_t(std::max<std::size_t>(changes.size(), 1)), 0};
             f.at(7).at(1).values[0].at(153).values = changes;
         };
     };
@@ -449,10 +456,128 @@ void lists()
     refused("none behind a change", turning({kindle, none}), Wrong::Rule, 7);
     refused("a change without a name", turning({{{small(2, 3)}}}), Wrong::Missing, 7, "change");
     refused("a change with an empty name", turning({{{text(1, "")}}}), Wrong::Range, 7, "change");
-    refused(
-        "more changes than sizes says", [&](File& f) { turning({kindle, bloom})(f), f.at(2).at(10).data[0] = 1; },
-        Wrong::Sizes, 7, "changes");
+    refused("more changes than sizes says", turning(std::vector<tree::Value>(EventCount + 1, kindle)), Wrong::Sizes, 7,
+            "changes");
     refused("a sizes with too many of them", [](File& f) { f.at(2).at(10).data[0] = 33; }, Wrong::Range, 2, "listed");
+}
+
+// The table of a character that says what it does at each event.
+void events()
+{
+    const auto of     = [](File& f) -> tree::Value& { return f.at(7).at(1).values[0]; };
+    const auto listed = [](const std::string& name) {
+        return tree::Value{{{1, tree::Text, 0, Bytes(name.begin(), name.end()), {}}}};
+    };
+    const auto read = [](File& f) { return Tried(f.bytes()); };
+    File file(sound());
+    answer(of(file), On::ShakeLight, Does::Shut), answer(of(file), On::AfterFinger, Does::Blink);
+    answer(of(file), On::Tap, Does::Look);
+    const Tried some = read(file);
+    need(!some.fault, "a character with other answers is sound: " + said(some.fault));
+    const Character& its = some.pack.characters.characters[0];
+    need(its.habits[On::ShakeLight] == Does::Shut && its.habits[On::AfterFinger] == Does::Blink &&
+             its.habits[On::Tap] == Does::Look && its.effects.empty() && its.events.size() == std::size_t(EventCount),
+         "and has them, and no power");
+    // An event that is left out is answered as by nobody.
+    file = File(sound());
+    of(file).at(154).values.erase(of(file).at(154).values.begin() + int(On::ShakeLight));
+    const Tried less = read(file);
+    need(!less.fault && less.pack.characters.characters[0].habits[On::ShakeLight] == Nobody[On::ShakeLight].does,
+         "an event without a row: " + said(less.fault));
+
+    refused("an event twice", [&](File& f) { row(of(f), On::Finger).at(1).data = {uint8_t(On::Tap)}; }, Wrong::Rule, 7);
+    refused(
+        "events that do not go up", [&](File& f) { std::swap(of(f).at(154).values[2], of(f).at(154).values[3]); },
+        Wrong::Rule, 7);
+    refused(
+        "an event that is none", [&](File& f) { row(of(f), On::AfterShakeHard).at(1).data = {EventCount}; },
+        Wrong::Range, 7, "on");
+    refused(
+        "an answer that is none", [&](File& f) { row(of(f), On::Tap).at(2).data = {uint8_t(std::size(EveryAnswer))}; },
+        Wrong::Range, 7, "does");
+    // Every answer at every event: what the engine does not know is refused.
+    for (int on = 0; on < EventCount; ++on)
+        for (const Possible& one : EveryAnswer) {
+            file = File(sound());
+            answer(of(file), On(on), one.does, {listed("Glow")});
+            of(file).at(121).data[0] = 1;  // A sign for one that is knocked out.
+            const bool shows         = one.takes == Takes::Effects;
+            const Tried tried        = read(file);
+            const std::string which  = std::string(AnswerNames[int(one.does)]) + " at " + std::string(EventNames[on]);
+            need(!tried.fault == (possible(On(on), one.does) && shows), which + ", with a list: " + said(tried.fault));
+            row(of(file), On(on)).at(3).values.clear();
+            const Tried without = read(file);
+            need(!without.fault == possible(On(on), one.does), which + ": " + said(without.fault));
+        }
+}
+
+// A file of version 1 says the same in nine other fields.
+void version_one()
+{
+    const auto whole = [](int number, uint32_t value) {
+        return tree::Field{number, tree::U32, 1, {uint8_t(value), 0, 0, 0}, {}};
+    };
+    const auto old = [&](const std::vector<tree::Field>& fields) {
+        File file(sound());
+        for (tree::Value& one : file.at(7).at(1).values) one.drop(154);
+        for (const tree::Field& field : fields) file.at(7).at(1).values[0].insert(field);
+        Bytes bytes = file.bytes();
+        tree::set(bytes, 4, 1, 2);
+        return bytes;
+    };
+    const auto habits = [&](const std::vector<tree::Field>& fields) {
+        const Tried tried(old(fields));
+        need(!tried.fault, "a file of version 1 is read: " + said(tried.fault));
+        return tried.pack.characters.characters[0].habits;
+    };
+    need(habits({}).does == Nobody.does(), "a character that says nothing of it does what nobody does");
+    using enum Does;
+    // Each number that these fields could have, in its order.
+    const std::tuple<int, On, std::vector<Does>> all[] = {
+        {110, On::ShakeLight, {Disturbed, Fight, Unmoved, Rocked, Shut, AsLight, Dizzy, KnockedOut, Gesture}},
+        {111, On::ShakeHard, {Disturbed, Fight, Unmoved, Rocked, Shut, AsLight, Dizzy, KnockedOut, Gesture}},
+        {112, On::AfterShakeLight, {Blink, Glare, SlowBlink, Gaze, Sleep, AsLight, Gesture, Power}},
+        {124, On::AfterShakeHard, {Blink, Glare, SlowBlink, Gaze, Sleep, AsLight, Gesture, Power}},
+        {161, On::Finger, {Look, Push, Nothing}},
+        {166, On::AfterFinger, {Nothing, Blink}},
+        {167, On::AfterFinger, {Nothing, Power}}};
+    for (const auto& [number, on, answers] : all) {
+        for (uint32_t i = 0; i < answers.size(); ++i) {
+            const std::string which = "the field " + std::to_string(number) + " with " + std::to_string(i);
+            if (!possible(on, answers[i]))
+                refused(which, old({whole(number, i)}), Wrong::Rule, 7);
+            else
+                need(habits({whole(number, i)})[on] == answers[i],
+                     which + " is " + std::string(AnswerNames[int(answers[i])]));
+        }
+        refused("a number too much", old({whole(number, uint32_t(answers.size()))}), Wrong::Range, 7,
+                std::find_if(BeforeFields.begin(), BeforeFields.end(), [&](const Field& one) {
+                    return one.number == number;
+                })->name);
+    }
+    // Its lists, and what the writer makes of all that: version 2, and the same character.
+    const auto list = [](int number, const std::vector<std::string>& names) {
+        tree::Field field{number, tree::List, 0, {}, {}};
+        for (const std::string& name : names)
+            field.values.push_back({{{1, tree::Text, 0, Bytes(name.begin(), name.end()), {}}}});
+        return field;
+    };
+    const Bytes bytes = old({whole(112, 7), whole(124, 6), list(150, {"Glow", "Negative"}), list(152, {"Turn"})});
+    const Tried first(bytes);
+    need(!first.fault, "with both lists: " + said(first.fault));
+    const Bytes made = write(first.pack);
+    need(made[4] == 2, "the writer writes version 2");
+    need(File(made).at(7).at(1).values[0].at(154).values.size() == std::size_t(EventCount), "with the table");
+    for (const Tried& one : {Tried(bytes), Tried(made)}) {
+        need(!one.fault, "the same character: " + said(one.fault));
+        const Character& its = one.pack.characters.characters[0];
+        need(its.habits[On::Tap] == Power && its.habits[On::AfterShakeLight] == Power &&
+                 its.habits[On::AfterShakeHard] == Gesture && its.effects.size() == 2 &&
+                 its.effects[1].effect == "Negative" && its.gestures.size() == 1 && its.gestures[0].effect == "Turn",
+             "its answers and its lists");
+    }
+    auto after = File(made).at(7).at(1).values[0].at(154).values[std::size_t(On::AfterShakeLight)].at(3).values;
+    need(after.size() == 1 && after[0].at(1).data == Bytes({'G', 'l', 'o', 'w'}), "after shaking comes the first one");
 }
 
 // The records of the looks and of the characters.
@@ -557,6 +682,8 @@ void looks_and_characters()
     refused("such an eye, and sizes knows it", [&](File& f) { irises(0.4f, 0.5f)(f), f.at(2).at(9).f32(0.5f); }, Wrong::Rule, 6);
     refused("a sizes with a larger iris than there is", [](File& f) { f.at(2).at(9).f32(0.7f); }, Wrong::Rule, 6);
     lists();
+    events();
+    version_one();
     refused("a corner that is no number", look(1, NaN, 1), Wrong::Finite, 6, "inner");
     refused("a corner that is far away", look(2, 4.5f), Wrong::Range, 6, "outer");
     refused("an arc that nothing pulls", look(9, 0.0f, 2), Wrong::Rule, 6);
@@ -598,7 +725,6 @@ void characters_that_break_a_rule()
             }
         }
     };
-    const float as_weak = float(Shake::AsWeak), out = float(Shake::KnockedOut);
     const std::pair<const char*, std::vector<Number>> rules[] = {
         // Without the rule this eye never comes to its next picture: Life::update() lays out steps of no time for ever.
         {"HoldFrom and HoldTo are",
@@ -623,14 +749,17 @@ void characters_that_break_a_rule()
         {"BlinkEvery is more", {{"blink_every", 1}, {"blink_spread", 0.5f}}},
         {"BlinkBefore and AsideBefore", {{"blink_before", 3}, {"aside_before", 2}}},
         {"AfterFrom is", {{"after_from", 2}, {"after_to", 1}}},
-        {"OnShake names an answer: AsWeak", {{"on_shake", as_weak}}},
-        {"AfterShake names an end", {{"after_shake", float(After::AsWeak)}}},
         {"lids that slant below 0", {{"rest_slant", -0.5f}, {"worry_most", 0}}},
         {"lids that slant above 0", {{"rest_slant", 0.5f}, {"anger_most", 0}}},
         {"RestSmile is a part", {{"rest_smile", 0.5f}, {"smile_most", 0}}},
-        {"OnShake names an answer: KnockedOut", {{"on_shake", out}}},
-        {"KnockOut names a sign", {{"on_shake_hard", out}, {"knock_out", 0}}},
     };
+    refused(
+        "an eye that is knocked out, without a sign",
+        [&](File& f) {
+            tree::Value& character = f.at(7).at(1).values[0];
+            answer(character, On::ShakeHard, Does::KnockedOut), put(character, {{"knock_out", 0}});
+        },
+        Wrong::Rule, 7);
     for (const auto& [why, numbers] : rules) {
         File file(sound());
         put(file.at(7).at(1).values[0], numbers);
