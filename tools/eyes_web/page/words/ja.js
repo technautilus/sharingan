@@ -222,6 +222,7 @@ WORDS.ja = {
     "pixels of the negative": "ネガの画素",
     "points in the table of the fast spin": "高速回転の表の点",
     "pixels from the table of the fast spin": "高速回転の表から取る画素",
+    "outlines left out for want of room": "空きがないため省かれた輪郭",
   },
   fields: {
     inner: ["左の端", "画面の左にある目の端。虹彩がふだんいる場所から測る"],

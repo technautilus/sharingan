@@ -201,6 +201,10 @@ public:
     {
         return _raster.links();
     }
+    int lacking() const
+    {
+        return _raster.lacking();
+    }
     bool closed() const
     {
         return _leaving && _light <= 0.0f;

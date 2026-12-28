@@ -858,6 +858,12 @@ ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, 
     ("a row under a shape counts from its own first pixel", "std::max({start - laid.after, laid.first", "std::max({start, laid.first"),
     ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
     ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
+    ("a pattern that is seen twice has only the room of a blur", "if (!sort(_copies * _count, room)) {", "if (!sort(_copies * _count, MostTwice)) {"),
+    ("two copies without room are not tried with half of their edges", "            thin();\n", ""),
+    ("half of the edges are left out, but not those between two points", "points[k] = points[k + 1];", "points[k] = points[k ^ 2];"),
+    ("a second image that is left out is told once and not again", "_alone = parted && !twice;", "_alone = false;"),
+    ("a second image is left out and nobody is told", "_single = _drawn, _alone = true;", "_single = _drawn;"),
+    ("a pattern without any room is left out and nobody is told", "_full = !sort(_count, room);", "sort(_count, room), _full = false;"),
 )})
 # The tables in the fast memory: a build with the largest ones that a pack can have, and the watch as it comes.
 MEMORY, SCREEN_H = "engine/view/fast_memory.h", "engine/view/eye_screen.h"
