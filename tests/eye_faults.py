@@ -907,7 +907,6 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("two changes of a file have one name", PACK_CHECK, "if (of_name(own.changes[i].name) != own.changes.begin() + long(i))", "if (false)", "pack_broken_test"),
     ("the change for all is one that the file does not have", PACK_CHECK, "if (common == own.changes.end())", "if (false)", "pack_broken_test"),
     ("the change for all is one that not every two eyes can have", PACK_CHECK, "return needs_of(common->how) == Needs::Nothing ||", "return true ||", "pack_broken_test"),
-    ("who does not say it has its changes at 59", PACK_FIELDS, '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f,', '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f,', "pack_broken_test"),
     ("a change with guests does not say that it needs an eye", "engine/kinds/own_change.h", "change.guests.to > change.guests.from ? Needs::Own", "false ? Needs::Own", "eye_bytes_test"),
 )})
 

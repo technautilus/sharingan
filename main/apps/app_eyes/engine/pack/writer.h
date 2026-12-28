@@ -186,7 +186,7 @@ inline std::vector<uint8_t> write(const Pack<Eye>& pack)
     bytes.begin();
     // A pack that says nothing of effects or of changes is written without that record: then it has those of the engine
     // that shows it.
-    const bool effects = pack.effects.at_30 != NoWordAt30, changes = pack.changes.at_30 != NoWordAt30;
+    const bool effects = pack.effects.at_30 != NoWordAt30, changes = pack.changes.said();
     for (const Record& record : Records<Eye>) {
         if ((record.kind == EffectsKind && !effects) || (record.kind == ChangesKind && !changes)) continue;
         const std::size_t begin = bytes.all.size();

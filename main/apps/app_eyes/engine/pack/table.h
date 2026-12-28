@@ -69,7 +69,7 @@ public:
     {
         return _pack.effects.at_30;
     }
-    // Its own changes, and what it says of all of them. OwnChanges::at_30 is NoWordAt30 if the file has no such record.
+    // Its own changes, and which one is for all. Nothing if the file has no such record.
     const OwnChanges& changes() const
     {
         return _pack.changes;

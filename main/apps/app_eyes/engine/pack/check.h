@@ -311,7 +311,7 @@ private:
     // What the changes of a pack must keep among themselves. It is asked where they lie in the room.
     bool changes(const OwnChanges& own)
     {
-        if (own.at_30 == NoWordAt30 || !_room) return true;
+        if (!own.said() || !_room) return true;
         _at                = begin_of(ChangesKind);
         const auto of_name = [&](std::string_view name) {
             return std::find_if(own.changes.begin(), own.changes.end(),

@@ -1086,12 +1086,15 @@ struct OwnEffects {
     std::span<const EffectOf<Kept>> effects;
 };
 struct OwnChanges {
-    // Whether each change has an even 30 pictures in a second from the first one to the last (1), or only what is too
-    // dear for more (0). NoWordAt30 in a file without this record.
-    uint8_t at_30 = NoWordAt30;
     // The name of the change that every two eyes get when nothing says another one. Empty: the quiet one of the engine.
     std::string_view common;
     std::span<const OwnChange> changes;
+
+    // A file without this record is one that says nothing in it.
+    bool said() const
+    {
+        return !common.empty() || !changes.empty();
+    }
 };
 
 inline constexpr auto AboutFields = std::to_array<Field>({
@@ -1182,11 +1185,9 @@ inline constexpr auto OwnEffectsFields = std::to_array<Field>({
      &Sizes::effects},
 });
 inline constexpr auto OwnChangesFields = std::to_array<Field>({
-    {1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f, offsetof(OwnChanges, at_30),
-     "1: each change has 30 pictures in a second from its first one to its last, 0: only what is too dear for 59"},
-    {2, "common", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 0.0f, 40.0f, offsetof(OwnChanges, common),
+    {1, "common", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 0.0f, 40.0f, offsetof(OwnChanges, common),
      "The name of the change that every two eyes get when nothing says another one, or nothing: a quiet one"},
-    {3, "changes", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostOwnChanges),
+    {2, "changes", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostOwnChanges),
      offsetof(OwnChanges, changes), "The changes, in the order in which they are asked", &AChange, 1, &Sizes::changes},
 });
 

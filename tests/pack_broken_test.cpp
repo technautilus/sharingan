@@ -751,7 +751,7 @@ void effects_of_the_power()
 void changes_of_the_pack()
 {
     enum { Ripples, Waves, Tomoe, Awakening, Eternal, Rings, Count };
-    const auto of   = [](File& f, std::size_t which) -> tree::Value& { return f.at(9).at(3).values[which]; };
+    const auto of   = [](File& f, std::size_t which) -> tree::Value& { return f.at(9).at(2).values[which]; };
     const auto text = [](const std::string& said) { return Bytes(said.begin(), said.end()); };
     const auto set  = [&](std::size_t which, int field, float value, std::size_t part = 0) {
         return [=](File& f) { of(f, which).at(field).f32(value, part); };
@@ -759,15 +759,12 @@ void changes_of_the_pack()
 
     const Tried whole(sound());
     const OwnChanges& own = whole.pack.changes;
-    need(own.at_30 == 0 && own.common == "Rings" && own.changes.size() == Count && whole.pack.sizes.changes == Count,
-         "the pack has its changes, the pace of their cost, and the last one for all");
+    need(own.common == "Rings" && own.changes.size() == Count && whole.pack.sizes.changes == Count,
+         "the pack has its changes, and the last one for all");
     need(own.changes[Tomoe].name == "Tomoe" && own.changes[Tomoe].asked, "they are called as the lists call them");
 
     // What is left out is what a change of the build leaves out, and no turn.
     File file(sound());
-    file.at(9).drop(1);
-    need(Tried(file.bytes()).pack.changes.at_30 == 1, "who does not say it has its changes at 30");
-    file                   = File(sound());
     const auto nameit      = of(file, Tomoe).at(1);
     of(file, Tomoe).fields = {nameit};
     const Tried bare(file.bytes());
@@ -783,24 +780,22 @@ void changes_of_the_pack()
     need(its.how.morph.to == 1.0f && !its.asked,
          "its shapes have the whole way, and only an eye that names it gets it");
     file = File(sound());
-    file.at(9).at(2).data.clear();
+    file.at(9).at(1).data.clear();
     need(!Tried(file.bytes()).fault, "a pack need not say which one is for all");
-    file.at(9).at(3).values.clear();
+    file.at(9).at(2).values.clear();
     const Tried none(file.bytes());
     need(!none.fault && none.pack.changes.changes.empty(), "a pack may have no change: " + said(none.fault));
     file = File(sound());
     file.records.pop_back();
     const Tried before(file.bytes());
-    need(!before.fault && before.pack.changes.at_30 == NoWordAt30,
-         "a pack need not have the record: " + said(before.fault));
+    need(!before.fault && !before.pack.changes.said(), "a pack need not have the record: " + said(before.fault));
     need(File(write(before.pack)).records.size() == 8, "and is written without it");
     file                  = File(sound());
-    file.at(9).at(2).data = text("Waves");
+    file.at(9).at(1).data = text("Waves");
     need(Tried(file.bytes()).pack.changes.common == "Waves", "another one may be for all");
 
     // What a single number says.
     const float no_number = std::numeric_limits<float>::quiet_NaN();
-    refused("a pace of changes that is none", [](File& f) { f.at(9).at(1).data[0] = 2; }, Wrong::Range, 9, "at_30");
     refused("a change without a name", [&](File& f) { of(f, Tomoe).drop(1); }, Wrong::Missing, 9, "name");
     refused("a change with an empty name", [&](File& f) { of(f, Tomoe).at(1).data.clear(); }, Wrong::Range, 9, "name");
     refused(
@@ -828,7 +823,7 @@ void changes_of_the_pack()
     refused("17 changes", [](File& f) { f.at(2).at(16).data[0] = 17; }, Wrong::Range, 2, "changes");
     const auto many = [&](int count) {
         return [=](File& f) {
-            auto& all             = f.at(9).at(3).values;
+            auto& all             = f.at(9).at(2).values;
             const tree::Value one = all[Rings];
             while (int(all.size()) < count)
                 all.push_back(one), all.back().at(1).data = {'c', uint8_t('a' + all.size())};
@@ -865,7 +860,7 @@ void changes_of_the_pack()
         return [&, which, name](File& f) { of(f, std::size_t(which)).at(1).data = text(name); };
     };
     const auto common = [&](const std::string& name) {
-        return [&, name](File& f) { f.at(9).at(2).data = text(name); };
+        return [&, name](File& f) { f.at(9).at(1).data = text(name); };
     };
     rule("a change that is called none", named(Tomoe, "none"), "no change is called \"none\"", Tomoe);
     rule("two changes with one name", named(Eternal, "Tomoe"), "no two changes have one name", Eternal);

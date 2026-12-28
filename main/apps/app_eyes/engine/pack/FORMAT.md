@@ -68,7 +68,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
 | 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
 | 8 | effects | yes | The descriptions of the power, in the order in which the dice pick, and which scenes have 30 pictures in a second. | here. What a description means: [`track.h`](../play/track.h) |
-| 9 | changes | yes | How one eye turns into another, which change every two eyes get when nothing says another one, and the pace of the changes. Not yet: the rules which two eyes get which change. | here. What the numbers do: [`change.h`](../kinds/change.h) |
+| 9 | changes | yes | How one eye turns into another, and which change every two eyes get when nothing says another one. Not yet: the rules which two eyes get which change. | here. What the numbers do: [`change.h`](../kinds/change.h) |
 | 10 | habits | yes | What the eye does by itself. | not yet |
 | 11 | controls | yes | What a key, a tap, a turn and a shake do. | not yet |
 | 12 | measured | no | The eyes that the measuring firmware plays the scenes with. | not yet |
@@ -429,9 +429,8 @@ order of the effects is that in which their values are added to a pose.
 
 | Field | Name | Type | What |
 |---|---|---|---|
-| 1 | at_30 | u8 | The pace of the changes. 1, the default: each has 30 pictures in a second, evenly, from its first picture to its last. 0: it has 59, and falls back to 30 where that is too much. `tools/eyes/write_packs.py` writes 0. |
-| 2 | common | text | The name of the change that every two eyes get when nothing says another one. Empty: a quiet one of the engine, which does not turn. |
-| 3 | changes | list | The changes, in the order in which they are asked. |
+| 1 | common | text | The name of the change that every two eyes get when nothing says another one. Empty: a quiet one of the engine, which does not turn. |
+| 2 | changes | list | The changes, in the order in which they are asked. |
 
 A change has the numbers of [`change.h`](../kinds/change.h), which says what each of them does. The way goes from 0, the
 old eye, to 1, the new one, and a piece of the way is two numbers: from, and to. The change is for the way from the lesser
