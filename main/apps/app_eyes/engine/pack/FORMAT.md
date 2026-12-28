@@ -225,7 +225,10 @@ A stop. The first is at 0 and the last at 1, and each is further out than the on
 | 1 | at | f32 | radius of the iris | How far from the middle. |
 | 2 | colour | u8 × 3 | | The colour there. It goes evenly to that of the next one. |
 
-A contour. All of it lies less than 270 lengths of an eye from the middle of the eye:
+A contour. All of it lies less than 270 lengths of an eye from the middle of the eye. And the engine has room for a
+certain number of edges, the more, the larger the iris: an eye with long and jagged outlines, repeated many times, can have
+too many, and is refused (`edges_of()` in [`fields.h`](fields.h)). The fullest eye of the packs takes a third of the
+room, and one of a test, with 36 shapes, six tenths:
 
 | Field | Name | Type | Unit | What |
 |---|---|---|---|---|
@@ -265,7 +268,7 @@ the value of the engine has: `rim_line` is in parts of the radius of the screen,
 | a flag (`bool`) | u8: 0 or 1 |
 | a colour (`Rgb`) | u8 × 3 |
 | a corner, 1 and 2 | f32 × 2: to the right, and down |
-| an arc, 3 to 9 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
+| an arc, 3 to 9 and 55 to 58 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
 
 The first look, that of the pack, has the largest `iris_size`: from 0.27 to 0.76. Above that the light around the iris has no
 room before the corner of the screen, and below it the engine has too little for the edges of an eye. Another look has the
@@ -280,6 +283,10 @@ same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_ey
 A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a number is an f32, a count (`uint32_t`) a u32,
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
+
+A character is refused, with the reason, if its numbers do not go together: `broken()` in
+[`habit_limits.h`](../kinds/habit_limits.h) is the list, and the tests ask the same of the characters of this repository. For
+example, `hold_from` and `hold_to` are 0.1 or more, because an eye that never rests would never come to its next picture.
 
 These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 181:
 
@@ -411,7 +418,8 @@ effect and the reason, if
 - an effect breaks a rule of its description: `broken()` in [`track.h`](../play/track.h) is the list. The compiler asks the
   same of an effect that is compiled;
 - an effect can last longer than 30 seconds until nothing of it is left: `longest()` in [`longest.h`](../play/longest.h). The
-  eye waits for its power that long;
+  eye waits for its power that long. It is also asked for the slowest eye of the file: the least `power_…_pace` of its
+  characters, less what `pace_varies` takes off it, if that is below 1;
 - two effects have one name, or one is called `every` or `none`;
 - an effect goes with one that the pack does not have, that goes with another itself, or that closes the power.
 

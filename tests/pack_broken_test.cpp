@@ -10,6 +10,7 @@
 #include "tools/eyes_pack/compiled.h"
 #include "pack_tree.h"
 #include <cmath>
+#include <cstring>
 #include <functional>
 #include <limits>
 #include <map>
@@ -558,6 +559,10 @@ void looks_and_characters()
     refused("a corner that is far away", look(2, 4.5f), Wrong::Range, 6, "outer");
     refused("an arc that nothing pulls", look(9, 0.0f, 2), Wrong::Rule, 6);
     refused("an arc that is pulled too hard", look(3, 9.0f, 2), Wrong::Rule, 6);
+    // The two of a smile, the worried one and the angry one: the drawing divides by this number of each.
+    for (const int arc : {55, 56, 57, 58})
+        for (const float pull : {0.0f, 0.04f, 9.0f})
+            refused("such an arc of a face", look(arc, pull, 2), Wrong::Rule, 6);
     refused("a lid beyond its way", look(11, 1.0f), Wrong::Range, 6, "upper_rest");
     refused("a flag that is two", [](File& f) { f.at(6).at(1).values[0].at(30).data[0] = 2; }, Wrong::Range, 6, "whole_eye");
     refused("a colour with one number", [](File& f) { f.at(6).at(1).values[0].at(29) = {29, tree::U8, 1, {9}, {}}; }, Wrong::Type, 6, "white");
@@ -566,6 +571,105 @@ void looks_and_characters()
     refused("more than ninety of a hundred", [](File& f) { f.at(7).at(1).values[0].at(17).data[0] = 91; }, Wrong::Range, 7, "glance_of");
     refused("a count of four bytes", [](File& f) { f.at(7).at(1).values[0].at(17).data[3] = 1; }, Wrong::Range, 7, "glance_of");
     refused("a power without a pace", character(3, 0.0f), Wrong::Range, 7, "power_1_pace");
+}
+
+// The numbers of a character are each in its range, and do not go together: engine/kinds/habit_limits.h.
+void characters_that_break_a_rule()
+{
+    struct Number {
+        const char* name;
+        float to;
+    };
+    const auto put = [](tree::Value& character, const std::vector<Number>& numbers) {
+        for (const Number& one : numbers) {
+            const auto field = std::find_if(HabitFields.begin(), HabitFields.end(), [&](const HabitField& known) {
+                return std::string_view(known.name) == one.name;
+            });
+            need(field != HabitFields.end() && one.to >= field->least && one.to <= field->greatest,
+                 std::string("a character may have such a number: ") + one.name);
+            tree::Field& there = character.at(field->number);
+            if (there.type == tree::F32) {
+                there.f32(one.to);
+            } else {
+                for (std::size_t byte = 0; byte < there.data.size(); ++byte)
+                    there.data[byte] = uint8_t(uint32_t(one.to) >> 8 * byte);
+            }
+        }
+    };
+    const float as_weak = float(Shake::AsWeak), out = float(Shake::KnockedOut);
+    const std::pair<const char*, std::vector<Number>> rules[] = {
+        // Without the rule this eye never comes to its next picture: Life::update() lays out steps of no time for ever.
+        {"HoldFrom and HoldTo are",
+         {{"hold_from", 0},
+          {"hold_to", 0},
+          {"blink_of", 0},
+          {"brief_of", 0},
+          {"long_of", 0},
+          {"glance_of", 0},
+          {"stare_of", 0}}},
+        {"HoldFrom and HoldTo are", {{"hold_from", 0.09f}}},
+        {"HoldFrom and HoldTo are", {{"hold_to", 0.09f}}},
+        {"AwayMost is more", {{"away_of", 10}, {"away_most", 10}}},
+        {"GlanceOf, AwayOf or AwayMost", {{"glance_of", 80}, {"away_of", 0}, {"away_most", 11}}},
+        {"QuickOf, SlowOf", {{"quick_of", 60}, {"slow_of", 41}}},
+        {"BriefOf and LongOf", {{"brief_of", 60}, {"long_of", 41}}},
+        {"OpenOf and StillOf", {{"open_of", 60}, {"still_of", 41}}},
+        {"the shortest blink", {{"lid_held", 0}}},
+        {"FightUntil is less", {{"fight_from", 0.5f}, {"fight_until", 0.5f}}},
+        {"TapWaitFrom is", {{"tap_wait_from", 0.5f}, {"tap_wait_to", 0.4f}}},
+        {"an eye that lets you wait", {{"tap_wait_from", 0.1f}, {"tap_wait_to", 0.4f}, {"finger_tight", 0}}},
+        {"BlinkEvery is more", {{"blink_every", 1}, {"blink_spread", 0.5f}}},
+        {"BlinkBefore and AsideBefore", {{"blink_before", 3}, {"aside_before", 2}}},
+        {"AfterFrom is", {{"after_from", 2}, {"after_to", 1}}},
+        {"OnShake names an answer: AsWeak", {{"on_shake", as_weak}}},
+        {"AfterShake names an end", {{"after_shake", float(After::AsWeak)}}},
+        {"lids that slant below 0", {{"rest_slant", -0.5f}, {"worry_most", 0}}},
+        {"lids that slant above 0", {{"rest_slant", 0.5f}, {"anger_most", 0}}},
+        {"RestSmile is a part", {{"rest_smile", 0.5f}, {"smile_most", 0}}},
+        {"OnShake names an answer: KnockedOut", {{"on_shake", out}}},
+        {"KnockOut names a sign", {{"on_shake_hard", out}, {"knock_out", 0}}},
+    };
+    for (const auto& [why, numbers] : rules) {
+        File file(sound());
+        put(file.at(7).at(1).values[0], numbers);
+        refused(why, file.bytes(), Wrong::Rule, 7);
+        const Fault fault = Tried(file.bytes()).fault;
+        need(fault.rule && std::string_view(fault.rule).starts_with(why) && fault.one == 0,
+             std::string(why) + ": it says which character and why, and not: " + said(fault));
+    }
+    File file(sound());
+    put(file.at(7).at(1).values[0], {{"hold_from", LeastHold}, {"hold_to", LeastHold}});
+    need(!Tried(file.bytes()).fault, "an eye may rest for a tenth of a second");
+}
+
+// Shapes with so many edges that the drawing would have no room for them, and leave all of them out.
+void too_many_edges()
+{
+    // Up and down, 200 to each side of the middle: 6 times around, and 36 times.
+    const auto jagged = [](File& f, int high, uint8_t repeat, std::size_t contours) {
+        Bytes& points = f.at(4).at(1).data;
+        for (int k = 0; k < PointsEach; ++k) {
+            const int16_t x = int16_t(4 * (k - 32)), y = int16_t((k % 2 ? 64 : -64) * high);
+            std::memcpy(&points[std::size_t(4 * k)], &x, 2), std::memcpy(&points[std::size_t(4 * k + 2)], &y, 2);
+        }
+        tree::Value& eye = f.eye(0);
+        eye.at(7).values.resize(1);
+        tree::Value& contour = eye.at(7).values[0];
+        contour.at(1).data = {0, 0}, contour.at(2).f32(0.0f), contour.at(4).data[0] = repeat;
+        const tree::Value one = contour;
+        eye.at(7).values.assign(contours, one);
+        f.at(2).at(3).data = {36, 0}, f.at(2).at(6).data = {36, 0};
+    };
+    const auto fault = [&](int high, uint8_t repeat, std::size_t contours = 1) {
+        File f(sound());
+        jagged(f, high, repeat, contours);
+        return Tried(f.bytes()).fault;
+    };
+    need(!fault(200, 1) && !fault(200, 1, 2) && !fault(5, 36), "an eye may have a jagged shape, and 36 small ones");
+    for (const Fault& wrong : {fault(200, 6), fault(60, 36), fault(200, 1, 3)})
+        need(wrong.what == Wrong::Rule && wrong.record == 5 && wrong.one == 0 && wrong.rule &&
+                 std::string_view(wrong.rule).find("more edges") != std::string_view::npos,
+             "an eye with too many edges is refused, and it says why: " + said(wrong));
 }
 
 // The record of the effects. The pack has Turn, which goes with RingPush, Afterimage, RingPush, Glow, Negative and
@@ -725,6 +829,18 @@ void effects_of_the_power()
     rule(
         "a negative that stays", [&](File& f) { of(f, negative).at(10).f32(29.9f, 1); },
         "an effect is over after 30 seconds at most", negative);
+    // The same glow, for an eye that does things more slowly.
+    const auto slow = [&](File& f, float pace, float varies) {
+        tree::Value& its = f.at(7).at(1).values[0];
+        for (const int kind : {1, 2, 3, 4}) its.at(4 * kind - 1).f32(pace);
+        its.at(79).f32(varies);
+    };
+    rule(
+        "a glow of an eye that is slow", [&](File& f) { slow(f, 0.7f, 0.1f); },
+        "an effect is over after 30 seconds at most, also for the slowest eye of the pack", glow);
+    file = File(sound());
+    slow(file, 0.9f, 0.08f);
+    need(!Tried(file.bytes()).fault, "the slowest eye of the watch as it comes may have its glow");
     const auto named = [&](std::size_t which, const std::string& name) {
         return [&, which, name](File& f) { of(f, which).at(1).data = text(name); };
     };
@@ -936,6 +1052,8 @@ int main()
     heads();
     parts();
     looks_and_characters();
+    characters_that_break_a_rule();
+    too_many_edges();
     effects_of_the_power();
     lengths();
     ends();

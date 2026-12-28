@@ -492,6 +492,18 @@ foreach(pack two_skins six_eyes standing)
 endforeach()
 # What a front end does with a file that it cannot show, and with one whose eyes no drawing gives.
 add_eye_test(pack_shown_test eyes pack_shown_test)
+# Whatever file the reader takes, the eye lives with it: real packs, and what the dice make of them. The compiler watches
+# the memory and every sum.
+add_executable(pack_lived_test "${repo}/tests/pack_lived_test.cpp" ${eyes_engine})
+target_compile_features(pack_lived_test PRIVATE cxx_std_20)
+target_compile_options(pack_lived_test PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
+                       -fno-sanitize-recover=undefined  # The last line: see tests/CMakeLists.txt.
+                       "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
+target_link_options(pack_lived_test PRIVATE -fsanitize=address,undefined)
+target_compile_definitions(pack_lived_test PRIVATE EYES_PACK=../../../../tests/packs/bare EYES_STYLES_LIVE
+                           EYES_CHARACTERS_LIVE EYES_CHANGES=Ripples,Waves,Tomoe,Awakening,Eternal,Rings)
+target_include_directories(pack_lived_test PRIVATE "${repo}/main")
+add_test(NAME pack_lived_test COMMAND pack_lived_test "${file_of_${watch}}" "${file_of_kimetsu}" "${file_of_naruto}")
 # What the measuring firmware plays, for a whole pack and for its parts: the parts together are the whole. And which
 # numbers a build takes for a part.
 function(add_profile_test name library)

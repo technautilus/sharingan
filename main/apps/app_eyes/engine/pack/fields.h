@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../kinds/habit_limits.h"
 #include "../kinds/habits.h"
 #include "../kinds/style.h"
 #include "../model/eye_design.h"
 #include "../play/track.h"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <new>
@@ -154,6 +156,9 @@ struct Values {
     const char* rule                                      = nullptr;
     // What must hold in a value of a list by its place there and by what `sizes` says: what is wrong, or nothing.
     const char* (*against)(const void* value, uint32_t place, const Sizes& sizes) = nullptr;
+    // Of a shape: how many edges the drawing has for it, more or less, in an iris of the size that `sizes` says. All in
+    // a list together have the room of edges_for().
+    float (*edges)(const void* value, const Sizes& sizes) = nullptr;
     // How many of `most_in_all` a value of a list is.
     int (*counts)(const void* value)                      = nullptr;
 
@@ -199,6 +204,13 @@ constexpr Values values(const char* name, std::span<const Field> fields)
 inline constexpr int MostEyes     = 200;
 inline constexpr int MostOutlines = 1000;
 inline constexpr int MostShapes   = 36;  // EyeFigure::MaxShapes: it has room for so many.
+// So much room there is for the edges of one eye with an iris of this size: EyeRaster::links_at. An edge is there once
+// for each EdgeRows of the screen that it crosses. An eye with more would be drawn without its shapes.
+constexpr float edges_for(float iris)
+{
+    return 12000.0f * iris;
+}
+inline constexpr float EdgeRows   = 8.0f;  // EyeRaster::HalfRows.
 inline constexpr int MostRings    = 32;
 inline constexpr int MostStops    = 32;
 inline constexpr int MostKinds    = NoWord, MostTags = 15;  // As in engine/model/words.h.
@@ -269,6 +281,33 @@ inline bool within_reach(const void* value)
     return true;
 }
 
+// The iris that counts for the edges. A file without a look is drawn with that of whoever shows it: the smallest one
+// has the least room.
+constexpr float iris_for_edges(const Sizes& sizes)
+{
+    return sizes.iris > 0.0f ? sizes.iris : styles::PackSizeLeast;
+}
+// How many edges a contour has with all its repeats, as near as an effect may bring the eye. An edge counts by the rows
+// that it goes up or down, and the pattern can stand in any way: so all of them are looked at along eight directions.
+// Of three repeats or more not all stand upright at once: together they come no more than a ninth above the mean.
+inline float edges_of(const Contour& contour, float iris)
+{
+    static constexpr float Ways[8][2] = {{1.0f, 0.0f},          {0.92388f, 0.38268f}, {0.70711f, 0.70711f},
+                                         {0.38268f, 0.92388f},  {0.0f, 1.0f},         {-0.38268f, 0.92388f},
+                                         {-0.70711f, 0.70711f}, {-0.92388f, 0.38268f}};
+    float most = 0.0f, sum = 0.0f;
+    for (const auto& way : Ways) {
+        float along = 0.0f;
+        for (int k = 0, before = PointsEach - 1; k < PointsEach; before = k++)
+            along += std::fabs(way[0] * float(contour.points[2 * k] - contour.points[2 * before]) +
+                               way[1] * float(contour.points[2 * k + 1] - contour.points[2 * before + 1]));
+        most = std::max(most, along), sum += along;
+    }
+    const float each        = contour.repeat < 3 ? most : std::min(most, sum * (1.11f / 8.0f));
+    constexpr float Nearest = 1.0f + play::limits(play::Channel::Near).greatest;
+    return float(contour.repeat) * (float(PointsEach) + each * PointUnit * iris * Nearest * (1.0f / EdgeRows));
+}
+
 inline constexpr Values AStop = [] {
     Values stop  = values<Stop>("stop", StopFields);
     stop.follows = [](const void* before, const void* next) {
@@ -294,6 +333,9 @@ inline constexpr Values AContour = [] {
     contour.holds  = within_reach;
     contour.rule   = "a contour lies less than 270 from the middle of the eye";
     contour.counts = [](const void* value) { return int(static_cast<const Contour*>(value)->repeat); };
+    contour.edges  = [](const void* value, const Sizes& sizes) {
+        return edges_of(*static_cast<const Contour*>(value), iris_for_edges(sizes));
+    };
     return contour;
 }();
 
@@ -437,8 +479,9 @@ inline constexpr Values ALook = [] {
     // The third number of an arc has a range of its own.
     look.holds = [](const void* value) {
         const Outline& shape = static_cast<const Style*>(value)->shape;
-        for (const Arc& arc : {shape.wide_upper, shape.wide_lower, shape.rest_upper, shape.rest_lower, shape.glare_upper,
-                               shape.glare_lower, shape.shut})
+        for (const Arc& arc : {shape.wide_upper, shape.wide_lower, shape.rest_upper, shape.rest_lower,
+                               shape.glare_upper, shape.glare_lower, shape.shut, shape.smile_lower, shape.smile_shut,
+                               shape.worried_upper, shape.angry_upper})
             if (!(arc.pull >= PullLeast && arc.pull <= PullMost)) return false;
         return true;
     };
@@ -608,7 +651,13 @@ inline constexpr auto CharacterFields = [] {
     std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
     return all;
 }();
-inline constexpr Values ACharacter = values<Character>("character", CharacterFields);
+inline constexpr Values ACharacter = [] {
+    Values character  = values<Character>("character", CharacterFields);
+    character.against = [](const void* value, uint32_t, const Sizes&) {
+        return broken(static_cast<const Character*>(value)->habits);
+    };
+    return character;
+}();
 
 // ----------------------------------------------------- An effect -----------------------------------------------------
 

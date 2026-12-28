@@ -183,6 +183,7 @@ public:
         _sizes  = &pack.sizes;
         _words  = &pack.words;
         _points = &pack.outlines.points;
+        _characters = &pack.characters.characters;
         if (records(Records<Kept>, &pack) && as_many(6, pack.sizes.looks, pack.looks.looks.size()) &&
             as_many(7, pack.sizes.characters, pack.characters.characters.size()))
             effects(pack.effects.effects, pack.effects.at_30 != NoWordAt30);
@@ -214,6 +215,7 @@ private:
     const Sizes* _sizes                     = nullptr;
     const Words* _words                     = nullptr;
     const std::span<const int16_t>* _points = nullptr;
+    const std::span<const Character>* _characters = nullptr;
     Fault _here;  // Where it is, in names.
     Fault _fault;
 
@@ -299,7 +301,19 @@ private:
         if (name == EveryEffect || name == NoEffect)
             return wrong(Wrong::Rule, "no effect is called \"every\" or \"none\"");
         // The eye waits for its power: so an effect that takes an hour would hold it for an hour.
-        return play::longest(one) <= MostSeconds || wrong(Wrong::Rule, "an effect is over after 30 seconds at most");
+        if (!(play::longest(one) <= MostSeconds))
+            return wrong(Wrong::Rule, "an effect is over after 30 seconds at most");
+        return play::longest(one, slowest()) <= MostSeconds ||
+               wrong(Wrong::Rule, "an effect is over after 30 seconds at most, also for the slowest eye of the pack");
+    }
+    // The least pace that the power of an eye can have, by the characters of the file: 1 if none is slower than that.
+    float slowest() const
+    {
+        float pace = 1.0f;
+        for (const Character& one : *_characters)
+            for (const Power& power : one.habits.powers)
+                pace = std::min(pace, power.pace * (1.0f - one.habits.pace_varies));
+        return pace;
     }
     std::size_t left() const
     {
@@ -559,6 +573,7 @@ private:
         std::byte* const beside = of.beside_size > 0 ? static_cast<std::byte*>(take(many * of.beside_size, 1)) : nullptr;
         Place<size> places[2];
         int total            = 0;
+        float edges          = 0.0f;
         const Fault outside  = _here;
         const bool of_record = outside.one < 0;
         for (uint32_t i = 0; i < many; ++i) {
@@ -568,6 +583,9 @@ private:
             if (of.follows && !of.follows(before, now)) return wrong(Wrong::Rule, of.rule);
             if (const char* rule = of.against ? of.against(now, i, *_sizes) : nullptr) return wrong(Wrong::Rule, rule);
             if (field.most_in_all && (total += of.counts(now)) > int(_sizes->*field.most_in_all)) return wrong(Wrong::Sizes);
+            if (of.edges && (edges += of.edges(now, *_sizes)) > edges_for(iris_for_edges(*_sizes)))
+                return wrong(Wrong::Rule,
+                             "the shapes of an eye have more edges than an iris of this size has room for");
             if (first) of.keep(first + i * of.kept_size, now);
             if (beside) of.keep_beside(beside + i * of.beside_size, now);
         }

@@ -711,6 +711,8 @@ Most numbers of a character cost the watch nothing. These ask for more in a pict
 A character must keep this, and the test says which of it yours does not:
 
 - Every number is in its range, which `engine/kinds/habits.h` has beside it. Shares of a hundred that belong together add up to a hundred or less, and a fight ends at less shaking than it begins with.
+- Its numbers go together, as `engine/kinds/habit_limits.h` says. The reader of a pack asks the same, and refuses a file whose character does not keep it.
+- It rests: `HoldFrom` and `HoldTo` are 0.1 or more.
 - It blinks: twenty times in ten minutes at the least, unless `BlinkOf` and `BlinkEvery` are both 0. And a blink is seen shut: `LidHeld` times the smallest of `QuickFrom`, `SlowFrom` and 1 - `BlinkVaries` is a picture of the panel or more, 0.0168 seconds.
 - It looks at you, or where `HomeX` and `HomeY` say: for half of its time or more.
 - A tap makes every kind of eye use its power, if its character has an effect, and a key ends that at once.
