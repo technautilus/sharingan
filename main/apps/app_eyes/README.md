@@ -540,7 +540,21 @@ A style must keep these things, because the drawing relies on them, or because t
 - The upper lid is never below the lower one, and a lid that closes goes one way only. Two arcs of a lid with very different pulls swing back on their way from one to the other: give the arc for shut the pull of the arc for rest.
 - Shut, no light is left. Open, the eye is seen: also its pupil, at rest, alert, bored and in the glare.
 
-A lid may meet its corner as steeply as you like, so an eye can be round: a ball, with a pull below 0.2 and the point far out. Its edge is soft for half a pixel across it, which is several rows of a column where the lid is steep; the drawing knows them. And wide open, the lids may stand beyond the rim of the round screen, so that the screen itself is the ball: the light ends at the rim. `tests/eye_steep.h` is such an eye.
+**An opening without corners.** `Round` says how round the opening ends: 0, which is what a style has without a word, is two corners, 1 is none, and a number between is between:
+
+```cpp
+inline constexpr float Round = 1.0f;
+```
+
+![Four eyes, one in each row: with corners, with Round at 0.5, with Round at 1, and a circle with Round at 1. In the columns each of them rests, is half shut, nearly shut, shut, angry, and smiles](../../../docs/images/round-opening.png)
+
+- Near its two ends each lid stands further from the middle between the two, by as much as makes a half of a circle of an arc. So the ends are round however far the eye is open, in a blink and in every face, and a shut eye is the line that it always was.
+- The arcs stay as they are in `Shape`, and their two outer points are the ends now. For a circle, both ends lie as far from the middle as the lids do at rest: with a radius of 2, a pull of 1 and the ends at `{-2.00f, 0.00f, 2.00f, 0.00f`, the points of rest are `{0.00f, -4.00f, 1.00f}, {0.00f, 4.00f, 1.00f}`.
+- The line along the lids goes round an end, as wide there as the wider of the two lines, and each lid goes over to its own width on a fifth of its way. There is no point to run out to: with `Round`, `TipIn`, `TipOut` and `TipOutDrop` are 0, or the build says so.
+- The shade on the skin goes round the ends too. Beside such an eye its widths count straight across the lid.
+- What it costs is not measured on a watch. A style with corners pays nothing. The lids of a round one are asked at every column near their ends, and the line is made from each column of the eye: all that only in pictures in which the lids move.
+
+There is another way to a ball: a lid may meet its corner as steeply as you like, with a pull below 0.2 and the point far out. Its edge is soft for half a pixel across it, which is several rows of a column where the lid is steep; the drawing knows them. And wide open, the lids may stand beyond the rim of the round screen, so that the screen itself is the ball: the light ends at the rim. `tests/eye_steep.h` is such an eye.
 
 **A line along the lids.** The lids are black before the black night, so an eye is only as sharply drawn as its white. A style can give the lids a line of one colour. Copy this into your style and change the numbers; what you leave out is 0, but for `LowerLineShut`, which is 1, and with all widths at 0 there is no line:
 
@@ -607,7 +621,7 @@ inline constexpr float FoldOut  = 0.10f;  // and so far before the outer one. It
 ```
 
 - What you leave out is 0, and there is none of it. Without a skin neither is drawn.
-- The widths and the distance count straight up and down, not across the lid. So the shade is a little thinner beside a steep lid: give the corners more there.
+- The widths and the distance count straight up and down, not across the lid, unless the opening ends round (`Round`, above). So the shade is a little thinner beside a steep lid: give the corners more there.
 - A patch at one side only: leave the widths at the other corner at 0. `styles/sennin.h` does so.
 - The fold keeps its distance from the line of the upper lid. So it comes down with the lid, and lies over the shut eye. The still says where it is: from the upper edge of the line up to the fold, divided by the radius of the iris. A fold of 0.03 is 2 to 4 pixels wide.
 - They are paint, not light. A glow is seen on them, blood runs over them, and they come and go with the skin. So they cannot be lighter than the skin.
