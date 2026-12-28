@@ -263,6 +263,7 @@ the value of the engine has: `rim_line` is in parts of the radius of the screen,
 |---|---|
 | a number (`float`) | f32 |
 | a flag (`bool`) | u8: 0 or 1 |
+| a count (`uint8_t`), 85 | u8 |
 | a colour (`Rgb`) | u8 × 3 |
 | a corner, 1 and 2 | f32 × 2: to the right, and down |
 | an arc, 3 to 9 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
@@ -270,6 +271,17 @@ the value of the engine has: `rim_line` is in parts of the radius of the screen,
 The first look, that of the pack, has the largest `iris_size`: from 0.27 to 0.76. Above that the light around the iris has no
 room before the corner of the screen, and below it the engine has too little for the edges of an eye. Another look has the
 same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_eye` is 1).
+
+The light around the iris ends before the tables of its colours do, which are made for the first look: the `iris_size` of the
+first look times 1 + the `halo_reach` of any look is 1.406 at most. And the streaks of blood of a look, `blood_streaks` from
+`blood_left` to `blood_right`, have 0.3 radii of the iris or more between them. A reader refuses a pack that breaks one of
+the two.
+
+| Fields of a look | What |
+|---|---|
+| 75 to 77 | The breath of light: its time in seconds, how deep it is (0: none), and how much later it comes at the rim, in parts of a breath |
+| 78 to 83 | The glow and its halo: the light and the heat of the iris, the light and the tint on the white, how far the halo reaches, and what of it is left in the night |
+| 84 to 89 | What runs down from an eye that bleeds: the colour, how many streaks, and the middle and the width of the outer two |
 
 ### characters (7)
 
@@ -281,7 +293,7 @@ A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
 
-These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 181:
+These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 183:
 
 | Field | What |
 |---|---|

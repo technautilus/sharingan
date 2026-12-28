@@ -10,7 +10,7 @@ Almost all of it is numbers and names in small files, which the engine reads. Ev
 | --- | --- | --- | --- | --- |
 | [The pattern and the colours](#the-pattern-and-the-colours) | an **eye** | `tools/eyes/patterns/<name>.py` | In the [editor](https://yunho7687.github.io/irisling/), or [by hand](../main/apps/app_eyes/README.md#add-an-eye) | No: a drawing in numbers |
 | [Which way the pattern stands](#which-way-the-pattern-stands) | `upright` | One line of the same drawing | In the editor, or [by hand](../main/apps/app_eyes/README.md#an-eye-that-stands-upright) | No |
-| [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin | a **style** | `styles/<name>.h` | In the editor, or [by hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
+| [The shape of the eye](#the-shape-of-the-eye): lids, white, shadow, lines, skin, glow, blood | a **style** | `styles/<name>.h` | In the editor, or [by hand](../main/apps/app_eyes/README.md#make-a-style) | No: numbers |
 | [How it behaves](#how-it-behaves): blinking, glancing, staring | a **character** | `characters/<name>.h` | [By hand](../main/apps/app_eyes/README.md#make-a-character) | No: numbers |
 | [Its powers](#its-powers): what a tap shows | an **effect** | `effects/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-an-effect) | Mostly no: a description in numbers |
 | [How one eye turns into the next](#from-one-eye-to-the-next) | a **change** | `changes/<name>.h` | [By hand](../main/apps/app_eyes/README.md#add-a-change) | A little: numbers, and one function that says for which eyes it is |
@@ -50,6 +50,8 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 - **a skin around the eye**: one colour, to the rim of the screen or fading into the night
 - **a shade and a fold on that skin**: a band of another colour around the lids, and the thin line above the upper one
 - **the ball**: how far the eye turns when it looks aside
+- **the light**: how it breathes, how strong a glow is and how far its halo reaches
+- **the blood, or tears**: the colour, one to four streaks, where they stand and how wide they are
 - **the faces of the lids**: a smile, a laugh with shut eyes, worry and anger. Every style has them, and may give one of them an arc of its own
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/), under *The eye around it*: drag the corners and the lids and choose the colours. *For a pull request* writes a style that says only what you changed. Or by hand: copy `styles/uchiha.h`, change the numbers, and look at it with the preview: [Make a style](../main/apps/app_eyes/README.md#make-a-style). For a narrower or a wider eye, change the arcs in `Shape`, above all the two of rest: a resting lid always lies on its arc of rest. To use an existing style, name it in the pack: `#define EYES_STYLE round`. [The styles](../main/apps/app_eyes/styles/README.md) shows them.
