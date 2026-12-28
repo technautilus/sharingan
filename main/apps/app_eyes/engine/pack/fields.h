@@ -515,6 +515,7 @@ inline constexpr Values ALook = [] {
         if (!styles::halo_fits(sizes.iris, one))
             return "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most";
         if (!styles::blood_fits(one)) return "there are 0.3 radii of the iris between two streaks of blood";
+        if (!styles::ends_fit(one)) return "a line around a round opening has no tips";
         return nullptr;
     };
     return look;

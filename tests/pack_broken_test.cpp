@@ -584,6 +584,15 @@ void looks_and_characters()
     refused("a left streak at the right", blood(2, 1.0f, -1.0f), Wrong::Rule, 6);
     refused("five streaks", blood(5, -3.0f, 3.0f), Wrong::Range, 6, "blood_streaks");
     refused("no streak", blood(0, -3.0f, 3.0f), Wrong::Range, 6, "blood_streaks");
+    // An opening that ends round, and a line with a tip beyond a corner that is not there.
+    const auto round = [&](float round, int tip, float far) {
+        return [=](File& f) { look(90, round)(f), look(tip, far)(f); };
+    };
+    need(fits(round(1.0f, 47, 0.0f)) && fits(round(0.0f, 47, 0.5f)), "an opening ends round, or its line has tips");
+    refused("a round opening with a tip at the left", round(1.0f, 47, 0.1f), Wrong::Rule, 6);
+    refused("one with a tip at the right", round(0.1f, 48, 0.1f), Wrong::Rule, 6);
+    refused("one with a tip that drops", round(0.1f, 49, -0.1f), Wrong::Rule, 6);
+    refused("an opening that is rounder than round", round(1.1f, 47, 0.0f), Wrong::Range, 6, "round");
     refused("a breath that takes no time", look(75, 0.0f), Wrong::Range, 6, "breath_time");
     refused("a glow that never comes", character(181, 0.0f), Wrong::Range, 7, "glow_in");
     refused("a corner that is no number", look(1, NaN, 1), Wrong::Finite, 6, "inner");

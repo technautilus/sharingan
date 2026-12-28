@@ -368,12 +368,15 @@ WORDS.zh = {
     blood_left_wide: ["最左一条的宽度", "最左边那条有多宽"],
     blood_right: ["最右一条的位置", "最右边那条的正中间在哪里：它最先流。只有一条时，就在这里"],
     blood_right_wide: ["最右一条的宽度", "最右边那条有多宽"],
+    round: ["眼角的圆度", "眼睛两端有多圆：0 是有两个眼角，1 是完全没有。睁开的高度和宽度一样时，1 就是正圆"],
   },
   refusals: {
     "HaloReach is {a}. In this pack it can be {b} at most.":
       "HaloReach 是 {a}，在这个眼睛包里最多是 {b}。",
     "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
       "有两条血靠得太近：它们之间要有 {a} 个虹膜半径。请减小 BloodStreaks，让血变细，或者把 BloodLeft 和 BloodRight 拉开。",
+    "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
+      "用了 Round，眼线就没有尖：请把 TipIn、TipOut 和 TipOutDrop 都设为 0。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "“{name}”现在是 {value}，只能在 {least} 到 {most} 之间。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
@@ -536,6 +539,8 @@ WORDS.zh = {
       "虹膜这么大时，光晕不能伸到这么远。",
     "there are 0.3 radii of the iris between two streaks of blood":
       "有两条血靠得太近。",
+    "a line around a round opening has no tips":
+      "眼睛两端是圆的，没有眼角，眼线不能有尖。",
     "no iris is larger than that of the first look":
       "虹膜不能比第一种眼形的虹膜大。",
     "\"every\" and \"none\" stand alone on a list of effects":

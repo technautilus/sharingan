@@ -42,7 +42,7 @@ The picture shows one pattern in four styles. The engine reads the shape of the 
 
 **What it is.** A style is everything around the pattern:
 
-- **the outline**: the two corners, and the arcs of the upper and the lower lid when they rest, stand wide open, glare and are shut
+- **the outline**: the two corners, and the arcs of the upper and the lower lid when they rest, stand wide open, glare and are shut. Or no corners at all: an opening that ends round, up to a circle
 - **where the lids stand** when the eye is calm, awake after a fight, or bored
 - **the white**, in any one colour, also a dark one, and **the shadow** under the upper lid
 - **the line around the iris**, how large the iris is, and whether it is round or a tall oval

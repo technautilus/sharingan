@@ -290,6 +290,10 @@ the two.
 | 75 to 77 | The breath of light: its time in seconds, how deep it is (0: none), and how much later it comes at the rim, in parts of a breath |
 | 78 to 83 | The glow and its halo: the light and the heat of the iris, the light and the tint on the white, how far the halo reaches, and what of it is left in the night |
 | 84 to 89 | What runs down from an eye that bleeds: the colour, how many streaks, and the middle and the width of the outer two |
+| 90 | How round the opening ends: 0 has two corners, 1 has none |
+
+A line that goes round such an end has no point beyond it: a reader refuses a look whose `round` is above 0 and whose
+`tip_in`, `tip_out` or `tip_out_drop` is not 0.
 
 ### characters (7)
 

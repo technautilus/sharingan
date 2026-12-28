@@ -7,6 +7,7 @@
 #include "fast_math.h"
 #include "fast_memory.h"
 #include "lids.h"
+#include "round_pen.h"
 #include <cmath>
 
 namespace eyes {
@@ -162,6 +163,7 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
         }
     }
     _stale = false;
+    if constexpr (styles::Rounded) _round.its.from = 0, _round.its.to = ScreenSize;
     _first = ScreenSize, _last = 0;
     if (!styles::has_line(style)) {
         _places = {};  // Nor does it leave the edges of the line of the eye before: see Lids::outer().
@@ -199,9 +201,15 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
         _places[i].upper = int16_t(std::clamp(top, Least, Most));
         _places[i].lower = int16_t(std::clamp(bottom, Least, Most));
     }
-    // Then what draw() needs to find it: how steep each piece is, and the columns of every piece of rows.
+    find(lids, int(0.5f * (inner.x + outer.x)));
+}
+
+// What draw() needs to find it: how steep each piece is, and the columns of every piece of rows. Those at the left of
+// `split` are apart from those at the right of it.
+void LidLine::find(const LidPlace* lids, int split)
+{
+    constexpr int Last = int(std::tuple_size_v<decltype(_places)>) - 1;
     for (Band& band : _bands) band.runs.fill({int16_t(ScreenSize), 0});
-    const int split = int(0.5f * (inner.x + outer.x));
     for (int i = 0; i < Last; ++i) {
         Place& here       = _places[i];
         const Place& next = _places[i + 1];
@@ -211,6 +219,27 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
         };
         here.up = across(next.upper - here.upper), here.down = across(next.lower - here.lower);
         here.between = Together;
+        if constexpr (styles::Rounded) {
+            // At a round end each column is asked by itself, from its first row to its last one.
+            const int x = i * Piece;
+            if (_round.its.has(x)) {
+                int from = ScreenSize, to = 0;
+                for (int column = x; column < std::min(x + Piece, ScreenSize); ++column) {
+                    const Upright& its = _round.its.columns[column];
+                    if (its.upper >= its.lower) continue;
+                    from = std::min(from, (its.upper >> 6) - SoftRows[its.up]);
+                    to   = std::max(to, (its.lower >> 6) + SoftRows[its.down] + 1);
+                }
+                from = std::max(from, 0), to = std::min(to, ScreenSize);
+                if (from >= to) continue;
+                _first = std::min(_first, from), _last = std::max(_last, to);
+                for (int band = from / BandRows; band <= (to - 1) / BandRows; ++band) {
+                    Band::Run& run = _bands[band].runs[x >= split];
+                    run.from = std::min(run.from, int16_t(x)), run.to = int16_t(std::min(x + Piece, ScreenSize));
+                }
+                continue;
+            }
+        }
         if (here.upper >= here.lower && next.upper >= next.lower) continue;
         const int x      = i * Piece;
         const auto lines = [&](int from, int to) {
@@ -242,6 +271,60 @@ void LidLine::make(const Style& style, const LidPlace* lids, const LidSlopes& sl
         }
     }
     _first = std::min(_first, _last);
+}
+
+void LidLine::go_round(const Style& style, const Lids& lids, const LidPlace* places, End (&ends)[2], float share)
+{
+    if constexpr (styles::Rounded) {
+        _stale = false;
+        _first = _last  = 0;
+        auto& columns   = _round.its.columns;
+        _round.its.from = lids.round_from(), _round.its.to = lids.round_to();
+        if (!styles::has_line(style)) {
+            _places = {}, columns = {};
+            return;
+        }
+        const float radius = iris_radius() * (1.0f + lids.larger()), low = radius * share;
+        // At an end both lines are as wide as the wider one.
+        const float in                 = std::max(style.upper_line_in * radius, style.lower_line_in * low),
+                    out                = std::max(style.upper_line_out * radius, style.lower_line_out * low);
+        const RoundPen::Width width[2] = {
+            {style.upper_line_in * radius, style.upper_line * radius, style.upper_line_out * radius, {in, out}},
+            {style.lower_line_in * low, style.lower_line * low, style.lower_line_out * low, {in, out}}};
+        // First the edges between two columns. Where nothing of the line is, both are the row of the end there.
+        constexpr int Columns = ScreenSize + 3;
+        const auto steps = [](float y) { return int16_t(std::clamp(y * Sub, -8.0f * Sub, (ScreenSize + 8.0f) * Sub)); };
+        columns.fill({INT16_MAX, INT16_MIN, 0, 0});
+        RoundPen::go(
+            ends, width, [&](int x) { return lids.at(x); },
+            [&](bool below, int x, float y) {
+                if (x < 0 || x >= Columns) return;
+                Upright& its = columns[x];
+                if (below)
+                    its.lower = std::max(its.lower, steps(y));
+                else
+                    its.upper = std::min(its.upper, steps(y));
+            });
+        const float middle = 0.5f * (ends[0].x + ends[1].x);
+        for (int x = 0; x < Columns; ++x)
+            if (Upright& its = columns[x]; its.upper > its.lower) its.upper = its.lower = steps(ends[x > middle].y);
+        for (int i = 0; i < int(_places.size()); ++i)
+            _places[i].upper = columns[i * Piece].upper, _places[i].lower = columns[i * Piece].lower;
+        // Then each column: its middle, and how steep the edges are in it.
+        const auto across = [](int rise) {
+            const float slope = rise * (1.0f / Sub);
+            return uint8_t(std::max(int(Sub * inverse_root(1.0f + slope * slope)), 1));
+        };
+        for (int x = 0; x < ScreenSize; ++x) {
+            Upright& its        = columns[x];
+            const Upright& next = columns[x + 1];
+            its                 = {int16_t((its.upper + next.upper) / 2), int16_t((its.lower + next.lower) / 2),
+                                   across(next.upper - its.upper), across(next.lower - its.lower)};
+        }
+        _first = ScreenSize;
+        find(places, int(middle));
+        ends[0].x -= in, ends[1].x += out;
+    }
 }
 
 FAST_INLINE void LidLine::add(uint16_t* pixel, int line) const
@@ -303,13 +386,20 @@ FAST_CODE void LidLine::draw(const Lids& lids, int top, int rows, int left, int 
             // Each edge goes straight through a piece: so it is as steep, and as soft, in all of its columns.
             const Place& here = _places[from / Piece];
             next              = std::min((from / Piece + 1) * Piece, to);
+            int steep_up = here.up, steep_down = here.down;
+            if constexpr (styles::Rounded) {
+                if (_round.its.has(from)) {
+                    const Upright& its = _round.its.columns[from];
+                    next = from + 1, steep_up = its.up, steep_down = its.down;
+                }
+            }
             if (here.between != Together) {
                 if (top < here.between) side(lids, false, from, next, top, end, width, pixels - left);
                 if (end > here.between) side(lids, true, from, next, top, end, width, pixels - left);
                 continue;
             }
             const Lids::Across across = lids.across(from);
-            const int up = SoftRows[here.up], down = SoftRows[here.down];
+            const int up = SoftRows[steep_up], down = SoftRows[steep_down];
             const int eye_up = SoftRows[across.upper], eye_down = SoftRows[across.lower];
             for (int x = from; x < next; ++x) {
                 const Edges outer = at(x);

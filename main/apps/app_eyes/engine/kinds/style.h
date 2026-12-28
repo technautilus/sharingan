@@ -164,7 +164,9 @@
     number(88, float, blood_right, BloodRight, 1.42f, EYES_AS_WRITTEN, Iris, -3.0f, 3.0f,                              \
            "The middle of the one furthest to the right, which runs first: a single one stands here")                  \
     number(89, float, blood_right_wide, BloodRightWide, 0.34f, EYES_AS_WRITTEN, Iris, 0.05f, 1.0f,                     \
-           "How wide that streak is")
+           "How wide that streak is")                                                                                  \
+    number(90, float, round, Round, 0.0f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                           \
+           "How round the opening ends: 0 has two corners, 1 none. An opening as high as it is wide is a circle then")
 
 namespace eyes {
 
@@ -301,6 +303,11 @@ constexpr bool blood_fits(const Style& one)
     if (one.blood_streaks < 2) return true;
     const float step = (one.blood_right - one.blood_left) / float(one.blood_streaks - 1);
     return step - std::max(one.blood_left_wide, one.blood_right_wide) >= BloodApart - 0.0005f;
+}
+// An opening ends in two corners, with the points of the line beyond them, or it ends round, and the line goes round it.
+constexpr bool ends_fit(const Style& style)
+{
+    return style.round == 0.0f || (style.tip_in == 0.0f && style.tip_out == 0.0f && style.tip_out_drop == 0.0f);
 }
 }  // namespace styles
 
