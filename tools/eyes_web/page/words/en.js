@@ -387,6 +387,10 @@ WORDS.en = {
     Concern: ["Concern",
       "The look goes aside with worried lids, comes back, and the lower lid smiles a little."],
   },
+
+  // The drawings of the shelf that no pack has: the page shows the name of the file. Other languages say theirs here.
+  drawings: {},
+
   // The changes of main/apps/app_eyes/changes/, as [name on a button, what is seen].
   changes: {
     Tomoe: ["Tomoe",

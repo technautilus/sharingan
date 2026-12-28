@@ -378,6 +378,10 @@ WORDS.ja = {
     Concern: ["気がかり",
       "心配そうに視線がそれ、戻ってくると下まぶたが少し笑います。"],
   },
+
+  // どのパックにもない原画の名前。
+  drawings: { plain_shapes: "基本の形" },
+
   // main/apps/app_eyes/changes/ の変化：[ボタンの名前、見え方]。
   changes: {
     Tomoe: ["勾玉",

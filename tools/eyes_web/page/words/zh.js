@@ -378,6 +378,10 @@ WORDS.zh = {
     Concern: ["牵挂",
       "目光带着担忧移向一旁，回来后下眼睑微微一笑。"],
   },
+
+  // 图形架上不属于任何眼睛包的原稿的名字。
+  drawings: { plain_shapes: "基本形状" },
+
   // main/apps/app_eyes/changes/ 里的变化：[按钮上的名字，看到的样子]。
   changes: {
     Tomoe: ["勾玉",
