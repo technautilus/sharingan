@@ -396,12 +396,19 @@ void Lids::set(const Pose& pose, int from, int to)
         // Without the white the lids stand over a part of the screen only, and there is no line.
         if (_from > 0 || _to < ScreenSize) {
             _line.forget();
-        } else if (styles::is_round(*_style)) {
-            _line.go_round(*_style, *this, _asked.data(), _round.its.ends, LidLine::share(*_style, up.closed));
         } else {
-            LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before, lower_line.after, o.inner_y, o.outer_y};
-            enlarge(slopes, pose.larger);
-            _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
+            bool goes_round = false;
+            if constexpr (styles::Rounded) {
+                goes_round = styles::is_round(*_style);
+                if (goes_round)
+                    _line.go_round(*_style, *this, _asked.data(), _round.its.ends, LidLine::share(*_style, up.closed));
+            }
+            if (!goes_round) {
+                LidSlopes slopes{upper_line.before, upper_line.after, lower_line.before,
+                                 lower_line.after,  o.inner_y,        o.outer_y};
+                enlarge(slopes, pose.larger);
+                _line.make(*_style, _asked.data(), slopes, LidLine::share(*_style, up.closed));
+            }
         }
     }
 }
