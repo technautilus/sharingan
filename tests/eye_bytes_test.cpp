@@ -41,9 +41,14 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
     for (std::size_t i = 0; i < a.contours.size(); ++i) {
         const Contour &one = a.contours[i], &other = b.contours[i];
         need(same(one.radius, other.radius) && same(one.angle, other.angle) && one.repeat == other.repeat &&
-                 one.hole == other.hole && one.pupil == other.pupil && std::equal(one.points, one.points + 2 * PointsEach, other.points),
+                 one.hole == other.hole && one.pupil == other.pupil && one.ink == other.ink &&
+                 std::equal(one.points, one.points + 2 * PointsEach, other.points),
              which + ": its contour " + std::to_string(i));
     }
+    need(a.inks.size() == b.inks.size(), which + ": as many inks");
+    for (std::size_t i = 0; i < a.inks.size(); ++i)
+        need(same(a.inks[i].colour, b.inks[i].colour) && same(a.inks[i].strength, b.inks[i].strength),
+             which + ": its ink " + std::to_string(i));
     for (std::size_t i = 0; i < a.rings.size(); ++i)
         need(same(a.rings[i].radius, b.rings[i].radius) && same(a.rings[i].width, b.rings[i].width) &&
                  same(a.rings[i].strength, b.rings[i].strength), which + ": its ring " + std::to_string(i));

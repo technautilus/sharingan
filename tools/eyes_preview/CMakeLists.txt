@@ -95,7 +95,7 @@ set(eyes_libraries eyes eyes_still eyes_all_changes eyes_still_all_changes eyes_
     eyes_dims eyes_slants eyes_given_sizes eyes_many_outlines eyes_many_shapes eyes_scrambled eyes_given_tags eyes_other_tags eyes_own_lists
     eyes_bare eyes_own_changes eyes_tall eyes_skinned_tall eyes_many_characters eyes_crowded eyes_given_large
     eyes_given_little eyes_painted_one eyes_painted eyes_light eyes_given_light eyes_round_ends eyes_given_round_ends
-    eyes_pupils eyes_unlike eyes_unlike_lamp eyes_unlike_goat eyes_unlike_shutter eyes_of_a_file
+    eyes_pupils eyes_inks eyes_unlike eyes_unlike_lamp eyes_unlike_goat eyes_unlike_shutter eyes_of_a_file
     ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
 foreach(library ${eyes_libraries})
     add_library(${library} STATIC ${eyes_engine} "${repo}/tools/eyes_pack/here.cpp")
@@ -192,6 +192,8 @@ target_compile_options(eyes_gestures PUBLIC "SHELL:-include \"${repo}/tests/eye_
 # And two that take light from the iris: see tests/eye_dims.h.
 target_compile_definitions(eyes_dims PUBLIC EYES_EFFECTS=Glow,Dusk,Nightfall)
 target_compile_options(eyes_dims PUBLIC "SHELL:-include \"${repo}/tests/eye_dims.h\"")
+# Shapes in a colour.
+target_compile_definitions(eyes_inks PUBLIC EYES_PACK=../../../../tests/packs/inks)
 # And two that move the pupil, in a pack whose eyes have one: see tests/packs/pupils and tests/eye_pupils.h.
 target_compile_definitions(eyes_pupils PUBLIC EYES_PACK=../../../../tests/packs/pupils)
 target_compile_options(eyes_pupils PUBLIC "SHELL:-include \"${repo}/tests/eye_pupils.h\"")
@@ -304,7 +306,7 @@ endforeach()
 # name begins with style_ are the watch as it comes with that style, for the builds that are given one.
 set(test_packs same_styles three_styles three_sizes smaller two_lines two_skins drawn six_eyes same_characters three_characters
     own_lists own_changes standing bare shaken fingers gestures taps blinks slants many_outlines other_tags tall
-    many_characters style_kimetsu style_gaara painted many_shapes light round_ends pupils unlike)
+    many_characters style_kimetsu style_gaara painted many_shapes light round_ends pupils inks unlike)
 foreach(pack ${test_packs})
     set(library eyes_${pack})
     set(eyes_of_${library} test_${pack})
@@ -328,8 +330,8 @@ set(eyes_of_eyes_upright test_standing)
 set(standing_table EYES_TABLE="tests/packs/standing/eye_designs.cpp")
 target_compile_definitions(pack_write_standing PRIVATE ${standing_table})
 target_include_directories(pack_write_standing PRIVATE "${eyes}/packs")
-# And so are those of many_outlines, of many_shapes, of pupils and of unlike.
-foreach(pack many_outlines many_shapes pupils unlike)
+# And so are those of many_outlines, of many_shapes, of pupils, of inks and of unlike.
+foreach(pack many_outlines many_shapes pupils inks unlike)
     target_compile_definitions(pack_write_${pack} PRIVATE EYES_TABLE="tests/packs/${pack}/eye_designs.cpp")
     target_include_directories(pack_write_${pack} PRIVATE "${eyes}/packs")
 endforeach()
@@ -383,9 +385,10 @@ endif()
 # of the tests whose eyes have three sizes, beside gaze_preview_small and gaze_preview_smallest with one of them.
 # gaze_preview_one_character shows the eyes of the watch with one character for all of them, and gaze_preview_fingers
 # those that do not turn under a finger. gaze_preview_tall shows those of the pack of the tests whose irises have three
-# heights, gaze_preview_many_shapes those with 36 and 24 shapes, and gaze_preview_pupils those whose pupils narrow and open.
+# heights, gaze_preview_many_shapes those with 36 and 24 shapes, gaze_preview_pupils those whose pupils narrow and open,
+# and gaze_preview_inks those with shapes in a colour.
 foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures eyes_taps eyes_blinks eyes_drooping
-        eyes_three_sizes eyes_small eyes_smallest eyes_tall eyes_pupils eyes_one_character eyes_many_shapes
+        eyes_three_sizes eyes_small eyes_smallest eyes_tall eyes_pupils eyes_inks eyes_one_character eyes_many_shapes
         ${style_libraries} ${character_libraries} ${change_libraries} ${pack_libraries})
     string(REGEX REPLACE "^eyes" "gaze_preview" name "${library}")
     add_executable(${name} gaze_preview.cpp)
@@ -501,7 +504,7 @@ foreach(pack ${test_packs})
 endforeach()
 target_compile_definitions(eye_bytes_test_standing PRIVATE ${standing_table})
 target_include_directories(eye_bytes_test_standing PRIVATE "${eyes}/packs")
-foreach(pack many_outlines many_shapes pupils unlike)
+foreach(pack many_outlines many_shapes pupils inks unlike)
     target_compile_definitions(eye_bytes_test_${pack} PRIVATE EYES_TABLE="tests/packs/${pack}/eye_designs.cpp")
     target_include_directories(eye_bytes_test_${pack} PRIVATE "${eyes}/packs")
 endforeach()
@@ -855,6 +858,10 @@ add_eye_test(eye_dims_test eyes_dims eye_dims_test)
 # The pupil in one.
 add_eye_test(eye_pupils_test eyes_pupils eye_pupils_test)
 add_eye_test(eye_pack_test_pupils eyes_pupils eye_pack_test)
+# Shapes in a colour.
+add_eye_test(eye_inks_test eyes_inks eye_inks_test)
+add_eye_test(eye_pack_test_inks eyes_inks eye_pack_test)
+add_eye_test(eye_change_test_inks eyes_inks eye_change_test)
 # What an eye does by itself: the pack whose eyes have gestures.
 add_eye_test(eye_gesture_test eyes_gestures eye_gesture_test)
 add_eye_test(eye_gesture_test_given_gestures eyes_given_gestures eye_gesture_test)  # From the file of that pack.

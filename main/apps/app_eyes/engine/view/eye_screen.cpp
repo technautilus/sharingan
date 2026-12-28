@@ -219,6 +219,12 @@ void EyeScreen::pose()
     if constexpr (styles::Skinned) _skin->set(*_lids, _lidded ? _pose.white : 0.0f), _skin->over(*_halo);
     if constexpr (styles::Painted) _paint->set(*_lids, *_skin.get());
     _raster.begin(*_figure, 1.0f - _pull, _arc, _lidded ? _pose.split : 0.0f);
+    float light = _light;
+    if constexpr (changes::Roster::Darkens) light *= 1.0f - _dark;
+    if (Effects::Dims && _lidded)
+        _raster.light(*_figure, light, _pose.dim, _pose.dark);
+    else
+        _raster.light(*_figure, light);
     clock.to(_times[0].pose);
 }
 

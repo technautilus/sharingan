@@ -56,9 +56,10 @@ struct Tried {
         fault = check<Eye>(bytes, &needs);
         room  = std::make_unique<std::byte[]>(needs);
         const Fault again = read(bytes, {room.get(), needs}, pack);
-        // What an effect is as a whole, and what the changes are among themselves, is only asked where they lie in the
-        // room.
-        if (!fault && (again.record == EffectsKind || again.record == ChangesKind) && again.what == Wrong::Rule)
+        // Which inks the shapes of an eye have, what an effect is as a whole, and what the changes are among
+        // themselves, is only asked where they lie in the room.
+        if (!fault && (again.record == EyesKind || again.record == EffectsKind || again.record == ChangesKind) &&
+            again.what == Wrong::Rule)
             fault = again;
         need(again.what == fault.what && again.at == fault.at, "the reader says what the check says");
         std::unique_ptr<std::byte[]> place;
@@ -140,8 +141,11 @@ void what_is_new_is_skipped()
     }
     // Fields of every type, in every value of the file.
     const std::vector<tree::Field> news = {
-        {13, tree::U8, 5, {1, 2, 3, 4, 5}, {}},   {14, tree::I16, 3, Bytes(6, 7), {}}, {15, tree::F32, 1, {0, 0, 192, 127}, {}},
-        {20, tree::Text, 0, {'n', 'e', 'w'}, {}}, {21, tree::Row, 0, Bytes(10, 1), {}},
+        {19, tree::U8, 5, {1, 2, 3, 4, 5}, {}},
+        {14, tree::I16, 3, Bytes(6, 7), {}},
+        {15, tree::F32, 1, {0, 0, 192, 127}, {}},
+        {20, tree::Text, 0, {'n', 'e', 'w'}, {}},
+        {21, tree::Row, 0, Bytes(10, 1), {}},
         {22, tree::List, 0, {}, {{{{1, tree::U32, 2, Bytes(8, 1), {}}}}, {}, {{{9, tree::List, 0, {}, {{}, {}}}}}}},
         {60000, tree::I32, 1, Bytes(4, 255), {}}};
     for (const tree::Field& field : news) {
@@ -268,6 +272,16 @@ void parts()
     refused("more rings than sizes says", [](File& f) { f.at(2).at(4).data[0] = 0; }, Wrong::Sizes, 5, "rings");
     refused("more stops than sizes says", [](File& f) { f.at(2).at(5).data[0] = 0; }, Wrong::Sizes, 5, "stops");
     refused("more shapes than sizes says", [](File& f) { f.at(2).at(6).data[0] = 1; }, Wrong::Sizes, 5);
+    refused(
+        "more inks than sizes says", [](File& f) { f.eye(0).at(13).values.push_back(f.eye(0).at(7).values[0]); },
+        Wrong::Sizes, 5, "inks");
+    refused("more inks than an eye can have", [](File& f) { f.at(2).at(17).data[0] = 5; }, Wrong::Range, 2, "inks");
+    refused(
+        "a shape with an ink that its eye does not have", [](File& f) { f.eye(0).at(7).values[0].at(6).data[0] = 1; },
+        Wrong::Rule, 5);
+    refused(
+        "a shape with an ink that no eye can have", [](File& f) { f.eye(0).at(7).values[0].at(6).data[0] = 5; },
+        Wrong::Range, 5, "ink");
     refused("more eyes than the engine takes", [](File& f) { f.at(2).at(1).data = {0xFF, 0xFF}; }, Wrong::Range, 2, "eyes");
     refused("more shapes than the engine takes", [](File& f) { f.at(2).at(6).data[0] = 37; }, Wrong::Range, 2, "shapes");
 

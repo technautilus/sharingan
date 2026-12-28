@@ -41,7 +41,7 @@ grep -aE "^(POWER|PARTS|ROOM)" run.log
 
 | In `PARTS` | What it is | Default, 佐助 · 永恒 | With skin and line, 灶门炭治郎 |
 | --- | --- | --- | --- |
-| `edges` + `lay` | The outlines of the black shapes | 5.8 | 1.8 |
+| `edges` + `lay` | The outlines of the shapes, black and in a colour | 5.8 | 1.8 |
 | `fill` | The colours of the iris and the white | 2.8 | 4.3 |
 | `lids` | The lids, their shadow and the line along them | 2.9 | 4.2 |
 | `halo` | The light around a glowing iris | 1.2 | 3.0 |

@@ -539,6 +539,8 @@ WORDS.zh = {
       "虹膜这么大时，光晕不能伸到这么远。",
     "there are 0.3 radii of the iris between two streaks of blood":
       "有两条血靠得太近。",
+    "a shape has an ink that its eye has":
+      "有一个形状用了这只眼睛没有的墨色。",
     "a line around a round opening has no tips":
       "眼睛两端是圆的，没有眼角，眼线不能有尖。",
     "no iris is larger than that of the first look":

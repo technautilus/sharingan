@@ -165,6 +165,7 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
 | 14 | keys | u16 | The most keys of one track. |
 | 15 | outs | u16 | The most outs of one track. |
 | 16 | changes | u16 | How many changes. |
+| 17 | inks | u16 | The most inks of one eye. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
 36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, an iris of 0.76, 32 effects, 4
@@ -212,7 +213,7 @@ An eye:
 | 10 | core | f32 × 2 | length of an eye | The ring that keeps its colour above the shapes, from and to. |
 | 11 | look | u16 | | Its place in the looks of the pack. 0, the default: the first one, which is that of the pack. Any other must be there. |
 | 12 | character | u16 | | The same for the characters of the pack. |
-| 13 | inks | *kept* | | The colours of its shapes, a list. An ink: field 1 `colour` (u8 × 3), field 2 `strength` (f32, parts of one; 1, the default, lets nothing of the iris through). |
+| 13 | inks | list | | The colours of those of its shapes that are not black, up to four: see below. |
 | 14 | lights | *kept* | | Highlights that stay in place, a list. |
 | 15 | opened | *kept* | | A second outline for its pupil, when it is open. Without one it opens to a circle. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
@@ -238,10 +239,18 @@ room, and one of a test, with 36 shapes, six tenths:
 | 3 | angle | f32 | radians | Where, clockwise from the right. |
 | 4 | repeat | u8 | | How often it is repeated around the middle. 1 is the default. |
 | 5 | hole | u8 | | 1: it takes away from the shape around it. |
-| 6 | ink | *kept* | | The place of its ink in the inks of its eye, counted from 1, as u8. 0, the default, is black. |
+| 6 | ink | u8 | | The place of its ink in the inks of its eye, counted from 1. 0, the default, is black. An eye with an ink that it does not have is refused, and an engine from before the inks shows the shape in black. |
 | 7 | share | *kept* | | Its share of the turn of the pattern. |
 | 8 | turning | *kept* | | A turn of its own. |
 | 9 | pupil | u8 | | 1: it is the pupil, which an effect may narrow and open. |
+
+An ink. Its shapes lie above the black ones and above the core, and those of a later ink above those of an earlier one. A hole takes
+only from the shapes of its own ink:
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | colour | u8 × 3 | | The colour of its shapes. |
+| 2 | strength | f32 | parts of one | How much of what lies below they cover. 1, the default, lets nothing through. |
 
 A ring. Each is at least one length of an eye further out than the one before:
 

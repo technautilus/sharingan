@@ -358,7 +358,8 @@ from patterns import ${used.join(", ")}
 
 def piece(drawing, number):
     """One black piece of another eye."""
-    parts = [part for shape, _ in drawing.EYE.shapes for part in getattr(shape, "geoms", [shape])]
+    shapes = [*drawing.EYE.shapes, *(shape for ink in drawing.EYE.inks for shape in ink.shapes)]
+    parts = [part for shape, _ in shapes for part in getattr(shape, "geoms", [shape])]
     return [part for part in parts if part.area > 1][number]
 
 

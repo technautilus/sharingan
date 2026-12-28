@@ -539,6 +539,8 @@ WORDS.ja = {
       "この大きさの虹彩では、光の輪が遠くまで届きすぎます。",
     "there are 0.3 radii of the iris between two streaks of blood":
       "血の筋どうしが近すぎます。",
+    "a shape has an ink that its eye has":
+      "ある形に、この目にないインクが指定されています。",
     "a line around a round opening has no tips":
       "目の端が丸く、目頭も目尻もないので、線に先端は付けられません。",
     "no iris is larger than that of the first look":

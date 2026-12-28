@@ -504,7 +504,11 @@ float shape(int eye, int number, int times, float out, float turn)
     if (times < 1) return 0.0f;
     if (out == 0.0f && turn == 0.0f) {
         // The same outline as that of the eye it comes from: by that the engine knows eyes that belong together.
-        for (Contour contour : contours) contour.repeat = uint8_t(times), making.contours.push_back(contour);
+        for (Contour contour : contours) {
+            contour.repeat = uint8_t(times);
+            contour.ink    = 0;  // The editor has no inks yet: every shape of an own eye is black.
+            making.contours.push_back(contour);
+        }
         return 0.0f;
     }
     std::vector<std::vector<std::array<float, 2>>> outlines;

@@ -99,6 +99,54 @@ void EyeFigure::follow()
     _smear           = std::min(more + left, feel::AllRings);
 }
 
+// How much of an ink is there now.
+float EyeFigure::shown(int ink) const
+{
+    const Shown& one = (*_inks)[ink];
+    return _changing ? mix(one.from, one.to, smooth(_change.morph.part(_way))) : one.to;
+}
+
+float EyeFigure::reach_of(const EyeDesign& design, int ink)
+{
+    float sum = 0.0f;
+    int count = 0;
+    for (const Contour& contour : design.contours)
+        if (contour.ink == ink) sum += contour.radius * contour.repeat, count += contour.repeat;
+    return count > 0 ? sum / (Radius * count) : 0.0f;
+}
+
+// The same for the inks. There is room for so many of an eye beside those of the next one: after very quick presses the
+// faintest are gone at once, with their shapes.
+void EyeFigure::freezeInks()
+{
+    std::array<int8_t, MaxInks + 1> place{};  // Where an ink is now, counted from 1. 0: it is gone.
+    for (int i = 0; i < _ink_count; ++i) (*_inks)[i].from = (*_inks)[i].to = shown(i);
+    const auto fainter = [&](int i) {
+        int count = 0;
+        for (int k = 0; k < _ink_count; ++k)
+            count += (*_inks)[k].from > (*_inks)[i].from || ((*_inks)[k].from == (*_inks)[i].from && k < i);
+        return count;
+    };
+    std::array<bool, MaxInks> stays{};
+    for (int i = 0; i < _ink_count; ++i) stays[i] = (*_inks)[i].from > 0.0f && fainter(i) < MostInks;
+    int kept = 0;
+    for (int i = 0; i < _ink_count; ++i) {
+        if (!stays[i]) continue;
+        (*_inks)[kept] = (*_inks)[i];
+        place[i + 1]   = int8_t(++kept);
+    }
+    _ink_count = kept;
+    int left   = 0;
+    for (int i = 0; i < _count; ++i) {
+        const int now = place[_shapes[i].ink];
+        if (_shapes[i].ink > 0 && now == 0) continue;
+        _shapes[i].ink = uint8_t(now);
+        if (left != i) _shapes[left] = _shapes[i];
+        ++left;
+    }
+    _count = left;
+}
+
 // Makes what is on the screen the start of the next change.
 void EyeFigure::freeze()
 {
@@ -154,6 +202,7 @@ void EyeFigure::freeze()
         ++kept;
     }
     _count = kept;
+    if (_ink_count > 0) freezeInks();
 }
 
 // Chooses the point where the old outline begins, so that every point has a short way.
@@ -187,7 +236,7 @@ std::optional<float> EyeFigure::landing(std::span<const Contour> pattern, int di
     const auto angle_of = [&](int index, const Contour& contour) -> std::optional<float> {
         const Shape& shape = _shapes[index];
         const Now now      = this->now(index);
-        if (now.gone || now.push > 0.0f || now.slide > 0.0f || shape.hole != contour.hole) return {};
+        if (now.gone || shape.ink > 0 || now.push > 0.0f || now.slide > 0.0f || shape.hole != contour.hole) return {};
         const bool moves = now.part < 1.0f && (shape.from.radius != shape.to.radius || shape.from.angle != shape.to.angle ||
                                                shape.from.points != shape.to.points);
         if (moves || std::fabs(shape.to.radius - contour.radius) > SamePlace) return {};
@@ -197,6 +246,7 @@ std::optional<float> EyeFigure::landing(std::span<const Contour> pattern, int di
     // The whole pattern, turned by this angle.
     const auto lies = [&](float turned) {
         for (const Contour& contour : pattern) {
+            if (contour.ink > 0) continue;  // It comes and goes in its place.
             for (int k = 0; k < contour.repeat; ++k) {
                 const float angle = contour.angle + 2.0f * Pi * k / contour.repeat + turned;
                 bool found        = false;
@@ -210,12 +260,13 @@ std::optional<float> EyeFigure::landing(std::span<const Contour> pattern, int di
         return true;
     };
     std::optional<float> best;
-    if (pattern.empty()) return best;
+    const auto first = std::find_if(pattern.begin(), pattern.end(), [](const Contour& one) { return one.ink == 0; });
+    if (first == pattern.end()) return best;
     // It is the same after a part of a turn, so there are several ways.
     for (int i = 0; i < _count; ++i) {
-        const auto at = angle_of(i, pattern[0]);
-        if (!at || !lies(*at - pattern[0].angle)) continue;
-        const float way = turn + std::remainder(-direction * (*at - pattern[0].angle) - turn, 2.0f * Pi);
+        const auto at = angle_of(i, *first);
+        if (!at || !lies(*at - first->angle)) continue;
+        const float way = turn + std::remainder(-direction * (*at - first->angle) - turn, 2.0f * Pi);
         if (!best || std::fabs(way - turn) < std::fabs(*best - turn)) best = way;
     }
     return best;
@@ -266,7 +317,9 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
 
     const auto distance = [&](int old, const Place& place) {
         const Shape& shape = _shapes[old];
-        if (shape.hole != place.contour->hole) return std::numeric_limits<float>::max();
+        // What has an ink turns into nothing else.
+        if (shape.hole != place.contour->hole || shape.ink > 0 || place.contour->ink > 0)
+            return std::numeric_limits<float>::max();
         if (joins && shape.guest != place.guest) return std::numeric_limits<float>::max();
         const float turn = wrap(place.angle - shape.from.angle) * AngleWeight;
         const float way  = place.radius - shape.from.radius;
@@ -297,6 +350,14 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         taken[o]    = int8_t(n);
     }
 
+    // The inks of the old eye go, and those of the new one come, each with its shapes in their places.
+    for (int i = 0; i < _ink_count; ++i) (*_inks)[i].to = 0.0f;
+    const int before = _ink_count;
+    for (const Ink& ink : design.inks.first(std::min(design.inks.size(), std::size_t(MostInks)))) {
+        (*_inks)[_ink_count] = {ink, reach_of(design, _ink_count - before + 1), 0.0f, 1.0f};
+        ++_ink_count;
+    }
+
     // How far a shape has to slide out along its own direction until its last point is at the rim.
     const auto travel = [](const Pose& pose) {
         float nearest = feel::Reach;
@@ -315,6 +376,11 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         shape.bare   = false;
         shape.stays  = false;
         shape.motion = Motion::Morph;
+        if (shape.ink > 0) {
+            shape.to    = shape.from;
+            shape.sinks = false;
+            continue;
+        }
         if (ripples || (joins && shape.guest && shape.ends)) {
             shape.to = shape.from;
             if (ripples && backward) {
@@ -384,6 +450,13 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
         mark(shape.to, *place.contour);
         take(shape.from, shape.to);
+        shape.ink = place.contour->ink <= _ink_count - before ? place.contour->ink : 0;
+        if (shape.ink > 0) {
+            shape.ink   = uint8_t(shape.ink + before);
+            shape.from  = shape.to;
+            shape.sinks = false;
+            continue;
+        }
         if (ripples || (joins && place.guest)) {
             shape.from = shape.to;
             if (ripples && !backward) {

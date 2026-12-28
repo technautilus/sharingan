@@ -404,7 +404,7 @@ What every change must keep:
 
 ## The patterns of the eyes
 
-A **pattern** is one eye: black shapes on an iris, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`engine/model/eye_design.h`), and all of them stand in one table, `packs/eye_designs.cpp`.
+A **pattern** is one eye: shapes on an iris, black or in a colour, the colours of the iris from the middle to the rim, thin rings, and a pupil. In the app it is an `EyeDesign` (`engine/model/eye_design.h`), and all of them stand in one table, `packs/eye_designs.cpp`.
 
 Nobody writes that table. Each eye is a drawing, one file in [`tools/eyes/patterns/`](../../../tools/eyes/patterns), and [`tools/eyes/bake_eyes.py`](../../../tools/eyes/bake_eyes.py) makes the table from them: a shape is drawn once, as the path of an SVG file or in a few lines of Python, and the tool makes an outline of 64 points of it and says how often the watch repeats it around the middle. So a pattern is not code of this app, and that is on purpose. A symmetric eye is exactly symmetric, because only one part of it is stored. The watch needs no code that reads drawings, and spends no time on it. And two eyes that share a shape, a person's Mangekyo and the Eternal one, share its points, which is how the app knows that they belong together.
 
@@ -460,7 +460,7 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
 
    `colours` are three colours of the iris: in the middle, half way out and at the rim. If your eye needs more of them, or needs them at other distances, give a list of (distance, colour) from the middle, 0, to the rim, 1: `colours=[(0, (255, 240, 200)), (0.6, (40, 120, 220)), (1, (10, 20, 60))]`. The colour goes evenly from one to the next. Two that lie 0.02 apart make a clean edge, so a ring in any colour is four of them. It costs the watch nothing per picture, however many there are.
 
-   What a drawing cannot say, the watch cannot draw today: every shape is black, and red on black is a hole in it. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
+   What a drawing cannot say, the watch cannot draw today. Red on black is mostly a hole in the black; a shape in [a colour of its own](#shapes-in-a-colour) is an ink. The pattern turns as one piece. A thin ring is a whole circle, so one with gaps is made of shapes. The pupil is round, and another one is a shape, as in `muzan.py`, with `pupil` left out.
 
    <a name="the-pupil-of-a-drawing"></a>
    If effects are to narrow and open that shape, name it once more: `slit=SLIT`. It must be one of the `shapes` and stand once, or be the hole that `a.difference(SLIT)` cuts into one of them. What that looks like is under [The pupil that narrows and opens](#the-pupil). Without the line the pupil stays as it is.
@@ -505,6 +505,34 @@ The editor of the [living page](https://yunho7687.github.io/irisling/) writes th
 8. Run the tests: see [Tests and previews](#tests-and-previews). Nothing else has to change for a new eye. Two tests go over the eyes of your pack, and `ctest --test-dir build/eyes_preview -R _<pack> --output-on-failure` runs them in the usual build, with a third one that is about its effects. In `eye_pack_test_<pack>` each eye lives, is shaken, uses its power, and is reached by the keys. `eye_change_test_<pack>` compares the pictures of every fast change with the exact outlines, and says what to do if one is wrong; with the names of eyes behind it, it looks only at the changes to and from these. In the watch as it comes, the other tests take the number of the eyes from the table, go over all of them and over every two neighbours, and so test a new eye with the two beside it; the tests that need a certain eye name it. If `eye_cost_test` fails there, your eye asks the drawing for more than any other eye has: see [What a part costs](#what-a-part-costs).
 
 What an eye puts into the table is named after its file and stands in lines of its own, and the order of a watch stands in its pack. So two people who add an eye change different lines, and git merges both. If it does not, do not solve the conflict in the table by hand: take either side, run the tool again and commit what it writes. The table is made from the drawings and from the order of the watch as it comes alone.
+
+### Shapes in a colour
+
+![Three eyes: a square lamp in yellow with a pale bar across it, six red facets with holes between black dots, and dots in four colours that lie on each other. Each is seen at rest, half shut and looking aside](../../../docs/images/inks.png)
+
+A shape can have a colour instead of black. The colour is an **ink** of the eye, and an eye can have four:
+
+```python
+from drawing import Eye, Ink, disc
+
+EYE = Eye(
+    name="Facets",
+    colours=((150, 150, 150), (150, 150, 150), (150, 150, 150)),
+    shapes=[(disc(150, 70, 20), 6)],                          # Black, as ever.
+    inks=[Ink((230, 20, 20), [(disc(190, 81, 24), 6)]),       # A colour, and its shapes.
+          Ink((255, 255, 255), [(disc(110, 90, 14), 1)], 0.8)],  # With a strength: a fifth of what lies below shines through.
+)
+```
+
+- **What covers what:** the inks lie above the black shapes and above the `core`, and a later ink lies above an earlier one. The lids, their shadow and the blood cover all of them, and a negative turns them too.
+- **A hole** in a shape takes only from shapes of the same ink. What lies below is seen in it.
+- **The light:** an ink does not breathe and does not glow with the iris. When an effect takes the light of the iris, that of the inks goes too.
+- **From one eye to the next** the inks of the old eye fade out while those of the new one fade in, and turn with the pattern. A shape with an ink does not turn into another one, as black shapes do.
+- **Only on the iris:** what a shape has beyond the rim is not drawn, whatever its colour.
+- **In a fast turn** an eye with inks is drawn by its outlines, also before its white is there. An eye without inks is a blur then. After the fastest flicks the shapes of an eye with inks are seen as two pictures over each other, a little apart.
+- **What it costs:** as much as a black shape with the same outline. All shapes of an eye together have room for 36, each counted as often as it is repeated.
+
+For an eye that is put together from what is there, [`plain_shapes.py`](../../../tools/eyes/patterns/plain_shapes.py) has a square, a dot, a bar and a highlight. The editor of the living page has them on its shelf, but draws every shape black still.
 
 ### An eye that stands upright
 
