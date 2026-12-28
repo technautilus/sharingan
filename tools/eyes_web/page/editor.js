@@ -81,10 +81,21 @@ const Editor = (() => {
     else step(before, after);
   });
 
-  // Before every picture. A change waits until the one before it has its shapes: so a slider that moves on and on is
-  // seen all the way, and not only at its end.
+  // A change goes through a turn, and the lids are gone for that time. So the living eye waits with it until the hand lets go,
+  // and a small picture beside it shows the eye as it is now. Of a colour nobody says for sure when the hand is done with
+  // it: its window can stay open. There a pause is the end, too.
+  const Pause = 1000;  // Milliseconds.
+  let holding = false, until = Infinity;
+  const hold = () => { holding = true, until = Infinity; };
+  const letGo = () => { holding = false; };
+  for (const end of ["pointerup", "pointercancel", "blur"]) window.addEventListener(end, letGo);
+
+  // Before every picture. A change waits until the one before it has its shapes.
   function frame(seconds) {
-    if (changed && eye && engine._eye_formed()) tell();
+    if (holding && (!editing || performance.now() > until)) letGo();
+    if (changed && eye && !holding && engine._eye_formed()) tell();
+    if (posedOld && editing && holding && changed) drawHeld();
+    get("held").hidden = !(holding && changed);
     if (played && engine._eye_formed()) play(seconds);
     if (posedOld && editing) drawPosed();
     if (editing && !changed && !played) behaviour.frame(seconds);
@@ -118,6 +129,7 @@ const Editor = (() => {
       else change();
     });
     if (whenDone) input.addEventListener("change", whenDone === true ? change : whenDone);
+    else input.addEventListener("pointerdown", hold), input.addEventListener("change", letGo);
     label.append(called, input, out);
     parent.append(label);
     sliders.push(show);
@@ -211,7 +223,7 @@ const Editor = (() => {
         one[0] = Own.round(Math.min(Math.max(at, stops[i - 1][0] + 0.01), stops[i + 1][0] - 0.01), 3);
         paint(), change();
       };
-      handle.addEventListener("pointerdown", (event) => { stop = i; paint(); handle.setPointerCapture(event.pointerId); });
+      handle.addEventListener("pointerdown", (event) => { hold(); stop = i; paint(); handle.setPointerCapture(event.pointerId); });
       handle.addEventListener("pointermove", (event) => {
         if (!handle.hasPointerCapture(event.pointerId) || !event.buttons) return;
         const box = bar.getBoundingClientRect();
@@ -234,7 +246,8 @@ const Editor = (() => {
       stop = next;
       drawColours(), change();
     };
-    get("colour").oninput = (event) => { stops[stop][1] = event.target.value; paint(); change(); };
+    get("colour").oninput = (event) => { hold(), until = performance.now() + Pause; stops[stop][1] = event.target.value; paint(); change(); };
+    get("colour").onchange = letGo;
     get("colour-off").onclick = () => { stops.splice(stop--, 1); drawColours(); change(); };
     paint();
   }
@@ -402,9 +415,12 @@ const Editor = (() => {
 
   function drawPosed() {
     posedOld = false;
+    drawLids(get("posed").firstElementChild, pose);
+  }
+  const drawHeld = () => drawLids(get("held"), "wide");  // Then no lid lies over the pattern.
+  function drawLids(canvas, pose) {
     Own.give(engine, eye);
-    const canvas = get("posed").firstElementChild, size = engine._eye_size();
-    const arc = Own.table(engine).fields.find(({ type, name }) => type === "arc" && name.startsWith(pose));
+    const size = engine._eye_size(), arc = Own.table(engine).fields.find(({ type, name }) => type === "arc" && name.startsWith(pose));
     const at = engine._own_posed(arc.number);
     canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(engine.HEAPU8.buffer, at, size * size * 4).slice(), size, size), 0, 0);
   }
