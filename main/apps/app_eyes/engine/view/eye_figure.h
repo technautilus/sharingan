@@ -4,15 +4,19 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
+#include "../../choice.h"
 #include "../kinds/change.h"
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include "pupil.h"
+#include EYES_FILE(../../effects, effects)
 #include <algorithm>
 #include <array>
 #include <cstdint>
 #include <numbers>
 #include <optional>
 #include <span>
+#include <type_traits>
 
 namespace eyes {
 
@@ -26,7 +30,7 @@ namespace eyes {
  *
  * A change may begin in the middle of another one and goes on from what is on the screen, at the speed it has.
  */
-class EyeFigure {
+class EyeFigure : std::conditional_t<Effects::Widens, PupilNow, NoneNow> {
 public:
     static constexpr int MaxShapes = 36;
 
@@ -60,6 +64,7 @@ public:
                 shape.to.radius = contour.radius;
                 shape.to.angle  = contour.angle + 2.0f * std::numbers::pi_v<float> * k / contour.repeat;
                 std::copy_n(contour.points, 2 * PointsEach, shape.to.points.begin());
+                mark(shape.to, contour);
                 shape.from  = shape.to;
                 shape.hole  = contour.hole;
                 shape.guest = guest;
@@ -82,6 +87,18 @@ public:
     // Turns the whole eye by hand, after update(). The blur follows the speed, as a finger does not move evenly from
     // one frame to the next. The next change starts from the angle and the speed.
     void turn(float angle, float speed, float seconds);
+    // Narrows the pupil or opens it, as Pose::pupil says: once for each picture, after update(). Only a build with an effect
+    // that does so may call it. An eye without a shape that is its pupil stays as it is.
+    template <typename Its = PupilNow>
+    void open(float opens)
+    {
+        Its& now = *this;
+        now.moves = opens != now.opens && std::any_of(_shapes.begin(), _shapes.begin() + _count, [](const auto& shape) {
+            return shape.from.share > 0.0f || shape.to.share > 0.0f;
+        });
+        now.opens = opens;
+        if (now.moves) ++_version, ++_shown;
+    }
 
     int count() const
     {
@@ -164,7 +181,7 @@ public:
     // Nothing changes or turns.
     bool resting() const
     {
-        return !_changing && !_turning;
+        return !_changing && !_turning && !in_motion(*this);
     }
     bool changing() const
     {
@@ -177,7 +194,7 @@ public:
     }
 
 private:
-    struct Pose {
+    struct Pose : std::conditional_t<Effects::Widens, PupilOf, NoPupil> {
         float radius, angle;
         std::array<int16_t, 2 * PointsEach> points;
     };

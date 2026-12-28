@@ -38,6 +38,9 @@ class Eye:
     # In how many positions, evenly around, the pattern stands as it should, up to 12: a slit has 2, and one that is wider
     # at one end has 1. When the finger has gone it swings back to the nearest. 0: it stays where the finger leaves it.
     upright: int = 0
+    # The one of its shapes that is its pupil, if effects are to narrow and open it: slit=SLIT. It may also be the hole that
+    # a.difference(SLIT) cuts in a shape. It gets narrow across its shorter side. None: the pupil stays as it is.
+    slit: object = None
     about: str = ""  # A line under the name in the picture of overview.py. It may be left out.
 
 

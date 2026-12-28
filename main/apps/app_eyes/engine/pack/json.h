@@ -129,6 +129,7 @@ struct In {
     std::size_t at = 0;
     std::vector<uint8_t> bytes;
     std::string wrong;
+    uint32_t vocabulary = 1;  // The lowest that has all words that were read.
 
     bool fail(const std::string& what)
     {
@@ -284,6 +285,7 @@ struct In {
             bytes.insert(bytes.end(), made.begin(), made.end());
         } else if (field.count == 1) {
             if (!one(field.type)) return false;
+            if (field.type == Type::U8) vocabulary = std::max(vocabulary, words_of(field, bytes[place]));
         } else {
             if (field.count == 0) add(0, 4);
             const bool done = all('[', ']', [&] {
@@ -360,7 +362,7 @@ inline std::optional<std::vector<uint8_t>> from_json(std::string_view text, std:
     for (std::size_t i = 0; i < made.size(); ++i) {
         const auto& record = made[i];
         count += !record.empty();
-        if (known[i].kind == EffectsKind && !record.empty()) in.set(16, play::Vocabulary, 4);
+        if (known[i].kind == EffectsKind && !record.empty()) in.set(16, in.vocabulary, 4);
         in.bytes.insert(in.bytes.end(), record.begin(), record.end());
     }
     in.set(8, uint32_t(in.bytes.size()), 4), in.set(20, count, 4);

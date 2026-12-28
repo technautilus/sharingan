@@ -507,5 +507,43 @@ WORDS.zh = {
       "逐渐停稳的动作不能跟随其他动作，其他动作也不能跟随它。",
     "all tracks together take a number of the pose no further than the drawing is made for":
       "效果的动作超出了眼睛能画出的范围。",
+    "its turn must be from 0 to two whole turns":
+      "变化时眼睛转动的角度小于 0，或超过两整圈。",
+    "its pace must be from 1 to 25":
+      "变化的速度必须在 1 到 25 之间。",
+    "its bounce must be a part of the way from 0 to less than a half":
+      "变化越过终点的幅度必须小于全程的一半。",
+    "its pull must be a part from 0 to less than 1":
+      "变化时图形收拢的程度必须大于等于 0 且小于 1。",
+    "its flare must be a part from 0 to 1":
+      "变化时虹膜变亮的程度必须在 0 到 1 之间。",
+    "its shutter must be a part above 0 and up to 1: feel::Shutter is the usual one":
+      "变化时运动模糊的程度必须大于 0 且不超过 1，常用值是 0.85。",
+    "its smear must be from 0 to a whole turn":
+      "变化的附加模糊必须在 0 到一整圈之间。",
+    "dissolve must be a part of the way from 0 to 1":
+      "变化中模糊和变暗的出现与消失所占的过程必须在 0 到 1 之间。",
+    "its swing must be a whole turn or less, to either side":
+      "变化时图形在移动途中最多向任一方向转一整圈。",
+    "its pupil and swell must be 0 or more, and together no larger than the iris":
+      "变化时瞳孔大于虹膜，或其大小小于 0。",
+    "dark must be a part from 0 to 1":
+      "变化时虹膜变暗的程度必须在 0 到 1 之间。",
+    "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1":
+      "变化的某个阶段在开始之前就结束，或超出了变化的过程。",
+    "something of it still changes after the end of the way: with a smear, rings.to + dissolve must be 1 or less, and in the dark darkened.to + dissolve":
+      "变化结束时，模糊或变暗还没有消失。",
+    "its shapes can do only one of these: go with the ripples, come in as guests, stay in their place, or sink":
+      "变化中的图形只能做其中一件事：随波纹移动、从边缘进入、留在原处，或沉下去。",
+    "no change is called \"none\"":
+      "变化不能叫 none。",
+    "a change is at rest after 4 seconds at most":
+      "有一个变化的时长超过 4 秒。",
+    "no two changes have one name":
+      "有两个变化同名。",
+    "the change for every two eyes is one that the pack has":
+      "用于所有眼睛的变化不在文件里。",
+    "the change for every two eyes has no ripples and no guests: not every two can have it":
+      "用于所有眼睛的变化带有波纹，或有从边缘进入的图形，并非所有眼睛都能使用。",
   },
 };
