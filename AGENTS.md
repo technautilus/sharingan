@@ -10,6 +10,18 @@ For an AI agent, or anybody else, who is about to change this repository. Read t
 - The **default** is the pack `uchiha`, 27 eyes of Naruto. A build that names no pack has it.
 - The same code runs on a computer, as previews and tests, and in a browser: the [living page](https://yunho7687.github.io/irisling/). So most work needs no watch.
 
+## First an issue, then the work
+
+This holds for everybody who works on the repository, and for an agent too.
+
+1. **Search first,** open and closed: `gh issue list --state all --search "<words>"`. If the issue is there, take that one.
+2. **Else open one** before you begin. It says what is wrong or wanted, and *Done when*: the points by which one sees that it is finished. An agent that has not been told to write on GitHub shows the text to its person first.
+3. **The first line of the pull request names it:** `Closes #n`, or `Part of #n` if something of it stays open.
+4. **Plans, questions and what you leave open** go into the issue as comments, so that others can follow.
+5. **Something new that you find on the way** gets an issue of its own. Do not do it on the side.
+
+A typing error that you repair needs no issue.
+
 ## Two kinds of pull request
 
 First decide which one yours is. One that mixes both should be split: the engine first, the pack that uses it after that.
