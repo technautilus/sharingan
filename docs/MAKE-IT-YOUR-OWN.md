@@ -118,7 +118,7 @@ For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#mak
 
 **How.** Copy `packs/example/`, and follow [Make a pack](../main/apps/app_eyes/packs/README.md#make-a-pack). The editor writes a pack for one eye.
 
-**Not yet:** a pack is chosen when the firmware is built. Another pack requires a new build and flashing. A pack that a watch loads as a file is on [the roadmap](ARCHITECTURE.md#the-roadmap).
+**Not yet:** a pack is chosen when the firmware is built. Another pack requires a new build and flashing. The watch reads its eyes from a file, but this file is a part of the firmware.
 
 ## Missing features
 

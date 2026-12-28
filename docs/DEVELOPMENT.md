@@ -655,7 +655,7 @@ git merge -s ours MOVE                                # the move of main: it is 
 git merge main                                        # and what came after it
 ```
 
-Conflicts in the first and the last step come from the branch and not from the move. [`tools/move_folders.py`](../tools/move_folders.py) has the details. It will be removed when the last branch has crossed.
+Conflicts in the first and the last step come from the branch and not from the move. [`tools/move_folders.py`](../tools/move_folders.py) has the details.
 
 **A busy computer.** The checks use all cores. `CHECK_JOBS=3 python3 tools/check.py` and `IDF_PY_BUILD_JOBS=3 idf.py build` leave some for others. A test that runs out of time under load is not a fault of the code: run it alone.
 

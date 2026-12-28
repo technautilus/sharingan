@@ -6,7 +6,7 @@ Firmware for the [M5Stack StopWatch](https://docs.m5stack.com/en/core/StopWatch)
 
 <p align="center"><img src="docs/images/alive.gif" width="300" alt="Itachi's eye on the round screen: it blinks, glances aside, its pattern turns once around, and the picture becomes its negative for a moment"></p>
 
-- The watch draws each picture when it is shown, 59 pictures a second. It uses no stored pictures or videos.
+- The watch draws each picture when it is shown, 59 pictures a second, and an even 30 in a scene that is too heavy for that. It uses no stored pictures or videos. The eyes come as numbers from one file, the pack.
 - The eye blinks, looks around and reacts to the keys, to touch and to shaking.
 - The same code runs in the browser: [yunho7687.github.io/irisling](https://yunho7687.github.io/irisling/).
 
@@ -137,7 +137,7 @@ A firmware contains one pack. The pack is chosen when the firmware is built.
 
 [What you can make your own](docs/MAKE-IT-YOUR-OWN.md) has the steps for each row, and lists what is not possible yet. Every change can be previewed on a computer.
 
-The [living page](https://yunho7687.github.io/irisling/) has an editor for pattern, colours and pupil. Choose an eye, press *Copy and edit* and change the values. *For a pull request* shows the files to submit.
+The [living page](https://yunho7687.github.io/irisling/) has an editor for an eye of your own: pattern, colours, pupil, lids and skin, what it does at a tap and when it is shaken, how it blinks and looks about, and how it turns into the next eye. Choose an eye, press *Copy and edit* and change the values. *For a pull request* shows the files to submit.
 
 One pattern in four styles:
 

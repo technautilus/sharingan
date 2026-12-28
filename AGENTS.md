@@ -87,7 +87,7 @@ First decide which one yours is. One that mixes both should be split: the engine
 | `tools/watch_count/` | Counts the cycles of the drawing in a measuring firmware, without a watch | A number that is called measured |
 | `tools/check.py` | All checks, the same that GitHub runs. Other tools lie beside it | |
 | `tools/asset_baker/`, `tools/icons/`, `tools/readme_media/` | Scripts that make fonts, icons, the GIFs of the README and its list of eyes | |
-| `web/` | A page that is to install a ready firmware from the browser. Not public yet | |
+| `web/` | A page that installs a ready firmware from the browser. Not public | |
 | `patches/`, `repos.json` | Which components `fetch_repos.py` fetches into `components/`, and small repairs to them | `components/` is not in git: never commit it |
 | `docs/` | These pages. `docs/images/` has the pictures of all guides | Stills of a series: they are never committed |
 | `.github/` | The check of a pull request, the release, the forms | |
@@ -230,7 +230,7 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | Which change is a single eye's own | The list `Changes` in `characters/<name>.h` | `EYES_CHARACTERS` | [Its own change into the next eye](main/apps/app_eyes/README.md#its-own-change-into-the-next-eye), or the editor, which also sets five of its numbers | Names | `eye_pack_test_<pack>` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. How many pictures a second a scene has is set by nobody: the engine draws 59, and settles at an even 30 where that is too much ([the pace](docs/ARCHITECTURE.md#the-pace)). A single eye can have a smaller iris than its pack, not a larger one. No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not with a blink or a glance. How many pictures a second a scene has is set by nobody: the engine draws 59, and settles at an even 30 where that is too much ([the pace](docs/ARCHITECTURE.md#the-pace)). A single eye can have a smaller iris than its pack, not a larger one. No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 
@@ -252,7 +252,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 
 **The proof for the engine**, step by step, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#how-a-change-is-proven).
 
-This part is being changed at the moment, so ask in an issue before you build on it: the colours of the shapes ([issue 160](https://github.com/yunho7687/irisling/issues/160)). [The roadmap](docs/ARCHITECTURE.md#the-roadmap) says more.
+[The roadmap](docs/ARCHITECTURE.md#the-roadmap) says what is there and what is not.
 
 ## Never without a person
 

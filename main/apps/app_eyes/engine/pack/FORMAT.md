@@ -322,7 +322,7 @@ A character is refused, with the reason, if its numbers do not go together: `bro
 [`habit_limits.h`](../kinds/habit_limits.h) is the list, and the tests ask the same of the characters of this repository. For
 example, `hold_from` and `hold_to` are 0.1 or more, because an eye that never rests would never come to its next picture.
 
-These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 183:
+These numbers of a character are kept free (issue 9). The next free one behind those of `habits.h` is 183:
 
 | Field | What |
 |---|---|
