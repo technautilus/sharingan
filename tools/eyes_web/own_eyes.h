@@ -15,6 +15,7 @@
 #include <array>
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <span>
 #include <string>
 #include <vector>
@@ -94,6 +95,41 @@ void behave_as(int eye);
 void stay();
 // Whether the character of an eye lets its pattern turn, stay() aside.
 bool could_turn(int eye);
+// It stands at this place of the list, whatever its place in the table is: of two eyes of one kind the one that stands
+// first is the lesser, and its change is asked first. Without this it stands where it is put.
+void order(int place);
+
+// Its own change into the next eye and back: one of all that there are in changes/, whatever the pack names, with some
+// other numbers. Without one an eye that is made here has the quiet one, as a file that says nothing gives it, and an
+// eye of a file has what its character there says.
+struct Numbers {
+    float pace, turn, bounce, flare, dark;  // As in Change, but for the turn, which is in degrees.
+};
+int every_change();
+const char* change_name(int which);
+const OwnChange& change_of(int which);
+// Below zero a number stays as it is in that change.
+void change(int which, const Numbers& numbers);
+// What the check of a file would say of the change of the eye that is being made, or nullptr; and how long it takes.
+const char* change_wrong();
+float change_seconds();
+// Gives that change to an eye that is on the screen already, and nothing else.
+void change_now(int eye);
+// Two eyes will be shown one after the other. A pack has its changes compiled, with their rules. As soon as one of the
+// two was made here, they get what a file would give them.
+void meet(int from, int to);
+// Whether two eyes can have a change, if one of them names it.
+bool can_change(int which, int eye, int other);
+// What two eyes get: the name of the change, "" for the quiet one, and whether the first one has named it, or the
+// other.
+struct Met {
+    std::string name;
+    enum { Nobody, Mine, Theirs } whose;
+};
+Met met(int eye, int other);
+// The changes that an eye names, in the order in which they are asked.
+std::string changes_of(int eye);
+
 // A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
 // middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
 float shape(int eye, int number, int times, float out, float turn);
@@ -113,6 +149,8 @@ struct Made {
     bool stays     = false;
     bool could     = false;  // What could_turn() says of it, once it has its place.
     Habits habits{};         // Its own character, if it stays.
+    int order = -1;          // Its place in the list, if it is not that in the table.
+    std::optional<OwnChange> change;
 };
 Made finished();
 

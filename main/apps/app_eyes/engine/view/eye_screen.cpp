@@ -117,7 +117,6 @@ void EyeScreen::step(int eyes)
 {
     if (eyes == 0 || _leaving) return;
     _wheel.stop();  // The figure has its speed already and goes on with it.
-    if constexpr (styles::Evened) _from_even = even(_index) || (_from_even && _figure->changing());
     show(eyes);
 }
 
@@ -195,10 +194,10 @@ void EyeScreen::move(float seconds)
     // The blur lies behind the movement, and is as long as the kind of change makes it.
     const float moved = _figure->moved();
     _arc  = std::copysign(std::fabs(moved) * change.shutter + _figure->smear(), moved);
-    _fast             = !_figure->resting() && std::fabs(_arc) >= EyeRaster::turnArc();
+    const bool fast   = !_figure->resting() && std::fabs(_arc) >= EyeRaster::turnArc();
     // In the fast part the iris may make half of its tables new. The first time it needs all of them, and with ripples
     // too: they move so far in a frame that every ring would be seen twice.
-    const bool hurry    = _fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
+    const bool hurry    = fast && !first && (spread >= 1.0f || change.colours != Colours::Ripples);
     const float swollen = changing ? change.around(change.swollen, _figure->way()) : 0.0f;
     _iris->swell(change.swell > 0.0f ? change.pupil + change.swell * swollen : 0.0f, std::min(3.0f * swollen, 1.0f));
     float light = _light * (1.0f + _flare) * glareLight(_pose);

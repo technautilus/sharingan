@@ -111,7 +111,7 @@ If the last name of the list is one of those that live by their turn, such eyes 
 
 ## An eye that names its own change
 
-A character may name the change for its eye: `inline constexpr Named Changes[] = {{"Kindle"}};`. It goes before the list of the pack, and it does not matter then for which eyes the change is meant. [The guide](../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first.
+A character may name the change for its eye: `inline constexpr Named Changes[] = {{"Kindle"}};`. It goes before the list of the pack, and it does not matter then for which eyes the change is meant. [The guide](../README.md#its-own-change-into-the-next-eye) says which of two eyes is asked first. In the editor of the [living page](https://yunho7687.github.io/irisling/) the same is done with a click, under [*How it comes and goes*](../../../../tools/eyes_web/README.md#make-an-eye), and five numbers of the change can be other ones for this eye.
 
 ## How to select a change
 

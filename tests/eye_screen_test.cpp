@@ -943,7 +943,7 @@ void pieces()
             }
             ++pictures;
             lit += shared.life().pose().glow > 0.0f || shared.life().pose().split != 0.0f;
-            fast += shared.fastPart();
+            fast += shared.figure().changing() && shared.copies() > 1;
         }
     }
     // It must have had what it is for: the fast part of a change, and in an eye that lives pictures with its power.
