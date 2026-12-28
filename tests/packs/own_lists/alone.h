@@ -9,7 +9,11 @@
 
 namespace eyes::feel {
 
-inline constexpr Listed Effects[] = {{"RingPush"}, {"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"RingPush"}, {"Glow"}}},
+};
+// clang-format on
 // It glows neither by itself nor after a fight, but its power does.
 inline constexpr int EmberOf              = 0;
 inline constexpr float GlareGlow          = 0.0f;

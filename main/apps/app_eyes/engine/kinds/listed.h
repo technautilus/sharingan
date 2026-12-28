@@ -11,11 +11,11 @@
 #include <span>
 #include <string_view>
 
-// What a character shows when it uses its power: its list of effects. A pack says which effects are built
-// (EYES_EFFECTS), and that is all that its eyes can have. A character says which of them are its own, and how often
-// each comes:
+// What a character shows when it uses its power: its list of effects, in the row of the tap (events.h). A pack says
+// which effects are built (EYES_EFFECTS), and that is all that its eyes can have. A character says which of them are
+// its own, and how often each comes:
 //
-//     inline constexpr Listed Effects[] = {{"Heartbeat", 3}, {"Glow"}, {.effect = "Negative", .closes_of = 2}};
+//     {On::Tap, Does::Power, {{"Heartbeat", 3}, {"Glow"}, {.effect = "Negative", .closes_of = 2}}},
 //
 // The first name is the signature: what people know this eye by. The place says it, and not the share, because a
 // signature may be the rare one.
@@ -26,7 +26,7 @@
 // A character has a second list of this kind, its gestures: small things that it does by itself, now and then, and
 // without a tap. They are effects too, and the pack builds them in the same line:
 //
-//     inline constexpr Listed Gestures[] = {{"NodOff", 3}, {"Grin"}};
+//     {On::Rest, Does::Gesture, {{"NodOff", 3}, {"Grin"}}},
 //
 // How often one of them comes at all is said by GestureOf and GestureEvery (habits.h). A gesture closes nothing, and
 // "every" is no list of gestures: the effects of the power are none.
@@ -110,18 +110,16 @@ constexpr Numbers shares_in(std::span<const Listed> list, std::string_view built
 }
 
 // The first name of a list that the pack does not build, or an empty one.
-template <std::size_t count>
-constexpr std::string_view not_built(const Listed (&list)[count], std::string_view built)
+constexpr std::string_view not_built(std::span<const Listed> list, std::string_view built)
 {
-    if (count == 1 && (list[0].effect == EveryEffect || list[0].effect == NoEffect)) return {};
+    if (list.size() == 1 && (list[0].effect == EveryEffect || list[0].effect == NoEffect)) return {};
     for (const Listed& one : list)
         if (place_in(built, one.effect) < 0) return one.effect;
     return {};
 }
 
 // The same for both lists of a character.
-template <std::size_t effects, std::size_t gestures>
-constexpr std::string_view not_built(const Listed (&shown)[effects], const Listed (&made)[gestures],
+constexpr std::string_view not_built(std::span<const Listed> shown, std::span<const Listed> made,
                                      std::string_view built)
 {
     const std::string_view first = not_built(shown, built);
@@ -130,13 +128,12 @@ constexpr std::string_view not_built(const Listed (&shown)[effects], const Liste
 
 // Whether a list is one: no effect stands in it twice, "every" and "none" stand alone, and the numbers are in their
 // ranges.
-template <std::size_t count>
-constexpr bool sound_list(const Listed (&list)[count])
+constexpr bool sound_list(std::span<const Listed> list)
 {
-    for (std::size_t i = 0; i < count; ++i) {
+    for (std::size_t i = 0; i < list.size(); ++i) {
         const Listed& one = list[i];
         if (one.effect.empty() || one.share < 1 || one.share > MostShare || one.closes_of > MostClosesOf) return false;
-        if (count > 1 && (one.effect == EveryEffect || one.effect == NoEffect)) return false;
+        if (list.size() > 1 && (one.effect == EveryEffect || one.effect == NoEffect)) return false;
         for (std::size_t other = 0; other < i; ++other)
             if (list[other].effect == one.effect) return false;
     }
@@ -234,8 +231,7 @@ constexpr std::span<const Named> changes_said(std::span<const Named> list)
 }
 
 // The same for a list of gestures.
-template <std::size_t count>
-constexpr bool sound_gestures(const Listed (&list)[count])
+constexpr bool sound_gestures(std::span<const Listed> list)
 {
     for (const Listed& one : list)
         if (one.effect == EveryEffect || one.closes_of != 0) return false;

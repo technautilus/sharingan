@@ -10,7 +10,11 @@ namespace eyes::feel {
 
 inline constexpr int BlinkOf      = 0;
 inline constexpr int BlinkEnds    = 0;
-inline constexpr Shake OnShake    = Shake::Unmoved;
-inline constexpr After AfterShake = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Glare},
+};
+// clang-format on
 
 }  // namespace eyes::feel

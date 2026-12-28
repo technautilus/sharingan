@@ -22,7 +22,6 @@ inline constexpr int StareOf        = 8;      // Not sooner than StareEvery afte
 inline constexpr int EmberOf        = 0;      // Not sooner than EmberEvery.
 inline constexpr int GestureOf      = 40;     // Of a hundred times, so often it does something small of its own,
 inline constexpr float GestureEvery = 20.0f;  // not sooner than so long after the last one.
-inline constexpr Listed Gestures[]  = {{"Relish"}};
 // He smiles by a third of what lids can do. They do not worry, and what he does in anger was not looked for.
 inline constexpr float SmileMost = 0.33f;
 inline constexpr float LaughMost = 0.0f;
@@ -124,7 +123,6 @@ inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 0;
 
 // A finger does not turn the eye. He follows it with his look, slowly, as a snake follows what moves.
-inline constexpr Finger OnFinger  = Finger::Look;
 inline constexpr float FingerPace = 3.0f;
 inline constexpr float FingerBack = 2.0f;
 
@@ -142,11 +140,20 @@ inline constexpr float GlareFrom = 2.5f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 4.5f;
 inline constexpr float AlertTime = 0.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake        = Shake::Unmoved;
-inline constexpr Shake OnShakeHard    = Shake::AsWeak;
-inline constexpr After AfterShake     = After::SlowBlink;
-inline constexpr After AfterShakeHard = After::Gesture;  // And he smiles with narrowed eyes again.
+// What it does when something happens: engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Relish"}}},
+    // What his power shows: the strike of the snake, and less often he only fixes you. His heart does not beat for
+    // anybody.
+    {On::Tap,             Does::Power, {{"Strike", 3}, {"KillingIntent"}}},
+    {On::Finger,          Does::Look},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::ShakeHard,       Does::AsLight},
+    {On::AfterShakeHard,  Does::Gesture},  // And he smiles with narrowed eyes again.
+};
+// clang-format on
 inline constexpr float SpringOpen     = 0.8f;            // So far on the way to wide open,
 inline constexpr float SpringHeld     = 0.6f;            // for so many seconds.
 
@@ -162,8 +169,6 @@ inline constexpr float EmberOutFrom  = 1.0f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.0f;
 inline constexpr float EmberNarrow   = 0.75f;  // Its lids narrow so far on the way to the glare, at most.
 
-// What his power shows: the strike of the snake, and less often he only fixes you. His heart does not beat for anybody.
-inline constexpr Listed Effects[]         = {{"Strike", 3}, {"KillingIntent"}};
 inline constexpr std::string_view Never[] = {"Heartbeat", "Glow", "Negative", "light", "turns"};
 
 }  // namespace eyes::feel

@@ -60,11 +60,14 @@ inline constexpr int AsideBefore = 0;
 inline constexpr int FollowOf    = 0;
 
 // He does not strike back. When it is over he closes the lids once, slowly.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr After AfterShake  = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    // What will happen: the pattern as it is and as it will be. The Wicked Eye very seldom.
+    {On::Tap,             Does::Power, {{"Afterimage", 9}, {"Glow"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+};
+// clang-format on
 inline constexpr float EmberNarrow = 0.0f;
-
-// What will happen: the pattern as it is and as it will be. The Wicked Eye very seldom.
-inline constexpr Listed Effects[] = {{"Afterimage", 9}, {"Glow"}};
 
 }  // namespace eyes::feel

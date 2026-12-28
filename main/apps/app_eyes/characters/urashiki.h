@@ -56,14 +56,18 @@ inline constexpr int BlinkBefore = 0;
 inline constexpr int AsideBefore = 4;
 
 // Shaking is a game: light, wide jumps, from the weakest on. No glare, he had fun.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr After AfterShake  = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"RingPush", 2}, {"Glow"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Blink},
+};
+// clang-format on
 inline constexpr float FightFrom   = 0.1f;
 inline constexpr float LockFrom    = 0.12f;
 inline constexpr float LockTo      = 0.3f;
 inline constexpr float FightNear   = 1.0f;
 inline constexpr float EmberNarrow = 0.0f;
 
-inline constexpr Listed Effects[] = {{"RingPush", 2}, {"Glow"}};
 
 }  // namespace eyes::feel

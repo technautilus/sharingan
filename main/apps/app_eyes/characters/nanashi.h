@@ -54,11 +54,15 @@ inline constexpr float NarrowStrong = 0.6f;
 inline constexpr float NarrowLeast  = 0.8f;
 
 // Weak shaking only makes her lids sink a little. In a hard one she fights, and closes her eyes for a moment after it.
-inline constexpr Shake OnShake     = Shake::Disturbed;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake  = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Turn", 7}, {.effect = "Negative", .closes_of = 5}, {"Glow"}}},
+    {On::ShakeLight,      Does::Disturbed},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 inline constexpr float FightNear   = 0.6f;
 
-inline constexpr Listed Effects[] = {{"Turn", 7}, {.effect = "Negative", .closes_of = 5}, {"Glow"}};
 
 }  // namespace eyes::feel

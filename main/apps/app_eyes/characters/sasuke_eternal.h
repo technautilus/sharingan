@@ -52,14 +52,17 @@ inline constexpr float StillMost = 0.05f;
 inline constexpr float StillHold = 1.0f;
 
 // Weak shaking does not move him. In a hard one he fights with few, exact jumps. Then he blinks once, and rests.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake  = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    // Two patterns that become one: the pattern is seen twice and closes. The blood of Amaterasu, seldom.
+    {On::Tap,             Does::Power, {{"Afterimage", 5}, {"Turn"}, {.effect = "Blood", .closes_of = 8}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.22f;
 inline constexpr float LockTo      = 0.50f;
 inline constexpr float FightNear   = 0.70f;
-
-// Two patterns that become one: the pattern is seen twice and closes. The blood of Amaterasu, seldom.
-inline constexpr Listed Effects[] = {{"Afterimage", 5}, {"Turn"}, {.effect = "Blood", .closes_of = 8}};
 
 }  // namespace eyes::feel

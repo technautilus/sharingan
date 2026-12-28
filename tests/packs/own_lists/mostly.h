@@ -9,7 +9,11 @@
 
 namespace eyes::feel {
 
-inline constexpr Listed Effects[] = {{"Afterimage"}, {"Turn", 6}, {"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"Afterimage"}, {"Turn", 6}, {"Glow"}}},
+};
+// clang-format on
 // Three of these do not hold: tests/eye_sheet.cpp is to find them.
 inline constexpr std::string_view Never[] = {"light", "looks away", "Glow", "blinks"};
 

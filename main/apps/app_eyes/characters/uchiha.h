@@ -158,16 +158,13 @@ inline constexpr float GlareFrom = 1.4f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 2.4f;
 inline constexpr float AlertTime = 9.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Else:
-// engine/kinds/answers.h.
+// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Any
+// other eye answers a finger, On::Finger below, and these four are only for that:
 inline constexpr bool Turns        = true;
-inline constexpr Finger OnFinger   = Finger::Look;  // All of this is only for an eye whose pattern does not turn:
-inline constexpr float FingerPace  = 14.0f;         // how fast it goes with the finger,
-inline constexpr float FingerBack  = 8.0f;          // how fast it comes back,
-inline constexpr float FingerFar   = 0.9f;          // how far it goes at most, as a part of how far it looks,
-inline constexpr float FingerTight = 0.015f;        // how much its pattern draws together,
-inline constexpr bool FingerBlinks = false;         // and what it does when the finger has gone.
-inline constexpr bool FingerCasts  = false;
+inline constexpr float FingerPace  = 14.0f;   // how fast it goes with the finger,
+inline constexpr float FingerBack  = 8.0f;    // how fast it comes back,
+inline constexpr float FingerFar   = 0.9f;    // how far it goes at most, as a part of how far it looks,
+inline constexpr float FingerTight = 0.015f;  // and how much its pattern draws together.
 
 // How far its lids go with a face that an effect gives them, 0 to 1. An Uchiha shows none.
 inline constexpr float SmileMost = 0.0f;
@@ -180,12 +177,21 @@ inline constexpr float ShakenSlant = 0.0f;  // while shaking makes it dizzy or d
 inline constexpr float RestSlant   = 0.0f;  // and at any other time.
 inline constexpr float RestSmile   = 0.0f;  // At such a time it may also smile, by this part of SmileMost.
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;  // However hard it is.
-inline constexpr float HardFrom    = 0.60f;          // It would be hard when so much of it has got to the eye.
-inline constexpr After AfterShake  = After::Glare;
-inline constexpr After AfterShakeHard = After::AsWeak;  // And after hard shaking.
+// What it does when something happens: engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Nothing},
+    // Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
+    {On::Tap,             Does::Power, {{"every"}}},
+    {On::Finger,          Does::Look},     // Only an eye whose pattern does not turn does something here,
+    {On::AfterFinger,     Does::Nothing},  // and here, when the finger has gone.
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Glare},
+    {On::ShakeHard,       Does::AsLight},  // However hard it is.
+    {On::AfterShakeHard,  Does::AsLight},  // And after hard shaking.
+};
+// clang-format on
+inline constexpr float HardFrom    = 0.60f;  // It would be hard when so much of it has got to the eye.
 inline constexpr float AfterFrom   = 2.0f;  // Only who gazes or sleeps after it does so for so long,
 inline constexpr float AfterTo     = 3.5f;  // to so long.
 // Only who gets dizzy, or is knocked out, has a sign in the place of the pattern:
@@ -226,10 +232,6 @@ inline constexpr float LiftInFight = 1.0f;  // and in a fight and its glare.
 // Small things that it does by itself, now and then: it has none.
 inline constexpr int GestureOf      = 0;      // Of a hundred times,
 inline constexpr float GestureEvery = 20.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"none"}};
-
-// Which effects its power shows: every one that its pack builds and the eye can show, each as often as the others.
-inline constexpr Listed Effects[] = {{"every"}};
 
 // Its change into the next eye: none of its own. The pack says it by the kinds of the two eyes.
 inline constexpr Named Changes[] = {{"none"}};

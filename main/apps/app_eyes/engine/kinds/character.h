@@ -4,10 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "answers.h"
-#include "listed.h"
+#include "events.h"
 // What every file of a character is written with. README.md of that folder says how to make one, and habits.h
-// lists all the numbers that a character has. Its list of effects is written as listed.h says.
+// lists all the numbers that a character has. What follows what is a table of its own: events.h.
 
 namespace eyes {
 

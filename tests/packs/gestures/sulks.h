@@ -11,6 +11,10 @@ namespace eyes::feel {
 
 inline constexpr int GestureOf      = 20;
 inline constexpr float GestureEvery = 0.0f;
-inline constexpr Listed Gestures[]  = {{"Cero"}, {"Sulk"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest, Does::Gesture, {{"Cero"}, {"Sulk"}}},
+};
+// clang-format on
 
 }  // namespace eyes::feel

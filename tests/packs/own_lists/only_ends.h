@@ -9,7 +9,11 @@
 
 namespace eyes::feel {
 
-inline constexpr Listed Effects[] = {{.effect = "Blood", .closes_of = 1}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{.effect = "Blood", .closes_of = 1}}},
+};
+// clang-format on
 // It has the turning of the character of the pack, so this does not hold.
 inline constexpr std::string_view Never[] = {"turns"};
 

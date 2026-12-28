@@ -9,9 +9,13 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake     = Shake::Disturbed;
-inline constexpr Shake OnShakeHard = Shake::Dizzy;
-inline constexpr After AfterShake  = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Disturbed},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::ShakeHard,       Does::Dizzy},
+};
+// clang-format on
 inline constexpr float WorryMost   = 0.6f;
 inline constexpr float ShakenSlant = -0.5f;
 

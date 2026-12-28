@@ -71,10 +71,16 @@ inline constexpr int FollowOf      = 0;
 
 // Weak shaking leaves him cold: he blinks once when it is over. In a hard one he strikes heavily, and glows with
 // pleasure for a long time after it.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake     = After::Blink;
-inline constexpr After AfterShakeHard = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    // The glow is his Susanoo.
+    {On::Tap,             Does::Power, {{"Glow", 4}, {"Turn"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::Fight},
+    {On::AfterShakeHard,  Does::Glare},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.24f;
 inline constexpr float LockTo      = 0.5f;
 inline constexpr float FightNear   = 0.85f;
@@ -82,8 +88,5 @@ inline constexpr float GlarePace   = 4.0f;
 inline constexpr float GlareFrom   = 2.2f;
 inline constexpr float GlareTo     = 3.4f;
 inline constexpr float GlareGlow   = 1.0f;
-
-// The glow is his Susanoo.
-inline constexpr Listed Effects[] = {{"Glow", 4}, {"Turn"}};
 
 }  // namespace eyes::feel

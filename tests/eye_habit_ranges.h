@@ -71,15 +71,18 @@ inline std::string broken(const Habits& habits, float picture)
         return "BlinkEvery is more than twice BlinkSpread and a blink, or two of them would run into each other";
     if (habits.blink_before + habits.aside_before > 4) return "BlinkBefore and AsideBefore are 4 together at most";
     if (habits.after_from > habits.after_to) return "AfterFrom is AfterTo at most";
-    if (habits.on_shake == Shake::AsWeak) return "OnShake names an answer: AsWeak is only for OnShakeHard";
-    if (habits.after_shake == After::AsWeak) return "AfterShake names an end: AsWeak is only for AfterShakeHard";
+    if (habits.on_shake == Shake::AsWeak)
+        return "light shaking has an answer of its own: AsLight is only for ShakeHard";
+    if (habits.after_shake == After::AsWeak)
+        return "the end of light shaking has an answer of its own: AsLight is only for AfterShakeHard";
     if (std::min({habits.fight_slant, habits.shaken_slant, habits.rest_slant}) < 0.0f && habits.worry_most == 0.0f)
         return "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0";
     if (std::max({habits.fight_slant, habits.shaken_slant, habits.rest_slant}) > 0.0f && habits.anger_most == 0.0f)
         return "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0";
     if (habits.rest_smile > 0.0f && habits.smile_most == 0.0f)
         return "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0";
-    if (habits.on_shake == Shake::KnockedOut) return "OnShake names an answer: KnockedOut is only for OnShakeHard";
+    if (habits.on_shake == Shake::KnockedOut)
+        return "nobody is knocked out by light shaking: KnockedOut is only for ShakeHard";
     if (habits.on_shake_hard == Shake::KnockedOut && habits.knock_out == Sign::None) return "KnockOut names a sign";
     return {};
 }

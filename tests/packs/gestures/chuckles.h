@@ -9,10 +9,14 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake      = Shake::Gesture;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,       Does::Gesture, {{"NodOff"}}},
+    {On::Tap,        Does::Power, {{"Glow"}}},
+    {On::ShakeLight, Does::Gesture},
+};
+// clang-format on
 inline constexpr int GestureOf      = 20;
 inline constexpr float GestureEvery = 0.0f;
-inline constexpr Listed Gestures[]  = {{"NodOff"}};
-inline constexpr Listed Effects[]   = {{"Glow"}};
 
 }  // namespace eyes::feel

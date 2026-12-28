@@ -9,12 +9,16 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake        = Shake::Unmoved;
-inline constexpr After AfterShake     = After::SlowBlink;
-inline constexpr After AfterShakeHard = After::Power;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Negative"}, {"Glow", 100}}},
+    {On::Finger,          Does::Look},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::AfterShakeHard,  Does::Power, {{"Negative"}}},
+};
+// clang-format on
 inline constexpr float CastAgain      = 3.0f;
 inline constexpr uint32_t Turns       = 0;
-inline constexpr Finger OnFinger      = Finger::Look;
-inline constexpr Listed Effects[]     = {{"Negative"}, {"Glow", 100}};
 
 }  // namespace eyes::feel

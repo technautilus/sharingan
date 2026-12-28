@@ -51,14 +51,17 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
 // He fights with hard, short jerks, and glares after it.
-inline constexpr Shake OnShake     = Shake::Fight;
+// clang-format off
+inline constexpr Event Events[] = {
+    // The pattern is pulled apart and is back, as if somebody else had pulled at it. No whole turn.
+    {On::Tap,        Does::Power, {{"Afterimage", 5}, {"Glow"}}},
+    {On::ShakeLight, Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.03f;
 inline constexpr float LockTo      = 0.09f;
 inline constexpr float FightNear   = 0.4f;
 inline constexpr float GlarePace   = 14.0f;
 inline constexpr float EmberNarrow = 0.7f;
-
-// The pattern is pulled apart and is back, as if somebody else had pulled at it. No whole turn.
-inline constexpr Listed Effects[] = {{"Afterimage", 5}, {"Glow"}};
 
 }  // namespace eyes::feel

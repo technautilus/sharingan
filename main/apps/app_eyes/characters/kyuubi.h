@@ -67,9 +67,20 @@ inline constexpr float NarrowLeast = 0.70f;
 inline constexpr float CastEvery   = 30.0f;
 
 // A little shaking is enough. The look hits one point after the other, far apart. Then he has found you.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;  // He is never dizzy, as Naruto himself is.
-inline constexpr After AfterShake  = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Sneer"}}},
+    // The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
+    // wakes.
+    {On::Tap,             Does::Power, {{"Outbreak", 5}, {"Heartbeat"}}},
+    // He does not let himself be turned: the slit stays upright and trembles under the finger, and his look stays on
+    // you.
+    {On::Finger,          Does::Nothing},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Glare},
+    {On::ShakeHard,       Does::AsLight},  // He is never dizzy, as Naruto himself is.
+};
+// clang-format on
 inline constexpr float FightFrom   = 0.08f;
 inline constexpr float FightUntil  = 0.04f;
 inline constexpr float LockFrom    = 0.07f;
@@ -94,18 +105,12 @@ inline constexpr float AngerMost = 1.0f;
 inline constexpr float RestSlant  = 0.5f;
 inline constexpr float FightSlant = 1.0f;
 inline constexpr float RestSmile  = 0.0f;  // The smile at rest is that of Naruto himself.
-// The rage that he holds back until it breaks open is what he is known by. Now and then it is only felt: the beast
-// wakes.
-inline constexpr Listed Effects[] = {{"Outbreak", 5}, {"Heartbeat"}};
 inline constexpr int FollowOf     = 0;  // Afterwards he is spent: nothing follows.
 // A tap provokes him, and he answers at once: no blink before it, and his look does not leave you for it either.
 inline constexpr int BlinkBefore = 0;
 inline constexpr int AsideBefore = 0;
-// He does not let himself be turned: the slit stays upright and trembles under the finger, and his look stays on you.
-inline constexpr Finger OnFinger = Finger::Nothing;
 // Now and then he sneers.
 inline constexpr int GestureOf      = 30;
 inline constexpr float GestureEvery = 25.0f;
-inline constexpr Listed Gestures[]  = {{"Sneer"}};
 
 }  // namespace eyes::feel

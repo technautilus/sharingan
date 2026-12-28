@@ -9,12 +9,15 @@
 
 namespace eyes::feel {
 
-inline constexpr After AfterShake  = After::Gesture;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Glow"}}},
+    {On::AfterShakeLight, Does::Gesture, {{"Moods"}}},
+};
+// clang-format on
 inline constexpr float AngerMost   = 1.0f;
 inline constexpr float WorryMost   = 1.0f;
 inline constexpr float SmileMost   = 1.0f;
 inline constexpr float FightSlant  = 0.7f;
-inline constexpr Listed Gestures[] = {{"Moods"}};
-inline constexpr Listed Effects[]  = {{"Glow"}};
 
 }  // namespace eyes::feel

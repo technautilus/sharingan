@@ -11,7 +11,11 @@ namespace eyes::feel {
 
 inline constexpr int GestureOf      = 20;
 inline constexpr float GestureEvery = 8.0f;
-inline constexpr Listed Gestures[]  = {{"NodOff"}};
-inline constexpr Listed Effects[]   = {{"NodOff"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest, Does::Gesture, {{"NodOff"}}},
+    {On::Tap,  Does::Power, {{"NodOff"}}},
+};
+// clang-format on
 
 }  // namespace eyes::feel

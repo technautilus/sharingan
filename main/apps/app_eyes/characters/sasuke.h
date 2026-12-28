@@ -56,8 +56,14 @@ inline constexpr float NarrowLeast   = 0.85f;
 
 // Weak shaking does not take his look from you. In a hard one he fights with short, hard jumps, and glares for long
 // after it, with little light.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
+// clang-format off
+inline constexpr Event Events[] = {
+    // Amaterasu: blood, every second time. His illusions are a turn.
+    {On::Tap,        Does::Power, {{.effect = "Blood", .closes_of = 2}, {"Turn"}}},
+    {On::ShakeLight, Does::Unmoved},
+    {On::ShakeHard,  Does::Fight},
+};
+// clang-format on
 inline constexpr float LockFrom    = 0.05f;
 inline constexpr float LockTo      = 0.16f;
 inline constexpr float FightNear   = 0.6f;
@@ -66,8 +72,5 @@ inline constexpr float GlareFrom   = 3.0f;
 inline constexpr float GlareTo     = 4.5f;
 inline constexpr float GlareGlow   = 0.3f;
 inline constexpr float EmberNarrow = 0.8f;
-
-// Amaterasu: blood, every second time. His illusions are a turn.
-inline constexpr Listed Effects[] = {{.effect = "Blood", .closes_of = 2}, {"Turn"}};
 
 }  // namespace eyes::feel
