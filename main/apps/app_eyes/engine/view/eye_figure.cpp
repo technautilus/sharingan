@@ -142,6 +142,7 @@ void EyeFigure::freeze()
         } else {
             shape.from.radius = mix(shape.from.radius, shape.to.radius, part);
             shape.from.angle  = mix(shape.from.angle, shape.to.angle, part);
+            go(shape.from, shape.to, part);
             for (int k = 0; k < 2 * PointsEach; ++k)
                 shape.from.points[k] = int16_t(std::lround(mix(shape.from.points[k], shape.to.points[k], part)));
         }
@@ -310,6 +311,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
     for (int j = 0; j < olds; ++j) {
         Shape& shape = _shapes[j];
         shape.ends   = taken[j] < 0;
+        take(shape.to, shape.from);
         shape.sinks  = shape.ends && sinks && !backward;
         shape.bare   = false;
         shape.stays  = false;
@@ -350,6 +352,8 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 shape.bare = true;
             } else {
                 std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
+                mark(shape.to, *place.contour);
+                lead(shape.from, shape.to);
                 shape.guest = place.guest;
                 shape.stays = joins && !place.guest;
                 if (shape.stays) {
@@ -379,6 +383,8 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         shape.to.radius    = place.radius;
         shape.to.angle     = place.angle;
         std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
+        mark(shape.to, *place.contour);
+        take(shape.from, shape.to);
         if (ripples || (joins && place.guest)) {
             shape.from = shape.to;
             if (ripples && !backward) {
@@ -497,9 +503,14 @@ void EyeFigure::outline(int index, float back, float scale, Point* points) const
     const bool moved   = now.push > 0.0f || now.slide > 0.0f;
     const int16_t* a   = shape.from.points.data();
     const int16_t* b   = shape.to.points.data();
+    PupilPoints pupil;
+    const auto drawn = [&](int k) {
+        return PupilPoint{radius + mix(a[2 * k], b[2 * k], part), mix(a[2 * k + 1], b[2 * k + 1], part)};
+    };
+    const bool other = opened(*this, shape.from, shape.to, part, drawn, pupil);
     for (int k = 0; k < PointsEach; ++k, a += 2, b += 2) {
-        float x = radius + mix(a[0], b[0], part);
-        float y = mix(a[1], b[1], part);
+        float x = other ? pupil[k].x : radius + mix(a[0], b[0], part);
+        float y = other ? pupil[k].y : mix(a[1], b[1], part);
         if (moved) {
             // Pushed away from the middle of the eye, the nearer to the rim the flatter. Nothing goes beyond it.
             const float square  = x * x + y * y;
@@ -530,14 +541,15 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
     const float radius = (mix(shape.from.radius, shape.to.radius, part) + now.slide) / PointUnit;
     const float reach  = feel::Reach / PointUnit;
 
-    struct Place {
-        float x, y;
-    };
-    const auto place = [&](int k) {
+    using Place      = PupilPoint;
+    const auto drawn = [&](int k) {
         const int16_t* a = &shape.from.points[2 * k];
         const int16_t* b = &shape.to.points[2 * k];
         return Place{radius + mix(a[0], b[0], part), mix(a[1], b[1], part)};
     };
+    PupilPoints pupil;
+    const bool other = opened(*this, shape.from, shape.to, part, drawn, pupil);
+    const auto place = [&](int k) { return other ? pupil[k] : drawn(k); };
     const auto convert = [&](const Place& at) {
         const float square = at.x * at.x + at.y * at.y;
         if (square < 1.0f) return Polar{int16_t(int(turned) & (FullTurn - 1)), int16_t(push * scale)};

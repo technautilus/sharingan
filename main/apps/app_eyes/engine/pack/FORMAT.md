@@ -44,7 +44,7 @@ platform); that a pack is in time on a device; new vocabulary without a new engi
 | 6 | u16 | Minor version: 0. A reader accepts a higher one and skips what it does not know. |
 | 8 | u32 | Length of the whole file in bytes, the head included. A multiple of 4. |
 | 12 | u32 | CRC-32 (the one of zlib) of all bytes from 24 to the end. |
-| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, and 1 for one with it: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
+| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, 1 for one with it, and 2 if an effect moves the pupil: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
 | 20 | u32 | The number of records. |
 
 ## A record
@@ -213,7 +213,7 @@ An eye:
 | 12 | character | u16 | | The same for the characters of the pack. |
 | 13 | inks | *kept* | | The colours of its shapes, a list. An ink: field 1 `colour` (u8 × 3), field 2 `strength` (f32, parts of one; 1, the default, lets nothing of the iris through). |
 | 14 | lights | *kept* | | Highlights that stay in place, a list. |
-| 15 | opened | *kept* | | A second outline for its pupil, when it is open. |
+| 15 | opened | *kept* | | A second outline for its pupil, when it is open. Without one it opens to a circle. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
 | 17 | turns | *gone* | | Was once 0 for an eye that its power may not turn. A reader skips it, and no writer writes it: whether a pattern turns is said by the character, in its field `turns`, and that counts also in a file that has both. |
 | 18 | white | u8 | | 1, the default: it has a white. 0: it has none, and if it has two rings or more they go on to the corners of the eye. |
@@ -237,6 +237,7 @@ A contour. All of it lies less than 270 lengths of an eye from the middle of the
 | 6 | ink | *kept* | | The place of its ink in the inks of its eye, counted from 1, as u8. 0, the default, is black. |
 | 7 | share | *kept* | | Its share of the turn of the pattern. |
 | 8 | turning | *kept* | | A turn of its own. |
+| 9 | pupil | u8 | | 1: it is the pupil, which an effect may narrow and open. |
 
 A ring. Each is at least one length of an eye further out than the one before:
 

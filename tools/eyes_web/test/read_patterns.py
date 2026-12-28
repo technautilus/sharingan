@@ -21,7 +21,7 @@ def read(file):
     return {
         "outlines": [[float(radius), float(angle), repeat, int(hole), *points.flatten().tolist()]
                      for shape, times in eye.shapes
-                     for points, radius, angle, repeat, hole in bake_eyes.contours_of(shape, times)],
+                     for points, radius, angle, repeat, hole, _ in bake_eyes.contours_of(shape, times)],
         "colours": [[at, *colour] for at, colour in line],
         "rings": [[radius / RIM, width / RIM, strength] for radius, width, strength in eye.rings],
         "words": [eye.kind, eye.white, *eye.tags],
