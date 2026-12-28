@@ -6,8 +6,7 @@
     python3 tools/watch_count/count.py build/measure sasuke_eternal fight 130 170        # or a fight, and which pictures
 
 It takes the objects of that firmware as the compiler of the watch has made them, and links them with one scene (scene.cpp)
-and with the table of the eyes (packs/eye_designs.cpp: the same eyes as in the file of the pack, from which the watch reads
-them). It runs that on a machine that does each instruction as the watch does it (machine.cpp). So it shows two things that
+and with the bytes of the pack that is in it. It runs that on a machine that does each instruction as the watch does it (machine.cpp). So it shows two things that
 no other test on a computer shows: how many cycles each part of a picture takes, by the names of the PARTS line of the
 measuring firmware, and that the code of the watch still draws the same: the number behind "their pixels".
 
@@ -62,7 +61,9 @@ def main():
     words = shlex.split(model["command"])
     if "-DSTOPWATCH_EYES_PROFILE=1" not in words:
         sys.exit(f"{firmware} is not the measuring firmware: only that has the times of the parts.")
-    pack = next((word.split("=", 1)[1] for word in words if word.startswith("-DEYES_PACK=")), "uchiha")
+    # The engine does not know its pack: only this file does.
+    says = shlex.split(next(entry for entry in commands if entry["file"].endswith("app_eyes/pack_says.cpp"))["command"])
+    pack = next((word.split("=", 1)[1] for word in says if word.startswith("-DEYES_PACK=")), "uchiha")
     eyes, effects = names_of("EYES_ORDER", pack), names_of("EYES_EFFECTS", pack)
     if eye not in eyes or power not in [*effects, "fight"]:
         sys.exit(f"The eyes are {', '.join(eyes)}, and the powers {', '.join(effects)}, fight.")
@@ -70,7 +71,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     program, listing = (OUT / f"{firmware.name}.{end}" for end in ("elf", "s"))
     made = []
-    for source in (HERE / "scene.cpp", ROOT / "main/apps/app_eyes/packs/eye_designs.cpp"):
+    words.append(f'-DPOWER="{power if power in effects else ""}"')
+    for source in (HERE / "scene.cpp", firmware / "esp-idf/main/eyes_of_the_pack.cpp"):
         made.append(OUT / f"{firmware.name}.{source.stem}.o")
         words[words.index("-o") + 1] = str(made[-1])
         words[words.index("-c") + 1] = str(source)
@@ -78,15 +80,14 @@ def main():
     objects = [firmware / shlex.split(entry["command"])[shlex.split(entry["command"]).index("-o") + 1]
                for entry in engine]
     run(TOOLS + "g++", "-nostartfiles", "-nostdlib", "-Wl,--gc-sections", "-Wl,--no-warn-rwx-segments", "-T", HERE / "scene.ld",
-        *(f"-Wl,--defsym={name}={0x43000000 + 16 * i}" for i, name in enumerate(HOOKS)), "-o", program, *made, *objects)
+        *(f"-Wl,--defsym={name}={0x43000000 + 16 * i}" for i, name in enumerate(HOOKS)), "-o", program, *made, *objects, "-lgcc")
     with open(listing, "w", encoding="utf-8") as file:
         run(TOOLS + "objdump", "-d", "-C", program, stdout=file)
     machine = OUT / "machine"
     if not machine.exists() or machine.stat().st_mtime < (HERE / "machine.cpp").stat().st_mtime:
         run(os.environ.get("CXX", "c++"), "-std=c++20", "-O2", "-ffp-contract=off", "-o", machine, HERE / "machine.cpp")
     print(f"{firmware.name}, {eye}, {power}: the pictures {first} to {last}. It is asked for its power in picture 90.", flush=True)
-    run(machine, program, listing, ",".join(HOOKS), first, OUT / f"{firmware.name}.txt",
-        eyes.index(eye), effects.index(power) if power in effects else -1, last, first)
+    run(machine, program, listing, ",".join(HOOKS), first, OUT / f"{firmware.name}.txt", eyes.index(eye), last, first)
 
 
 if __name__ == "__main__":

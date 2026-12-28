@@ -30,6 +30,7 @@ const beside = (points, outline) => Math.max(...points.map(([x, y]) => Math.min(
 
 const folder = mkdtempSync(join(tmpdir(), "eyes-"));
 let faults = 0;
+const pupils = [0, 0];  // Eyes with a shape that is the pupil, and with a hole that is it.
 const wrong = (file, what) => { console.log(`${file}: ${what}`); ++faults; };
 try {
   cpSync(resolve(here, "../../eyes"), folder, { recursive: true });
@@ -38,13 +39,15 @@ try {
     const same = Own.from(engine, drawing, `Same "${drawing}"\n\\ 眼`), moved = Own.from(engine, drawing, `Moved ${drawing}`);
     moved.shapes.forEach((shape, i) => { shape.out = i % 2 ? 0.07 : -0.12, shape.turn = 25 + 10 * i; });
     moved.rings.push([0.61, 0.03, 0.5]);
+    const opens = moved.shapes.find((shape) => Own.canOpen(engine, shape));
+    if (opens) opens.pupil = true, ++pupils[Own.outlines(engine, opens) - 1];
     Object.assign(moved, { upright: (same.upright + 3) % (Own.MostUpright + 1), turns: !same.turns });
     if (moved.colours.every(([at]) => at !== 0.2)) moved.colours.push([0.2, "#123456"]), moved.colours.sort((a, b) => a[0] - b[0]);
     for (const [file, eye] of [[`a_${drawing}`.slice(0, 31), same], [`b_${drawing}`.slice(0, 31), moved]]) {
       Own.give(engine, eye);
       const place = engine._own_place(), at = engine._own_outlines(place) >> 2, outlines = [];
-      for (let i = 0, from = at + 1; i < engine.HEAPF32[at]; ++i, from += 132)
-        outlines.push(Array.from(engine.HEAPF32.subarray(from, from + 132)));
+      for (let i = 0, from = at + 1; i < engine.HEAPF32[at]; ++i, from += 133)
+        outlines.push(Array.from(engine.HEAPF32.subarray(from, from + 133)));
       const stands = engine._own_stands(place);
       // What was saved is read again as the same eye.
       if (Own.save(Own.read(engine, Own.save(eye))) !== Own.save(eye)) wrong(file, "another eye after saving and opening it");
@@ -59,9 +62,10 @@ try {
   for (const [file, { eye, outlines, stands }] of Object.entries(eyes)) {
     const baked = read[file];
     if (baked.outlines.length !== outlines.length) { wrong(file, "another number of outlines"); continue; }
-    outlines.forEach(([radius, angle, times, hole, ...points], i) => {
-      const [its_radius, its_angle, its_times, its_hole, ...its_points] = baked.outlines[i];
+    outlines.forEach(([radius, angle, times, hole, pupil, ...points], i) => {
+      const [its_radius, its_angle, its_times, its_hole, its_pupil, ...its_points] = baked.outlines[i];
       if (times !== its_times || hole !== its_hole) wrong(file, `outline ${i} goes around another number of times`);
+      if (pupil !== its_pupil) wrong(file, `outline ${i} is the pupil in only one of the two`);
       // On the screen, as each outline has a frame of its own. The tool may put a point elsewhere on a straight edge: so
       // what counts is how far the points of each lie from the other outline.
       const on = (radius, angle, points) => Array.from({ length: 64 }, (_, k) => {
@@ -83,8 +87,9 @@ try {
     if (!near(rings.flat(), baked.rings.flat(), 0.006)) wrong(file, "other rings");
     if (!near([eye.pupil, ...eye.core].map((value) => value * Pixels), baked.round, 0.05)) wrong(file, "another pupil or core");
   }
+  if (!pupils[0]) wrong("all", "no eye has a shape that is the pupil");
   console.log(`${Object.keys(eyes).length} eyes written by the editor and read by the drawing tool: no point further than ` +
-              `${(most / Unit).toFixed(3)} pixels beside its place`);
+              `${(most / Unit).toFixed(3)} pixels beside its place. ${pupils.join(" and ")} have a shape or a hole that is the pupil`);
 } finally {
   rmSync(folder, { recursive: true });
 }

@@ -5,6 +5,7 @@
  */
 #include "paint.h"
 #include "fast_math.h"
+#include "round_pen.h"
 #include <cmath>
 
 namespace eyes {
@@ -122,6 +123,34 @@ void Paint::shade(const Lids& lids)
     const float inner = Radius + s.shape.inner_x * radius, outer = Radius + s.shape.outer_x * radius;
     const float length = 1.0f / (outer - inner);
     const auto put     = [&](int place, float top, float bottom) { _shade[place] = {steps(top), steps(bottom), 0, 0}; };
+    if constexpr (styles::Rounded) {
+        // Around an opening without corners the shade goes round the ends too, as the line does: along the edge of
+        // that, and beyond the corners as far as the style says, or as far as the line.
+        if (styles::is_round(s)) {
+            const auto& ends               = lids.ends();
+            const float in                 = std::max(s.shade_in * radius - (inner - ends[0].x), 0.0f),
+                        out                = std::max(s.shade_out * radius - (ends[1].x - outer), 0.0f);
+            const RoundPen::Width width[2] = {
+                {s.upper_shade_in * radius, s.upper_shade * radius, s.upper_shade_out * radius, {in, out}},
+                {s.lower_shade_in * radius, s.lower_shade * radius, s.lower_shade_out * radius, {in, out}}};
+            for (int i = 0; i < Places; ++i) {
+                const float row = ends[2.0f * i * Piece > ends[0].x + ends[1].x].y * Sub;
+                put(i, row, row);
+            }
+            RoundPen::go(
+                ends, width, [&](int x) { return lids.rim(x); },
+                [&](bool below, int x, float y) {
+                    if (x < 0 || x % Piece != 0 || x / Piece >= Places) return;
+                    Place& its = _shade[x / Piece];
+                    if (below)
+                        its.bottom = std::max(its.bottom, steps(y * Sub));
+                    else
+                        its.top = std::min(its.top, steps(y * Sub));
+                });
+            find(_shade, _shade_rows);
+            return;
+        }
+    }
     for (int i = 0; i < Places; ++i) {
         const float x = float(i * Piece);
         if (x < inner || x > outer) continue;

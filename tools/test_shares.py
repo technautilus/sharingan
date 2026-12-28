@@ -21,7 +21,7 @@ COMPILE = 3  # The seconds that one core of GitHub needs for a file, about.
 SECONDS = {"eye_cost_test": 260, "eye_change_test": 120, "eye_change_test_": 15, "eye_change_test_still": 130,
            "eye_change_test_still_all_changes": 60, "eye_change_test_all_changes": 45, "eye_change_test_three_sizes": 55,
            "eye_screen_test": 55, "eye_spin_test": 45, "eye_rest_test": 20, "eye_character_test": 12, "eye_pack_test": 8,
-           "eye_skin_test": 15, "eye_outlines_test": 30, "eye_iris_test": 15}
+           "pictures_of_uchiha": 20, "pictures_compiled_uchiha": 20, "pictures_": 4, "eye_skin_test": 15, "eye_outlines_test": 30, "eye_iris_test": 15}
 
 
 def ask(build):

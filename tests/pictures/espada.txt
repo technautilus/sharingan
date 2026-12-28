@@ -1,0 +1,19 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+ウルキオラ: life d705ad43417fcffa, 101 uses of the power, 27423 heavy: Cero Appraise
+ウルキオラ, Cero: pictures 7e88b2e7c714cae4
+ウルキオラ, Eclipse: pictures e7a0e4c7d7ad6809
+ウルキオラ, Afterimage: pictures c3d497f8cbca5b90
+ウルキオラ, Appraise: pictures 5d49ef3b568a2878
+ウルキオラ, Sorrow: pictures eb91f5332dd9b318
+ウルキオラ, touched and shaken: pictures 5c6edc50949cfe54
+ウルキオラ, into the others: NewPupil/0/0
+ウルキオラ, keys: pictures 7784d11228ae4a3b
+ウルキオラ · 第二階層: life 90c3b495ded684e4, 101 uses of the power, 45778 heavy: Eclipse Afterimage Sorrow
+ウルキオラ · 第二階層, Cero: pictures d1a1d76f32e1b6b4
+ウルキオラ · 第二階層, Eclipse: pictures 49346ed7c3359bdf
+ウルキオラ · 第二階層, Afterimage: pictures cce7e6e92ee72e3d
+ウルキオラ · 第二階層, Appraise: pictures 2eacb763e92b3695
+ウルキオラ · 第二階層, Sorrow: pictures 67cb30e7c22bf728
+ウルキオラ · 第二階層, touched and shaken: pictures a36c9a1c7f446a65
+ウルキオラ · 第二階層, into the others: NewPupil</0/0
+ウルキオラ · 第二階層, keys: pictures 58ddef778f568c4b

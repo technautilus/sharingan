@@ -66,6 +66,8 @@
   <aside id="editor" data-label="editor" hidden>
     <div class="line">
       <input id="title" maxlength="60" data-label="name" data-placeholder="name" spellcheck="false" autocomplete="off">
+      <button id="step-back" class="round step" data-label="stepBack">&#8630;</button>
+      <button id="step-on" class="round step" data-label="stepOn">&#8631;</button>
       <button id="done" class="round" data-word="done"></button>
     </div>
     <section>
@@ -111,6 +113,21 @@
         <div><dt data-word="never"></dt> <dd id="told-never"></dd></div>
         <div><dt data-word="shaken"></dt> <dd id="told-shaken"></dd></div>
       </dl>
+    </section>
+    <section id="acts">
+      <h2 data-word="acts"></h2>
+      <label class="choice"><span data-word="onTap"></span><select id="on-tap"></select></label>
+      <p id="on-tap-text" class="quiet"></p>
+      <p id="on-tap-wrong" class="wrong" role="status"></p>
+      <label class="choice"><span data-word="onWeak"></span><select id="on-weak"></select></label>
+      <label class="choice"><span data-word="onAfter"></span><select id="on-after"></select></label>
+      <label class="choice"><span data-word="onHard"></span><select id="on-hard"></select></label>
+      <label class="choice"><span data-word="onAfterHard"></span><select id="on-after-hard"></select></label>
+      <h3 data-word="byItself"></h3>
+      <div id="acts-sliders"></div>
+      <p id="acts-day" class="quiet"></p>
+      <p id="acts-wrong" class="wrong" role="alert"></p>
+      <button id="acts-off" class="small" data-word="actsOff"></button>
     </section>
     <section id="comes">
       <h2 data-word="comes"></h2>
@@ -172,6 +189,7 @@
 <script src="packfile.js"></script>
 <script src="page.js"></script>
 <script src="cost.js"></script>
+<script src="behaviour.js"></script>
 <script src="editor.js"></script>
 <script src="visitor.js"></script>
 <script>start();</script>

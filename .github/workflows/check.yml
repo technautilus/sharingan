@@ -100,7 +100,7 @@ jobs:
     name: Page
     runs-on: ubuntu-24.04
     container: emscripten/emsdk:7.0.5
-    timeout-minutes: 20
+    timeout-minutes: 30  # On a fast machine it takes half of that, on a slow one more than 20.
     steps:
       - uses: actions/checkout@v7
       - name: Install Ninja and venv

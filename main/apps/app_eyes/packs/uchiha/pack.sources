@@ -1,9 +1,9 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-94582270a3569a78 pack.bin
+0ddd3507538e5785 pack.bin
 d1a32950c7ee0c52 packs/uchiha/pack.h
 c1fc034e0dd6828f packs/left_out.h
 fe8e59752392260a styles/uchiha.h
-a51b3583b8673ab4 characters/uchiha.h
+2335db6b149fb190 characters/uchiha.h
 ccfa1eaf934d7d23 characters/itachi.h
 2f2d5b497190c283 characters/sasuke_boy.h
 4585b252cf04552f characters/sasuke_team.h
@@ -38,13 +38,13 @@ ef1a8dd7dc64ca13 changes/tomoe.h
 79e73d330ce4bfa2 changes/awakening.h
 da000d1d1e28c422 changes/eternal.h
 7c2a6f2e116d061f changes/rings.h
-8543cf8d669c1004 engine/kinds/style.h
+67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-963244d7ac61b3f6 engine/kinds/habits.h
+70818c37cb215a00 engine/kinds/habits.h
 5f73ecdb8261729a engine/kinds/change.h
 277dfb4606a0ee96 engine/play/track.h
-ebf74de3a3d39ef2 engine/model/feel.h
-6efe543964ddea1b engine/model/eye_design.h
+00b7737f8611f74d engine/model/feel.h
+401b0c8bd0d87804 engine/model/eye_design.h
 84cbc1b7873ad8cd the drawing of one_tomoe
 09cfd6baa9b5b154 the drawing of two_tomoe
 a395af3fc759fa67 the drawing of three_tomoe

@@ -293,7 +293,7 @@ const lives = (engine, place, pictures = 300) => {
   const all = createHash("sha256");
   engine._eye_open(place, 7);
   for (let i = 0; i < pictures; ++i) {
-    if (i === 150 || i === 152) engine._eye_touch(i === 150 ? 1 : 0, 233, 233, i * 17);
+    engine._eye_touch(i >= 150 && i < 154 ? 1 : 0, 233, 233, i * 17);  // For every picture, or it is no tap.
     engine._eye_draw(0.017);
     if (i > 130 && i % 10 === 0) all.update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * engine._eye_size() ** 2));
   }
@@ -428,6 +428,11 @@ need(alone.length < PACKS.length / 2, `in ${alone} the last eye gets its own cha
   need(quiet.file.changes === null, `eyes that say nothing have ${quiet.file.changes} changes in their file`);
   PackFile.read(engine, quiet.bytes), engine._file_show();
   need(met(engine, 0, 4).name === "" && met(engine, 0, 4).whose === 0, "eyes that say nothing get a change of the pack");
+  // The shape that is the pupil is it in the file too, and in a copy of an eye of the file.
+  const slit = { ...eyes[0], shapes: [{ ...Own.from(engine, "orochimaru", "").shapes[0], pupil: true }] };
+  const pupils = PackFile.read(engine, PackFile.write(engine, [slit, eyes[1]], {}, 0, CREDITS).bytes);
+  engine._file_show(), Own.forget(engine);
+  need(pupils.eyes.map(({ id }) => Own.from(engine, `file/${id}`, "").shapes.some(({ pupil }) => pupil)).join() === "true,false", "the file of a pack does not say which shape is the pupil");
   engine._file_hide(), Own.forget(engine);
   need(met(engine, 0, 1).name !== "", "after a file the pack does not have its own changes");
   // Sixteen are the most that a file has.
@@ -457,7 +462,7 @@ const first = PackFile.read(engines[PACKS[0]], good[PACKS[0]]).eyes.findIndex(({
     const file = PackFile.read(engine, bytes);
     engine._file_show(), Own.forget(engine);
     Own.give(engine, { ...Own.from(engine, `file/${file.eyes[first].id}`, "", first), place: first });
-    return lives(engine, engine._own_place());
+    return lives(engine, engine._own_place(), 450);  // Its first blink comes after 325 pictures.
   };
   need(life(good[pack]) !== life(other), "an eye that is changed has the character of the pack, and not that of its file");
   engine._file_hide(), Own.forget(engine);

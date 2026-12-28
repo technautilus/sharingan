@@ -154,6 +154,11 @@ public:
     {
         return _life;
     }
+    // How far its breath of light has come, 0 to 1.
+    float breath() const
+    {
+        return _breath;
+    }
     int current() const
     {
         return _index;

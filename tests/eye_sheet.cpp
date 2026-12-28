@@ -84,6 +84,10 @@ std::string written(uint32_t number)
 {
     return std::to_string(number);
 }
+std::string written(uint8_t number)
+{
+    return written(uint32_t(number));
+}
 std::string written(bool flag)
 {
     return flag ? "true" : "false";

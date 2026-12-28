@@ -15,8 +15,14 @@ namespace eyes::own {
 // effects on its lists. A file has an eye and a style as well: they are a bare one of the same kind, and that of the
 // pack.
 std::vector<uint8_t> packed_character(int eye);
-// What that character is, for the page: a text of JSON. eye_api.h says what is in it.
+// Such a file with one effect that the pack of this build has, by its name in EYES_EFFECTS, and nobody's character.
+std::vector<uint8_t> packed_power(std::string_view effect);
+// What that character is, for the page: a text of JSON. eye_api.h says what is in it. Below zero it is nobody's.
 std::string told_character(int eye);
+// The numbers of a character by their names, as in there.
+std::string told_numbers(const Habits& habits);
+// Gives a character another number, by its number in the table: as near to this one as its type and its range go.
+void write_number(Habits& habits, int number, double value);
 // The table of the numbers of a character, in the same way.
 std::string character_fields();
 

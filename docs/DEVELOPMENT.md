@@ -446,7 +446,18 @@ Two questions decide which proofs a change needs:
 
 One rule applies to all changes: **what an old pack does not use changes nothing in its pictures.** Its films stay as they were. Its code does not: every watch has all that the engine can do, because the file may ask for it. So a new thing in the drawing says what it costs every watch, in cycles and in bytes of the fast memory: with `tools/watch_count/count.py` and `tools/fast_memory.py`, before and after.
 
-### 1. Compare the films
+### 1. Compare the pictures
+
+**The sums.** `tests/pictures/<pack>.txt` keeps what every pack shows, as sums: twenty minutes of the life of each eye, each effect that it can show, a finger, a hand that shakes, and the keys. One bit in one pixel makes another sum. The tests `pictures_*` compare, and name the eyes and the effects that show something else. If that is what you wanted, look at them, write the sums anew, and commit them with your change:
+
+```bash
+python3 tests/pictures.py              # of all packs; or name one
+git diff --stat tests/pictures         # which packs look different now
+```
+
+The sums are the same on every computer. For that these programs have a sine, a logarithm and the like of their own, `tests/same_math.cpp`: those of macOS and of Linux differ in the last bit now and then. In a merge conflict take either side and write them anew. If two changes meet, both of which look different, the sums of neither are right: write them after the merge.
+
+**The films.** The sums do not show what is different. A film does.
 
 The engine throws its own dice from a fixed seed. The same code always makes the same film, so two films can be compared byte for byte. Make them before and after the change:
 
@@ -509,12 +520,30 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
-- The eyes have the styles, the characters, the effects and the changes of the file of their pack. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which these are compiled: use it to see what the file costs. By the count of the cycles a picture takes 0.1 to 0.2 ms longer from the file. The watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). The measuring firmware was run with the default pack and with `byakugan`, last on 28 December 2026 at 4b04d215, with the styles, characters, effects and changes of their files: no picture was torn or late. Nobody looked at the screen in these runs. The pack in the partition has not been tried on a watch yet.
+- The eyes have the styles, the characters, the effects and the changes of the file of their pack. The engine is the same for every pack. The watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). The measuring firmware was run with the default pack and with `byakugan`, last on 28 December 2026 at 4b04d215, with the styles, characters, effects and changes of their files: no picture was torn or late. Nobody looked at the screen in these runs. The pack in the partition has not been tried on a watch yet.
 - **The pace is not a matter of the run.** The engine finds 59 or 30 pictures a second for each scene by itself ([the pace](ARCHITECTURE.md#the-pace)), so no pack needs a run to set something. The run is for changes of the engine and for the default.
 - **Required result of the default:** no picture late, none torn, none at 30 (`slow=0`), `parts outside: none`, and in the `ROOM` line of each scene `bears` of 0.5 ms or more. Another pack must have none torn, and may have one or two late where the pace goes down.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
+
+## The first start of a firmware
+
+A firmware is not given to anybody before its normal image has opened the eyes on a watch once. The measuring firmware does not replace that: it has no launcher, does not look for a pack in the partition, and is often built with another pack. A build with one more option needs no hand:
+
+```bash
+idf.py -B build/opens -DIDF_TARGET=esp32s3 -DSTOPWATCH_EYES_OPENS=ON build    # and -DEYES_PACK=<name>, as in the firmware that is given out
+```
+
+Its launcher opens the eyes three seconds after the start. Each eye is shown for three seconds and tapped once, and then the app closes, opens a second time for one eye, and closes again. After that the watch is as any other one. The rest of the firmware is the same: only the launcher and `app_eyes.cpp` know of the option (`by_itself.h`).
+
+The log must have, and a restart in between is a fault:
+
+- the line `… eyes from a pack of … bytes`, or `… eyes from place … of the partition for packs`;
+- after each eye the line `stack left: … of the main task, … of the other core`. Less than 1,000 bytes of either is too little for the next change;
+- `opened by itself: done` at the end.
+
+Flashing it is for a person to allow: [Never without a person](../AGENTS.md#never-without-a-person).
 
 ## When something goes wrong
 
@@ -538,12 +567,14 @@ What tools say, what it most likely is, and what to do. The messages are those o
 | --- | --- | --- |
 | Another pack than expected, and `Irisling: the pack kimetsu. This build folder keeps that choice until another one is given.` | The build folder was given a pack earlier. It keeps it, also when the command does not name one. | A folder for each pack (`-B build/<pack>`), or `-DEYES_PACK=uchiha` to go back |
 | `EYES_PACK=…: there is no …/pack.h. The packs are: …` | The name is misspelt, or the folder of the pack has no `pack.h` | Take a name from the list in the message |
+| `… does not show what tests/pictures/….txt says` | Eyes of this pack look or behave in another way than before. The lines after it name them. | If you meant it: look at them, `python3 tests/pictures.py <pack>`, and commit the file. If not, your change has a fault |
 | `Run this, and build again: python3 tools/eyes/write_packs.py …` | Something that the file of the pack is made from has changed: its `pack.h`, a style, a character, an effect, a change, a drawing. The lines before it name what. | Run the command, and commit `pack.bin` and `pack.sources` with your change |
 | `The page needs Emscripten (emcc)`, or at the end `Not checked: page` | Emscripten is not installed or not active. Only this part needs it. | Leave this check to GitHub, and say so in the pull request. Or install it: [the page of the living page](../tools/eyes_web/README.md) |
 | `The firmware needs a shell where ESP-IDF v5.5.5 is active` | The shell does not know ESP-IDF | Activate it, or leave the check to GitHub |
 | `ModuleNotFoundError: No module named 'numpy'` | A drawing tool was started with the Python of the system | The environment of the drawing tools: [Add an eye](../main/apps/app_eyes/README.md#add-an-eye), step 2 |
 | `ninja: error: unknown target 'eyes_preview'` | The component that writes PNG files is missing. CMake said so in a line: `Without eyes_preview, which writes PNG files`. | `python3 fetch_repos.py mooncake-ui`, then run CMake again |
 | `(Not Run)` behind the names of tests, and `tests failed` | These tests were not built. `ctest` counts them as failed. | Name them behind `--target`, or build everything |
+| `error: the frame size of … bytes is larger than 2560 bytes` | A function of the eyes keeps too much on the stack. The main task has 10,240 bytes in all, and the task on the other core 5,120. | Make the large value where it stays, or a member of something that lies in the memory. Do not raise the limit in `main/CMakeLists.txt`. |
 | M5GFX does not build, or the component manager does not find a component | A space in the path, or `IDF_COMPONENT_LOCAL_STORAGE_URL` is set | [If the build fails](FLASH.md#build) |
 
 ### Git and GitHub
@@ -562,6 +593,7 @@ An AI agent stops here and asks: flashing, opening the port and resetting need [
 | No serial port | The cable only charges, an older firmware uses the port for Talk or Monitor, or the firmware on the watch gives no port | [Find the serial port](FLASH.md#find-the-serial-port): leave these apps, or start the download mode with the power button |
 | The port is listed, but `esptool.py` says `No serial data received` | The connection hangs on the side of the computer. Seen on macOS on 26 December 2026: the watch was in order. | Connect the device anew. Do not take the watch for broken, and do not erase it. |
 | The watch restarts when a log is opened, or its screen stays dark and the log is empty | Opening the port sets two lines that can reset the chip or start the download mode. Seen on macOS with `pyserial` on 26 and 27 December 2026. | Open the port only when nobody uses the watch, and expect a restart |
+| `***ERROR*** A stack overflow in task main has been detected`, and the watch restarts | A function took more of the stack than was left. The backtrace does not name it: the system only sees it when it changes to another task. | Build with the same options, and look for the largest `entry a1, …` in `xtensa-esp32s3-elf-objdump -d -C` of `irisling.elf` |
 
 ## Lessons
 
@@ -587,6 +619,8 @@ If pictures are late or torn, begin with [When a picture takes too long](PERFORM
 
 **Memory that is called internal** (`e6164ea`). The stack of the task on the other core got a piece of the slow memory of the clock, because no piece of the fast one was left. Nothing failed. That core took up to 1.7 times as long, and 42 to 49 pictures of a run came late. *Read the line `fast memory left` in the log after each change that keeps something in memory.*
 
+**A second life on the stack** (issue 190). An eye that begins anew made a whole new life as a local value and copied it over the old one. A life holds the players of all effects: 1.6 KB with the six effects of the default, 4 KB when a file could bring its own, and 10,368 bytes with a pack of 31 effects. The main task has 10,240. No test on a computer has so small a stack. The measuring firmware ran clean, as it was only started with small packs, and the first normal firmware with the large pack restarted each time the eyes were opened. *No value on the stack that grows with a pack. The build has a limit for each function now, tried with the largest pack that the engine takes. And a firmware is started once before it is given out.*
+
 **Sending black strips** (`986a9a7`). Pictures were late, and the reason was first sought in the drawing. It was the bus: a black strip is drawn in 60 µs and needs up to 370 µs to be sent, and there are 17 of them. *Measure where the time goes before you make something faster.*
 
 **A scene that changes with the dice.** Each run of the measuring firmware throws other dice, so the same scene of the same code costs more in one run and less in the next, for example when the eye begins to glow by itself in the middle of it. *One scene in one run is not a result. Its `MOST` lines show what was on the screen.*
@@ -605,7 +639,7 @@ People and agents work on this repository at the same time. These rules keep the
 
 **Announce changes in shared places early.** Several branches change these: `effects/effects.h`, `changes/changes.h`, the lists in `engine/kinds/style.h` and `engine/kinds/habits.h`, `tests/eye_faults.py`, `tests/cost_measured.txt`, and the guide. New lines at the end merge by themselves in most cases, but two branches may take the same number for a field: whoever joins second takes the next one.
 
-**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin` and `pack.sources`, run `tools/eyes/bake_eyes.py` and `tools/eyes/write_packs.py`, and commit what they write: the table, and the two files of each pack.
+**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin` and `pack.sources`, run `tools/eyes/bake_eyes.py` and `tools/eyes/write_packs.py`, and commit what they write: the table, and the two files of each pack. Then write the sums of the pictures: `python3 tests/pictures.py`.
 
 **A large move** is done by a script and not by hand, so that branches can cross it. When the folders of the app got their present form (`cd4cee9`), `tools/move_folders.py` moved the files and changed all paths, and nothing else was in that commit. Every open branch then crossed in four steps:
 

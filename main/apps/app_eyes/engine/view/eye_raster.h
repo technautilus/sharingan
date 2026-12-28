@@ -76,6 +76,9 @@ public:
     // shapes are seen twice, each half as dark and so many radians apart, about where they are: an afterimage. That
     // takes the second outline of the blur, so it is only seen while the eye hardly turns.
     void begin(const EyeFigure& figure, float scale, float arc, float split = 0.0f);
+    // The light of the inks of the figure in this frame, 0..1. An ink takes no part in the breath and the glow of the
+    // iris, but gets dark with it: all of it by `dim`, and from the pupil on by `dark`, as Iris::darken().
+    void light(const EyeFigure& figure, float light, float dim = 0.0f, float dark = 0.0f);
     // Then this for both halves, which may run at the same time. Each needs its half of the iris of this frame.
     void build(int half, const EyeFigure& figure, const Iris& iris);
     // and this.
@@ -128,7 +131,7 @@ public:
     static constexpr int MaxLinks  = links_at(LargestSize);
     int links() const
     {
-        return _turning ? 0 : _first[Bands];
+        return _turning ? 0 : _first[_layers - 1][Bands];
     }
 
 private:
@@ -292,7 +295,14 @@ private:
     const Fast<Cells> _cells = make_slow<Cells>();
     std::array<uint8_t, ScreenSize> _half_width;  // Pixels of the iris right of the middle in each row.
     std::array<bool, MaxCurves> _hole{};
-    std::array<uint16_t, Bands + 1> _first{};  // Of the edges of each band.
+    std::array<uint8_t, MaxCurves> _layer{};  // 0 for a black outline, or the place of its ink, counted from 1.
+    // Of the edges of each band: first those of all black shapes, then those of each ink.
+    std::array<std::array<uint16_t, Bands + 1>, 1 + EyeFigure::MaxInks> _first{};
+    struct Tint {
+        uint16_t pixel;  // In the byte order of the panel.
+        uint8_t part;    // Of 32: so much of what lies below is covered.
+    };
+    std::array<Tint, EyeFigure::MaxInks> _tints{};
     std::array<std::array<std::array<uint32_t, Words>, HalfRows>, Halves> _touched{};
     std::array<Range, Classes> _found{};  // Rings with something in them, in each class.
     std::array<Blur, Classes> _blurs{};   // The blur that the rings of each class have now.
@@ -313,6 +323,7 @@ private:
 
     int _count        = 0;  // Shapes of the figure.
     int _copies       = 1;
+    int _layers       = 1;  // The black one, and one for each ink.
     bool _turning     = false;
     bool _fresh       = true;   // The outlines must be made again for this frame.
     bool _kept        = false;  // Those of the resting figure are ready.
@@ -350,10 +361,13 @@ private:
     void boundCore(const Iris& iris);
     void project(EyeFigure::Point* points) const;
     struct Laid;
-    void crossRows(int top, int rows, int half);
+    void crossRows(int top, int rows, int half, int layer);
     void layAny(uint16_t* line, int x, int to, int cover, Laid& laid, const Iris& iris) const;
     void layRow(uint16_t* line, int word, uint32_t* touched, int16_t* sums, int shift, Laid& laid,
                 const Iris& iris) const;
+    std::pair<int, int> seenIn(int y, int left, int width) const;
+    void layBlack(int top, int rows, int half, int left, int width, int shift, const Iris& iris, uint16_t* pixels);
+    void layInk(uint16_t* line, uint32_t* touched, int16_t* sums, int shift, int first, int end, Tint tint) const;
     void drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
     template <bool Even>
     void drawBlocks(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels);
