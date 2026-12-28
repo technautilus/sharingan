@@ -18,6 +18,17 @@ MIDDLE_AT = 0.55  # Of the radius: where the second of three colours is. As Midd
 
 
 @dataclass(frozen=True)
+class Ink:
+    """A colour for shapes that are not black. They lie above the black ones, and above the core."""
+
+    colour: tuple  # (red, green, blue) up to 255.
+    # As those of an eye: (shape, how often it is repeated around the middle).
+    shapes: list = field(default_factory=list)
+    strength: float = 1  # How much of what lies below they cover, from 0 to 1.
+    lights: list = field(default_factory=list)  # The same for shapes that do not turn with the pattern, as a highlight.
+
+
+@dataclass(frozen=True)
 class Eye:
     """One eye. All lengths are in the units of the drawing."""
 
@@ -27,6 +38,8 @@ class Eye:
     # make a clean edge, so a ring of any colour is four of them.
     colours: tuple
     shapes: list = field(default_factory=list)  # The black shapes: (shape, how often it is repeated around the middle).
+    # Shapes in other colours, up to four of them: Ink(colour, shapes), and the last one lies on top.
+    inks: list = field(default_factory=list)
     rings: list = field(default_factory=list)  # Thin dark circles: (radius, width, strength from 0 to 1).
     # What the eye is, in words of its pack (EYES_KINDS and EYES_TAGS in its pack.h). The kind says what its power costs
     # it and which of two eyes is the lesser one, and an effect or a change can be for eyes of a kind or with a tag.

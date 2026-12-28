@@ -388,6 +388,10 @@ WORDS.zh = {
     Concern: ["牵挂",
       "目光带着担忧移向一旁，回来后下眼睑微微一笑。"],
   },
+
+  // 图形架上不属于任何眼睛包的原稿的名字。
+  drawings: { plain_shapes: "基本形状" },
+
   // main/apps/app_eyes/changes/ 里的变化：[按钮上的名字，看到的样子]。
   changes: {
     Tomoe: ["勾玉",
@@ -512,8 +516,30 @@ WORDS.zh = {
     fold_away: ["眼褶距离", "眼褶在上眼线上方多远，跟着上眼皮一起动"],
     fold_in: ["眼褶内端", "眼褶在离内眼角多远的地方结束"],
     fold_out: ["眼褶外端", "眼褶在离外眼角多远的地方结束"],
+    breath_time: ["光的呼吸", "虹膜的光变强又变弱一次要多少秒"],
+    breath_deep: ["呼吸的深浅", "呼吸时光会少掉多少：0 就是一直一样亮"],
+    breath_lag: ["呼吸的先后", "虹膜边缘比中间晚多少，按一次呼吸的几分之几算：小于 0 就是边缘先"],
+    glow_light: ["发光时的亮度", "发光的虹膜亮多少"],
+    glow_heat: ["发光时变白", "发光最强时，颜色往白色靠近多少"],
+    halo_light: ["光晕亮度", "虹膜边缘的光晕落在眼白上有多亮，按发光的几分之几算：0 就是眼白上没有光晕"],
+    halo_tint: ["光晕染色", "眼白在光晕里还要往光的颜色靠近多少"],
+    halo_reach: ["光晕范围", "光晕从虹膜边缘往外到多远为止"],
+    halo_night: ["黑夜里的光晕", "眼皮外面的光晕还剩多少光：0 就是那里没有光晕"],
+    blood_colour: ["血的颜色", "从下眼皮流下来的颜色：血，或者眼泪"],
+    blood_streaks: ["血的条数", "一共流几条"],
+    blood_left: ["最左一条的位置", "最左边那条的正中间在哪里：其他几条均匀地排在左右两条之间"],
+    blood_left_wide: ["最左一条的宽度", "最左边那条有多宽"],
+    blood_right: ["最右一条的位置", "最右边那条的正中间在哪里：它最先流。只有一条时，就在这里"],
+    blood_right_wide: ["最右一条的宽度", "最右边那条有多宽"],
+    round: ["眼角的圆度", "眼睛两端有多圆：0 是有两个眼角，1 是完全没有。睁开的高度和宽度一样时，1 就是正圆"],
   },
   refusals: {
+    "HaloReach is {a}. In this pack it can be {b} at most.":
+      "HaloReach 是 {a}，在这个眼睛包里最多是 {b}。",
+    "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
+      "有两条血靠得太近：它们之间要有 {a} 个虹膜半径。请减小 BloodStreaks，让血变细，或者把 BloodLeft 和 BloodRight 拉开。",
+    "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
+      "用了 Round，眼线就没有尖：请把 TipIn、TipOut 和 TipOutDrop 都设为 0。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "“{name}”现在是 {value}，只能在 {least} 到 {most} 之间。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
@@ -674,6 +700,18 @@ WORDS.zh = {
       "只有“完整的眼睛”的眼形，虹膜大小才可以与第一种不同。",
     "an iris is at least 0.6 of that of the first look":
       "虹膜至少要有第一种眼形的虹膜的 0.6 倍大。",
+    "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most":
+      "虹膜这么大时，光晕不能伸到这么远。",
+    "there are 0.3 radii of the iris between two streaks of blood":
+      "有两条血靠得太近。",
+    "a shape has an ink that its eye has":
+      "有一个形状用了这只眼睛没有的墨色。",
+    "a light has an ink that its eye has, and is not the pupil":
+      "高光要用这只眼睛有的墨色，也不能当瞳孔。",
+    "an eye has no more than 36 shapes with its lights":
+      "一只眼睛连高光在内，最多有 36 个形状。",
+    "a line around a round opening has no tips":
+      "眼睛两端是圆的，没有眼角，眼线不能有尖。",
     "no iris is larger than that of the first look":
       "虹膜不能比第一种眼形的虹膜大。",
     "\"every\" and \"none\" stand alone on a list of effects":

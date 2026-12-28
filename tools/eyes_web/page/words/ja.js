@@ -388,6 +388,10 @@ WORDS.ja = {
     Concern: ["気がかり",
       "心配そうに視線がそれ、戻ってくると下まぶたが少し笑います。"],
   },
+
+  // どのパックにもない原画の名前。
+  drawings: { plain_shapes: "基本の形" },
+
   // main/apps/app_eyes/changes/ の変化：[ボタンの名前、見え方]。
   changes: {
     Tomoe: ["勾玉",
@@ -512,8 +516,30 @@ WORDS.ja = {
     fold_away: ["二重の線の距離", "上のアイラインからどれだけ上にあるか。上まぶたと一緒に動く"],
     fold_in: ["二重の線の内端", "目頭からどれだけ手前で終わるか"],
     fold_out: ["二重の線の外端", "目尻からどれだけ手前で終わるか"],
+    breath_time: ["光の呼吸", "虹彩の光が強くなって弱まるまで、1 回に何秒かかるか"],
+    breath_deep: ["呼吸の深さ", "呼吸で光がどれだけ減るか。0 なら明るさは変わらない"],
+    breath_lag: ["呼吸の遅れ", "虹彩の縁が中心からどれだけ遅れるか。呼吸 1 回に対する割合で、0 より小さいと縁が先になる"],
+    glow_light: ["発光の明るさ", "光る虹彩がどれだけ明るくなるか"],
+    glow_heat: ["発光の白さ", "最も強く光るとき、色がどれだけ白に近づくか"],
+    halo_light: ["光の輪の明るさ", "虹彩の縁で、白目に落ちる光の強さ。発光に対する割合で、0 なら白目に光の輪はない"],
+    halo_tint: ["光の輪の色づき", "光の輪の中で、白目がさらにどれだけ光の色に近づくか"],
+    halo_reach: ["光の輪の範囲", "光の輪が虹彩の縁からどこまで届くか"],
+    halo_night: ["闇の中の光の輪", "まぶたの外側で、光の輪の光がどれだけ残るか。0 ならそこに光の輪はない"],
+    blood_colour: ["血の色", "下まぶたから流れるものの色。血、または涙"],
+    blood_streaks: ["血の筋の数", "何本流れるか"],
+    blood_left: ["左端の筋の位置", "最も左の筋の中心の位置。ほかの筋は左端と右端の間に等間隔に並ぶ"],
+    blood_left_wide: ["左端の筋の幅", "最も左の筋の幅"],
+    blood_right: ["右端の筋の位置", "最も右の筋の中心の位置。この筋が最初に流れる。1 本だけのときはここに流れる"],
+    blood_right_wide: ["右端の筋の幅", "最も右の筋の幅"],
+    round: ["目の端の丸さ", "目の両端がどれだけ丸いか。0 なら目頭と目尻があり、1 ならどちらもない。高さと幅が同じなら、1 で円になる"],
   },
   refusals: {
+    "HaloReach is {a}. In this pack it can be {b} at most.":
+      "HaloReach は {a} です。このパックでは {b} までです。",
+    "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
+      "血の筋どうしが近すぎます。間に虹彩の半径の {a} 倍が必要です。BloodStreaks を減らすか、筋を細くするか、BloodLeft と BloodRight を離してください。",
+    "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
+      "Round を使うと、目の線に先端は付きません。TipIn、TipOut、TipOutDrop を 0 にしてください。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "「{name}」は {value} です。{least} から {most} までにしてください。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
@@ -674,6 +700,18 @@ WORDS.ja = {
       "虹彩の大きさを最初の形と変えられるのは、「目全体」がオンの形だけです。",
     "an iris is at least 0.6 of that of the first look":
       "虹彩は、最初の目の形の虹彩の 0.6 倍以上の大きさが必要です。",
+    "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most":
+      "この大きさの虹彩では、光の輪が遠くまで届きすぎます。",
+    "there are 0.3 radii of the iris between two streaks of blood":
+      "血の筋どうしが近すぎます。",
+    "a shape has an ink that its eye has":
+      "ある形に、この目にないインクが指定されています。",
+    "a light has an ink that its eye has, and is not the pupil":
+      "ハイライトには、この目にあるインクが必要です。瞳孔にはできません。",
+    "an eye has no more than 36 shapes with its lights":
+      "1つの目に置ける形は、ハイライトも含めて36個までです。",
+    "a line around a round opening has no tips":
+      "目の端が丸く、目頭も目尻もないので、線に先端は付けられません。",
     "no iris is larger than that of the first look":
       "虹彩は、最初の目の形の虹彩より大きくできません。",
     "\"every\" and \"none\" stand alone on a list of effects":

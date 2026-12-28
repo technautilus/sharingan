@@ -8,6 +8,7 @@
 #include "../kinds/change.h"
 #include "../model/eye_design.h"
 #include "../model/feel.h"
+#include "fast_memory.h"
 #include "pupil.h"
 #include EYES_FILE(../../effects, effects)
 #include <algorithm>
@@ -21,18 +22,20 @@
 namespace eyes {
 
 /**
- * @brief The black shapes of the eye, and how they turn into those of another one.
+ * @brief The shapes of the eye, and how the black ones turn into those of another one, while those with an ink come and
+ * go.
  *
  * A shape of the old eye becomes one of the new eye: its outline changes point by point while everything spins. One
  * shape can split into several, and several can melt into one. With ripples the shapes go with the front, pressed flat
- * against the rim. And when a second pattern joins the first one, its shapes come in over the rim or leave over it, while
- * the others stay as they are and only turn. The kind of change says which.
+ * against the rim. And when a second pattern joins the first one, its shapes come in over the rim or leave over it,
+ * while the others stay as they are and only turn. The kind of change says which.
  *
  * A change may begin in the middle of another one and goes on from what is on the screen, at the speed it has.
  */
 class EyeFigure : std::conditional_t<Effects::Widens, PupilNow, NoneNow> {
 public:
     static constexpr int MaxShapes = 36;
+    static constexpr int MaxInks   = 2 * MostInks;  // Those of the old eye go while those of the new one come.
 
     struct Point {
         int16_t x, y;  // On the screen, in PointUnit.
@@ -55,9 +58,12 @@ public:
     void put(const EyeDesign& design, float hand, int own = 1000)
     {
         _count    = 0;
-        int index = 0;
-        for (const Contour& contour : design.contours) {
-            const bool guest = index++ >= own;
+        _ink_count = 0;
+        for (const Ink& ink : design.inks.first(std::min(design.inks.size(), std::size_t(MostInks)))) {
+            (*_inks)[_ink_count] = {ink, reach_of(design, _ink_count + 1), 1.0f, 1.0f};
+            ++_ink_count;
+        }
+        const auto lay = [&](const Contour& contour, bool guest, bool still) {
             for (int k = 0; k < contour.repeat && _count < MaxShapes; ++k) {
                 Shape& shape    = _shapes[_count++];
                 shape           = {};
@@ -68,8 +74,13 @@ public:
                 shape.from  = shape.to;
                 shape.hole  = contour.hole;
                 shape.guest = guest;
+                shape.ink   = contour.ink <= _ink_count ? contour.ink : 0;
+                shape.still = still;
             }
-        }
+        };
+        int index = 0;
+        for (const Contour& contour : design.contours) lay(contour, index++ >= own, false);
+        for (const Contour& contour : design.lights) lay(contour, false, true);
         _hand = hand;
         ++_version;
     }
@@ -108,7 +119,36 @@ public:
     {
         return _shapes[shape].hole;
     }
-    // Writes the outline of one shape, turned back by an angle: earlier in the spin.
+    // It is a light of its eye: what turns the pattern does not turn it.
+    bool still(int shape) const
+    {
+        return _shapes[shape].still;
+    }
+    // The inks that are on the screen now. A shape has the place of its own, counted from 1, or 0 if it is black.
+    int inks() const
+    {
+        return _ink_count;
+    }
+    int ink(int shape) const
+    {
+        return _shapes[shape].ink;
+    }
+    Rgb colour(int ink) const
+    {
+        return (*_inks)[ink - 1].ink.colour;
+    }
+    // How much it covers now, 0..1: it comes and goes with the change of the eye.
+    float strength(int ink) const
+    {
+        return (*_inks)[ink - 1].ink.strength * shown(ink - 1);
+    }
+    // How far from the middle its shapes lie on the average, in radii of the iris.
+    float reach(int ink) const
+    {
+        return (*_inks)[ink - 1].reach;
+    }
+    // Writes the outline of one shape, turned back by an angle: earlier in the spin. A shape that is still has only
+    // one.
     void outline(int shape, float back, float scale, Point* points) const;
     // The same outline by angle and distance, where it is now. Straight lines between the points are near enough to
     // it: there are more points where it comes near the middle of the screen. Returns their number, up to MaxPolar, or 0
@@ -208,6 +248,9 @@ private:
         bool hole;
         bool ends;   // It is gone when the change is over.
         bool bare;   // It comes from nothing or becomes nothing.
+        // Its place in _inks, counted from 1. Such a shape keeps its outline, and its ink comes or goes.
+        uint8_t ink : 7;
+        uint8_t still : 1;  // It does not turn with the pattern.
         float travel;  // Pixels that it slides out along its own direction until all of it is beyond the rim.
         bool guest;  // It belongs to the second pattern of its eye.
         bool sinks;  // It goes, or comes, in the piece `sink` of the change.
@@ -223,8 +266,18 @@ private:
         bool gone;
     };
 
+    struct Shown {
+        Ink ink;
+        float reach;
+        float from, to;  // How much of it is there at the beginning of the change, and at its end.
+    };
+
     std::array<Shape, MaxShapes> _shapes;
-    int _count    = 0;
+    // Not in the fast memory, where the figure lies: each is read once for a picture.
+    using Inks             = std::array<Shown, MaxInks>;
+    const Fast<Inks> _inks = make_slow<Inks>();
+    int _count             = 0;
+    int _ink_count         = 0;
     float _angle  = 0.0f;  // Of the whole eye in a change. It comes to rest at 0.
     float _speed  = 0.0f;
     float _moved  = 0.0f;
@@ -251,6 +304,10 @@ private:
     std::optional<float> landing(std::span<const Contour> pattern, int direction, float turn) const;
     void follow();
     void freeze();
+    float shown(int ink) const;
+    void freezeInks();
+    bool same_lights(const EyeDesign& design, int ink, const Ink& other, int shown, int olds) const;
+    static float reach_of(const EyeDesign& design, int ink);
     static void align(Pose& from, const Pose& to);
 };
 

@@ -119,8 +119,8 @@ inline constexpr int Beside = EYES_SLOTS;  // Styles that the pack names beside 
 // A build that is given styles while it runs, as the page with the living eye is (tools/eyes_web): whoever gives them
 // says which one an eye has. This is asked for every eye, those of the pack too, and built() below says what the build
 // would have said. The same eye gets the same style at the same place, for as long as it is the same: by the place a
-// part knows whether it has to make its tables anew. A watch is built so, too: its eyes wear what the file of the pack
-// says (watch_pack.cpp). Only one with STOPWATCH_EYES_COMPILED is not.
+// part knows whether it has to make its tables anew. Every watch is built so, too: its eyes wear what the file of the
+// pack says (watch_pack.cpp).
 const Style& given(const EyeDesign& eye);
 // And which one is that of the pack: the pattern has its size. It may be another one when no EyeScreen is there, whose
 // tables are made for that size (engine/model/sized.h).
@@ -139,6 +139,20 @@ constexpr std::array<Style, sizeof...(place)> all(std::index_sequence<place...>)
     return {{Slot<int(place)>...}};
 }
 inline constexpr std::array<Style, 1 + Beside> All = all(std::make_index_sequence<1 + Beside>{});
+
+// A number that every style of the build says alike is a constant for the compiler, as if no style could say it. Else
+// it is that of this style. Ask for it so where a loop reads it, or where the watch as it comes had a constant.
+template <auto number>
+inline constexpr bool Alike =
+    !Live && std::all_of(All.begin(), All.end(), [](const Style& one) { return one.*number == All[0].*number; });
+template <auto number>
+constexpr auto number_of(const Style& style)
+{
+    if constexpr (Alike<number>)
+        return All[0].*number;
+    else
+        return style.*number;
+}
 
 // Which eye has which: for each eye of EYES_ORDER the place of its style in All (engine/beside.h).
 using beside::Eyes;
@@ -178,6 +192,18 @@ static_assert(!sizes_are(SizeOf::NoWhite),
               "A style of EYES_STYLES without the whole eye (WholeEye = false) has an IrisSize of its own. Only a whole "
               "eye has a size of its own, as it draws to it when its white comes: leave the line IrisSize out of that "
               "style.");
+
+static_assert(
+    std::all_of(All.begin(), All.end(), [](const Style& one) { return halo_fits(All[0].iris_size, one); }),
+    "The HaloReach of a style is too large for the iris of the pack. The light around it has to end before the "
+    "corner of the screen: IrisSize of the style of the pack, times 1 + HaloReach, is 1.406 at most.");
+static_assert(
+    std::all_of(All.begin(), All.end(), blood_fits),
+    "Two streaks of blood stand too near to each other. BloodLeft is left of BloodRight, and between two of the "
+    "BloodStreaks there are 0.3 radii of the iris or more.");
+static_assert(std::all_of(All.begin(), All.end(), ends_fit),
+              "The line of a style has tips, but its opening has no corners from which they could go on. With Round, "
+              "leave out TipIn, TipOut and TipOutDrop.");
 
 // The style that the pack of the build gives an eye. An eye that is not one of designs() has that of the pack.
 inline const Style& built(const EyeDesign& eye)

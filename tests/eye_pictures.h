@@ -36,7 +36,7 @@ inline void need(bool kept, const std::string& what)
 // have those, so in a build that is given one it is the place of the eye, from 1 on.
 inline std::string word_of(int eye)
 {
-#ifdef EYES_FILE_BY_NAME
+#ifdef EYES_OF_A_FILE
     return std::to_string(eye + 1);
 #else
     return design_file(eye);
@@ -234,6 +234,7 @@ struct PosedEye {
         iris->set(1.0f, EyeScreen::glareLight(pose), 0.0f);
         for (int half = 0; half < Iris::Halves; ++half) iris->update(half);
         raster->begin(figure, 1.0f, 0.0f, lidded ? pose.split : 0.0f);
+        raster->light(figure, 1.0f, lidded ? pose.dim : 0.0f, lidded ? pose.dark : 0.0f);
         for (int half = 0; half < EyeRaster::Halves; ++half) raster->build(half, figure, *iris);
         raster->end();
         assemble(picture, [&](int strip, uint16_t* pixels) {

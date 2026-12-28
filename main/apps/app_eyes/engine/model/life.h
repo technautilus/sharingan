@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <numbers>
 #include <type_traits>
 #include <utility>
@@ -354,7 +355,7 @@ private:
     Soft _upper, _lower, _glare, _follow, _near, _tight, _glow;
     float _upper_to = 0.0f, _lower_to = 0.0f, _glare_to = 0.0f, _lid_pace = 1.0f;
     float _near_to = 0.0f, _tight_to = 0.0f, _see_pace = 1.0f;
-    float _glow_to = 0.0f, _glow_pace = feel::GlowOut;
+    float _glow_to = 0.0f, _glow_pace = characters::GlowOut;
     float _white    = 0.0f;
     bool _awake     = false;
     float _shaken   = 0.0f;
@@ -481,17 +482,39 @@ private:
     }
     // All is as before the first blink. Only the dice roll on, and it is the same eye, which may be asked for its
     // power.
+    // The new life is made in the place of the old one, and not beside it: it holds the players of all effects, which
+    // were 10 KB with a large pack, and that is the whole stack of the main task of a watch.
     void anew()
     {
-        Life fresh(_dice.state());
-        fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
-        fresh._tapped = _tapped;
+        // What stays.
+        struct Kept {
+            const Style& looks;
+            const Habits& does;
+            const Style& style() const
+            {
+                return looks;
+            }
+            const Habits& habits() const
+            {
+                return does;
+            }
+        };
+        const Kept worn{style(), habits()};
+        const uint32_t dice = _dice.state();
+        const auto eye      = _eye;
+        const bool asked    = _asked;
+        const auto wish = _wish, shown = _shown;
+        const auto tapped = _tapped;
+
+        std::destroy_at(this);
+        std::construct_at(this, dice);
+        _eye = eye, _asked = asked, _wish = wish, _shown = shown;
+        _tapped = tapped;
         if constexpr (characters::Strikes) {
-            if (!_asked) fresh._wish = Effects::None;  // The answer to the shaking is not for another rest.
+            if (!_asked) _wish = Effects::None;  // The answer to the shaking is not for another rest.
         }
-        fresh.wear(*this);
-        fresh.behave_as(*this);
-        *this = fresh;
+        wear(worn);
+        behave_as(worn);
     }
 
     static float slants(const Level&)
@@ -1220,9 +1243,9 @@ private:
     {
         lift(_habits->lift_in_fight);
         lids(Lid::Glare, _habits->glare_pace);
-        add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);
+        add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, characters::number_of<&Habits::glow_in>(*_habits));
         add(Act::Lock, 0.6f + between(_habits->glare_from, _habits->glare_to));
-        add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
+        add(Act::Glow, 0.0f, {}, Lid::Calm, characters::number_of<&Habits::glow_out>(*_habits));
         _alert = _habits->alert_time + 4.0f;
         if (blinks(_habits->blink_ends)) blink();
     }
@@ -1707,9 +1730,10 @@ private:
             add(Act::Lock, between(0.2f, 0.5f));
             _narrow = between(0.0f, _habits->ember_narrow);
             lids(Lid::Narrow, _habits->settle_pace);
-            add(Act::Glow, 0.0f, {between(_habits->ember_from, _habits->ember_to), 0.0f}, Lid::Calm, feel::GlowIn);
+            add(Act::Glow, 0.0f, {between(_habits->ember_from, _habits->ember_to), 0.0f}, Lid::Calm,
+                characters::number_of<&Habits::glow_in>(*_habits));
             add(Act::Lock, between(_habits->ember_held_from, _habits->ember_held_to));
-            add(Act::Glow, 0.0f, {}, Lid::Calm, feel::GlowOut);
+            add(Act::Glow, 0.0f, {}, Lid::Calm, characters::number_of<&Habits::glow_out>(*_habits));
             lids(Lid::Calm, _habits->settle_pace);
             add(Act::Wait, between(_habits->ember_out_from, _habits->ember_out_to));
             if (blinks(_habits->blink_ends)) blink();

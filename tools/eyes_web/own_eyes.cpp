@@ -554,6 +554,7 @@ float shape(int eye, int number, int times, float out, float turn, bool pupil)
             Contour contour = contours[i];
             contour.repeat  = uint8_t(times);
             contour.pupil   = opens(i);
+            contour.ink     = 0;  // The editor has no inks yet: every shape of an own eye is black.
             making.contours.push_back(contour);
         }
         return 0.0f;
