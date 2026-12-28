@@ -137,6 +137,12 @@ WORDS.ja = {
   around: "模様のまわりの目",
   posedEye: "このまぶたのときの目",
   dragPoints: "図の点をドラッグしてください。",
+  stopsHere: "ここまでです。{text}",
+  movedToo: "一緒に変わったもの：{names}",
+  oneOf: "「{name}」",
+  between: "、",
+  repair: "直す",
+  makeFit: "虹彩をこのパックに合わせる",
   sentence: "{text}。",
   poseRest: "ふだん",
   poseWide: "見開く",
@@ -449,6 +455,12 @@ WORDS.ja = {
     glare_upper: ["上まぶた、にらむ", "にらんだときの上まぶた"],
     glare_lower: ["下まぶた、にらむ", "にらんだときの下まぶた"],
     shut: ["閉じる", "閉じたときの両方のまぶた"],
+    smile_lower: ["下まぶた、ほほえみ", "ほほえんだときの下まぶた"],
+    smile_shut: ["目を閉じた笑み", "目を閉じて笑うときの両方のまぶた"],
+    worried_upper: ["上まぶた、不安", "不安なときの上まぶた"],
+    angry_upper: ["上まぶた、怒り", "怒ったときの上まぶた"],
+    smile_corners: ["目の端、ほほえみ", "ほほえんだときに左右の端が下がる量"],
+    worried_corners: ["目の端、不安", "不安なときに左右の端が下がる量"],
     iris_size: ["虹彩の大きさ", "虹彩の半径。大きいほど目も長くなる"],
     upper_rest: ["上、ふだん", "ふだん上まぶたが止まる位置。0 は見開き、1 は閉じた状態。ここで「ふだん」の弧に重なる"],
     lower_rest: ["下、ふだん", "ふだん下まぶたが止まる位置"],
@@ -553,11 +565,11 @@ WORDS.ja = {
     "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
       "どこを見ても、縦長の虹彩は丸い画面の中に収めてください。中心から画面の端までを 1 とすると、横に {a}、下に {b} 目を向けたとき、ふちは {c} まで来ます。「虹彩の高さ」「虹彩の大きさ」「戦い、上」「戦い、下」のどれかを小さくしてください。",
     "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
-      "見開いたとき、上まぶたが虹彩にかからないようにしてください。「見開く」の上まぶたを上げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
+      "見開いたとき、上まぶたが虹彩にかからないようにしてください。「見開く」の上まぶたを上げます。",
     "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
-      "見開いたとき、影が虹彩にかからないようにしてください。「影の長さ」を小さくするか、上まぶたを上げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
+      "見開いたとき、影が虹彩にかからないようにしてください。「影の長さ」を小さくするか、上まぶたを上げます。",
     "wide open, the lower lid stands clear of the iris: lower the second arc of Shape, at {a} radii beside the middle.":
-      "見開いたとき、下まぶたが虹彩にかからないようにしてください。「見開く」の下まぶたを下げます。かかっているのは中心から虹彩の半径の {a} 倍のところです。",
+      "見開いたとき、下まぶたが虹彩にかからないようにしてください。「見開く」の下まぶたを下げます。",
     "the middle of the pupil is seen between the lids at rest: now the upper lid is {a} radii below it, and the lower one {b}.":
       "ふだんは、まぶたのあいだに瞳孔の中心が見えるようにしてください。今は中心から下へ、上まぶたが虹彩の半径の {a} 倍、下まぶたが {b} 倍のところにあります。",
     "the middle of the pupil is seen between the lids alert: now the upper lid is {a} radii below it, and the lower one {b}.":
@@ -570,12 +582,14 @@ WORDS.ja = {
       "閉じるまぶたは一方向にだけ動きます。今は途中の {a} のところでまた開いてしまいます。「閉じる」と「ふだん」の弧の曲がりを同じくらいにしてください。",
     "shut, no light is left between the lids.":
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "「虹彩の大きさ」は {a} です。パック全体の形では {b} から {c} までです。",
     "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
-      "「虹彩の大きさ」は {a}、このパックは {b} です。目ごとの虹彩は、パックより小さくできますが、大きくはできません。",
+      "このパックには {a} の虹彩は入りません。最大は {b} です。ここでは小さく表示し、目のファイルには元の大きさが残ります。",
     "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
-      "「虹彩の大きさ」は {a} です。このパックでは {b} より小さくできません。",
+      "このパックには {a} ほど小さい虹彩は入りません。最小は {b} です。ここでは大きく表示し、目のファイルには元の大きさが残ります。",
     "without WholeEye an eye cannot have an IrisSize of its own.":
-      "「目全体」がオフの目には、独自の虹彩の大きさを設定できません。",
+      "「目全体」がオフの目では、虹彩の大きさはパックと同じです。",
   },
   reasons: {
     "the file does not lie at a multiple of 4":

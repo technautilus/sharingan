@@ -129,8 +129,8 @@ EYE_API void own_change_now();
 // Its style: without this it is that of the pack. A field, by its number in style_fields(), and as many numbers of the
 // three as it has, as a file of styles/ writes them.
 EYE_API void own_style(int field, float first, float second, float third);
-// What the build or its tests would refuse in the style of the eye that is being made, in their words, or "" for nothing.
-// Only what is so in every pack (0), or all of it (1).
+// What the build or its tests would refuse in the style of the eye that is being made, in their words, or "" for
+// nothing. Only what is so in every pack (0), all of it (1), or all of it in a pack that has this style as its own (2).
 EYE_API const char* own_style_wrong(int all);
 // Its place among the eyes, for eye_go(). The eye before it on the screen stays until the change is over.
 EYE_API int own_place();
@@ -146,8 +146,9 @@ EYE_API const float* own_outlines(int eye);
 // The number of own_stand(), as an eye has it.
 EYE_API int own_stands(int eye);
 
-// The styles. The fields of a style as the table of the engine has them, and the numbers of an eye of the pack, or of the
-// style of the pack itself (-1): texts of an array and of an object of JavaScript, see own_style.h.
+// The styles. The fields of a style as the table of the engine has them, and the numbers of an eye of the pack, or of
+// the style of the pack itself (-1), or of a style that says nothing (-2): texts of an array and of an object of
+// JavaScript, see own_style.h.
 EYE_API const char* style_fields();
 EYE_API const char* style_numbers(int eye);
 // The files of styles/ that there are, with commas between them.

@@ -76,17 +76,24 @@ for (const [level, kind, white] of [["Tomoe", "tomoe", true], ["Mangekyo", "mang
   need(three.character.eye === "gaara" && JSON.stringify(three.behaves) === "{}", "a file of version 3 is another eye");
 }
 // Saved again, it is a file of today, and the same eye.
-need(JSON.parse(Own.save(eye)).version === 4 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
+need(JSON.parse(Own.save(eye)).version === 5 && Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), "another eye after saving it");
 // The engine takes it: with its two rings and without a white, as the same drawing in the repository would be.
 Own.give(engine, eye);
 need(engine._own_place() > 0, "the engine has no place for it");
 // A file of version 1 has neither a style nor a pack: its eye looks out of the lids of the pack.
 const { style, pack, ...rest } = JSON.parse(Own.save(Own.from(engine, "itachi", "A"))), one = Own.read(engine, JSON.stringify({ ...rest, version: 1 }));
-need(!Object.keys(one.style).length && one.pack === "" && JSON.stringify(one.tags) === `["bleeds"]`, "a file of version 1 is another eye");
+need(JSON.stringify(one.style) === JSON.stringify(Own.table(engine).pack) && one.pack === "" && JSON.stringify(one.tags) === `["bleeds"]`, "a file of version 1 is another eye");
 // One of version 2 has them, and its change. It says nothing of a character.
 {
   const { character, ...rest } = JSON.parse(Own.save({ ...Own.from(engine, "itachi", "A"), change: { like: "Kindle", pace: 8 } })), two = Own.read(engine, JSON.stringify({ ...rest, version: 2 }));
   need(two.character === null && two.change.pace === 8 && Own.save(two) === Own.save(Own.read(engine, Own.save(two))), "a file of version 2 is another eye");
+}
+// One of version 4 says only what is not as in its pack. What such a file leaves out is that of the pack.
+{
+  const { pack, none } = Own.table(engine), { style, ...rest } = JSON.parse(Own.save(Own.from(engine, "itachi", "A"))), text = (version, style) => JSON.stringify({ ...rest, version, style });
+  const four = Own.read(engine, text(4, { white: "#ffe8d8" })), five = Own.read(engine, text(5, { white: "#ffe8d8" }));
+  need(JSON.stringify(four.style) === JSON.stringify({ ...pack, white: "#ffe8d8" }), "a file of version 4 is another eye");
+  need(JSON.stringify(five.style) === JSON.stringify({ ...none, white: "#ffe8d8" }) && none.white !== pack.white, "a number that a file of today leaves out is that of the pack");
 }
 // Its words are those of a drawing.
 const itachi = Own.from(engine, "itachi", "A");
@@ -95,10 +102,10 @@ need(Own.pattern(engine, itachi, "a").includes(`    kind="mangekyo",\n    tags=[
 need(Own.pattern(engine, eye, "a").includes(`    kind="rinnegan",\n    white=False,\n    shapes`), "the pattern has other words");
 
 refused({ level: "Highest" }, "noLevel");
-refused({ version: 5 }, "otherVersion");
+refused({ version: 6 }, "otherVersion");
 refused({ kind: "highest" }, "noKind");
 refused({ white: 1 }, "whiteForm");
 refused({ tags: ["sings"] }, "noTag");
 refused({ tags: "bleeds" }, "noList", "listTags");
-console.log(faults ? `${faults} faults` : "eyes of version 0 to 3 are read as the eyes that they were");
+console.log(faults ? `${faults} faults` : "eyes of version 0 to 4 are read as the eyes that they were");
 process.exit(faults ? 1 : 0);

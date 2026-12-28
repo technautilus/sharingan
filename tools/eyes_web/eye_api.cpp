@@ -448,7 +448,7 @@ void own_style(int field, float first, float second, float third)
 const char* own_style_wrong(int all)
 {
     static std::string text;
-    text = own::wrong(own::style(), all != 0);
+    text = all == 2 ? own::wrong(own::style(), true, own::style()) : own::wrong(own::style(), all != 0);
     return text.c_str();
 }
 int own_place()
@@ -496,7 +496,7 @@ const char* style_fields()
 const char* style_numbers(int eye)
 {
     static std::string text;
-    text = own::numbers(eye < 0 ? own::pack_style() : styles::of(designs()[eye]));
+    text = own::numbers(eye == -2 ? Style{} : eye < 0 ? own::pack_style() : styles::of(designs()[eye]));
     return text.c_str();
 }
 const char* style_files()

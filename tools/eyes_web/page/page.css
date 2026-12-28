@@ -144,7 +144,9 @@ input:not([type]), input[type=text] { font: inherit; color: inherit; background:
 #posed button:active { cursor: grabbing; }
 #style-text { margin: 6px 0 0; font-size: 13px; min-height: 2.9em; }
 #style-wrong { color: #ffb454; margin: 6px 0 0; font-size: 13px; }
-#style-wrong:empty { display: none; }
+#style-moved { margin: 6px 0 0; font-size: 13px; }
+#style-wrong:empty, #style-moved:empty { display: none; }
+#style-repair { margin-top: 6px; }
 #style p { margin: 4px 0; font-size: 13px; }
 #style .slider { grid-template-columns: 112px 1fr minmax(48px, auto); }
 #style > div { margin-top: 10px; }

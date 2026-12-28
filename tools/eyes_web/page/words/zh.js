@@ -137,6 +137,12 @@ WORDS.zh = {
   around: "花纹外面的眼睛",
   posedEye: "眼皮这样时的眼睛",
   dragPoints: "拖动图上的点。",
+  stopsHere: "只能到这里。{text}",
+  movedToo: "一起调整了：{names}。",
+  oneOf: "“{name}”",
+  between: "、",
+  repair: "修好",
+  makeFit: "让虹膜适合这个包",
   sentence: "{text}。",
   poseRest: "平时",
   poseWide: "睁大",
@@ -449,6 +455,12 @@ WORDS.zh = {
     glare_upper: ["上眼皮，怒视", "怒视时的上眼皮"],
     glare_lower: ["下眼皮，怒视", "怒视时的下眼皮"],
     shut: ["闭上", "闭上时的两片眼皮"],
+    smile_lower: ["下眼皮，微笑", "微笑时的下眼皮"],
+    smile_shut: ["眯眼笑", "闭着眼笑时的两片眼皮"],
+    worried_upper: ["上眼皮，担心", "担心时的上眼皮"],
+    angry_upper: ["上眼皮，生气", "生气时的上眼皮"],
+    smile_corners: ["眼角，微笑", "微笑时左右眼角各下移多少"],
+    worried_corners: ["眼角，担心", "担心时左右眼角各下移多少"],
     iris_size: ["虹膜大小", "虹膜的半径：它越大，眼睛越长"],
     upper_rest: ["上眼皮平时", "上眼皮平时停在哪里：0 是睁大，1 是闭上。停在那里时，它就是“平时”那条弧"],
     lower_rest: ["下眼皮平时", "下眼皮平时停在哪里"],
@@ -553,11 +565,11 @@ WORDS.zh = {
     "the tall iris stays on the round screen wherever the eye looks: at a look of {a} aside and {b} down its rim comes to {c} of the way from the middle to the edge. Make IrisTall, IrisSize, FightUp or FightDown smaller.":
       "不管眼睛看向哪里，竖长的虹膜都要留在圆屏里：把中心到屏幕边算作 1，往旁边看 {a}、往下看 {b} 时，它的边到了 {c}。把“虹膜高度”、“虹膜大小”、“战斗往上”或“战斗往下”调小一点。",
     "wide open, the upper lid stands clear of the iris: raise the first arc of Shape, at {a} radii beside the middle.":
-      "睁大时，上眼皮不能碰到虹膜：把“睁大”的上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
+      "睁大时，上眼皮不能碰到虹膜：把“睁大”的上眼皮往上提。",
     "wide open, the shadow stands clear of the iris: a smaller ShadowDeep, or a higher upper lid, at {a} radii beside the middle.":
-      "睁大时，影子不能碰到虹膜：把“影子长度”调小，或者把上眼皮往上提。碰到的地方离中心 {a} 个虹膜半径。",
+      "睁大时，影子不能碰到虹膜：把“影子长度”调小，或者把上眼皮往上提。",
     "wide open, the lower lid stands clear of the iris: lower the second arc of Shape, at {a} radii beside the middle.":
-      "睁大时，下眼皮不能碰到虹膜：把“睁大”的下眼皮往下拉。碰到的地方离中心 {a} 个虹膜半径。",
+      "睁大时，下眼皮不能碰到虹膜：把“睁大”的下眼皮往下拉。",
     "the middle of the pupil is seen between the lids at rest: now the upper lid is {a} radii below it, and the lower one {b}.":
       "平时，两片眼皮之间要看得见瞳孔的中心：现在上眼皮在它下方 {a} 个虹膜半径，下眼皮在 {b}。",
     "the middle of the pupil is seen between the lids alert: now the upper lid is {a} radii below it, and the lower one {b}.":
@@ -570,12 +582,14 @@ WORDS.zh = {
       "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
     "shut, no light is left between the lids.":
       "闭上时，两片眼皮之间不能漏光。",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "“虹膜大小”是 {a}。整个包的眼形可以是 {b} 到 {c}。",
     "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
-      "“虹膜大小”是 {a}，而这个包的是 {b}。单只眼睛的虹膜可以比包的小，不能更大。",
+      "这个包放不下 {a} 的虹膜，最大是 {b}。虹膜在这里显示得小一些，眼睛的文件里保留原来的大小。",
     "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
-      "“虹膜大小”是 {a}。在这个包里，单只眼睛最小可以是 {b}。",
+      "这个包里没有 {a} 这么小的虹膜，最小是 {b}。虹膜在这里显示得大一些，眼睛的文件里保留原来的大小。",
     "without WholeEye an eye cannot have an IrisSize of its own.":
-      "关掉“完整的眼睛”以后，虹膜不能有自己的大小。",
+      "关掉“完整的眼睛”以后，虹膜的大小和包的一样。",
   },
   reasons: {
     "the file does not lie at a multiple of 4":
