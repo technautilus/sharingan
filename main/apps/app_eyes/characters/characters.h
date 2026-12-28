@@ -186,7 +186,7 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // A build that is given characters while it runs: whoever gives them says which one an eye has. This is asked for every
 // eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same
 // character at the same place, for as long as it is the same: by the place the life knows whether the next eye has
-// another one. A watch is built so only with STOPWATCH_EYES_FROM_FILE (watch_pack.cpp).
+// another one. A watch is built so, too (watch_pack.cpp), unless STOPWATCH_EYES_COMPILED is given.
 const Habits& given(const EyeDesign& eye);
 const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power,
 const Shares& given_moves(const EyeDesign& eye);   // what it does by itself,

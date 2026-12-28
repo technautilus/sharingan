@@ -1,0 +1,26 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+7cc6a491105d824e pack.bin
+f066fc33f3bad0fa packs/grandline/pack.h
+c1fc034e0dd6828f packs/left_out.h
+fdef7460736ed728 styles/hawk.h
+6f01aa6ae406a326 styles/imu.h
+8821cef5cfc5abc9 styles/imu_shadow.h
+230391ab06b693b0 characters/hawk.h
+7b84e730017aa38d characters/imu.h
+c825742ff173608c effects/hawk_strike.h
+8c7e4a668c809a8f effects/loom.h
+a2a7ad41a3d5d7d0 effects/quarry.h
+93cb03bcb4132d92 effects/from_above.h
+1edb10097559bbb5 changes/bloom.h
+de3f39223cea517b changes/kindle.h
+8543cf8d669c1004 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+963244d7ac61b3f6 engine/kinds/habits.h
+5f73ecdb8261729a engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+ebf74de3a3d39ef2 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+f8fe103262c88c11 the drawing of mihawk
+e75a6930c1fd8a21 the drawing of imu_shadow
+466b3aacbb407f2a the drawing of imu
+04cfeb7e4e5a6077 its title, its author and its credits

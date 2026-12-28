@@ -32,6 +32,7 @@ For every pack or part:
 
 - [ ] The films of the default are the same before and after, or I say below what is different.
 - [ ] The objects of the default firmware: the same, different (which ones), or not compared.
+- [ ] If the drawing has something new: what it costs every watch, in cycles and in bytes of the fast memory.
 - [ ] The tests find deliberate faults in it: I have added some to `tests/eye_faults.py`.
 - [ ] A measuring run on a watch: done, or open for a maintainer.
 

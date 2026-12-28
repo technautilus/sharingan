@@ -444,7 +444,7 @@ Two questions decide which proofs a change needs:
 | **It should cost nothing** (a new field, a tidier file, a new part that waits on its shelf) | Films the same, objects the same, tests | Films of what changed, objects the same for the default, tests |
 | **The drawing works differently** | Films the same, tests, faults, a run on the watch | All of it, and the agreement of the maintainer beforehand |
 
-One rule applies to all changes: **what an old pack does not use costs that pack nothing.** Its films, its code and its memory stay as they were.
+One rule applies to all changes: **what an old pack does not use changes nothing in its pictures.** Its films stay as they were. Its code does not: every watch has all that the engine can do, because the file may ask for it. So a new thing in the drawing says what it costs every watch, in cycles and in bytes of the fast memory: with `tools/watch_count/count.py` and `tools/fast_memory.py`, before and after.
 
 ### 1. Compare the films
 
@@ -467,11 +467,11 @@ diff -r build/films-before build/films-after && echo "the same"
 
 `eyes_preview` needs one component: `python3 fetch_repos.py mooncake-ui`, once. Beside each film is a text file with the pose of each picture. If a film differs, compare these first: a pose that differs is a fault of the model, and the same poses with other pixels are one of the drawing.
 
-Some of this is in the tests already. `eye_styles_same` and its neighbours compare what two builds draw, for example a watch whose numbers are constants and one that reads the same numbers from memory.
+Some of this is in the tests already. `eye_styles_same` and its neighbours compare what two builds draw, for example one whose numbers are constants and one that reads the same numbers from memory.
 
 ### 2. Compare the machine code
 
-A film shows what is drawn, not what it costs. For a change that should cost the default nothing, compare the objects that the compiler for the watch makes. This needs ESP-IDF, but no watch:
+A film shows what is drawn, not what it costs. A new pack, or a new file on a shelf that the default does not name, leaves the objects of the default as they are. So does a change that only tidies. A new thing in the drawing does not, and says what it costs. Compare the objects that the compiler for the watch makes. This needs ESP-IDF, but no watch:
 
 ```bash
 idf.py -DIDF_TARGET=esp32s3 build && cp -R build/esp-idf/main build/objects-before     # before
@@ -509,7 +509,7 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
-- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes have the styles, the characters, the effects and the changes of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Such a watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). Its measuring firmware was run with the default pack and the effects of its file, last on 28 December 2026 at ecb86917: no picture was torn or late, every picture could have borne 3.75 ms more work, and 4,492 bytes of the stack of the main task were left. It did not take the changes from the file yet: that has not run on a watch. The pack in the partition has not been tried on a watch yet.
+- The eyes have the styles, the characters, the effects and the changes of the file of their pack. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which these are compiled: use it to see what the file costs. By the count of the cycles a picture takes 0.1 to 0.2 ms longer from the file. The watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). The measuring firmware was run with the default pack and with `byakugan`, last on 28 December 2026 at 4b04d215, with the styles, characters, effects and changes of their files: no picture was torn or late. Nobody looked at the screen in these runs. The pack in the partition has not been tried on a watch yet.
 - **The pace is not a matter of the run.** The engine finds 59 or 30 pictures a second for each scene by itself ([the pace](ARCHITECTURE.md#the-pace)), so no pack needs a run to set something. The run is for changes of the engine and for the default.
 - **Required result of the default:** no picture late, none torn, none at 30 (`slow=0`), `parts outside: none`, and in the `ROOM` line of each scene `bears` of 0.5 ms or more. Another pack must have none torn, and may have one or two late where the pace goes down.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
@@ -538,6 +538,7 @@ What tools say, what it most likely is, and what to do. The messages are those o
 | --- | --- | --- |
 | Another pack than expected, and `Irisling: the pack kimetsu. This build folder keeps that choice until another one is given.` | The build folder was given a pack earlier. It keeps it, also when the command does not name one. | A folder for each pack (`-B build/<pack>`), or `-DEYES_PACK=uchiha` to go back |
 | `EYES_PACK=…: there is no …/pack.h. The packs are: …` | The name is misspelt, or the folder of the pack has no `pack.h` | Take a name from the list in the message |
+| `Run this, and build again: python3 tools/eyes/write_packs.py …` | Something that the file of the pack is made from has changed: its `pack.h`, a style, a character, an effect, a change, a drawing. The lines before it name what. | Run the command, and commit `pack.bin` and `pack.sources` with your change |
 | `The page needs Emscripten (emcc)`, or at the end `Not checked: page` | Emscripten is not installed or not active. Only this part needs it. | Leave this check to GitHub, and say so in the pull request. Or install it: [the page of the living page](../tools/eyes_web/README.md) |
 | `The firmware needs a shell where ESP-IDF v5.5.5 is active` | The shell does not know ESP-IDF | Activate it, or leave the check to GitHub |
 | `ModuleNotFoundError: No module named 'numpy'` | A drawing tool was started with the Python of the system | The environment of the drawing tools: [Add an eye](../main/apps/app_eyes/README.md#add-an-eye), step 2 |
@@ -604,7 +605,7 @@ People and agents work on this repository at the same time. These rules keep the
 
 **Announce changes in shared places early.** Several branches change these: `effects/effects.h`, `changes/changes.h`, the lists in `engine/kinds/style.h` and `engine/kinds/habits.h`, `tests/eye_faults.py`, `tests/cost_measured.txt`, and the guide. New lines at the end merge by themselves in most cases, but two branches may take the same number for a field: whoever joins second takes the next one.
 
-**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin`, run `tools/eyes/bake_eyes.py`, and commit what it writes: the table, and the file of each pack.
+**The table of the eyes** is never merged by hand. Take either side of `packs/eye_designs.cpp` and of every `pack.bin` and `pack.sources`, run `tools/eyes/bake_eyes.py` and `tools/eyes/write_packs.py`, and commit what they write: the table, and the two files of each pack.
 
 **A large move** is done by a script and not by hand, so that branches can cross it. When the folders of the app got their present form (`cd4cee9`), `tools/move_folders.py` moved the files and changed all paths, and nothing else was in that commit. Every open branch then crossed in four steps:
 
