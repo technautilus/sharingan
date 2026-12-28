@@ -401,6 +401,7 @@ private:
         bool begun = false;
         bool nods  = false;  // The lids have sunk with a nod, and come up a little.
         bool over  = false;  // The shaking is over, and the end of the answer has not been shown.
+        bool breaks = false;  // It has got hard in the middle of a gesture: that one goes, and the answer begins anew.
         bool sprung = false;  // The lids have sprung open in this shaking.
         float drawn = 0.0f;   // The blows have drawn the pattern in by this part, and it has stayed so.
         Shake now  = Shake::Disturbed;
@@ -598,8 +599,9 @@ private:
         my.on          = _shaken >= (was ? _habits->fight_until : _habits->fight_from) ||
                          (characters::Signs && was && my.begun && my.now == Shake::Dizzy && my.worn > feel::DazeOut);
         if (my.on) {
-            my.hard = (was && my.hard) || my.worn >= _habits->hard_from;
-            if (!was) my.sprung = false, my.drawn = 0.0f;
+            const bool gentle = !was || !my.hard;
+            my.hard           = !gentle || my.worn >= _habits->hard_from;
+            if (!was) my.sprung = my.breaks = false, my.drawn = 0.0f;
             const Shake hard = _habits->on_shake_hard;
             const Shake now  = my.hard && hard != Shake::AsWeak && hard != Shake::KnockedOut ? hard : _habits->on_shake;
             if (!was || now != my.now) {
@@ -610,6 +612,7 @@ private:
                 if (!my.due) return fight();
                 _fight = _won = false;
             }
+            if (gentle && my.hard && now == Shake::Gesture) breaks(_gesture, my);
         } else if (was) {
             // A fight ends after the jump that is on its way. An answer that had no time to begin has no end either.
             if (_fight)
@@ -636,14 +639,23 @@ private:
         if (my.due && _count > 0 && !blinks && !moves && !(waits && casting()) && !acts(_gesture, my)) plan();
     }
     // An eye whose answer is a gesture ends the one that it makes: it does not break off a laugh, neither to begin
-    // with one nor because nobody shakes it any more.
+    // with one nor because nobody shakes it any more. Only shaking that gets hard breaks one off: that is seen at once.
+    static void breaks(Calm&, Answering&)
+    {
+    }
+    void breaks(Gesturing& my, Answering& answer)
+    {
+        if (!my.on) return;
+        _effects.stop();
+        answer.due = answer.breaks = true;
+    }
     bool acts(const Calm&, const Answering&) const
     {
         return false;
     }
     bool acts(const Gesturing& my, const Answering& answer) const
     {
-        return answer.now == Shake::Gesture && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
+        return answer.now == Shake::Gesture && !answer.breaks && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
     }
     static bool begun(const Fights&)
     {
@@ -809,8 +821,8 @@ private:
                 return true;
             }
         }
-        const bool first = !my.begun;
-        my.due = false, my.begun = true;
+        const bool first = !my.begun || my.breaks;
+        my.due = my.breaks = false, my.begun = true;
         if (_habits->spring_open > 0.0f && my.hard && !my.sprung && _awake && my.now != Shake::Shut &&
             my.now != Shake::Dizzy) {
             my.sprung = _seen = true;

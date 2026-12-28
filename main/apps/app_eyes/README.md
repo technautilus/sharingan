@@ -738,7 +738,7 @@ inline constexpr float AfterFrom   = 4.0f;            // for four seconds
 inline constexpr float AfterTo     = 6.0f;            // to six.
 ```
 
-**An eye that makes gestures while it is shaken** has `Shake::Gesture`, for `OnShake`, for `OnShakeHard` or for both, and a list [`Gestures`](#gestures). It looks at you and makes one, waits until nothing of it is left and a moment longer, and makes the next. When the shaking is over it ends the one that it is making, and then does what `AfterShake` says. If hard shaking has another answer, that comes at once.
+**An eye that makes gestures while it is shaken** has `Shake::Gesture`, for `OnShake`, for `OnShakeHard` or for both, and a list [`Gestures`](#gestures). It looks at you and makes one, waits until nothing of it is left and a moment longer, and makes the next. When the shaking is over it ends the one that it is making, and then does what `AfterShake` says. If hard shaking has another answer, that comes at once. If it has the same one, a gesture that is on is broken off when the shaking gets hard, and the next one begins: so hard shaking is seen at once, also in the middle of a long gesture. Weak shaking lets a gesture end.
 
 ![The Hollow in Ichigo twice: shaken weakly on the left he laughs again and again, into one corner and into the other, and shaken hard on the right he fights and laughs once when it is over](../../../docs/images/gesture-while-shaken.gif)
 

@@ -590,6 +590,8 @@ ELSEWHERE = {
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting()) && !acts(_gesture, my)) plan();", " && !acts(_gesture, my)) plan();"), SHAKEN_TEST, SHAKEN),
     "a gesture is a use of the power": ((LIFE, "_casting || (_effects.busy() && !gesturing())", "_casting || _effects.busy()"), GESTURE_TEST, GESTURES),
     "the power begins an effect that a gesture still shows": ((LIFE, "        my.on = false;\n        return std::max(hold, _effects.left());", "        my.on = false;\n        return hold;"), GESTURE_TEST, GESTURES),
+    "an eye that makes a gesture does not see hard shaking": ((LIFE, "if (gentle && my.hard && now == Shake::Gesture) breaks(_gesture, my);", ""), GESTURE_TEST, GESTURES),
+    "hard shaking breaks off each gesture of its answer": ((LIFE, "if (gentle && my.hard &&", "if (my.hard &&"), GESTURE_TEST, GESTURES),
     "the gesture of an answer is cut when the shaking begins or ends": ((LIFE, " && !acts(_gesture, my)) plan();", ") plan();"), GESTURE_TEST, GESTURES),
     "the gestures of an answer come without a pause": ((LIFE, "first ? 0.0f : between(feel::AgainFrom, feel::AgainTo)", "0.0f"), GESTURE_TEST, GESTURES),
     "gestures come one after the other": ((LIFE, "!my.on && my.since >= _habits->gesture_every;", "!my.on;"), GESTURE_TEST, GESTURES),
