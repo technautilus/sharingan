@@ -245,16 +245,12 @@ endforeach()
 target_compile_definitions(eyes_three_characters PUBLIC EYES_CHARACTERS_OF_THE_TEST)
 target_compile_definitions(eyes_bare PUBLIC EYES_BARE_OF_THE_TEST)
 # For the file of each pack, which these programs are given by its name. They have nothing of what its eyes show: no effect,
-# one style and one character, which are nobody's (tests/own_effects_films.cpp). Only the changes are those of the pack, as
-# a file does not bring them: an eye opens with one.
+# one style and one character, which are nobody's (tests/own_effects_films.cpp). They have every change, in an order that
+# is that of no pack: which eyes a change is for is still said by its code, and all else about it by the file.
 foreach(pack ${given_packs})
-    eyes_named(changes EYES_CHANGES ${pack})
-    list(JOIN changes "," changes)
     target_compile_definitions(eyes_given_effects_${pack} PUBLIC EYES_PACK=../../../../tests/packs/bare EYES_STYLES_LIVE
-                               EYES_CHARACTERS_LIVE EYES_FILE_BY_NAME)
-    if(changes)
-        target_compile_definitions(eyes_given_effects_${pack} PUBLIC EYES_CHANGES=${changes})
-    endif()
+                               EYES_CHARACTERS_LIVE EYES_FILE_BY_NAME
+                               EYES_CHANGES=Snap,Kamui,Rings,Dilate,NewPupil,Bloom,Kindle,Eternal,Awakening,Tomoe,Waves,Ripples,Surface)
 endforeach()
 # The upper lid of this one hangs, and a second effect follows each time (tests/eye_droop_test.cpp).
 target_compile_definitions(eyes_drooping PUBLIC EYES_CHARACTER=../../../../tests/eye_drooping)
@@ -815,17 +811,34 @@ foreach(pack ${given_packs})
                      -DOTHER=$<TARGET_FILE:own_effects_films_given_${pack}> "-DSAY_OTHER=${file_of_${pack}}"
                      -P "${repo}/tests/same_output.cmake")
 endforeach()
-# What the films cannot see, and what a stranger may write: the watch as it comes is given effects while it runs. The
-# compiler watches the memory.
-add_executable(own_effects_test "${repo}/tests/own_effects_test.cpp" ${eyes_engine} "${eyes}/packs/eye_designs.cpp")
-target_compile_features(own_effects_test PRIVATE cxx_std_20)
-target_compile_options(own_effects_test PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
-                       -fno-sanitize-recover=undefined  # The last line: see tests/CMakeLists.txt.
-                       "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
-target_link_options(own_effects_test PRIVATE -fsanitize=address,undefined)
-target_compile_definitions(own_effects_test PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
-target_include_directories(own_effects_test PRIVATE "${repo}/main")
-add_test(NAME own_effects_test COMMAND own_effects_test)
+# The same for the changes between its eyes.
+foreach(pack ${given_packs})
+    set(library eyes_pack_${pack})
+    if(pack STREQUAL "${watch}")
+        set(library eyes)
+    endif()
+    add_executable(own_changes_films_${pack} "${repo}/tests/own_changes_films.cpp")
+    target_link_libraries(own_changes_films_${pack} PRIVATE ${library})
+    add_executable(own_changes_films_given_${pack} "${repo}/tests/own_changes_films.cpp")
+    target_link_libraries(own_changes_films_given_${pack} PRIVATE eyes_given_effects_${pack})
+    add_test(NAME own_changes_${pack}
+             COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:own_changes_films_${pack}>
+                     -DOTHER=$<TARGET_FILE:own_changes_films_given_${pack}> "-DSAY_OTHER=${file_of_${pack}}"
+                     -P "${repo}/tests/same_output.cmake")
+endforeach()
+# What the films cannot see, and what a stranger may write: the watch as it comes is given effects and
+# changes while it runs. The compiler watches the memory.
+foreach(own own_effects_test own_changes_test)
+    add_executable(${own} "${repo}/tests/${own}.cpp" ${eyes_engine} "${eyes}/packs/eye_designs.cpp")
+    target_compile_features(${own} PRIVATE cxx_std_20)
+    target_compile_options(${own} PRIVATE -Wall -Wextra ${eyes_engine_options} -fsanitize=address,undefined
+                           -fno-sanitize-recover=undefined  # The last line: see tests/CMakeLists.txt.
+                           "$<$<CXX_COMPILER_ID:GNU>:-fno-sanitize=null,nonnull-attribute,returns-nonnull-attribute>")
+    target_link_options(${own} PRIVATE -fsanitize=address,undefined)
+    target_compile_definitions(${own} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+    target_include_directories(${own} PRIVATE "${repo}/main")
+    add_test(NAME ${own} COMMAND ${own})
+endforeach()
 # What it does with a tap, and where its look rests.
 add_eye_test(eye_tap_test eyes_taps eye_tap_test)
 add_eye_test(eye_characters_test_taps eyes_taps eye_characters_test)

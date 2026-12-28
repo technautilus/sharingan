@@ -75,7 +75,7 @@ void EyeScreen::show(int direction)
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
                                                           : true;
-    const Change& change     = possible ? kind.change : changes::Roster::plain(turns);
+    const Change& change     = possible ? kind.change : changes::plain(turns);
     const bool backward      = possible && kind.backward;
     uncover(_shown);
     if constexpr (!characters::AllTurn) {

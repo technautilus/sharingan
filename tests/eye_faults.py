@@ -937,6 +937,16 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
     ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),
 )})
+OWN_CHANGE, CHANGES_H, SCREEN_CPP = "engine/kinds/own_change.h", "changes/changes.h", "engine/view/eye_screen.cpp"
+ELSEWHERE.update({name: ((file, old, new), "own_changes_test", OWN_FILE) for name, file, old, new in (
+    ("the build has a change by a name before the file does", OWN_CHANGE, "return place >= 0 ? names_in(Built) + place : place_in(Built, name);", "return place_in(Built, name) >= 0 ? place_in(Built, name) : place >= 0 ? names_in(Built) + place : -1;"),
+    ("a file that says nothing of changes has those of the build", CHANGES_H, "if (given_changes().given) return given::pick(", "if (given_changes().common >= 0) return given::pick("),
+    ("a change of a file goes to eyes that do not name it", CHANGES_H, "one.asked ? built(one) : -1", "built(one)"),
+    ("shapes of a file join a pattern that is not there", CHANGES_H, "if (needs_of(one.how) != Needs::Own) return upward(from, to);", "return upward(from, to);"),
+    ("a blur of a file stands in an eye that does not turn", CHANGES_H, "(!turns && all.changes[std::size_t(all.common)].how.lives_by_its_turn())", "false"),
+    ("a change of a file takes no light from the iris", CHANGES_H, "Darkens = characters::Live ||", "Darkens ="),
+    ("the changes of the last file stay", TAKE_WORDS, "taken::changes = {};", ""),
+)})
 
 # What the numbers of a change may be, and how long it takes.
 ELSEWHERE.update({name: ((file, old, new), "eye_changes_test", []) for name, file, old, new in (
