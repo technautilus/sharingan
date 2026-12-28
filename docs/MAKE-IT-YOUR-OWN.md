@@ -64,7 +64,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 - In the editor a skin goes to the rim in one tone. By hand it can fade before that.
 - A lid is one arc. A lid with a corner is not possible yet.
-- A skin still takes much time on the watch: in the heaviest pictures the eye may stutter. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
+- A skin still takes much time on the watch: a scene that is too heavy has 30 pictures a second and not 59. The engine sees to that by itself: [the pace](ARCHITECTURE.md#the-pace).
 - A single eye can have a smaller iris than its pack ([A smaller eye](../main/apps/app_eyes/packs/README.md#a-smaller-eye)), but not a larger one.
 - Nothing that stands still can be drawn on the skin, such as marks or veins.
 - The faces can be seen on the sheet of the poses only. The life of an eye does not use them yet.
@@ -79,7 +79,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod, and [an upper lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs), and [an answer of its own to a tap](../main/apps/app_eyes/README.md#the-answer-to-a-tap-and-where-the-look-rests).
 
-**Not yet:** a slit that narrows: [issue 105](https://github.com/yunho7687/irisling/issues/105). For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#make-a-character).
+For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
@@ -91,7 +91,7 @@ It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own
 
 **How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`. Choose those that stand for something in the story of the eye: [Whose trait it is](DEVELOPMENT.md#whose-trait-it-is).
 
-**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen.
+**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image, the light of the iris, a [pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil). It cannot draw something new, such as a cut across the screen.
 
 ## From one eye to the next
 

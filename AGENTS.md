@@ -10,6 +10,18 @@ For an AI agent, or anybody else, who is about to change this repository. Read t
 - The **default** is the pack `uchiha`, 27 eyes of Naruto. A build that names no pack has it.
 - The same code runs on a computer, as previews and tests, and in a browser: the [living page](https://yunho7687.github.io/irisling/). So most work needs no watch.
 
+## First an issue, then the work
+
+This holds for everybody who works on the repository, and for an agent too.
+
+1. **Search first,** open and closed: `gh issue list --state all --search "<words>"`. If the issue is there, take that one.
+2. **Else open one** before you begin. It says what is wrong or wanted, and *Done when*: the points by which one sees that it is finished. An agent that has not been told to write on GitHub shows the text to its person first.
+3. **The first line of the pull request names it:** `Closes #n`, or `Part of #n` if something of it stays open.
+4. **Plans, questions and what you leave open** go into the issue as comments, so that others can follow.
+5. **Something new that you find on the way** gets an issue of its own. Do not do it on the side.
+
+A typing error that you repair needs no issue.
+
 ## Two kinds of pull request
 
 First decide which one yours is. One that mixes both should be split: the engine first, the pack that uses it after that.
@@ -189,6 +201,7 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | --- | --- | --- | --- | --- | --- |
 | Pattern and colours of an eye | `tools/eyes/patterns/<name>.py` | `EYES_ORDER` | [Add an eye](main/apps/app_eyes/README.md#add-an-eye), or the editor of the [living page](https://yunho7687.github.io/irisling/) | Numbers | `eye_pack_test_<pack>`, `eye_change_test_<pack>` |
 | Which way the pattern stands | `upright` in the same file | | [An eye that stands upright](main/apps/app_eyes/README.md#an-eye-that-stands-upright), or the editor | Numbers | `eye_pack_test_<pack>` |
+| Which shape is the pupil that an effect narrows and opens | `slit` in the same file | | [The pupil that narrows and opens](main/apps/app_eyes/README.md#the-pupil) | A name | `eye_pack_test_<pack>` |
 | Shape of the eye: lids and their faces (a smile, worry, anger), white, shadow, line around the iris, size of the iris, line along the lids, skin, the shade and the fold on it | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
 | The same for single eyes of a pack | `styles/<name>.h`, which may say only what it changes | `EYES_STYLES` | [A style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes), or the editor | Numbers | `eye_styles_test_<pack>` |
 | How the eye behaves, whether its pattern turns, what it does under a finger | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
@@ -198,11 +211,9 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | What it does by itself now and then: a nod, a twitch | An effect, and the list `Gestures` in `characters/<name>.h` | `EYES_EFFECTS`, `EYES_CHARACTERS` | [Gestures](main/apps/app_eyes/README.md#gestures) | Names and shares | `eye_pack_test_<pack>` |
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
 | Which change is a single eye's own | The list `Changes` in `characters/<name>.h` | `EYES_CHARACTERS` | [Its own change into the next eye](main/apps/app_eyes/README.md#its-own-change-into-the-next-eye), or the editor, which also sets five of its numbers | Names | `eye_pack_test_<pack>` |
-| Heavy scenes at an even 30 pictures a second, for a pack that is late in them | `packs/<name>/pack.h` | `EYES_AT_30` | [Heavy scenes at 30](main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) | A name | `eye_at_30_test_heavy` |
-| An even 30 for one eye in all that it does, if it is late when it is calm | `styles/<name>.h`: `Even30 = true` | `EYES_STYLES` | [An eye at an even 30](main/apps/app_eyes/packs/README.md#an-eye-at-an-even-30) | A number | `eye_even_30_test_heavy` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
-**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. The heaviest pictures with a skin are late at 59 pictures a second (`EYES_AT_30`, and `Even30` for an eye that is late when it is calm). A single eye can have a smaller iris than its pack, not a larger one. Black shapes only, no highlights (both in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
+**Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. How many pictures a second a scene has is set by nobody: the engine draws 59, and settles at an even 30 where that is too much ([the pace](docs/ARCHITECTURE.md#the-pace)). A single eye can have a smaller iris than its pack, not a larger one. Black shapes only, no highlights (both in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
 
 ## Where to begin
 

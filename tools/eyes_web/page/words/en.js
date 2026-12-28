@@ -135,7 +135,7 @@ WORDS.en = {
   wholeSheet: "The whole sheet",
   counting: "Counting\u2026",
   counted: "{verdict} ({part} counted)",
-  heavier: "This eye takes more work to draw than the default watch, which was measured. So the pack that the editor writes shows its power and its fights at 30 pictures a second on a watch, and all else at 59. The movement is less smooth there, but even. This page always shows 59.",
+  heavier: "This eye takes more work to draw than the default watch, which was measured. Where a scene is too much for 59 pictures a second, the watch goes on at an even 30 by itself. The movement is less smooth there, but even. This page always shows 59.",
   notHeavierYet: "No heavier than the measured watch up to now.",
   notHeavier: "No heavier than the watch as it comes, which was measured in time.",
   isNew: "new",
@@ -242,9 +242,7 @@ WORDS.en = {
   packUnsaved: "The open file has changes that are not saved. Save it or close it first.",
   packOfFile: "The file has all its eyes ({n}), the changed ones as you see them now. Their characters are those of the file.",
   creditsKept: "These credits are written into the file: its own, and those of the drawings that you took shapes from.",
-  eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. A pack with them needs the line EYES_AT_30 in its pack.h. A watch then shows its powers and its fights at 30 pictures a second, and all else at 59.",
-  // The same of a file that says itself which scenes have 30 pictures a second.
-  eyesAt30: "These eyes take more work to draw than the default watch, which was measured: {eyes}. The file has a watch show its powers and its fights at 30 pictures a second. The movement is less smooth there, but even. This page always shows 59.",
+  eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. Where a scene is too much for 59 pictures a second, the watch goes on at an even 30 by itself. This page always shows 59.",
 
   // The changes of main/apps/app_eyes/changes/, as [name on a button, what is seen].
   changes: {
@@ -335,6 +333,50 @@ WORDS.en = {
       "The file name of an eye has small letters, digits and _, and its core goes from the smaller distance to the larger one.",
     "the stops go from the middle, 0, to the rim, 1, each further out than the last":
       "The colours of an eye must go from 0 to 1, each further out than the last.",
+    "HoldFrom and HoldTo are 0.1 or more: an eye that rests for no time never gets on":
+      "An eye must rest for at least 0.1 seconds between two movements.",
+    "AwayMost is more than AwayOf: it is what that grows to. 0 if it does not grow":
+      "The eye gets bored more often the longer nobody touches it. The largest number for that must be greater than the first one, or 0.",
+    "GlanceOf, AwayOf or AwayMost, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on you and blinks":
+      "Glances, boredom, stares, glowing and gestures together must be at most 90 of 100 times.",
+    "QuickOf, SlowOf and HalfOf are 100 together at most":
+      "Quick, slow and half blinks together must be at most 100 of 100 times.",
+    "BriefOf and LongOf are 100 together at most":
+      "Short and long rests together must be at most 100 of 100 times.",
+    "OpenOf and StillOf are 100 together at most":
+      "When the eye uses its power, opening its lids and keeping them still together must be at most 100 of 100 times.",
+    "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom":
+      "The shortest blink is so short that the eye may never be seen shut.",
+    "FightUntil is less than FightFrom, or a fight would begin and end in every picture":
+      "The shaking that ends a fight must be weaker than the shaking that begins it.",
+    "TapWaitFrom is TapWaitTo at most":
+      "The shortest wait after a tap must not be longer than the longest one.",
+    "an eye that lets you wait after a tap shows at once that it has felt it: FingerTight is 0.01 or more":
+      "An eye that waits after a tap must draw its pattern together a little under the finger, by 0.01 or more.",
+    "BlinkEvery is more than twice BlinkSpread and a blink, or two of them would run into each other":
+      "For regular blinks the time between them is too short: two blinks would overlap.",
+    "BlinkBefore and AsideBefore are 4 together at most":
+      "Before it uses its power, a blink and a look aside together must be at most 4 of 4 times.",
+    "AfterFrom is AfterTo at most":
+      "After shaking, the shortest time must not be longer than the longest one.",
+    "OnShake names an answer: AsWeak is only for OnShakeHard":
+      "The answer to weak shaking must not be \"as for weak shaking\".",
+    "AfterShake names an end: AsWeak is only for AfterShakeHard":
+      "What the eye does after weak shaking must not be \"as for weak shaking\".",
+    "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
+      "The lids slant as in a worried eye, but the eye has 0 for how worried it can look.",
+    "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
+      "The lids slant as in an angry eye, but the eye has 0 for how angry it can look.",
+    "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
+      "The eye smiles at rest, but has 0 for how far it can smile.",
+    "OnShake names an answer: KnockedOut is only for OnShakeHard":
+      "Only hard shaking may knock the eye out.",
+    "KnockOut names a sign":
+      "An eye that hard shaking knocks out needs a sign that it shows then.",
+    "the shapes of an eye have more edges than an iris of this size has room for":
+      "The shapes of an eye are too many or too jagged for the size of its iris.",
+    "an effect is over after 30 seconds at most, also for the slowest eye of the pack":
+      "With the slowest eye of the pack an effect lasts longer than 30 seconds.",
     "a contour lies less than 270 from the middle of the eye":
       "A shape lies too far from the middle of the eye.",
     "the rings go outward, each by 1 or more":

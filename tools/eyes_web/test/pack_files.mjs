@@ -129,7 +129,6 @@ let strange = 0;
 for (const pack of PACKS) {
   const file = PackFile.read(engines[pack], good[pack]), powers = lineOf(pack, "EYES_EFFECTS").split(/, */);
   need(file.effects === powers.length, `${pack}/pack.bin has ${file.effects} effects, and its pack ${powers.length}`);
-  need(["Never", "Heavy", "Always"][file.at_30] === (lineOf(pack, "EYES_AT_30") ?? "Never"), `${pack}/pack.bin says ${file.at_30} of the heavy scenes`);
   const alike = PACKS.filter((other) => changesOf(other) === changesOf(pack) && lineOf(other, "EYES_EFFECTS") !== lineOf(pack, "EYES_EFFECTS"));
   if (!alike.length) continue;
   const other = alike[(alike.findIndex((name) => name > pack) + alike.length) % alike.length], engine = engines[other], built = played(engine);
@@ -155,7 +154,7 @@ need(PACKS.length < 12 || strange >= 5, `only ${strange} files are seen in a pac
   const old = new Uint8Array([...good[pack].subarray(0, at), ...good[pack].subarray(after)]), head = new DataView(old.buffer);
   head.setUint32(16, 0, true), head.setUint32(20, head.getUint32(20, true) - 1, true);  // No words of a description, and a record less.
   const said = PackFile.read(engine, seal(old));
-  need(!said.fault && said.effects === null && said.at_30 === null, `${pack}/pack.bin without its effects says ${JSON.stringify(said.fault ?? [said.effects, said.at_30])}`);
+  need(!said.fault && said.effects === null, `${pack}/pack.bin without its effects says ${JSON.stringify(said.fault ?? said.effects)}`);
   need(shownAs(engine, old) === built, `an older file has other powers than ${pack}`);
   engine._file_hide();
 }
@@ -173,7 +172,7 @@ for (const [record, field, factor] of [[6, 23, 0.5], [7, 21, 3]]) {  // The ligh
 // Every reason of the engine has its words: those of its list, and those that are not in one of its tables.
 const reasons = new Set(JSON.parse(engines[PACKS[0]].UTF8ToString(engines[PACKS[0]]._file_reasons())));
 need(reasons.size > 25, `the engine gives only ${reasons.size} reasons`);
-for (const file of ["pack/check.h", "pack/fields.h", "play/track.h", "kinds/change_limits.h"]) {
+for (const file of ["kinds/change_limits.h", "kinds/habit_limits.h", "pack/check.h", "pack/fields.h", "play/track.h"]) {
   const code = readFileSync(join(root, "main/apps/app_eyes/engine", file), "utf8").replace(/^\s*(\/\/|\*).*$/gm, "");
   for (const [, texts] of code.matchAll(/(?:\brule\s*=|\breturn\s*\{?|\?|\bnullptr\s*:|Wrong::\w+,)\s*((?:"(?:[^"\\]|\\.)*"\s*)+)/g))
     reasons.add([...texts.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(([, text]) => JSON.parse(`"${text}"`)).join(""));
@@ -258,7 +257,7 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
   need(!file.fault, `the page writes a file that is refused: ${JSON.stringify(file.fault)}`);
   if (!file.fault) {
     need(engine._file_again() && JSON.stringify(PackFile.read(engine, bytes)) === JSON.stringify(file), "the file is not what the page has said of it");
-    need(file.effects === new Set([...like.effects, ...like.gestures].map(({ effect }) => effect)).size && file.at_30 === 1, `the file has ${file.effects} effects, and says ${file.at_30} of the heavy scenes`);
+    need(file.effects === new Set([...like.effects, ...like.gestures].map(({ effect }) => effect)).size, `the file has ${file.effects} effects`);
     need(file.title === about.title && file.author === "a b", "the title and the author are not in the file");
     need(file.licence === `(MIT OR Apache-2.0) AND ${CREDITS.licence}`, `the licence has become "${file.licence}"`);
     need(file.first === 3 && file.eyes.length === eyes.length && new Set(file.eyes.map(({ id }) => id)).size === eyes.length, "the eyes are not all there");
@@ -323,8 +322,7 @@ for (const pack of PACKS) {
     if (said.fault) continue;
     PackFile.read(engine, bytes), engine._file_show();
     if (other !== place) need(lives(engine, other, long) === next, `${pack}: with another ${file.eyes[place].id} the eye after it is another one, too`);
-    // Nobody has measured an eye that was made here: so its file asks for the even 30 at least.
-    need(said.effects === file.effects && said.at_30 === Math.max(file.at_30, 1), `${pack}: with another ${file.eyes[place].id} the file has ${said.effects} effects and says ${said.at_30} of the heavy scenes`);
+    need(said.effects === file.effects, `${pack}: with another ${file.eyes[place].id} the file has ${said.effects} effects`);
     const all = ({ eyes }) => JSON.stringify(eyes.map((one, i) => i === place ? { id: one.id, character: one.character } : one));
     need(all(said) === all(file) && said.eyes[place].name === eye.name && said.looks === file.looks + 1 && said.eyes[place].look === file.looks &&
          said.characters === file.characters && said.first === file.first && said.kinds === file.kinds && said.tags === file.tags && said.iris === file.iris,
@@ -609,7 +607,7 @@ for (const language of languages) {
   say(its.first), need(all === 1 || verdict() === fill(words.eyesCounted, { verdict: words.notHeavierYet, done: 1, all }), `${language}: one eye gives "${verdict()}"`);
   const last = (its.first + 1) % all;
   need(get("visitor-lines").textContent.includes(fill(words.packFrom, { pack: ask("packName")(ask("pack")) })), `${language}: the page does not say what is from the file`);
-  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(its.at_30 ? words.eyesAt30 : words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
+  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
   const before = jobs();
   const title = get("visitor-title").textContent, at = () => ask("[pack, !!visitor, items.length].join()"), there = at();
   // Another file is refused, and this one stays. Then to the pack, back to the file, and away with it.

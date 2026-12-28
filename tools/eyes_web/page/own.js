@@ -460,8 +460,8 @@ inline constexpr std::string_view Never[] = {${like.never.map((word) => `"${word
   const powers = (engine, place) => engine.UTF8ToString(engine._pack_effects(place)).split(", ").filter(Boolean);
 
   // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with the style of the pack in which it was made. `like` is what
-  // told() says of its character, and `heavy` says that its cost sheet is above that of the watch as it comes.
-  function pack(engine, eye, file, like, heavy = false) {
+  // told() says of its character.
+  function pack(engine, eye, file, like) {
     const text = (at) => engine.UTF8ToString(at), own = character(engine, eye, file, like);
     const builds = own ? [...new Set([...like.effects, ...like.gestures].map(({ effect }) => effect))] : like?.builds ?? [];
     return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
@@ -482,10 +482,6 @@ ${like.file === like.base ? "" : `#define EYES_CHARACTERS (${like.file}, ${file}
 ` : ""}
 // A watch with one eye needs one change, for a key that shows the same eye again.
 ${changeLine(engine, eye, own ? [] : like?.changes ?? [])}
-${heavy ? `
-// It takes more work to draw than the watch as it comes: its power and its fights have 30 pictures in a second, not 59.
-#define EYES_AT_30 Heavy
-` : ""}
 // The kinds and the tags of its drawing are words of these lists.
 #define EYES_KINDS ${kinds(engine).join(", ")}
 ${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}

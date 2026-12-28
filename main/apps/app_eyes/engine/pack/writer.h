@@ -49,6 +49,7 @@ struct Bytes {
     std::vector<uint8_t> all;
     std::span<const int16_t> points;
     const Words* words;
+    uint32_t vocabulary = 1;  // The lowest that has all words that were written.
 
     void number(uint32_t value, std::size_t bytes)
     {
@@ -84,6 +85,7 @@ struct Bytes {
             for (int i = 0; i < field.count; ++i) {
                 uint32_t bits = 0;
                 std::memcpy(&bits, place + i * each, field.held == Held::Word ? 1 : each);
+                vocabulary = std::max(vocabulary, words_of(field, bits));
                 number(bits, each);
             }
         } else if (field.held == Held::List) {
@@ -118,7 +120,7 @@ struct Bytes {
     void head(uint32_t records, bool effects)
     {
         set(8, uint32_t(all.size()), 4);
-        set(16, effects ? play::Vocabulary : 0, 4);
+        set(16, effects ? vocabulary : 0, 4);
         set(20, records, 4);
         set(12, checksum(std::span<const uint8_t>(all).subspan(HeadBytes)), 4);
     }
@@ -186,7 +188,7 @@ inline std::vector<uint8_t> write(const Pack<Eye>& pack)
     bytes.begin();
     // A pack that says nothing of effects or of changes is written without that record: then it has those of the engine
     // that shows it.
-    const bool effects = pack.effects.at_30 != NoWordAt30, changes = pack.changes.said();
+    const bool effects = pack.effects.given, changes = pack.changes.said();
     for (const Record& record : Records<Eye>) {
         if ((record.kind == EffectsKind && !effects) || (record.kind == ChangesKind && !changes)) continue;
         const std::size_t begin = bytes.all.size();

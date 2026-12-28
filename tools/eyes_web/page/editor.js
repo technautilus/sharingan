@@ -686,7 +686,7 @@ const Editor = (() => {
     else if (like.every && Own.powers(engine, engine._eye_current()).length < 2) write(get("file-wrong"), "onePower");
     const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file, like);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
-                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, like, Cost.heavy())],
+                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, like)],
                                 ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : [],
                                 ...character ? [[`main/apps/app_eyes/characters/${file}.h`, character]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
@@ -759,7 +759,6 @@ const Editor = (() => {
   });
 
   // The files are on the screen, and one of them says something else now.
-  const retell = () => { if (get("files").open) drawTexts(); };
 
-  return { follow, frame, retell };
+  return { follow, frame };
 })();

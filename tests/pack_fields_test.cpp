@@ -7,6 +7,7 @@
 // from, each of their lines is sound, and FORMAT.md beside them says the same.
 #include "apps/app_eyes/engine/pack/fields.h"
 #include "apps/app_eyes/engine/view/eye_figure.h"
+#include "apps/app_eyes/engine/view/eye_raster.h"
 #include <algorithm>
 #include <array>
 #include <cstdio>
@@ -133,8 +134,8 @@ void tables_are_whole()
     whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings,
           pupil, core_in, core_out, stops, upright);
     const Contour contour{};
-    const auto& [points, radius, angle, repeat, hole] = contour;
-    whole(AContour, 0, contour, points, radius, angle, repeat, hole);
+    const auto& [points, radius, angle, repeat, hole, pupil_shape] = contour;
+    whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape);
     const Ring ring{};
     const auto& [ring_radius, width, strength] = ring;
     whole(ARing, 0, ring, ring_radius, width, strength);
@@ -189,6 +190,9 @@ void tables_are_whole()
         if (std::string_view(field.name) == "upright") need(field.own == upright, "an eye stands as the engine says");
     }
     static_assert(pack::MostShapes == EyeFigure::MaxShapes);
+    static_assert(pack::EdgeRows == EyeRaster::HalfRows);
+    for (const float iris : {styles::PackSizeLeast, 0.42f, styles::PackSizeMost})
+        need(int(pack::edges_for(iris)) == EyeRaster::links_at(iris), "the drawing has so much room for edges");
 }
 
 // The tables of a look and of a character are made of those of the engine: every line of them is there, with the numbers of

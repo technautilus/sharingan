@@ -264,7 +264,7 @@ void AppEyes::shake(uint32_t now, bool touched)
 void AppEyes::keepRhythm()
 {
     if (_rhythm.inStep()) {
-        _slot = _display->waitUntil(_rhythm.next(clock_us(), _screen->fastPart(), _screen->at30()));
+        _slot = _display->waitUntil(_rhythm.next(clock_us(), _screen->scene()));
     } else {
         // Nothing is drawn: the dark screen is still looked at once in every refresh.
         _display->waitForRefresh();

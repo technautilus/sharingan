@@ -61,7 +61,7 @@ Who each eye is, and how it should behave. **The pack does not do all of this ye
 | Effects | The light that goes out, as above. `Afterimage`, seldom: released he is so fast that Ichigo cannot follow. [2] [5] |
 | Never | A glow, or a `Cero` that shines: his is black. Anger, wide lids, trembling, a glare, dizziness. |
 | Not known | How he blinks. How his eyes look while he fires. What he feels in this form before his end; that he looks sad is read from one still. |
-| Not possible yet | A slit that opens by itself: the dark that runs from it is round. |
+| Not so yet | The slit does not open: the dark that runs from it is round. The engine [can open it](../../README.md#the-pupil), and neither his drawing nor his effect says it. |
 
 **Sources.** [1] [Wikiquote](https://en.wikiquote.org/wiki/Bleach), "Ulquiorra Cifer"; his last words to Ichigo are from chapter 353, page 18. [2] Episode 270 (chapters 346 to 348), as told by [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Beginning-of-DespairIchigo-the-Unreachable-Blade). [3] Episode 272, Wikipedia, [Bleach season 14](https://en.wikipedia.org/wiki/Bleach_season_14). [4] Episode 271, [Daddy Jim Headquarters](https://daddyjim.ai/bleach/episode/Ichigo-Dies-Orihime-the-Cry-of-Sorrow). [5] Wikipedia, [List of Hollows in Bleach](https://en.wikipedia.org/wiki/List_of_Hollows_in_Bleach), "Ulquiorra Cifer".
 
@@ -115,7 +115,7 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says aga
 | Fast memory of its tables | 137,850 bytes | 131,372 bytes | 5 % more |
 | Pixels of the skin | 154,522 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin. This pack needs no `EYES_AT_30`. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 

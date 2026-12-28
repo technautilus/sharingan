@@ -56,17 +56,18 @@ int main()
 {
     keeps<Channel>("Channel",
                    "0:Split 1:Glow 2:Near 3:Tight 4:Turn 5:Upper 6:Lower 7:LookX 8:LookY 9:Smile 10:Slant 11:Dim "
-                   "12:Dark");
+                   "12:Dark 13:Pupil");
     keeps<Mix>("Mix", "0:Add 1:Most 2:Step");
     keeps<Per>("Per", "0:Second 1:Pace 2:Key");
     keeps<Cut>("Cut", "0:Rest 1:Finish");
     keeps<Curve>("Curve", "0:Spring 1:Settle");
     keeps<Character>("Character", "0:None 1:StareNear 2:StareTight 3:SettlePace");
     keeps<Motion>("Motion", "0:None 1:Burst 2:Flow");
-    // A new word of the lists above makes this a 2, there and here: the head of a file says it, and so an engine
+    // A new word of the lists above makes this one more, there and here: the head of a file says it, and so an engine
     // without that word refuses the file.
-    static_assert(Vocabulary == 1);
-    // The file says this word too, but it is none of a description.
-    keeps<eyes::At30>("At30", "0:Never 1:Heavy 2:Always");
+    static_assert(Vocabulary == 2);
+    // And which of them came with which number, for the head of a file.
+    for (const Channel channel : Channels)
+        if (words_of(channel) != (channel == Channel::Pupil ? 2u : 1u)) return std::puts("a word has another vocabulary"), 1;
     std::puts("ok");
 }

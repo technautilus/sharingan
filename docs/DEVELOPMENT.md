@@ -201,7 +201,7 @@ For example Orochimaru and Mihawk.
 | Shaken: keeps its eye on you, and the lids spring open when it is hard | `OnShake` `Shake::Unmoved`, `SpringOpen` 0.6 to 0.9 | `orochimaru` |
 | Answers hard shaking with its power, when it is over | `AfterShakeHard` `After::Power` | `hawk` |
 | Enjoys it, with narrowed lids | `SmileMost` 0.2 to 0.4, `Gestures` with `Relish` | `orochimaru` |
-| A slit that narrows and opens | *Not possible yet* | |
+| A slit that narrows and opens | `slit=` in the drawing, and an effect with `Pupil`: [The pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil) | None yet |
 
 **Rather not:** restless looks, two blinks in a row, `Heartbeat`.
 
@@ -397,7 +397,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | The light goes out, and the next eye lights up in the dark | the change `Kindle` | An eye without a white that is light itself: the Jogan | An eye with a white |
 | A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `GlareLight` and `EmberOf` in the character | The Uchiha | Eyes whose power is no light: leave them out |
 
-A slit that narrows, the trait of a snake, a cat and a fox, does not exist yet. What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
+A slit that narrows, the trait of a snake, a cat and a fox, is possible, and no effect on the shelf does it yet: [The pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil). What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
 
 ### From a source to a number
 
@@ -509,8 +509,9 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
-- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes have the styles, the characters, the effects and the changes of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Such a watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). Its measuring firmware was run with the default pack and the effects of its file, once, on 28 December 2026 at 19962ec3: no picture was torn or late, every picture could have borne 2 ms more work, and 4,508 bytes of the stack of the main task were left. It did not take the changes from the file yet: that has not run on a watch. The pack in the partition has not been tried on a watch yet.
-- **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
+- `-DSTOPWATCH_EYES_FROM_FILE=ON` builds a watch whose eyes have the styles, the characters, the effects and the changes of the file of their pack, and not those that were compiled. It is off, because constants are faster: by the count of the cycles a picture takes 0.1 to 0.2 ms longer without them. Such a watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). Its measuring firmware was run with the default pack and the effects of its file, last on 28 December 2026 at ecb86917: no picture was torn or late, every picture could have borne 3.75 ms more work, and 4,492 bytes of the stack of the main task were left. It did not take the changes from the file yet: that has not run on a watch. The pack in the partition has not been tried on a watch yet.
+- **The pace is not a matter of the run.** The engine finds 59 or 30 pictures a second for each scene by itself ([the pace](ARCHITECTURE.md#the-pace)), so no pack needs a run to set something. The run is for changes of the engine and for the default.
+- **Required result of the default:** no picture late, none torn, none at 30 (`slow=0`), `parts outside: none`, and in the `ROOM` line of each scene `bears` of 0.5 ms or more. Another pack must have none torn, and may have one or two late where the pace goes down.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
@@ -568,6 +569,8 @@ If pictures are late or torn, begin with [When a picture takes too long](PERFORM
 `git show <id>` shows the commit with the details of each.
 
 **Two throws of the dice in one expression** (`672fddd`, `a6080bf`). The side and the distance of a glance were two throws in one list of arguments. C++ does not say which comes first: Clang threw the side first, GCC on Linux the distance, and the eye behaved differently there. *One throw for each statement.*
+
+**A pace that people had to set.** A pack said which of its scenes had 30 pictures a second, a style said it for one eye, a file for its effects, and a spin found it out by itself. That was four ways to one question, and each new eye needed a run on the watch to answer it. The answer was in the pictures all the time: a row of them that takes too long. *What the engine can see for itself is no setting.*
 
 **An empty base class** (`6aeb9c2`, `fb82055`). The parts that wear a style inherited from a class that was empty in a build with one style. This was expected to cost nothing. But the compiler of the watch then chose other registers and other places on the stack in three functions. The pictures were the same, the measured code was not. *Now one line puts the members into the class itself, and the objects are byte for byte the old ones. Compare the objects instead of assuming.*
 

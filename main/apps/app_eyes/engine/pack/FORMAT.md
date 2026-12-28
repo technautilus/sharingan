@@ -44,7 +44,7 @@ platform); that a pack is in time on a device; new vocabulary without a new engi
 | 6 | u16 | Minor version: 0. A reader accepts a higher one and skips what it does not know. |
 | 8 | u32 | Length of the whole file in bytes, the head included. A multiple of 4. |
 | 12 | u32 | CRC-32 (the one of zlib) of all bytes from 24 to the end. |
-| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, and 1 for one with it: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
+| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, 1 for one with it, and 2 if an effect moves the pupil: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
 | 20 | u32 | The number of records. |
 
 ## A record
@@ -67,7 +67,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 5 | eyes | yes | The eyes in the order of the watch, and which one is first. | here |
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
 | 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
-| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick, and which scenes have 30 pictures in a second. | here. What a description means: [`track.h`](../play/track.h) |
+| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick. | here. What a description means: [`track.h`](../play/track.h) |
 | 9 | changes | yes | How one eye turns into another, and which change every two eyes get when nothing says another one. Not yet: the rules which two eyes get which change. | here. What the numbers do: [`change.h`](../kinds/change.h) |
 | 10 | habits | yes | What the eye does by itself. | not yet |
 | 11 | controls | yes | What a key, a tap, a turn and a shake do. | not yet |
@@ -214,7 +214,7 @@ An eye:
 | 12 | character | u16 | | The same for the characters of the pack. |
 | 13 | inks | *kept* | | The colours of its shapes, a list. An ink: field 1 `colour` (u8 × 3), field 2 `strength` (f32, parts of one; 1, the default, lets nothing of the iris through). |
 | 14 | lights | *kept* | | Highlights that stay in place, a list. |
-| 15 | opened | *kept* | | A second outline for its pupil, when it is open. |
+| 15 | opened | *kept* | | A second outline for its pupil, when it is open. Without one it opens to a circle. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
 | 17 | turns | *gone* | | Was once 0 for an eye that its power may not turn. A reader skips it, and no writer writes it: whether a pattern turns is said by the character, in its field `turns`, and that counts also in a file that has both. |
 | 18 | white | u8 | | 1, the default: it has a white. 0: it has none, and if it has two rings or more they go on to the corners of the eye. |
@@ -226,7 +226,10 @@ A stop. The first is at 0 and the last at 1, and each is further out than the on
 | 1 | at | f32 | radius of the iris | How far from the middle. |
 | 2 | colour | u8 × 3 | | The colour there. It goes evenly to that of the next one. |
 
-A contour. All of it lies less than 270 lengths of an eye from the middle of the eye:
+A contour. All of it lies less than 270 lengths of an eye from the middle of the eye. And the engine has room for a
+certain number of edges, the more, the larger the iris: an eye with long and jagged outlines, repeated many times, can have
+too many, and is refused (`edges_of()` in [`fields.h`](fields.h)). The fullest eye of the packs takes a third of the
+room, and one of a test, with 36 shapes, six tenths:
 
 | Field | Name | Type | Unit | What |
 |---|---|---|---|---|
@@ -238,6 +241,7 @@ A contour. All of it lies less than 270 lengths of an eye from the middle of the
 | 6 | ink | *kept* | | The place of its ink in the inks of its eye, counted from 1, as u8. 0, the default, is black. |
 | 7 | share | *kept* | | Its share of the turn of the pattern. |
 | 8 | turning | *kept* | | A turn of its own. |
+| 9 | pupil | u8 | | 1: it is the pupil, which an effect may narrow and open. |
 
 A ring. Each is at least one length of an eye further out than the one before:
 
@@ -260,13 +264,16 @@ A look has the fields of [`style.h`](../kinds/style.h), with the numbers and the
 register of them, as this page is for all else: whoever needs a new number for a look takes it there. Every number is what
 the value of the engine has: `rim_line` is in parts of the radius of the screen, not in pixels as a file of `styles/` says it.
 
+The number 74, `even_30`, is *gone*: it was 1 for an eye that had 30 pictures a second in all that it does. A reader skips it, no
+writer writes it, and nothing else gets the number.
+
 | In `style.h` | In the file |
 |---|---|
 | a number (`float`) | f32 |
 | a flag (`bool`) | u8: 0 or 1 |
 | a colour (`Rgb`) | u8 × 3 |
 | a corner, 1 and 2 | f32 × 2: to the right, and down |
-| an arc, 3 to 9 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
+| an arc, 3 to 9 and 55 to 58 | f32 × 3: the point that pulls it, and how hard, 0.05 to 8 |
 
 The first look, that of the pack, has the largest `iris_size`: from 0.27 to 0.76. Above that the light around the iris has no
 room before the corner of the screen, and below it the engine has too little for the edges of an eye. Another look has the
@@ -281,6 +288,10 @@ same one, or a smaller one down to 0.6 of it, if it has the whole eye (`whole_ey
 A character has the fields of [`habits.h`](../kinds/habits.h) in the same way: a number is an f32, a count (`uint32_t`) a u32,
 a flag a u8, and a name of [`answers.h`](../kinds/answers.h) the number that it has there, a u32. 1 to 16 say what the power costs an eye, four fields for each of the first four kinds of the pack. An eye of
 a later kind, or of none, pays as the fourth.
+
+A character is refused, with the reason, if its numbers do not go together: `broken()` in
+[`habit_limits.h`](../kinds/habit_limits.h) is the list, and the tests ask the same of the characters of this repository. For
+example, `hold_from` and `hold_to` are 0.1 or more, because an eye that never rests would never come to its next picture.
 
 These numbers of a character are kept for what is in work (issue 9). The next free one behind those of `habits.h` is 181:
 
@@ -339,7 +350,7 @@ writer leaves out none.
 
 | Field | Name | Type | What |
 |---|---|---|---|
-| 1 | at_30 | u8 | Which scenes have 30 pictures in a second, and not 59: 0 none, 1 the heavy ones (the power, a fight, light of its own), 2 all. 1 is the default: nothing in a file says what an effect costs, so one that is too much for a refresh of the panel is not torn. |
+| 1 | at_30 | *gone* | It said which scenes have 30 pictures in a second. A reader skips it, and no writer writes it: the engine finds the pace of each scene by itself. |
 | 2 | effects | list | The effects, in the order in which the dice pick. |
 
 An effect is a description as [`track.h`](../play/track.h) has it, with the same members: there it says what each of them
@@ -412,17 +423,18 @@ effect and the reason, if
 - an effect breaks a rule of its description: `broken()` in [`track.h`](../play/track.h) is the list. The compiler asks the
   same of an effect that is compiled;
 - an effect can last longer than 30 seconds until nothing of it is left: `longest()` in [`longest.h`](../play/longest.h). The
-  eye waits for its power that long;
+  eye waits for its power that long. It is also asked for the slowest eye of the file: the least `power_…_pace` of its
+  characters, less what `pace_varies` takes off it, if that is below 1;
 - two effects have one name, or one is called `every` or `none`;
 - an effect goes with one that the pack does not have, that goes with another itself, or that closes the power.
 
-It is not refused for what it costs the watch: a reader cannot know that. That is what `at_30` is for, and
-`tools/eyes/write_packs.py` writes there what the pack says in its line `EYES_AT_30`. Nor for an effect that no eye can show.
+It is not refused for what it costs the watch: a reader cannot know that. The engine draws such a scene at 30 pictures a second
+by itself ([the pace](../../../../../docs/ARCHITECTURE.md#the-pace)). Nor is it refused for an effect that no eye can show.
 
 A pack without this record has the effects of the engine that shows it.
 
 An engine that takes the effects of a file plays five of them at once, each with its own player. More than the power, its
-ending, a gesture and what still fades of the last ones do not come together. It also takes the word `at_30` of the file. The
+ending, a gesture and what still fades of the last ones do not come together. The
 order of the effects is that in which their values are added to a pose.
 
 ### changes (9)
@@ -516,11 +528,11 @@ was built with.
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
   styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
   and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. One run on a
-  watch, with the default pack and three of its eyes (28 December 2026, 19962ec3), had no picture torn or late. Another
+  file, and makes its tables for the size of the iris that the file says. Two runs on a
+  watch, with the default pack and three of its eyes (28 December 2026, the last at ecb86917), had no picture torn or late. Another
   pack, and an iris of another size, have not been measured in this way.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
-  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
+  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The watch of today shows the effects that it was
   built with. The run named above played the effects of the file, too.
 - **The watch of today does not play the changes of a file.** It checks them, and shows those that it was built with. The
   living page plays them, and so does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The second has not run on a watch yet.

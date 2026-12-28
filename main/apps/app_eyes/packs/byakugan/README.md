@@ -177,7 +177,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 **Measured** on 28 December 2026, at commit 2089fcc3, in one run of the measuring firmware on a C152. Not measured on a C152-V11. It played the fight of Neji that is seen. The habit that each eye has is in this firmware too, and the log does not say whether one of them came in that time.
 
-No picture was late or torn in its 12 scenes, with the heavy ones at 30 pictures a second (`EYES_AT_30`) and all else at 59. The heaviest took 21.70 ms, in the tide of the Tenseigan. The least room was left in the three fights of Hinata, which ran wholly at 59: every picture could have borne 2.50 ms more work. 27,831 bytes of the fast memory were left, the largest piece 16,384 bytes, and no table lay outside it but the figure, which this pack keeps in the slow memory.
+No picture was late or torn in its 12 scenes, with the heavy ones at 30 pictures a second and all else at 59: at that time the pack said so itself. The heaviest took 21.70 ms, in the tide of the Tenseigan. The least room was left in the three fights of Hinata, which ran wholly at 59: every picture could have borne 2.50 ms more work. 27,831 bytes of the fast memory were left, the largest piece 16,384 bytes, and no table lay outside it but the figure, which this pack keeps in the slow memory.
 
 Before it had a line and a skin it was in time without that line. In two runs on 27 December 2026, at commit bc53ab5, no picture was late or torn in all 24 scenes. This much more work every picture could have borne then; a pack should have half a millisecond at least:
 

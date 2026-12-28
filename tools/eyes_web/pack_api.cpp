@@ -29,7 +29,7 @@ using pack::Wrong;
 
 std::vector<uint32_t> room;    // Of numbers of 32 bits: a file lies at a multiple of 4.
 std::vector<pack::Eye> table;  // Of a type that lies as the table must.
-pack::Pack<pack::Eye> opened;
+pack::Pack<pack::Eye> open_pack;
 std::span<const uint8_t> file;
 std::string answer;
 
@@ -201,13 +201,6 @@ private:
     std::deque<std::vector<Listed>> _lists;
 };
 
-// The word for the heavy scenes in a file with eyes that were made here. That of the pack stands for eyes that a watch
-// has drawn, and nobody has measured these: so their heavy scenes have at least the even 30.
-uint8_t made_at_30(uint8_t its)
-{
-    return its == uint8_t(At30::Never) ? uint8_t(At30::Heavy) : its;
-}
-
 // The file that is shown, as the writer wants it. It reads the bytes that the visitor has.
 std::vector<pack::Eye> shown_table;
 pack::Pack<pack::Eye> shown;
@@ -235,16 +228,16 @@ uint8_t* file_room(int size)
 const char* file_open(int size)
 {
     file   = {reinterpret_cast<const uint8_t*>(room.data()), std::size_t(size)};
-    opened = {};
+    open_pack = {};
     std::size_t needs = 0;
     Fault fault = pack::check<pack::Eye>(file, &needs);
     if (!fault) {
         table.resize(needs / sizeof(pack::Eye) + 1);
-        fault = pack::read(file, std::as_writable_bytes(std::span(table)), opened);
+        fault = pack::read(file, std::as_writable_bytes(std::span(table)), open_pack);
     }
-    if (fault) return opened = {}, (answer = told(fault)).c_str();
+    if (fault) return open_pack = {}, (answer = told(fault)).c_str();
 
-    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects, changes] = opened;
+    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects, changes] = open_pack;
     // Without a look the eyes have that of the engine.
     static constexpr Style Own{};
     const std::span<const Style> all = looks.looks.empty() ? std::span(&Own, 1) : looks.looks;
@@ -263,8 +256,7 @@ const char* file_open(int size)
              line("kinds", quoted(words.kinds)) + line("tags", quoted(words.tags)) + line("iris", iris) +
              line("looks", std::to_string(looks.looks.size())) +
              line("characters", std::to_string(characters.characters.size())) +
-             line("effects", effects.at_30 == pack::NoWordAt30 ? "null" : std::to_string(effects.effects.size())) +
-             line("at_30", effects.at_30 == pack::NoWordAt30 ? "null" : std::to_string(effects.at_30)) +
+             line("effects", effects.given ? std::to_string(effects.effects.size()) : "null") +
              line("changes", changes.said() ? std::to_string(changes.changes.size()) : "null") +
              line("style", quoted(against)) + line("first", std::to_string(eyes.first)) +
              line("eyes", "[" + its + "]") + "}";
@@ -285,7 +277,7 @@ void file_show()
 {
     auto visitor   = std::make_unique<own::Visitor>();
     visitor->bytes = {room.begin(), room.begin() + long(file.size() / 4)};
-    for (const pack::Eye& eye : opened.eyes.eyes) visitor->ids.emplace_back(eye.id);
+    for (const pack::Eye& eye : open_pack.eyes.eyes) visitor->ids.emplace_back(eye.id);
     const auto place = [&](std::size_t size) {
         visitor->room.resize(size / sizeof(pack::Eye) + 1);
         return reinterpret_cast<std::byte*>(visitor->room.data());
@@ -324,7 +316,7 @@ int guest_take(int size)
 
 int file_again()
 {
-    const std::vector<uint8_t> again = pack::write(opened);
+    const std::vector<uint8_t> again = pack::write(open_pack);
     return std::equal(again.begin(), again.end(), file.begin(), file.end());
 }
 
@@ -371,7 +363,7 @@ const char* file_write(int first)
     whole.looks           = {looks};
     whole.characters      = {behave.all};
     whole.changes.changes = changes.all;
-    whole.effects         = {made_at_30(uint8_t(At30::EYES_AT_30)), powers.all};
+    whole.effects         = {powers.all, true};
     return sent(whole);
 }
 
@@ -404,6 +396,5 @@ const char* file_save()
     whole.looks = {looks};
     whole.characters      = {behave.all};
     whole.changes.changes = changes.all;
-    if (!written.empty()) whole.effects.at_30 = made_at_30(whole.effects.at_30);  // Without effects it has no word.
     return sent(whole);
 }

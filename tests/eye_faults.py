@@ -36,7 +36,9 @@ HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", 
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 LISTED = "engine/kinds/listed.h"
+HABIT_LIMITS = "engine/kinds/habit_limits.h"
 PACK_CHECK, PACK_FIELDS, LONGEST = "engine/pack/check.h", "engine/pack/fields.h", "engine/play/longest.h"
+PACK_WRITER = "engine/pack/writer.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
 RASTER_H, NIGHT = "engine/view/eye_raster.h", "engine/model/night.h"
 NEGATIVE, INVERSION, INVERSION_H, POSE = "effects/negative.h", "engine/view/inversion.cpp", "engine/view/inversion.h", "engine/model/pose.h"
@@ -59,7 +61,6 @@ SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
-EVEN_30 = ("EYES_PACK=../../../../tests/packs/even_30", ["eye_even_30_test"])
 PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
@@ -125,6 +126,13 @@ FAULTS = {
     "no time to spare for a picture that falls further behind": (RHYTHM, "LastChance = 600", "LastChance = 100"),
     "nobody asks how far the last picture fell behind": (RHYTHM, "now + LastChance + _behind", "now + LastChance"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
+    "a scene that is too much work keeps 59": (RHYTHM, "if (_over >= TooMuch) _refreshes = 2;", ""),
+    "one picture that is held up is reason enough for 30": (RHYTHM, "std::min(over, Most)", "over"),
+    "the pace goes down when a picture is late, and not before": (RHYTHM, "TooMuch = 2 * Most", "TooMuch = 4 * Most"),
+    "the pace goes up in the middle of a scene": (RHYTHM, "if (_scene && !scene) calm();", "if (_over == 0) calm();"),
+    "the pace stays at 30 when the scene is over": (RHYTHM, "if (_scene && !scene) calm();", ""),
+    "a calm eye that is too much work goes to and fro": (RHYTHM, "if (_scene && !scene) calm();", "if (!scene) calm();"),
+    "a screen that was dark goes on at 30": (RHYTHM, "        _in_step = false;\n        calm();", "        _in_step = false;"),
     "a picture that is ready early goes out a refresh too soon": (RHYTHM, "        if (const int early = between(_shown, _meant); early > 0) _shown += early * Refresh;\n", ""),
     "a key changes the eye of a dark screen": (INPUT, "if (result.pressed && raw.dark) _waking = true;", ""),
     "the second key of a pair counts on a screen that the first one has woken": (INPUT, "if (!_left.down && !_right.down) _waking = false;", "_waking = false;"),
@@ -213,14 +221,17 @@ FAULTS = {
     "the shadow of the lid goes on for a row at its edge": (LIDS, "many = std::min(shade_to, until) - y;", "many = std::min(shade_to + 1, until) - y;", STEEP),
     "the lit rows of a column go on for a row at the lower lid": (LIDS, "skip = std::min(zones.clear_to, until) - y;", "skip = std::min(zones.clear_to, until) - y + 1;", STEEP),
     "the lower lid is as steep as the upper one from row to row": (LIDS, "below -= Sub * down", "below -= Sub * up", STEEP),
-    "the lower lid does not smile": (LIDS, "lower            = lower.to(o.smile_lower, late);", "", KIMETSU_LIDS),
-    "a smile goes through a straight lid": (LIDS, "if (smile < 1.0f) {", "if (false) {", KIMETSU_LIDS),
+    "the lower lid does not smile": (LIDS, "lower  = lower.to(o.smile_lower, late);", "", KIMETSU_LIDS),
+    "a smile goes through a straight lid": (LIDS, "if (smile < 1.0f && low.closed < 1.0f) {", "if (false) {", KIMETSU_LIDS),
     "a low smile is as flat as a whole one": (LIDS, "CheekRound = 0.45f", "CheekRound = 0.0f", KIMETSU_LIDS),
     "half a worry is half the way": (LIDS, "worry * (5.0f - 2.0f * worry) * (1.0f / 3.0f)", "worry", KIMETSU_LIDS),
     "a low eye has a flat lid in a smile": (OUTLINE, "Bow = 0.24f", "Bow = 0.0f", UCHIHA_LIDS),
-    "the upper lid of a low eye comes down with the corners of a smile": (LIDS, "upper = upper.lower(-sinks * late / (1.0f + upper.pull));", "", HAWK_LIDS),
+    "the upper lid of a low eye comes down with the corners of a smile": (LIDS, "upper  = upper.lower(-sinks * late / (1.0f + upper.pull));", "", HAWK_LIDS),
     "the corners of a low eye sink before its lower lid bends": (LIDS, "ahead = sinks * (late - smile)", "ahead = 0.0f", HAWK_LIDS),
-    "shut lids hang in a laugh": (LIDS, "o.shut = o.shut.to(o.smile_shut, smile);", "", KIMETSU_LIDS),
+    "shut lids hang in a laugh": (LIDS, "= o.shut.to(o.smile_shut, smile);", "= o.shut;", KIMETSU_LIDS),
+    "a bow keeps its own corners while the lids shut": (LIDS, ".moved(meet, low.closed)", "", KIMETSU_LIDS),
+    "a smile begins with a jump where the lid is not like its bow": (LIDS, "std::max(cheek->at(u), lid - int(lifts))", "cheek->at(u)", ("EYES_STYLE=tenseigan", ["eye_style_test"])),
+    "a bow is as soft where the lids meet": (LIDS, "(1.0f - smile) * open *", "(1.0f - smile) *", KIMETSU_LIDS),
     "a worried eye is angry": (LIDS, "upper.to(o.worried_upper, part)", "upper.to(o.angry_upper, part)", KIMETSU_LIDS),
     "the corners of a worried eye stay where they were": (LIDS, "o     = o.moved(o.worried_corners, part);", "", KIMETSU_LIDS),
     "a smile goes on beyond its whole": (LIDS, "std::min(pose.smile, 1.0f)", "pose.smile", KIMETSU_LIDS),
@@ -401,11 +412,6 @@ FAULTS = {
     "the edge of the shade is soft the wrong way round": (PAINT, "edge.below ? edge.across : -edge.across;\n    int way", "edge.below ? -edge.across : edge.across;\n    int way", PAINTED),
     "the edge of the shade lies a row too high": (PAINT, "edge.start + way / (2 * Piece)", "edge.start - Sub + way / (2 * Piece)", PAINTED),
     "there is a light seam between the shade and the line": (PAINT, "soft(edge.across), below, true}", "soft(edge.across), below, false}", PAINTED),
-    "an eye with an even 30 has it only in its heavy scenes": (SCREEN_H, "if (even(_index) || (_from_even && _figure->changing())) return true;", "", EVEN_30),
-    "the pace goes up when a change from an eye with an even 30 begins": (SCREEN_H, "even(_index) || (_from_even && _figure->changing())", "even(_index)", EVEN_30),
-    "the pace stays at 30 when a change from an eye with an even 30 is over": (SCREEN_H, "(_from_even && _figure->changing())", "_from_even", EVEN_30),
-    "the pace goes down only when a change to an eye with an even 30 is over": (SCREEN_H, "if (even(_index) ||", "if ((even(_index) && !_figure->changing()) ||", EVEN_30),
-    "a second key in a change lets the pace go up": (SCREEN, "_from_even = even(_index) || (_from_even && _figure->changing());", "_from_even = even(_index);", EVEN_30),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -460,7 +466,7 @@ FAULTS.update({
     "the line of a small eye is made for the corners of the pattern": (LINE, "    o.inner_x *= times, o.inner_y *= times, o.outer_x *= times, o.outer_y *= times;\n", "", THREE_SIZES),
     "the line of a small eye has the widths of the pattern's": (LINE, "&Style::upper_line_in, &Style::upper_line, &Style::upper_line_out, &Style::lower_line_in, &Style::lower_line,\n          &Style::lower_line_out, &Style::tip_in", "&Style::tip_in", THREE_SIZES),
     "the tips of the line of a small eye are as long as the pattern's": (LINE, "&Style::lower_line_out, &Style::tip_in, &Style::tip_out, &Style::tip_out_drop})", "&Style::lower_line_out})", THREE_SIZES),
-    "a small eye smiles with the cheek of a large one": (LIDS, "if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger;", "", THREE_SIZES),
+    "a small eye smiles with the cheek of a large one": (LIDS, "if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger, lifts *= 1.0f + pose.larger;", "", THREE_SIZES),
     "the line of a small eye begins in the rows of the pattern's corners": (LINE, "slopes.inner * times", "slopes.inner", THREE_SIZES),
     "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * pattern_size();", THREE_SIZES),
     "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
@@ -571,13 +577,19 @@ SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids iz
 SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
 STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
 SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
-AT_30 = ["-DEYES_AT_30=Heavy"]
 # With all changes that ask for a word, and with the words of the build in an order that makes no sense.
 SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
              "-DEYES_TAGS=kamui, bleeds"]
-STANDING_TABLE = "tests/packs/standing/eye_designs.cpp"
+# Two that move the pupil, and the eyes that have one, as the library eyes_pupils has them.
+PUPILS = ["-UEYES_EFFECTS", "-UEYES_CHARACTER", "-DEYES_PACK=../../../../tests/packs/pupils", "-include", "../tests/eye_pupils.h"]
+FIGURE_H, PUPIL = "engine/view/eye_figure.h", "engine/view/pupil.h"
+# These packs have their eyes in a table of their own.
+OWN_TABLES = {"-DEYES_PACK=../../../../tests/packs/standing": "tests/packs/standing/eye_designs.cpp",
+              "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp"}
 # The pack of tests/CMakeLists.txt that is broken in every way.
 BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
+# An iris that meets its white without a line.
+NO_LINE = ["-DEYES_STYLE=plain"]
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
@@ -757,6 +769,21 @@ ELSEWHERE = {
     "the dark stops in the middle of rings that go on": ((IRIS_H, "if (_ringed) dim = std::max(dim, std::min(dark, DimMost)), dark = 0.0f;", ""), "eye_dims_test", DIMS),
     "the dark goes in one picture when a finger comes": ((LIFE, "if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;", ""), "eye_dims_test", DIMS),
     "nothing is left of an iris that gets darker": ((POSE, "pose.dim   = DimBounds.hold(pose.dim);", ""), "eye_dims_test", DIMS),
+    "a lying pupil gets narrow from its ends": ((PUPIL, "(right - left > bottom - top ? quarter : 0.0f)", "0.0f"), "eye_pupils_test", PUPILS),
+    "a pupil gets narrow in the frame of its outline": ((PUPIL, " : 0.0f) - contour.angle};", " : 0.0f)};"), "eye_pupils_test", PUPILS),
+    "a pupil opens inside out": ((PUPIL, "left_of ? -side : side", "left_of ? side : -side"), "eye_pupils_test", PUPILS),
+    "the points of an open pupil lie as those of the drawing do": ((PUPIL, "half_sine(left_of ? k * each - 0.5f : 0.5f - (k - first) * back)", "at.y / half"), "eye_pupils_test", PUPILS),
+    "a fast turn draws the pupil as it is at rest": ((FIGURE, "return other ? pupil[k] : drawn(k);", "return drawn(k);"), "eye_pupils_test", PUPILS),
+    "the next eye has the pupil of the last one": ((FIGURE, "                mark(shape.to, *place.contour);\n                lead", "                lead"), "eye_pupils_test", PUPILS),
+    "a pupil that comes with a change does not know what it is": ((FIGURE, "        mark(shape.to, *place.contour);\n        take", "        take"), "eye_pupils_test", PUPILS),
+    "a second key forgets how much of a shape is the pupil": ((PUPIL, "from.share += (to.share - from.share) * part;", ""), "eye_pupils_test", PUPILS),
+    "a second key forgets which way the pupil gets narrow": ((PUPIL, "from.across += (to.across - from.across) * part;", ""), "eye_pupils_test", PUPILS),
+    "a pupil that moves is drawn as it was kept": ((FIGURE_H, " && !in_motion(*this);", ";"), "eye_pupils_test", PUPILS),
+    "an eye without a pupil has no rest while one would move": ((FIGURE_H, "return shape.from.share > 0.0f || shape.to.share > 0.0f;", "return true || shape.bare;"), "eye_pupils_test", PUPILS),
+    "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyWidens || play::has_pupil(eye));", ";"), "eye_pupils_test", PUPILS),
+    "two effects turn a pupil inside out": ((POSE, "pose.pupil = PupilBounds.hold(pose.pupil);", ""), "eye_pupils_test", PUPILS),
+    "an iris without a line ends black before its white": ((IRIS, "if (s >= RimStep && meets && _line", "if (false && _line"), "eye_style_test", NO_LINE),
+    "the white begins a pixel too late where no line is": ((IRIS, "if (!_ringed && has_no_line(*_style)) part = 1.0f;", ""), "eye_style_test", NO_LINE),
     "a smile of an effect does not reach the lids": ((LIFE, "const float smile  = _lean.smile +", "const float smile  = 0.0f +"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
@@ -797,11 +824,11 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
-    "a scene at 30 goes by what its pictures cost": ((RHYTHM, "at_30 || (_fast", "(_fast"), "eye_rhythm_test", []),
-    "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_at_30_test", AT_30),
-    "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_at_30_test", AT_30),
-    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f || lit(_gesture)) return true;", "_won || lit(_gesture)) return true;"), "eye_at_30_test", AT_30),
-    "only the power is heavy": ((SCREEN_H, "return _life.heavy();", "return _life.casting();"), "eye_at_30_test", AT_30),
+    "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_pace_test", []),
+    "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_pace_test", []),
+    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f || lit(_gesture)) return true;", "_won || lit(_gesture)) return true;"), "eye_pace_test", []),
+    "nothing but what is heavy is a scene": ((SCREEN_H, "return !idle() || _life.heavy();", "return _life.heavy();"), "eye_pace_test", []),
+    "an eye that lights up or fights is as good as calm": ((SCREEN_H, "return !idle() || _life.heavy();", "return !idle();"), "eye_pace_test", []),
     "an effect keeps the numbers of the build when a pack is taken": ((EFFECTS, "if constexpr (requires { Kind::Words; }) Kind::take_words(lists);", ""), "eye_taken_test", SCRAMBLED),
     "a change keeps the numbers of the build when a pack is taken": ((CHANGES, "_numbers[i] = asked_in(lists, Words[i]);", ";"), "eye_taken_test", SCRAMBLED),
     "nobody is told the words of the pack that is taken": ((TAKE_WORDS, "    taken::lists = lists;\n", ""), "eye_taken_test", SCRAMBLED),
@@ -888,12 +915,23 @@ ELSEWHERE.update({
 # The effects in the file of a pack.
 ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
     ("a file has an effect that nobody can play", PACK_CHECK, "if (const play::Broken broken = play::broken(one)) return wrong(Wrong::Rule, broken.rule);", "", "pack_broken_test"),
-    ("a file has an effect that lasts for an hour", PACK_CHECK, "return play::longest(one) <= MostSeconds ||", "return true ||", "pack_broken_test"),
+    ("a file has an effect that lasts for an hour", PACK_CHECK, "if (!(play::longest(one) <= MostSeconds))", "if (false)", "pack_broken_test"),
+    ("an effect of a file lasts for an hour in a slow eye", PACK_CHECK, "play::longest(one, slowest())", "play::longest(one)", "pack_broken_test"),
+    ("nobody asks whether the numbers of a character go together", PACK_FIELDS, "return broken(static_cast<const Character*>(value)->habits);", "return static_cast<const char*>(value ? nullptr : \"\");", "pack_broken_test"),
+    ("an eye of a file rests for no time", HABIT_LIMITS, "if (std::min(habits.hold_from, habits.hold_to) < LeastHold)", "if (false)", "pack_broken_test"),
+    ("a lid that smiles is pulled by nothing", PACK_FIELDS, "shape.shut, shape.smile_lower, shape.smile_shut,", "shape.shut,", "pack_broken_test"),
+    ("a lid that worries is pulled by nothing", PACK_FIELDS, "shape.worried_upper, shape.angry_upper}", "shape.angry_upper}", "pack_broken_test"),
+    ("an eye has more edges than there is room for", PACK_CHECK, "if (of.edges && (edges += of.edges(now, *_sizes))", "if (of.edges && (edges = 0.0f)", "pack_broken_test"),
+    ("nobody counts how often a shape with many edges is repeated", PACK_FIELDS, "return float(contour.repeat) * (float(PointsEach)", "return (float(PointsEach)", "pack_broken_test"),
+    ("the edges of a shape count only as it is drawn, and not as it may stand", PACK_FIELDS, "most = std::max(most, along)", "most = along", "pack_broken_test"),
+    ("nobody counts that a slow eye goes back slowly", LONGEST, "key.pace_per == Per::Pace ? key.pace * eye_pace : key.pace", "key.pace", "effects/longest_test"),
+    ("nobody counts that a slow eye waits longer", LONGEST, "time.per == Per::Pace ? length / eye_pace : length", "length", "effects/longest_test"),
     ("two effects of a file have one name", PACK_CHECK, "if (of_name(name_of(all[i])) != all.begin() + long(i))", "if (false)", "pack_broken_test"),
     ("two effects of a file wait for each other", PACK_CHECK, "if ((on && on[0] != 0) || closes_of(*other) > 0)", "if (closes_of(*other) > 0)", "pack_broken_test"),
+    ("nobody sees that a file has effects of its own", PACK_CHECK, "_has_effects |= kind == EffectsKind;", "", "pack_broken_test"),
     ("a file has effects and does not say which words they need", PACK_CHECK, "if (number(_at, 4) == 0)", "if (false)", "pack_broken_test"),
-    ("who does not say it has its heavy scenes at 59", PACK_FIELDS, '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f,', '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 0.0f,', "pack_broken_test"),
     ("an effect of a file forgets which eyes it is for", PACK_FIELDS, "own.tags         = tags;", "", "eye_bytes_test"),
+    ("the head of every pack asks for the newest words", PACK_WRITER, "effects ? vocabulary : 0", "effects ? play::Vocabulary : 0", "eye_bytes_test"),
     ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
     ("nobody counts how far a value swings", LONGEST, "fast += fast_pace * way / E;", "", "effects/longest_test"),
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
@@ -909,6 +947,12 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("the change for all is one that not every two eyes can have", PACK_CHECK, "return needs_of(common->how) == Needs::Nothing ||", "return true ||", "pack_broken_test"),
     ("a change with guests does not say that it needs an eye", "engine/kinds/own_change.h", "change.guests.to > change.guests.from ? Needs::Own", "false ? Needs::Own", "eye_bytes_test"),
 )})
+
+PUPILS_BYTES = [*PUPILS, f"-I{ROOT}", '-DEYES_TABLE="tests/packs/pupils/eye_designs.cpp"']
+ELSEWHERE.update({
+    "the head of a pack does not say that it needs a new word": ((PACK_WRITER, "vocabulary = std::max(vocabulary, words_of(field, bits));", ""), "eye_bytes_test", PUPILS_BYTES),
+    "a file forgets which shape is the pupil": ((PACK_FIELDS, "0.0f, 0.0f, 1.0f, offsetof(Contour, pupil)", "0.0f, 0.0f, 1.0f, offsetof(Contour, hole)"), "eye_bytes_test", PUPILS_BYTES),
+})
 
 # The compiler watches the memory.
 ELSEWHERE["somebody works with an effect of a file before it is refused"] = (
@@ -928,8 +972,8 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("the end of a row is not asked whether its numbers have room", RASTER, "part_of(End, 0.0f, bend(end))", "1.0f"),
     ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
     ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
-    ("the build says which scenes of a file are slow", SCREEN_H, "const At30 which = play::own_effects().at_30;", "const At30 which = At30::EYES_AT_30;"),
     ("an effect of a file takes no light from the iris", EFFECTS, "bool Dims = characters::Live || ", "bool Dims = "),
+    ("an effect of a file does not move the pupil", EFFECTS, "bool Widens = characters::Live || ", "bool Widens = "),
     ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),
     ("an effect of a file does not ask for its tags", EFFECTS, "play::fits(own()->effect, eye, own()->tags)", "play::fits(own()->effect, eye, 0)"),
     ("the file and the build have an effect by one name, and a film gets that of the build", EFFECTS, "return its != None ? its : i;", "return i;"),
@@ -1004,7 +1048,7 @@ def attempt(name):
     # The tests of the engine ask for an eye of a kind and not for somebody: so all eyes have one character, as in
     # tools/eyes_preview/CMakeLists.txt.
     flags = ["-std=c++20", "-O2", "-w", f"-DEYES_EFFECTS={LIFE_TEST_EFFECTS}", "-DEYES_CHARACTER=uchiha",
-             f"-I{copy}/main", f"-I{ROOT}/main",
+             f"-I{copy}/main", f"-I{app}/packs", f"-I{ROOT}/main",
              *(f"-D{given}" for given, _ in build), *(elsewhere[2] if elsewhere else [])]
 
     def found(test, objects):
@@ -1024,8 +1068,9 @@ def attempt(name):
         for source in SOURCES:
             objects.append(f"{copy}/{Path(source).name}.o")
             code = [f"{app}/{source}.cpp"]
-            if elsewhere and elsewhere[2] is STANDING and source == "packs/eye_designs":
-                code = [f"-I{app}/packs", f"{copy}/{STANDING_TABLE}"]
+            own = [OWN_TABLES[flag] for flag in (elsewhere[2] if elsewhere else []) if flag in OWN_TABLES]
+            if own and source == "packs/eye_designs":
+                code = [f"{copy}/{own[0]}"]
             compiled(["c++", *flags, "-c", *code, "-o", objects[-1]])
         for test in [elsewhere[1]] if elsewhere else build[0][1] if build else PICTURE_TESTS:
             if found(test, objects):

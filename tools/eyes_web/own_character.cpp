@@ -126,7 +126,7 @@ std::vector<uint8_t> packed_character(int eye)
     whole.eyes       = {0, eyes};
     whole.looks      = {looks};
     whole.characters = {all};
-    whole.effects    = {uint8_t(At30::EYES_AT_30), effects};
+    whole.effects    = {effects, true};
     whole.sizes      = pack::sizes_of(whole);
     return pack::write(whole);
 }
@@ -269,7 +269,7 @@ int take_guest(std::span<const uint8_t> file)
     its.habits.powers.fill(character.habits.power(its.said.eyes.eyes[0].design.kind));
     its.shares = shares_by<Shares>(character.effects, 0, 0, known);
     its.moves  = shares_by<Shares>(character.gestures, 0, 0, known);
-    take_effects(std::span(brought).first(count), true, At30::EYES_AT_30);
+    take_effects(std::span(brought).first(count), true);
     return int(guests.size()) - 1;
 }
 const Guest* guest(int which)

@@ -79,7 +79,7 @@ How far the lids may smile, frown or look worried is a judgement of taste, made 
 | Never | A laughing eye: his lower lid rises by a half at most, and that is a sneer. A worried look, a bored look, a calm slow blink before he is spent, the light of a Sharingan in the glare. His chakra is a cloak around him; no source says that the eye itself is a light, so no `Glow`. |
 | Not known | How he blinks. Whether the slit narrows in a scene: no source that was opened says so. |
 | Skin and line | He is a boy and has no fur. In the still of the fox cloak with one tail the red chakra lies over his face, and his skin is red with it: measured 192 to 206, 121 to 133, 95 to 116, and here 208, 124, 96. [13] In the fight against Sasuke, before the cloak is there, it is still the skin of his face. [13] The first was chosen, because so the eye is known at a glance. The rims go all around the eye in both, and are here the heaviest below of the four. The dark red of the four-tailed form does not fit this eye: there his eyes are white, without a slit. [13] |
-| Not possible yet | A slit that narrows. At the break the lids are torn only half as wide as those of the others: the engine has one place for that and for the moment at rest in which his iris draws tight, and there they are to stay. |
+| Not possible yet | At the break the lids are torn only half as wide as those of the others: the engine has one place for that and for the moment at rest in which his iris draws tight, and there they are to stay. |
 
 **Sources.** [2] as above. [4] [Jinchūriki Forms](https://naruto.fandom.com/wiki/Jinch%C5%ABriki_Forms). [5] [*Naruto*, episode 17](https://naruto.fandom.com/wiki/White_Past:_Hidden_Ambition), against Haku. [6] [*Naruto*, episode 134](https://naruto.fandom.com/wiki/The_End_of_Tears), against Sasuke. [13] Stills in [the article of CBR](https://www.cbr.com/naruto-jinchuriki-forms-appearance/): the cloak with one tail, the fight against Sasuke before it, and the form with four tails.
 
@@ -151,7 +151,6 @@ The engine cannot draw these yet, so the four eyes are without them:
 | What the power shows | Each eye has its own. `naruto`: `Grin`, and one time in four or so `ChakraSurge`. `kyuubi`: `Outbreak`, and one time in six or so `Heartbeat`. `sennin`: `Gather`. `rikudo_sennin`: `Sense`. [They](../../effects/README.md#grin) came with this pack, all but `Heartbeat`. |
 | What each does by itself | `naruto`: `Cheer`. `kyuubi`: `Sneer`. `sennin`: `DeepBreath`. `rikudo_sennin`: `Notice`. [They](../../effects/README.md#cheer) came with this pack too. |
 | How one eye turns into another | [`NewPupil`](../../changes/README.md#newpupil), for every two eyes. It came with this pack. |
-| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. |
 | The eyes | `naruto, kyuubi, sennin, rikudo_sennin`. The watch begins with the first. |
 
 ## Build it
@@ -175,7 +174,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif          
 
 **Measured** on 28 December 2026, at commit 29a8fb05, in one run of the measuring firmware on a C152. Not measured on a C152-V11. No picture was late or torn in its 14 scenes. The heaviest took 18.53 ms, in the `Gather` of the sage with his orange paint. He left the least room too: in `Gather` and in his fight every picture could have borne 2 ms more work. In all other scenes it was 3.25 ms or more. 15,651 bytes of the fast memory were left, the largest piece 11,776 bytes, and no table lay outside it.
 
-**Why its heavy scenes have 30 pictures a second.** On the same day, at commit 1d02d90f, all of it ran at 59. Nothing was late, but `ChakraSurge` and `Sense` left no room at all: with one step more of work, 0.25 ms, a picture would have been late.
+**Why its heavy scenes had 30 pictures a second in that run.** The pack said so itself; now the engine finds the pace ([the pace](../../../../../docs/ARCHITECTURE.md#the-pace)), and no run has been made with that yet. On the same day, at commit 1d02d90f, all of it ran at 59. Nothing was late, but `ChakraSurge` and `Sense` left no room at all: with one step more of work, 0.25 ms, a picture would have been late.
 
 Its cost sheet, `build/eyes_preview/eye_cost_pack_naruto`, says what is heavy:
 
