@@ -109,7 +109,7 @@ const Counting = (() => {
 // That of the eye in the editor.
 const Cost = (() => {
   const counter = Counting.counter(tell);
-  let timer = 0, heavy = false;
+  let timer = 0;
 
   function stop() {
     clearTimeout(timer);
@@ -118,7 +118,6 @@ const Cost = (() => {
   // An eye that is still being changed is not worth a sheet.
   function ask() {
     stop();
-    heavy = false;
     get("cost").classList.add("old");
     write(get("verdict"), "counting");
     timer = setTimeout(async () => {
@@ -128,12 +127,11 @@ const Cost = (() => {
   function tell({ failed, part, beyond, counts }) {
     if (failed) return console.error(failed), write(get("verdict"), "notCounted");
     get("cost").classList.remove("old");
-    if (beyond.length && !heavy) heavy = true, Editor.retell();  // The pack of this eye says so, too.
     const verdict = [beyond.length ? "heavier" : part < 1 ? "notHeavierYet" : "notHeavier"];
     write(get("verdict"), part < 1 ? ["counted", { verdict, part: ["percent", { n: Math.round(part * 100) }] }] : verdict);
     get("verdict").className = beyond.length ? "heavy" : "";
     get("cost").replaceChildren(...Counting.rows(Counting.most(counts)));
     get("sheet").replaceChildren(...Counting.rows(counts));
   }
-  return { ask, stop, heavy: () => heavy };
+  return { ask, stop };
 })();

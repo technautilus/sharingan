@@ -77,7 +77,14 @@ for (const language of languages) if (language !== "en") {
 }
 
 // What the build says of a style: the numbers of the table of the engine, and every sentence of the rules.
-const engine = await require(join(page, `pack_${PACKS[0]}.js`))(), root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const engine = await require(join(page, `pack_${PACKS[0]}.js`))(), changes = JSON.parse(engine.UTF8ToString(engine._change_list()));
+for (const language of languages) {
+  const ours = WORDS[language].changes;
+  for (const { name } of changes) need(ours[name]?.length === 2 && ours[name].every(Boolean), `${language}.js has no words for the change "${name}" of changes/`);
+  for (const name in ours) need(changes.some((one) => one.name === name), `${language}.js: there is no change "${name}"`);
+}
+need(changes.length > 10, `the page has only ${changes.length} changes`);
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const fields = JSON.parse(engine.UTF8ToString(engine._style_fields()));
 const sentences = ["tests/eye_style_rules.h", "tests/eye_style_ranges.h", "tools/eyes_web/own_style.cpp"].flatMap((file) => {
   const code = readFileSync(join(root, file), "utf8").replace(/^\s*(\/\/|#|\*).*$/gm, "");
@@ -139,16 +146,29 @@ async function visit(language, turn) {
   field("shadow_light", 0.6), browser.pictures(70);
   field("shadow_deep", 2), need(get("style-wrong").textContent, `${language}: a shadow over the iris is not refused`), say("a refusal");
   field("white", "#ffeedd"), browser.pictures(70);
+  // How it comes and goes: a click shows the other eye and comes back, and so does a number that is changed.
+  const here = () => ask("placed.get(engine._eye_current()) === shown.own"), plays = (what) => {
+    let away = 0;
+    for (let i = 0; i < 300 && (i < 90 || !here()); ++i) browser.pictures(1), away += !here();
+    need(away > 20 && here() && !ask("shown.inFile"), `${language}: ${what} is not shown: ${away} pictures of the other eye`);
+  };
+  const row = () => get("changes").children, pressed = () => row().findIndex((one) => one.attributes["aria-pressed"] === "true");
+  need(pressed() === 0 && row()[0].textContent === ask("word")("quiet") && !get("change").children.length, `${language}: an eye that was made here has a change, or numbers of it`);
+  const kindle = row().findIndex((one) => one.textContent === ask("changeName")("Kindle"));
+  row()[kindle].click(), need(pressed() === kindle && get("change-text").textContent === ask("changeText")("Kindle"), `${language}: the change that was chosen is not marked`);
+  plays("a change"), say("a change of its own");
+  const move = (i, value) => { const input = get("change").children[i].children[1]; input.value = value, input.send("input"), input.send("change"); };
+  move(0, 25), need(get("change-wrong").textContent && !ask("shown.own.change.pace"), `${language}: a change of a minute is not refused`), say("a change that is too long");
+  move(0, 17), plays("another pace"), need(ask("shown.own.change.pace") === 9 && !get("change-wrong").textContent, `${language}: the pace is ${ask("shown.own.change.pace")}`);
+  need(get("change").children.length === 4, `${language}: a change without a turn has ${get("change").children.length} numbers`);
+  move(1, 90), plays("a turn"), need(get("change").children.length === 5, `${language}: a turn does not swing over`), say("a change with other numbers");
+  move(1, 0), plays("no turn");
+  browser.pictures(60);  // Then the sheet is counted anew.
   get("bar").children[1].click();
-  await settle(() => browser.workers.length);
+  await settle(() => browser.workers.length && !browser.workers.at(-1).gone);
   const all = counts.map((one, i) => ({ ...one, value: 1234567, share: i ? 0.5 : 10 }));
   browser.workers.at(-1).onmessage({ data: { part: 0.4, beyond: [], counts: all } }), say("a part of the cost sheet");
-  // The pack of a heavy eye asks for 30 pictures a second, also when its files are already on the screen as that is found.
-  const at30 = () => get("texts").textContent.includes("#define EYES_AT_30 Heavy");
-  get("request").click(), need(!at30(), `${language}: a pack asks for 30 pictures a second, and its eye is not heavy`);
-  browser.workers.at(-1).onmessage({ data: { part: 1, beyond: ["more"], counts: all } });
-  need(at30(), `${language}: the pack of a heavy eye does not ask for 30 pictures a second`);
-  get("files-done").click(), say("the cost sheet");
+  browser.workers.at(-1).onmessage({ data: { part: 1, beyond: ["more"], counts: all } }), say("the cost sheet");
 
   get("file").files = [{ size: 10, text: async () => "{}" }];
   get("file").send("change");
@@ -185,7 +205,6 @@ async function visit(language, turn) {
   get("shapes").children[0].click(), get("bar").children[1].click();
   if (turn) turn(browser);
   field("shadow_light", 0.7);
-  get("request").click(), need(!at30(), `${language}: an eye that has changed is heavy before it is counted`), get("files-done").click();
   say("all of it"), get("delete").click(), say("before it is deleted");
   get("done").click(), browser.pictures(40), say("the end");
   return { pictures, hash: hash.digest("hex"), seen, browser };
@@ -199,7 +218,7 @@ need(pictures > 300, "the page has hardly drawn");
 // what is typed, and the name of the licence of the shapes.
 const Same = ["Irisling", "pull", "request", "English", "Stack", "StopWatch", "true", "false", "A1", "rrggbb", "AND", "CC", "BY", "SA"];
 // And a name from the code, as the whole that it is.
-const Code = /\bpack\.h\b|\bEYES_AT_30\b/g;
+const Code = /\bpack\.h\b/g;
 const latin = (text) => text.replace(Code, "").match(/[A-Za-z]{2,}\d?/g) ?? [];
 // A name may have Latin letters in any language, as BLEACH has in Japanese. And where the pages of the packs have no name in
 // a language, the page shows the English one.

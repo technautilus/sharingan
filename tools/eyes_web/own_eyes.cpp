@@ -33,6 +33,10 @@ constexpr EyeDesign Shelf[] = {EYES_SHELF};
 #include <utility>
 #include <vector>
 
+namespace eyes::changes {
+using Every = List<EYES_EVERY_CHANGE>;
+}
+
 namespace eyes::own {
 
 namespace {
@@ -61,8 +65,29 @@ std::vector<EyeDesign>& table()
 }
 std::array<Made, Rooms + 1> rooms;
 Made making;
+// The changes that can be named by their places: those of the file, and behind them one for each room.
+std::vector<OwnChange> ways(Rooms + 1);
+std::array<std::string, Rooms + 1> way_names;
 int next       = 0;
 bool pack_only = false;
+
+// The room of an eye that was made here, or -1.
+int room_of(int eye)
+{
+    const int room = eye - pack_size();
+    return room >= 0 && room < int(rooms.size()) ? room : -1;
+}
+int first_way()
+{
+    return int(ways.size()) - int(rooms.size());
+}
+// Its name says whose it is: a file may have one that is called like it.
+void put_change(int room, const std::optional<OwnChange>& change)
+{
+    rooms[room].change       = change;
+    way_names[room]          = change ? "#" + std::to_string(room) + " " + std::string(change->name) : "";
+    ways[first_way() + room] = change ? OwnChange{way_names[room], change->how} : OwnChange{};
+}
 
 int put(int room)
 {
@@ -76,6 +101,7 @@ int put(int room)
     rooms[room].could  = habits.turns != 0;
     habits.turns       = 0;
     rooms[room].habits = habits, rooms[room].stays = stays;
+    put_change(room, std::exchange(rooms[room].change, std::nullopt));
     return pack_size() + room;
 }
 
@@ -195,9 +221,26 @@ const eyes::Shares& eyes::characters::given_moves(const EyeDesign& eye)
 const eyes::Places& eyes::characters::given_ways(const EyeDesign& eye)
 {
     static constexpr Places Nothing{};
+    static Places own_way;
+    const int made = own::room_of(own::place_of(eye));
+    if (made >= 0 && own::rooms[made].change) {
+        own_way       = {};
+        own_way.at[0] = int8_t(changes::Roster::Count + own::first_way() + made);
+        return own_way;
+    }
+    if (made >= 0 && !own::visitor) return Nothing;
     const int its = own::character_in_file(eye);
     if (its >= 0) return own::visitor->ways[its];
     return own::visitor ? Nothing : built_ways(eye);
+}
+bool eyes::stands_before(const EyeDesign& eye, const EyeDesign& other)
+{
+    const auto order = [](const EyeDesign& eye) {
+        const int place = own::place_of(eye), made = own::room_of(place);
+        return made >= 0 && own::rooms[made].order >= 0 ? own::rooms[made].order : place;
+    };
+    const int one = order(eye), two = order(other);
+    return one != two ? one < two : &eye < &other;
 }
 namespace eyes::own {
 #endif
@@ -208,8 +251,11 @@ void visit(std::unique_ptr<Visitor> next_one)
     // The effects and the changes of the build look their words up in those of the file, which brings effects of its own.
     if (visitor) {
         take_words({visitor->table.words().kinds, visitor->table.words().tags});
-        const uint8_t at_30 = visitor->table.at_30();
-        take_effects(visitor->table.effects(), at_30 != pack::NoWordAt30, At30(at_30));
+        take_effects(visitor->table.effects(), visitor->table.has_effects());
+        const auto& its = visitor->table.changes();
+        const ChangesOfFile brought{its.changes, its.common};
+        take_changes(&brought);
+        ways.assign(its.changes.begin(), its.changes.end());
 #ifdef EYES_CHARACTERS_LIVE
         // An empty list would be no effect at all.
         static constexpr Listed Any[] = {{.effect = EveryEffect}};
@@ -217,13 +263,18 @@ void visit(std::unique_ptr<Visitor> next_one)
         for (const pack::Character& one : visitor->table.characters()) {
             visitor->shares.push_back(play::shares_given(one.effects));
             visitor->moves.push_back(play::shares_given(one.gestures));
-            visitor->ways.push_back(places_in<Places>(one.changes, EYES_TEXT(EYES_CHANGES)));
+            visitor->ways.push_back(places_given(one.changes));
         }
 #endif
     } else {
         take_words(BuildWords);
-        take_effects({}, false, At30::EYES_AT_30);
+        take_effects({}, false);
+        take_changes(nullptr);
+        ways.clear();
     }
+    ways.resize(ways.size() + rooms.size());
+    changes::Every::take_words(words_taken());
+    meet(0, 0);
     table() = new_table();
     for (Made& made : rooms) made = {};
     making = {};
@@ -326,6 +377,106 @@ bool could_turn(int eye)
     const int made = eye - pack_size();
     return made >= 0 && made < int(rooms.size()) ? rooms[made].could : characters::of(designs()[eye]).turns != 0;
 }
+void order(int place)
+{
+    making.order = place;
+}
+
+int every_change()
+{
+    return changes::Every::Count;
+}
+const char* change_name(int which)
+{
+    static std::string name;
+    name = name_in(EYES_TEXT(EYES_EVERY_CHANGE), which);
+    return name.c_str();
+}
+const OwnChange& change_of(int which)
+{
+    static OwnChange change;
+    change = {name_in(EYES_TEXT(EYES_EVERY_CHANGE), which), *changes::Every::All[which]};
+    return change;
+}
+void change(int which, const Numbers& numbers)
+{
+    OwnChange own    = change_of(which);
+    const auto other = [](float& number, float value, float unit = 1.0f) {
+        if (value >= 0.0f) number = value * unit;
+    };
+    other(own.how.pace, numbers.pace), other(own.how.turn, numbers.turn, Degree);
+    other(own.how.bounce, numbers.bounce), other(own.how.flare, numbers.flare);
+    if (numbers.dark > 0.0f && own.how.dark == 0.0f) {
+        // It gets dark in the middle of the way, as Kindle does it.
+        own.how.darkened = {0.42f, 0.55f};
+        if (own.how.dissolve == 0.0f) own.how.dissolve = 0.40f;
+    }
+    other(own.how.dark, numbers.dark);
+    making.change = own;
+}
+const char* change_wrong()
+{
+    if (!making.change) return nullptr;
+    if (const char* const wrong = limits::wrong(making.change->how)) return wrong;
+    return limits::too_long(making.change->how) ? "a change is at rest after 4 seconds at most" : nullptr;
+}
+float change_seconds()
+{
+    return making.change ? limits::seconds(making.change->how) : 0.0f;
+}
+void change_now(int eye)
+{
+    if (const int room = room_of(eye); room >= 0) put_change(room, making.change);
+}
+#ifdef EYES_CHARACTERS_LIVE
+void meet(int from, int to)
+{
+    taken::changes.changes = ways;
+    taken::changes.given   = visitor || from >= pack_size() || to >= pack_size();
+}
+Met met(int eye, int other)
+{
+    meet(eye, other);
+    const EyeDesign &one = table()[eye], &two = table()[other];
+    const std::string_view name = changes::name_of(changes::between(one, two).change);
+    const auto named            = [&](const EyeDesign& by) {
+        const auto& at = characters::ways_of(by).at;
+        return !name.empty() && std::any_of(at.begin(), at.end(), [&](int place) {
+            if (place == Places::None) return false;
+            const int own = place - changes::Roster::Count;
+            return name == (own < 0 ? name_in(EYES_TEXT(EYES_CHANGES), place) : ways[own].name);
+        });
+    };
+    const std::size_t plain = !name.empty() && name[0] == '#' ? name.find(' ') + 1 : 0;
+    return {std::string(name.substr(plain)), named(one) ? Met::Mine : named(two) ? Met::Theirs : Met::Nobody};
+}
+#else
+void meet(int, int)
+{
+}
+Met met(int, int)
+{
+    return {};
+}
+#endif
+bool can_change(int which, int eye, int other)
+{
+    const EyeDesign &one = table()[eye], &two = table()[other];
+    return changes::Every::named(which, one, two, characters::both_turn(one, two)) != Way::None;
+}
+std::string changes_of(int eye)
+{
+    std::string all;
+    if constexpr (characters::NameWays)
+        for (const int place : characters::ways_of(table()[eye]).at) {
+            if (place == Places::None) break;
+            const int own = place - changes::Roster::Count;
+            all += (all.empty() ? "" : " ") +
+                   std::string(own < 0 ? name_in(EYES_TEXT(EYES_CHANGES), place) : ways[own].name);
+        }
+    return all;
+}
+
 float shape(int eye, int number, int times, float out, float turn)
 {
     const auto contours = piece(eye, number);

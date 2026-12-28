@@ -55,7 +55,7 @@ inline constexpr float FightDown = 0.48f;
 // A light grey without a tint: as the panel has it, 25 of 31 parts of red and of blue, and 51 of 63 of green. It must
 // be one colour of the panel: red and blue in steps of 8, green in steps of 4.
 inline constexpr Rgb White     = {200, 204, 200};
-inline constexpr float RimLine = 0.0f;  // Pixels of the black line around the iris: none, it ends in its own soft rim.
+inline constexpr float RimLine = 0.0f;  // Pixels of the black line around the iris: none, its last colour meets the white.
 inline constexpr bool WholeEye = true;  // The white is drawn.
 
 // The ball behind the iris (engine/view/eyeball.h).
