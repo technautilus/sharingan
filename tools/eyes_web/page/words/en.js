@@ -382,6 +382,8 @@ WORDS.en = {
       "The halo reaches too far for an iris of this size.",
     "there are 0.3 radii of the iris between two streaks of blood":
       "Two streaks of blood are too close to each other.",
+    "a shape has an ink that its eye has":
+      "A shape has an ink that its eye does not have.",
     "a line around a round opening has no tips":
       "The line has tips, but a round opening has no corners for them.",
     "no iris is larger than that of the first look":

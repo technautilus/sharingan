@@ -157,7 +157,7 @@ inline constexpr uint16_t Major = 1, Minor = 0;
 // What the head says of the words that a pack needs: those of its effects, and 0 without that record.
 inline constexpr uint32_t Vocabulary   = play::Vocabulary;
 inline constexpr uint16_t Needed     = 1;  // The mark of a record.
-inline constexpr uint16_t EffectsKind = 8, ChangesKind = 9;
+inline constexpr uint16_t EyesKind = 5, EffectsKind = 8, ChangesKind = 9;
 inline constexpr std::size_t RoomAlign = alignof(Eye);
 
 // The size of the largest value that a pack has, of this kind or in its lists.
@@ -187,7 +187,8 @@ public:
         if (records(Records<Kept>, &pack) && as_many(6, pack.sizes.looks, pack.looks.looks.size()) &&
             as_many(7, pack.sizes.characters, pack.characters.characters.size())) {
             pack.effects.given = _has_effects;
-            static_cast<void>(effects(pack.effects.effects, pack.effects.given) && changes(pack.changes));
+            static_cast<void>(inks(pack.eyes.eyes) && effects(pack.effects.effects, pack.effects.given) &&
+                              changes(pack.changes));
         }
         return _fault;
     }
@@ -235,6 +236,24 @@ private:
     {
         _here = {.record = record};
         return said == are || wrong(Wrong::Sizes, "the record sizes says another number of them");
+    }
+    // Every shape has an ink that its eye has. It is asked where the eyes lie in the room, with their lists.
+    template <typename Kept>
+    bool inks(std::span<const Kept> all)
+    {
+        if (!_room) return true;
+        _at = begin_of(EyesKind);
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            const EyeDesign* design;
+            if constexpr (std::is_same_v<Kept, EyeDesign>)
+                design = &all[i];
+            else
+                design = &all[i].design;
+            _here = {.record = EyesKind, .one = int(i), .value = "contour"};
+            for (const Contour& contour : design->contours)
+                if (contour.ink > design->inks.size()) return wrong(Wrong::Rule, "a shape has an ink that its eye has");
+        }
+        return true;
     }
     // What no single number of an effect can say: whether the player can carry it out, and what the effects of a pack
     // must keep among themselves. It is asked where they lie in the room, as they are played: one of them is too large
