@@ -535,11 +535,11 @@ WORDS.ja = {
   },
   refusals: {
     "HaloReach is {a}. In this pack it can be {b} at most.":
-      "HaloReach は {a} です。このパックでは {b} までです。",
+      "「光の輪の範囲」は {a} です。このパックでは {b} までです。",
     "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
-      "血の筋どうしが近すぎます。間に虹彩の半径の {a} 倍が必要です。BloodStreaks を減らすか、筋を細くするか、BloodLeft と BloodRight を離してください。",
+      "血の筋どうしが近すぎます。「血の筋の数」を減らすか、筋を細くするか、左端と右端の筋を離してください。",
     "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
-      "Round を使うと、目の線に先端は付きません。TipIn、TipOut、TipOutDrop を 0 にしてください。",
+      "目の端を丸くすると、アイラインに先端は付きません。先端の三つの値を 0 にしてください。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "「{name}」は {value} です。{least} から {most} までにしてください。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
