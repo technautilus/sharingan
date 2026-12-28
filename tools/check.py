@@ -30,6 +30,7 @@ TESTS = OUT / "tests"
 SHARES = OUT / "shares"  # What each share of the tests has run.
 FIRMWARE = OUT / "firmware"
 SOAKS = range(1, 7)  # The long tests of main/apps/app_eyes/soak.h.
+LARGEST = "../../../../tests/packs/largest"
 PACKS = ROOT / "main/apps/app_eyes/packs"
 WATCH = "uchiha"  # The pack of the watch as it comes.
 
@@ -280,7 +281,7 @@ def drawing_calls(objects):
     return sorted(found)
 
 
-def build_firmware(name, profile="OFF", soak=0, pack="", style=""):
+def build_firmware(name, profile="OFF", soak=0, pack="", style="", opens="OFF"):
     """Builds one variant and stops at a warning. All share a folder: only main/ differs, and is compiled again."""
     if not idf_is_active():
         sys.exit("The firmware needs a shell where ESP-IDF v5.5.5 is active.")
@@ -288,7 +289,8 @@ def build_firmware(name, profile="OFF", soak=0, pack="", style=""):
     environment.pop("IDF_COMPONENT_LOCAL_STORAGE_URL", None)  # See "It does not build?" in docs/FLASH.md.
     command = ["python", os.path.join(environment["IDF_PATH"], "tools/idf.py"), "-B", str(FIRMWARE),
                f"-DSDKCONFIG={FIRMWARE / 'sdkconfig'}", "-DIDF_TARGET=esp32s3", f"-DSTOPWATCH_EYES_PROFILE={profile}",
-               f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DEYES_PACK={pack}", f"-DEYES_STYLE={style}", "build"]
+               f"-DSTOPWATCH_EYES_SOAK={soak}", f"-DSTOPWATCH_EYES_OPENS={opens}", f"-DEYES_PACK={pack}",
+               f"-DEYES_STYLE={style}", "build"]
     print("+", *command, flush=True)
     warnings = []
     with subprocess.Popen(command, cwd=ROOT, env=environment, text=True, encoding="utf-8", errors="replace",
@@ -307,16 +309,20 @@ def build_firmware(name, profile="OFF", soak=0, pack="", style=""):
 
 
 def firmware():
-    """The firmware as it is, the one that measures, one with a style in place of that of its pack, and that of every pack,
-    without a warning."""
+    """The firmware as it is, the one that opens the eyes by itself, the one that measures, one with a style in place of
+    that of its pack, and that of every pack, without a warning. And with the largest pack that the engine takes: a value
+    on the stack that grows with a pack is an error there (main/CMakeLists.txt)."""
     run(sys.executable, "fetch_repos.py")
     shutil.rmtree(FIRMWARE, ignore_errors=True)  # A file that is not compiled again does not show its warnings.
     build_firmware("default")
+    build_firmware("STOPWATCH_EYES_OPENS", opens="ON")
     build_firmware("STOPWATCH_EYES_PROFILE", profile="ON")
     build_firmware("EYES_STYLE=cold", style="cold")
     for pack in sorted(file.parent.name for file in PACKS.glob("*/pack.h")):
         if pack != WATCH:  # That one is the firmware as it is.
             build_firmware(f"EYES_PACK={pack}", pack=pack)
+    build_firmware("the largest pack", pack=LARGEST)
+    build_firmware("the largest pack, STOPWATCH_EYES_PROFILE", profile="ON", pack=LARGEST)
 
 
 def soak():

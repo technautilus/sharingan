@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <numbers>
 #include <type_traits>
 #include <utility>
@@ -481,17 +482,39 @@ private:
     }
     // All is as before the first blink. Only the dice roll on, and it is the same eye, which may be asked for its
     // power.
+    // The new life is made in the place of the old one, and not beside it: it holds the players of all effects, which
+    // were 10 KB with a large pack, and that is the whole stack of the main task of a watch.
     void anew()
     {
-        Life fresh(_dice.state());
-        fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
-        fresh._tapped = _tapped;
+        // What stays.
+        struct Kept {
+            const Style& looks;
+            const Habits& does;
+            const Style& style() const
+            {
+                return looks;
+            }
+            const Habits& habits() const
+            {
+                return does;
+            }
+        };
+        const Kept worn{style(), habits()};
+        const uint32_t dice = _dice.state();
+        const auto eye      = _eye;
+        const bool asked    = _asked;
+        const auto wish = _wish, shown = _shown;
+        const auto tapped = _tapped;
+
+        std::destroy_at(this);
+        std::construct_at(this, dice);
+        _eye = eye, _asked = asked, _wish = wish, _shown = shown;
+        _tapped = tapped;
         if constexpr (characters::Strikes) {
-            if (!_asked) fresh._wish = Effects::None;  // The answer to the shaking is not for another rest.
+            if (!_asked) _wish = Effects::None;  // The answer to the shaking is not for another rest.
         }
-        fresh.wear(*this);
-        fresh.behave_as(*this);
-        *this = fresh;
+        wear(worn);
+        behave_as(worn);
     }
 
     static float slants(const Level&)
