@@ -10,7 +10,7 @@
 //   - Which change a name is, if the file and the build both have one.
 //   - A file that says nothing of changes, or names none for all, has a quiet one, and never those of the build.
 //   - A change that two eyes cannot have is passed over.
-//   - The pace: an even 30 from the first picture of a change to its last, also with a finger on the glass.
+//   - A key is answered in the next picture, and a finger on the glass changes no time.
 //   - It may take the light from the iris, which none of the build does.
 //   - A file of a stranger: whatever is sound may be drawn. The dice write changes, the eyes go through them, and the
 //     compiler watches the memory.
@@ -63,9 +63,9 @@ const EyeDesign& eye_of(const char* file)
 {
     return designs()[place_in(Order, file)];
 }
-void give(std::span<const OwnChange> all, std::string_view common = {}, bool even = true)
+void give(std::span<const OwnChange> all, std::string_view common = {})
 {
-    const ChangesOfFile file{all, common, even};
+    const ChangesOfFile file{all, common};
     take_changes(&file);
 }
 
@@ -199,38 +199,34 @@ struct Played {
     }
 };
 
-void the_pace_is_even()
+// A key is answered in the next picture, whatever is going on, and a finger makes a change neither longer nor shorter:
+// the pattern goes with it, and the change goes on beside it.
+void a_key_and_a_finger()
 {
     const std::array<OwnChange, 1> all = {{{"Mine", slow(2.0f)}}};
-    for (const bool even : {true, false}) {
-        give(all, "Mine", even);
-        Played played{std::make_unique<EyeScreen>(place_in(Order, "one_tomoe"))};
-        int pictures = 0;
-        // All pictures until the change is over have the pace of the file, and the first after it has the usual one.
-        const auto through = [&](const char* what, int until = 1000) {
-            for (pictures = 0; pictures < until && (pictures == 0 || played.screen->figure().changing()); ++pictures) {
-                need(played.picture() == even, std::string("the whole change has one pace: ") + what);
-                if (pictures == 0) need(played.screen->figure().way() > 0.0f, "a key is seen in the next picture");
-            }
-            need(pictures > 5, "the change was seen");
-        };
-        played.picture();  // The first one is black: the eye is only made in it.
-        through("the eye opens");
-        for (int i = 0; i < 60; ++i) need(!played.picture(), "at rest it has the pace of the eye");
-        played.screen->step(1), through("a key");
-        need(!played.picture(), "after it the eye has its own pace");
-        played.screen->step(1), through("a key in the middle of another", 6);
-        played.screen->step(1), through("the second key");
-        need(!played.picture(), "and after two of them");
-        // A finger turns the pattern, and the change goes on beside it, in its own pace and for its own time.
-        played.screen->step(1), through("without a finger");
-        const int alone = pictures;
-        played.finger = true, played.across = 100;
-        played.screen->step(1), through("a finger turns the pattern");
-        need(std::abs(pictures - alone) <= 1, "a finger makes a change neither longer nor shorter");
-        need(played.screen->figure().turnedByHand() != 0.0f, "and the pattern goes with it");
-        need(!played.picture(), "under a finger, too, the pace of the eye comes back");
-    }
+    give(all, "Mine");
+    Played played{std::make_unique<EyeScreen>(place_in(Order, "one_tomoe"))};
+    uint32_t took      = 0;
+    const auto through = [&](int until = 1000) {
+        const uint32_t from = played.now;
+        int pictures        = 0;
+        for (; pictures < until && (pictures == 0 || played.screen->figure().changing()); ++pictures) {
+            played.picture();
+            if (pictures == 0) need(played.screen->figure().way() > 0.0f, "a key is seen in the next picture");
+        }
+        need(pictures > 5, "the change was seen");
+        took = played.now - from;
+    };
+    played.picture();  // The first one is black: the eye is only made in it.
+    through();
+    played.screen->step(1), through(6);
+    played.screen->step(1), through();  // In the middle of another one.
+    played.screen->step(1), through();
+    const uint32_t alone = took;
+    played.finger = true, played.across = 100;
+    played.screen->step(1), through();
+    need(std::abs(int(took) - int(alone)) <= 34, "a finger makes a change neither longer nor shorter");
+    need(played.screen->figure().turnedByHand() != 0.0f, "and the pattern goes with it");
 }
 
 // None of the changes of this build takes light from the iris, and one of a file may.
@@ -339,7 +335,7 @@ int main(int count, char** arguments)
     a_name_is_that_of_the_file();
     nothing_is_taken_from_the_build();
     not_every_two_can_have_it();
-    the_pace_is_even();
+    a_key_and_a_finger();
     one_may_take_the_light();
     a_stranger_may_write_what_is_sound(count > 1 ? std::atoi(arguments[1]) : 300);
 }

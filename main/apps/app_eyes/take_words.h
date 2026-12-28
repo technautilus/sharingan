@@ -48,14 +48,13 @@ inline void take_effects([[maybe_unused]] std::span<const play::OwnEffect> effec
 struct ChangesOfFile {
     std::span<const OwnChange> changes;
     std::string_view common;
-    bool even = true;
 };
 inline void take_changes([[maybe_unused]] const ChangesOfFile* file)
 {
 #ifdef EYES_CHARACTERS_LIVE
     taken::changes = {};
     if (!file) return;
-    taken::changes        = {file->changes, -1, file->even, true};
+    taken::changes        = {file->changes, -1, true};
     taken::changes.common = taken::changes.place(file->common);
 #endif
 }

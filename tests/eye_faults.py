@@ -907,7 +907,6 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("two changes of a file have one name", PACK_CHECK, "if (of_name(own.changes[i].name) != own.changes.begin() + long(i))", "if (false)", "pack_broken_test"),
     ("the change for all is one that the file does not have", PACK_CHECK, "if (common == own.changes.end())", "if (false)", "pack_broken_test"),
     ("the change for all is one that not every two eyes can have", PACK_CHECK, "return needs_of(common->how) == Needs::Nothing ||", "return true ||", "pack_broken_test"),
-    ("who does not say it has its changes at 59", PACK_FIELDS, '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 1.0f,', '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f,', "pack_broken_test"),
     ("a change with guests does not say that it needs an eye", "engine/kinds/own_change.h", "change.guests.to > change.guests.from ? Needs::Own", "false ? Needs::Own", "eye_bytes_test"),
 )})
 
@@ -942,8 +941,6 @@ ELSEWHERE.update({name: ((file, old, new), "own_changes_test", OWN_FILE) for nam
     ("a change of a file goes to eyes that do not name it", CHANGES_H, "one.asked ? built(one) : -1", "built(one)"),
     ("shapes of a file join a pattern that is not there", CHANGES_H, "if (needs_of(one.how) != Needs::Own) return upward(from, to);", "return upward(from, to);"),
     ("a blur of a file stands in an eye that does not turn", CHANGES_H, "(!turns && all.changes[std::size_t(all.common)].how.lives_by_its_turn())", "false"),
-    ("a change of a file begins at 59", SCREEN_CPP, "_from_even = changes::even() || even(_index)", "_from_even = even(_index)"),
-    ("an eye of a file opens at 59", SCREEN_CPP, "if constexpr (styles::Evened) _from_even = changes::even();", ""),
     ("a change of a file takes no light from the iris", CHANGES_H, "Darkens = characters::Live ||", "Darkens ="),
     ("the changes of the last file stay", TAKE_WORDS, "taken::changes = {};", ""),
 )})

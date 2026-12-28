@@ -233,7 +233,7 @@ void same_effects(const Pack<Kept>& pack)
 void same_changes(const OwnChanges& own, const Sizes& sizes)
 {
     using changes::Roster;
-    need(own.at_30 == 0 && own.changes.size() == std::size_t(Roster::Count) && sizes.changes == Roster::Count,
+    need(own.changes.size() == std::size_t(Roster::Count) && sizes.changes == Roster::Count,
          "the file has the changes of the pack, at the pace of their cost");
     need(own.common == name_in(EYES_TEXT(EYES_CHANGES), Roster::Count - 1),
          "the last one of the list is for every two eyes");

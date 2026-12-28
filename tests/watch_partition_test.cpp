@@ -150,7 +150,7 @@ int main(int count, char** arguments)
         assert(std::string_view(effects.effects[i].effect.name) == meant.effects.effects[i].name);
     // And so are its changes.
     const GivenChanges& ways = given_changes();
-    assert(ways.given && ways.even == (meant.changes.at_30 != 0) && !ways.changes.empty());
+    assert(ways.given && !ways.changes.empty());
     assert(ways.changes.size() == meant.changes.changes.size() && ways.place(meant.changes.common) == ways.common);
     int own_ways = 0;
     for (std::size_t i = 0; i < designs().size(); ++i) {

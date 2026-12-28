@@ -26,10 +26,9 @@ struct ChangesOfBuild {
     }
     ChangesOfBuild(const ChangesOfBuild&) = delete;  // What is said points into it.
 
-    // They were measured at the pace that their cost gives them, and keep it.
     OwnChanges record() const
     {
-        return {.at_30 = 0, .common = names.back(), .changes = said};
+        return {.common = names.back(), .changes = said};
     }
 };
 

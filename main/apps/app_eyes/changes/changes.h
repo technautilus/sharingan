@@ -222,11 +222,6 @@ inline const Change& plain(bool turns)
         if (given_changes().given) return given::plain(turns);
     return Roster::plain(turns);
 }
-// Whether the file says that all of its changes have an even 30 pictures in a second.
-inline bool even()
-{
-    return characters::Live && given_changes().even;
-}
 
 // The name of a change that between() gave, in the letters of the pack. Empty for the quiet one that no list names.
 inline std::string_view name_of(const Change& change)

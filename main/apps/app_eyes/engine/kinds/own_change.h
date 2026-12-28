@@ -36,7 +36,6 @@ constexpr Needs needs_of(const Change& change)
 struct GivenChanges {
     std::span<const OwnChange> changes;
     int common = -1;  // The place of the one that every two eyes get when nothing says another one. -1: the quiet one.
-    bool even  = false;  // Every change has an even 30 pictures in a second, from the first one to the last.
     bool given = false;  // A file is shown. Else the build has its own changes, and this is empty.
 
     // The place of the one with this name, or -1.

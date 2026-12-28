@@ -293,8 +293,8 @@ private:
     bool _started = false;
     bool _leaving = false;
     bool _fast    = false;
-    // The change that is going on began at an eye with an even 30, or took over from one that did, or it is of a file
-    // that wants this pace for its changes. A build without such an eye and without a file has nothing of it.
+    // The change that is going on began at an eye with an even 30, or took over from one that did. A build without such
+    // an eye has nothing of it.
     [[no_unique_address]] std::conditional_t<styles::Evened, bool, Nothing> _from_even{};
     float _light  = 0.0f;
     float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
