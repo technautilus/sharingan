@@ -902,6 +902,17 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("nobody counts how long a key is held", LONGEST, "last + held + std::max", "last + std::max", "effects/longest_test"),
 )})
 
+# The changes in the file of a pack.
+ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
+    ("a file has a change that the drawing cannot use", PACK_FIELDS, "if (const char* const wrong = limits::wrong(one.how)) return wrong;", "", "pack_broken_test"),
+    ("a file has a change that takes a minute", PACK_FIELDS, "limits::too_long(one.how)", "false", "pack_broken_test"),
+    ("a change of a file is called none", PACK_FIELDS, "if (one.name == NoChange)", "if (false)", "pack_broken_test"),
+    ("two changes of a file have one name", PACK_CHECK, "if (of_name(own.changes[i].name) != own.changes.begin() + long(i))", "if (false)", "pack_broken_test"),
+    ("the change for all is one that the file does not have", PACK_CHECK, "if (common == own.changes.end())", "if (false)", "pack_broken_test"),
+    ("the change for all is one that not every two eyes can have", PACK_CHECK, "return needs_of(common->how) == Needs::Nothing ||", "return true ||", "pack_broken_test"),
+    ("a change with guests does not say that it needs an eye", "engine/kinds/own_change.h", "change.guests.to > change.guests.from ? Needs::Own", "false ? Needs::Own", "eye_bytes_test"),
+)})
+
 # The compiler watches the memory.
 ELSEWHERE["somebody works with an effect of a file before it is refused"] = (
     (PACK_FIELDS, "if (!play::broken(own.effect)) own.glows", "own.glows"), "pack_broken_test",

@@ -6,7 +6,7 @@ This page keeps the list of all numbers, also of those that are only kept for so
 it here first.
 
 A pack file holds what a watch shows, as data: an engine that reads it needs no compiler. Today the eyes can be in it,
-with their outlines, their looks, their characters and the effects of their power. The other records wait until what they hold is a value and no code. The tables of this page are in
+with their outlines, their looks, their characters, the effects of their power and the changes between them. The other records wait until what they hold is a value and no code. The tables of this page are in
 [`fields.h`](fields.h) for the engine, and [a test](../../../../../tests/pack_fields_test.cpp) holds the two together.
 
 ## The promises
@@ -68,7 +68,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
 | 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
 | 8 | effects | yes | The descriptions of the power, in the order in which the dice pick, and which scenes have 30 pictures in a second. | here. What a description means: [`track.h`](../play/track.h) |
-| 9 | changes | yes | How one eye turns into another, and the rule which change two eyes get. | not yet |
+| 9 | changes | yes | How one eye turns into another, and which change every two eyes get when nothing says another one. Not yet: the rules which two eyes get which change. | here. What the numbers do: [`change.h`](../kinds/change.h) |
 | 10 | habits | yes | What the eye does by itself. | not yet |
 | 11 | controls | yes | What a key, a tap, a turn and a shake do. | not yet |
 | 12 | measured | no | The eyes that the measuring firmware plays the scenes with. | not yet |
@@ -164,10 +164,11 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
 | 13 | tracks | u16 | The most tracks of one effect. |
 | 14 | keys | u16 | The most keys of one track. |
 | 15 | outs | u16 | The most outs of one track. |
+| 16 | changes | u16 | How many changes. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
 36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, an iris of 0.76, 32 effects, 4
-tracks in an effect, and 8 keys and 4 outs in a track. Later records add their own fields here.
+tracks in an effect, 8 keys and 4 outs in a track, and 16 changes. Later records add their own fields here.
 
 ### kinds (3)
 
@@ -424,6 +425,56 @@ An engine that takes the effects of a file plays five of them at once, each with
 ending, a gesture and what still fades of the last ones do not come together. It also takes the word `at_30` of the file. The
 order of the effects is that in which their values are added to a pose.
 
+### changes (9)
+
+| Field | Name | Type | What |
+|---|---|---|---|
+| 1 | common | text | The name of the change that every two eyes get when nothing says another one. Empty: a quiet one of the engine, which does not turn. |
+| 2 | changes | list | The changes, in the order in which they are asked. |
+
+A change has the numbers of [`change.h`](../kinds/change.h), which says what each of them does. The way goes from 0, the
+old eye, to 1, the new one, and a piece of the way is two numbers: from, and to. The change is for the way from the lesser
+eye to the greater one. The way back is the same in a mirror.
+
+| Field | Name | Type | Unit | What |
+|---|---|---|---|---|
+| 1 | name | text | | By this the lists of a character name it, 40 bytes at most: that in `EYES_CHANGES` for a change of this repository. |
+| 2 | turn | f32 | radians | So far the whole eye spins: two whole turns at most. |
+| 3 | pace | f32 | per second | How fast it goes, 1 to 25. |
+| 4 | bounce | f32 | parts of the way | So far the spin runs past the end: less than a half. |
+| 5 | pull | f32 | parts of one | The shapes draw together at full speed: less than 1. |
+| 6 | flare | f32 | parts of one | The iris lights up then. |
+| 7 | morph | f32 × 2 | piece of the way | The shapes get their new outlines. |
+| 8 | shutter | f32 | parts of a picture | So long the movement is blurred: above 0. |
+| 9 | smear | f32 | radians | A blur that is so much longer than the movement: a whole turn at most. |
+| 10 | rings | f32 × 2 | piece of the way | All of that blur is there. |
+| 11 | dissolve | f32 | parts of the way | The blur and the dark take so long to come, and to go. |
+| 12 | swell | f32 | length of an eye | The pupil gets so much larger than `pupil`. Together they are 236 at most. |
+| 13 | swollen | f32 × 2 | piece of the way | It is as large as that. |
+| 14 | guests | f32 × 2 | piece of the way | The shapes of a second pattern come in from the rim. |
+| 15 | swing | f32 | radians | So far shapes turn on their way to the rim or to the pupil: a whole turn at most, to either side. |
+| 16 | colours | u8 | | 0: the new colours spread from the middle. 1: a front of ripples brings them. |
+| 17 | spread | f32 × 2 | piece of the way | The new colours go from the middle to the rim. |
+| 18 | in_place | u8 | | 1: each shape grows where it stands, and sinks back there. |
+| 19 | sink | f32 × 2 | piece of the way | Only the shapes of the lesser eye do so. |
+| 20 | dark | f32 | parts of one | The iris gets darker, 1 is black. |
+| 21 | darkened | f32 × 2 | piece of the way | It is as dark as that. |
+| 22 | pupil | f32 | length of an eye | The radius of the pupil that gets larger. |
+| 23 | asked | u8 | | 1: also those eyes get it that the change of the engine by this name is meant for. 0, the default: only eyes that name it. |
+
+A change that leaves out a number has the usual one: a pace of 7, a shutter of 0.85, the whole way for `morph` and for
+`spread`, and 0 for everything else. A pack is refused, with the change and the reason, if
+
+- the numbers of a change do not go together. `wrong()` in [`change_limits.h`](../kinds/change_limits.h) is the list, and
+  the compiler asks the same of a change that is compiled: a piece must not end before it begins, nothing may change after
+  the end of the way, and shapes can do only one of these: go with the ripples, come in as guests, stay in their place, or
+  sink;
+- a change is not at rest after 4 seconds. The reader plays its spring without a picture, so it knows that beforehand;
+- two changes have one name, or one is called `none`;
+- the one for every two eyes is not in the pack, or not every two eyes can have it, because it has ripples or guests.
+
+A pack without this record has the changes of the engine that shows it.
+
 ## Two places on the watch
 
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
@@ -461,6 +512,7 @@ was built with.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
   does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
   built with. The run named above played the effects of the file, too.
+- **Nobody plays the changes of a file yet.** Every engine checks them, and shows those that it was built with.
 - **Changes of another build.** They are still compiled. The words that they ask for are looked up in the file, so a file may
   list any words. But a change that the build does not have is not shown, whatever the file says.
 - **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their

@@ -148,7 +148,7 @@ const char* file_open(int size)
     }
     if (fault) return opened = {}, (answer = told(fault)).c_str();
 
-    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects] = opened;
+    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects, changes] = opened;
     // Without a look the eyes have that of the engine.
     static constexpr Style Own{};
     const std::span<const Style> all = looks.looks.empty() ? std::span(&Own, 1) : looks.looks;

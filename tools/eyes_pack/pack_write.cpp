@@ -50,6 +50,8 @@ int main(int count, char** arguments)
         if (fault.record == 5 && fault.one >= 0) std::fprintf(stderr, "that is the eye %s\n", compiled.eyes[std::size_t(fault.one)].design.name);
         if (fault.record == EffectsKind && fault.one >= 0)
             std::fprintf(stderr, "that is the effect %s\n", compiled.effects.said[std::size_t(fault.one)].name);
+        if (fault.record == ChangesKind && fault.one >= 0)
+            std::fprintf(stderr, "that is the change %s\n", compiled.changes.names[std::size_t(fault.one)].c_str());
         return 1;
     }
     std::ofstream file(arguments[1], std::ios::binary);
