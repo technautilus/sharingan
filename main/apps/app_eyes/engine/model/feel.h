@@ -170,25 +170,13 @@ inline constexpr float KnockAgain = 3.0f;   // and so long passes before it is k
 inline constexpr float Tremble    = 0.02f;  // Knocked out it trembles so far, and less and less.
 
 // An eye that glows, after the halo in the middle of the Settings icon of the launcher: a bright core, and one soft
-// light around it that falls off with the distance from it and has no edge anywhere. The core is the iris: it is so
-// much lighter, and its colour so much of the way to white where it is brightest.
-inline constexpr float GlowLight   = 0.30f;
-inline constexpr float GlowHeat    = 0.30f;
-// The eye glows with its power (effects/glow.h), and by itself: how much and how often is a matter of its character.
-// Then the light comes and goes slowly.
-inline constexpr float GlowIn      = 5.0f;   // The light comes at this pace,
-inline constexpr float GlowOut     = 2.2f;   // and goes at this one: in two seconds.
+// light around it that falls off with the distance from it and has no edge anywhere. The core is the iris: how much
+// lighter it is, how far its light goes and how much of it a white takes is a matter of the style (GlowLight to
+// HaloNight, engine/kinds/style.h). It glows with its power (effects/glow.h), and by itself: how much, how often and
+// how fast is a matter of its character. The halo is strongest at the rim and falls off fast at first and runs out
+// softly, as the square of what is left of its way.
 inline constexpr float GlowGone    = 0.02f;  // Less than this nobody sees.
-// The halo: the light of the iris around it, in its colour. It is strongest at the rim and falls off fast at first
-// and runs out softly, as the square of what is left of its way.
-inline constexpr float HaloReach   = 0.85f;  // Radii of the iris from its rim to where the halo ends.
-// A white of the eye is lit by it: at the rim it has this part of all the light of that colour on it, and with all
-// of it, it would be this much of the way on to the colour itself.
-inline constexpr float HaloLight   = 0.85f;
-inline constexpr float HaloTint    = 0.25f;
-// The night beyond a lid has this part of the colour (engine/view/halo.h): well below the tone of the eye, so the lid stays
-// a clean line.
-inline constexpr float HaloNight   = 0.42f;
+// In the night beyond a lid (engine/view/halo.h):
 inline constexpr float HaloBeyond  = 30.0f;  // Pixels from a lid to where it ends in the night, at most.
 inline constexpr float HaloOpen    = 28.0f;  // Where the eye is less than so many pixels high it has less of it:
 inline constexpr float HaloBeside  = 14.0f;  // what counts is how high it is within so many pixels to the left and right.

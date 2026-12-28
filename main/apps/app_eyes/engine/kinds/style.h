@@ -136,7 +136,37 @@
     number(73, float, fold_out, FoldOut, 0.0f, EYES_AS_WRITTEN, Iris, 0.0f, 4.0f,                                      \
            "The fold ends so far before the outer corner")                                                             \
     number(74, bool, even_30, Even30, false, EYES_AS_WRITTEN, None, 0.0f, 1.0f,                                        \
-           "On: 30 pictures a second in all that this eye does, for one whose calm pictures are late at 59")
+           "On: 30 pictures a second in all that this eye does, for one whose calm pictures are late at 59")           \
+    number(75, float, breath_time, BreathTime, 5.2f, EYES_AS_WRITTEN, Seconds, 0.5f, 60.0f,                            \
+           "The light of the iris swells and fades once in this time")                                                 \
+    number(76, float, breath_deep, BreathDeep, 0.16f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                               \
+           "It loses this part of its light then: 0 is an even light")                                                 \
+    number(77, float, breath_lag, BreathLag, 0.30f, EYES_AS_WRITTEN, Part, -1.0f, 1.0f,                                \
+           "The rim is this part of a breath behind the middle: ahead of it, if below zero")                           \
+    number(78, float, glow_light, GlowLight, 0.30f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+           "An iris that glows is lighter by this part")                                                               \
+    number(79, float, glow_heat, GlowHeat, 0.30f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                   \
+           "And its colour goes this part of the way to white where it is brightest")                                  \
+    number(80, float, halo_light, HaloLight, 0.85f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+           "The white has this part of the light of the glow at the rim of the iris: 0 is no halo on it")              \
+    number(81, float, halo_tint, HaloTint, 0.25f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                   \
+           "And it goes this part of the way to the colour of the light besides")                                      \
+    number(82, float, halo_reach, HaloReach, 0.85f, EYES_AS_WRITTEN, Iris, 0.05f, 2.0f,                                \
+           "The halo ends so far from the rim of the iris")                                                            \
+    number(83, float, halo_night, HaloNight, 0.42f, EYES_AS_WRITTEN, Part, 0.0f, 1.0f,                                 \
+           "Beyond a lid the halo has this part of its light: 0 is no halo there")                                     \
+    number(84, Rgb, blood_colour, BloodColour, (::eyes::Rgb{126, 10, 14}), EYES_AS_WRITTEN, Colour, 0.0f, 255.0f,      \
+           "What runs down from the lower lid: blood, or tears")                                                       \
+    number(85, uint8_t, blood_streaks, BloodStreaks, 2, EYES_AS_WRITTEN, None, 1.0f, 4.0f,                             \
+           "It runs in so many streaks")                                                                               \
+    number(86, float, blood_left, BloodLeft, -1.12f, EYES_AS_WRITTEN, Iris, -3.0f, 3.0f,                               \
+           "The middle of the streak furthest to the left: others stand evenly between the two")                       \
+    number(87, float, blood_left_wide, BloodLeftWide, 0.26f, EYES_AS_WRITTEN, Iris, 0.05f, 1.0f,                       \
+           "How wide that streak is")                                                                                  \
+    number(88, float, blood_right, BloodRight, 1.42f, EYES_AS_WRITTEN, Iris, -3.0f, 3.0f,                              \
+           "The middle of the one furthest to the right, which runs first: a single one stands here")                  \
+    number(89, float, blood_right_wide, BloodRightWide, 0.34f, EYES_AS_WRITTEN, Iris, 0.05f, 1.0f,                     \
+           "How wide that streak is")
 
 namespace eyes {
 
@@ -149,7 +179,7 @@ inline constexpr Outline Shape = {-2.25f, 0.10f, 2.25f, 0.10f,
                                   {0.00f, -0.90f, 1.00f}, {0.00f, 1.50f, 1.00f},
                                   {0.00f, 1.60f, 1.00f}};
 #define EYES_ONE(number, type, name, Name, own, read, unit, least, greatest, text) inline constexpr type Name = own;
-EYES_STYLE_NUMBERS(EYES_ONE)
+    EYES_STYLE_NUMBERS(EYES_ONE)
 #undef EYES_ONE
 }  // namespace styles
 
@@ -174,7 +204,7 @@ struct Style {
     ::eyes::Style                                                                                                      \
     {                                                                                                                  \
         ::eyes::faced(Shape), EYES_STYLE_NUMBERS(EYES_STYLE_READ)                                                      \
-    }
+}
 
 /**
  * @brief The table of the fields of a style: for each its number, name, type, unit, the least and the greatest that
@@ -189,6 +219,7 @@ struct StyleField {
         Colour,  // Three bytes: red, green, blue.
         Point,   // Two floats: to the right, and down. Or down, for each of the two corners.
         Arc,     // Three floats: the point that pulls a lid, and how hard. The range is that of the point.
+        Count,   // One byte: a whole number.
     };
     enum class Unit : uint8_t {
         None,
@@ -197,6 +228,7 @@ struct StyleField {
         Part,    // Parts of one.
         Times,   // So many times something else.
         Colour,  // 0 to 255 for each of red, green and blue.
+        Seconds,
     };
     uint16_t number;
     const char* name;
@@ -209,7 +241,12 @@ struct StyleField {
     // How many bytes of the value it is.
     constexpr int size() const
     {
-        return type == Type::Number ? 4 : type == Type::Flag ? 1 : type == Type::Colour ? 3 : type == Type::Point ? 8 : 12;
+        return type == Type::Number ? 4 : bytes() ? numbers() : type == Type::Point ? 8 : 12;
+    }
+    // Whether its numbers are bytes, and not floats.
+    constexpr bool bytes() const
+    {
+        return type == Type::Flag || type == Type::Colour || type == Type::Count;
     }
     // How many numbers it has, each of them in its range.
     constexpr int numbers() const
@@ -249,6 +286,24 @@ constexpr SizeOf size_of(const Style& pack, const Style& one)
     if (one.iris_size < OwnSizeLeast * pack.iris_size - 0.0005f) return SizeOf::Small;
     return SizeOf::Fine;
 }
+
+// The light around an iris (field 82) has to end before the tables of its colours do: engine/view/iris.h. They are made
+// for the size of the pack. So many radii of the screen from the middle it may go: an iris of the largest size has room
+// for a halo of 0.85.
+inline constexpr float HaloMost = PackSizeMost * 1.85f;
+constexpr bool halo_fits(float pack_size, const Style& one)
+{
+    return pack_size * (1.0f + one.halo_reach) <= HaloMost + 0.0005f;
+}
+
+// Two streaks of blood (fields 85 to 89) leave the lid in a bow each, and these need this much room between them.
+inline constexpr float BloodApart = 0.3f;
+constexpr bool blood_fits(const Style& one)
+{
+    if (one.blood_streaks < 2) return true;
+    const float step = (one.blood_right - one.blood_left) / float(one.blood_streaks - 1);
+    return step - std::max(one.blood_left_wide, one.blood_right_wide) >= BloodApart - 0.0005f;
+}
 }  // namespace styles
 
 namespace styles {
@@ -259,6 +314,10 @@ constexpr StyleField::Type type_of(float)
 constexpr StyleField::Type type_of(bool)
 {
     return StyleField::Type::Flag;
+}
+constexpr StyleField::Type type_of(uint8_t)
+{
+    return StyleField::Type::Count;
 }
 constexpr StyleField::Type type_of(Rgb)
 {
