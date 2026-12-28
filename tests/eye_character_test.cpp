@@ -72,14 +72,14 @@ void numbers()
 void living()
 {
     int fewest = 1 << 30;
-    float least = 1.0f;
+    float least = 1.0f, longest = 0.0f;
     for (const uint8_t kind : Kinds) {
         for (const uint32_t seed : Seeds) {
             Life life(seed);
             life.be(eye_of(kind));
             int blinks = 0, on = 0, awake = 0;
             bool was = false;
-            float first = -1.0f;
+            float first = -1.0f, gone = 0.0f;
             const int pictures = int(600.0f / Refresh);
             for (int i = 0; i < pictures; ++i) {
                 life.update(Refresh, true);
@@ -91,7 +91,10 @@ void living()
                 blinks += shut(pose) && !was;
                 was = shut(pose);
                 awake += life.awake();
-                on += life.awake() && (on_you(pose) || at_home(pose));
+                const bool home = !life.awake() || on_you(pose) || at_home(pose);
+                on += life.awake() && home;
+                gone    = home ? 0.0f : gone + Refresh;
+                longest = std::max(longest, gone);
             }
             if (characters::never_blinks(life.habits()))
                 assert(first <= 2.0f * Refresh);
@@ -103,16 +106,18 @@ void living()
     }
     std::printf(
         "in ten minutes it blinks %d times or more, and looks at you, or where its look rests, for %.0f%% of the time "
-        "or more\n",
-        fewest, 100.0f * least);
-    // An eye that does not blink is a picture, unless its character says so. And this one is looking at you.
+        "or more. It is away from there for %.1f s at most\n",
+        fewest, 100.0f * least, longest);
+    // An eye that does not blink is a picture, unless its character says so. How much of its time it looks at you is a
+    // trait: one that drifts is on its way for most of it. But it comes back.
     const bool never = f::BlinkOf == 0 && f::BlinkEvery == 0.0f;
     need(never || fewest >= 20,
          "it blinks 20 times in ten minutes or more. HoldFrom, HoldTo and LongTo say how long it waits.");
-    need(least >= 0.5f,
-         "it looks at you, or where HomeX and HomeY say, for half of its time or more. GlanceOf and AwayOf say how "
-         "often it does not, "
-         "SideLockTo and AwayHeldTo for how long.");
+    need(longest <= 60.0f && least > 0.0f,
+         "within a minute it looks at you again, or where HomeX and HomeY say: it is away for " +
+             std::to_string(longest) +
+             " s. GlanceOf and AwayOf say how often it looks away, SideLockTo and AwayHeldTo "
+             "for how long.");
 }
 
 // What a character has a share of none for, it never does: also not when something else that the dice have picked
@@ -132,6 +137,8 @@ void never()
             const Pose pose = life.pose();
             const bool won  = since < Glares;
             if (life.casting()) continue;
+            // A gesture may draw the pattern together, and it may glow: that is on its own list.
+            if (life.gesturing()) continue;
             // A hard blow draws the pattern of some eyes in. That is their answer and no stare, and fades to nothing.
             const bool blows  = life.habits().blow_tight != 0.0f;
             const float moved = blows && won ? 0.0f : std::fabs(pose.tight);
@@ -174,9 +181,13 @@ void asked()
             if (began < 0 && life.casting()) began = i, assert(!life.cast());
             if (began >= 0 && !life.casting()) over = i;
         }
+        // A character that holds nothing after a tap (CastHoldTo = 0) and has no effect in this build: nothing is seen.
+        Dice dice(1);
+        const bool nothing = f::CastHoldTo == 0.0f && life.effects().pick(eye_of(kind), Effects::None, dice).count == 0;
+        if (nothing && began < 0) continue;
         need(began >= 0 && began * Refresh < 3.0f,
              "a tap is answered within three seconds, and also when a blink comes first: "
-             "LidShut, LidHeld and LidOpen say how long that takes.");
+             "LidShut, LidHeld and LidOpen say how long that takes, and TapWaitTo and TapComes what comes before it.");
         need(over > began, "its power is over within a minute.");
 
         // A tap counts again a moment after the power has been used.
