@@ -56,6 +56,10 @@ bool same(bool a, bool b)
 {
     return a == b;
 }
+bool same(uint8_t a, uint8_t b)
+{
+    return a == b;
+}
 bool same(uint32_t a, uint32_t b)
 {
     return a == b;

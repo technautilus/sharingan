@@ -193,14 +193,14 @@ FAULTS = {
     "a flank of the halo ends in the column where it began": (HALO, "(in[1].to > 0 ? in[1] : in[0]).to = int16_t(x);", ""),
     "the second flank of the halo begins anew after every gap": (HALO, "            if (run.to == 0) run.from = int16_t(x);\n", "            run.from = int16_t(x);\n"),
     "the eye glows on in a fight": (LIFE, "        _glow_to = 0.0f;\n", ""),
-    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, feel::GlowIn);", ""),
+    "the glare does not glow": (LIFE, "add(Act::Glow, 0.0f, {_habits->glare_glow, 0.0f}, Lid::Calm, characters::number_of<&Habits::glow_in>(*_habits));", ""),
     "it glows by itself all the time": (LIFE, "dice < glows && _since_ember >= _habits->ember_every", "dice < glows"),
     "the iris of an eye that glows is no lighter": (IRIS, "Effects::Dims ? _light * _shine * _shade : _light * _shine;", "Effects::Dims ? _light * _shade : _light;"),
     "the iris of an eye that glows is no whiter": (IRIS, "if (heat > 0 && std::abs(s - HotStep) < HotSteps) {", "if (false) {"),
     "the halo on a white has the steps of the panel's colours": (IRIS, "even           = !_ringed && halo == 0;", "even           = !_ringed;"),
     "a white has no halo": (IRIS, "const int halo     = _ringed ? 0 : _halo;", "const int halo     = 0;"),
     "the halo on a white ends with a step": (IRIS, "const int lit = halo * left * left / (HaloSteps * HaloSteps);", "const int lit = left > 0 ? halo : 0;"),
-    "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
+    "the halo makes a white darker": (STYLE_KIND, "HaloTint, 0.25f", "HaloTint, 1.00f"),
     "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
     "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
     "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
@@ -466,7 +466,7 @@ FAULTS.update({
     "a small eye smiles with the cheek of a large one": (LIDS, "if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger, lifts *= 1.0f + pose.larger;", "", THREE_SIZES),
     "the line of a small eye begins in the rows of the pattern's corners": (LINE, "slopes.inner * times", "slopes.inner", THREE_SIZES),
     "the skin lies around the eye of the pattern": (SKIN, "const float radius = styles::iris_radius(*_style);", "const float radius = Radius * pattern_size();", THREE_SIZES),
-    "blood runs down in the columns of the pattern's eye": (TEARS, "styles::Sized ? streaks() : Spans;", "Spans;", THREE_SIZES),
+    "blood runs down in the columns of the pattern's eye": (TEARS_H, "return (StreamsOf[&_lids->style() - styles::All.data()]);", "return (First);", THREE_SIZES),
     "blood counts in radii of the pattern's iris": (TEARS_H, "if constexpr (styles::Sized) return styles::iris_radius(_lids->style());\n", "", THREE_SIZES),
     "the black line around a small eye is thinner": (IRIS, "_line[s - RimStep] = lined(distance(s), _style->rim_line, each);", "_line[s - RimStep] = lined(distance(s), _style->rim_line);", THREE_SIZES),
 })
@@ -940,6 +940,34 @@ ELSEWHERE.update({name: ((file, old, new), "eye_changes_test", []) for name, fil
     ("a shape may be told to do two things", CHANGE_LIMITS, "int(change.sinks()) > 1", "int(change.sinks()) > 2"),
     ("a change takes as long with a bounce as without", CHANGE_LIMITS, "damping(change.bounce)", "damping(0.0f)"),
     ("a change may take ten seconds", CHANGE_LIMITS, "LongestChange = 4.0f", "LongestChange = 10.0f"),
+)})
+
+# The light of an eye and what it sheds: each number of its style and its character is that of the eye, not of the pack.
+LIGHT = ["-DEYES_PACK=../../../../tests/packs/light"]
+ELSEWHERE.update({name: ((file, old, new), "eye_light_test", LIGHT) for name, file, old, new in (
+    ("every eye breathes as fast as the pack", SCREEN, "styles::number_of<&Style::breath_time>(_life.style())", "styles::All[0].breath_time"),
+    ("the light of every eye breathes as deep", IRIS, "styles::number_of<&Style::breath_deep>(*_style)", "styles::All[0].breath_deep"),
+    ("the rim of every eye breathes as late", IRIS, "styles::number_of<&Style::breath_lag>(*_style)", "styles::All[0].breath_lag"),
+    ("every iris is as light when it glows", IRIS_H, "styles::number_of<&Style::glow_light>(*_style)", "styles::All[0].glow_light"),
+    ("every iris is as white when it glows", IRIS_H, "styles::number_of<&Style::glow_heat>(*_style)", "styles::All[0].glow_heat"),
+    ("the light of every glow is as white", IRIS, "styles::number_of<&Style::glow_heat>(*_style)", "styles::All[0].glow_heat"),
+    ("every white has as much of a halo", IRIS_H, "styles::number_of<&Style::halo_light>(*_style)", "styles::All[0].halo_light"),
+    ("the halo on a white reaches as far in every eye", IRIS_H, "styles::number_of<&Style::halo_reach>(style)", "styles::All[0].halo_reach"),
+    ("the halo in the night reaches as far in every eye", HALO, "styles::number_of<&Style::halo_reach>(lids.style())", "styles::All[0].halo_reach"),
+    ("the night has as much of a halo in every eye", HALO, "styles::number_of<&Style::halo_night>(lids.style())", "styles::All[0].halo_night"),
+    ("an eye keeps the halo in the night of the last eye", HALO, "part != _part || !(_night == night)", "part != _part"),
+    ("every eye sheds blood", TEARS, "_tones.set(lids.style().blood_colour);", "_tones.set(styles::All[0].blood_colour);"),
+    ("every eye bleeds in the streaks of the pack", TEARS_H, "return (StreamsOf[&_lids->style() - styles::All.data()]);", "return (First);"),
+    ("a single streak stands at the left", TEARS_H, "/ float(style.blood_streaks - 1) : 1.0f;", "/ float(style.blood_streaks - 1) : 0.0f;"),
+    ("all streaks run at the same time", TEARS_H, "between(0.30f, 0.14f)", "between(0.14f, 0.14f)"),
+    ("the glow of every eye comes as fast", LIFE, "characters::number_of<&Habits::glow_in>(*_habits)", "characters::All[0].glow_in"),
+    ("the glow of every eye goes as fast", LIFE, "characters::number_of<&Habits::glow_out>(*_habits)", "characters::All[0].glow_out"),
+)})
+# And what a file may say of them.
+ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for name, file, old, new in (
+    ("a file has a halo that goes on beyond the tables", PACK_FIELDS, "if (!styles::halo_fits(sizes.iris, one))", "if (false)"),
+    ("a file has streaks of blood that touch each other", PACK_FIELDS, "if (!styles::blood_fits(one))", "if (false)"),
+    ("the streaks of blood are counted from one to the next but one", STYLE_KIND, "/ float(one.blood_streaks - 1);", "/ float(one.blood_streaks);"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.

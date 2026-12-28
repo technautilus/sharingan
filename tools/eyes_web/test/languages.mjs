@@ -244,6 +244,7 @@ const heard = new Set();
     if (type === "number") for (const part of [-0.1, 0, 0.3, 0.7, 1]) says([[name, least + (greatest - least) * part]]);
     if (type === "point" || type === "arc") for (const by of [-9, -2, -0.6, 0.6, 2, 9]) for (const i of [0, 1])
       says([[name, now[name].map((value, k) => k === i ? value + by : value)]]);
+    if (type === "count") for (const value of [least - 1, greatest, greatest + 1]) says([[name, value]]);
   }
   says([["skin_full", 3], ["skin_end", 1]]);
   says([["iris_tall", 1.4], ["fight_down", 1.2]]);
