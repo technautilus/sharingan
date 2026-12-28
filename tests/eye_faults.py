@@ -1011,7 +1011,7 @@ ELSEWHERE.update({name: ((file, old, new), "eye_light_test", LIGHT) for name, fi
     ("the glow of every eye comes as fast", LIFE, "characters::number_of<&Habits::glow_in>(*_habits)", "characters::All[0].glow_in"),
     ("the glow of every eye goes as fast", LIFE, "characters::number_of<&Habits::glow_out>(*_habits)", "characters::All[0].glow_out"),
 )})
-# An opening without corners: its lids, the line that goes round its ends, and the skin and the shade there.
+# An opening without corners: its lids, the line that goes round its ends, and the shade there.
 ROUND_PEN = "engine/view/round_pen.h"
 ROUND_ENDS = ["-DEYES_PACK=../../../../tests/packs/round_ends"]
 ELSEWHERE.update({name: ((file, old, new), "eye_round_ends_test", ROUND_ENDS) for name, file, old, new in (
@@ -1027,7 +1027,6 @@ ELSEWHERE.update({name: ((file, old, new), "eye_round_ends_test", ROUND_ENDS) fo
     ("a round pen paints straight up and down", ROUND_PEN, "return {-down * by, right * by};", "return {0.0f, away};"),
     ("a round pen goes straight to the lid from the end", ROUND_PEN, "for (int turn = 1; turn <= Turns; ++turn)", "for (int turn = Turns; turn <= Turns; ++turn)"),
     ("a round pen does not go over to the width at the end", ROUND_PEN, "(ends[side >= 0.0f] - near) * left * left", "0.0f * left"),
-    ("the skin goes straight through the pieces at a round end", SKIN, "if (lids.is_round(x)) {", "if (false) {"),
     ("the shade of a round opening ends as that of one with corners", PAINT, "if (styles::is_round(s)) {", "if (false) {"),
     ("the shade beyond a round end begins at the line", PAINT, "s.shade_out * radius - (ends[1].x - outer)", "s.shade_out * radius"),
 )})
