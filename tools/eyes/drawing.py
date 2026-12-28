@@ -22,8 +22,10 @@ class Ink:
     """A colour for shapes that are not black. They lie above the black ones, and above the core."""
 
     colour: tuple  # (red, green, blue) up to 255.
-    shapes: list  # As those of an eye: (shape, how often it is repeated around the middle).
+    # As those of an eye: (shape, how often it is repeated around the middle).
+    shapes: list = field(default_factory=list)
     strength: float = 1  # How much of what lies below they cover, from 0 to 1.
+    lights: list = field(default_factory=list)  # The same for shapes that do not turn with the pattern, as a highlight.
 
 
 @dataclass(frozen=True)

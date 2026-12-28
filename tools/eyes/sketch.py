@@ -44,7 +44,8 @@ def sketch(eye):
                      f'stroke-width="{width:.2f}" stroke-opacity="{strength:.2f}" clip-path="url(#rim)"/>')
     paints = [(shape, repeat, "black", 1) for shape, repeat in eye.shapes]
     for ink in eye.inks:
-        paints += [(shape, repeat, "rgb(%d,%d,%d)" % tuple(ink.colour), ink.strength) for shape, repeat in ink.shapes]
+        paints += [(shape, repeat, "rgb(%d,%d,%d)" % tuple(ink.colour), ink.strength) for shape, repeat in
+                   list(ink.shapes) + list(ink.lights)]
     for shape, repeat, paint, strength in paints:
         d = outline(shape)
         fill = "" if paint == "black" else f'fill="{paint}" '
