@@ -516,6 +516,24 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
 
+## The first start of a firmware
+
+A firmware is not given to anybody before its normal image has opened the eyes on a watch once. The measuring firmware does not replace that: it has no launcher, does not look for a pack in the partition, and is often built with another pack. A build with one more option needs no hand:
+
+```bash
+idf.py -B build/opens -DIDF_TARGET=esp32s3 -DSTOPWATCH_EYES_OPENS=ON build    # and -DEYES_PACK=<name>, as in the firmware that is given out
+```
+
+Its launcher opens the eyes three seconds after the start. Each eye is shown for three seconds and tapped once, and then the app closes, opens a second time for one eye, and closes again. After that the watch is as any other one. The rest of the firmware is the same: only the launcher and `app_eyes.cpp` know of the option (`by_itself.h`).
+
+The log must have, and a restart in between is a fault:
+
+- the line `… eyes from a pack of … bytes`, or `… eyes from place … of the partition for packs`;
+- after each eye the line `stack left: … of the main task, … of the other core`. Less than 1,000 bytes of either is too little for the next change;
+- `opened by itself: done` at the end.
+
+Flashing it is for a person to allow: [Never without a person](../AGENTS.md#never-without-a-person).
+
 ## When something goes wrong
 
 What tools say, what it most likely is, and what to do. The messages are those of the tools in December 2026. A picture that comes late is another matter: [What a part costs](../main/apps/app_eyes/README.md#what-a-part-costs).
@@ -544,6 +562,7 @@ What tools say, what it most likely is, and what to do. The messages are those o
 | `ModuleNotFoundError: No module named 'numpy'` | A drawing tool was started with the Python of the system | The environment of the drawing tools: [Add an eye](../main/apps/app_eyes/README.md#add-an-eye), step 2 |
 | `ninja: error: unknown target 'eyes_preview'` | The component that writes PNG files is missing. CMake said so in a line: `Without eyes_preview, which writes PNG files`. | `python3 fetch_repos.py mooncake-ui`, then run CMake again |
 | `(Not Run)` behind the names of tests, and `tests failed` | These tests were not built. `ctest` counts them as failed. | Name them behind `--target`, or build everything |
+| `error: the frame size of … bytes is larger than 2560 bytes` | A function of the eyes keeps too much on the stack. The main task has 10,240 bytes in all, and the task on the other core 5,120. | Make the large value where it stays, or a member of something that lies in the memory. Do not raise the limit in `main/CMakeLists.txt`. |
 | M5GFX does not build, or the component manager does not find a component | A space in the path, or `IDF_COMPONENT_LOCAL_STORAGE_URL` is set | [If the build fails](FLASH.md#build) |
 
 ### Git and GitHub
@@ -562,6 +581,7 @@ An AI agent stops here and asks: flashing, opening the port and resetting need [
 | No serial port | The cable only charges, an older firmware uses the port for Talk or Monitor, or the firmware on the watch gives no port | [Find the serial port](FLASH.md#find-the-serial-port): leave these apps, or start the download mode with the power button |
 | The port is listed, but `esptool.py` says `No serial data received` | The connection hangs on the side of the computer. Seen on macOS on 26 December 2026: the watch was in order. | Connect the device anew. Do not take the watch for broken, and do not erase it. |
 | The watch restarts when a log is opened, or its screen stays dark and the log is empty | Opening the port sets two lines that can reset the chip or start the download mode. Seen on macOS with `pyserial` on 26 and 27 December 2026. | Open the port only when nobody uses the watch, and expect a restart |
+| `***ERROR*** A stack overflow in task main has been detected`, and the watch restarts | A function took more of the stack than was left. The backtrace does not name it: the system only sees it when it changes to another task. | Build with the same options, and look for the largest `entry a1, …` in `xtensa-esp32s3-elf-objdump -d -C` of `irisling.elf` |
 
 ## Lessons
 
@@ -586,6 +606,8 @@ If pictures are late or torn, begin with [When a picture takes too long](PERFORM
 **More numbers than registers.** The drawing of the outlines was one large function, and its loops had more numbers in work than the chip has registers: many instructions in them only fetched a number from the stack or put it back. The first version that did less work was hardly faster than the old one. *A function of its own for each loop that goes over every edge or every pixel, and one more for what is rare. Look at what the compiler of the watch makes of it, and not at the C++.*
 
 **Memory that is called internal** (`e6164ea`). The stack of the task on the other core got a piece of the slow memory of the clock, because no piece of the fast one was left. Nothing failed. That core took up to 1.7 times as long, and 42 to 49 pictures of a run came late. *Read the line `fast memory left` in the log after each change that keeps something in memory.*
+
+**A second life on the stack** (issue 190). An eye that begins anew made a whole new life as a local value and copied it over the old one. A life holds the players of all effects: 1.6 KB with the six effects of the default, 4 KB when a file could bring its own, and 10,368 bytes with a pack of 31 effects. The main task has 10,240. No test on a computer has so small a stack. The measuring firmware ran clean, as it was only started with small packs, and the first normal firmware with the large pack restarted each time the eyes were opened. *No value on the stack that grows with a pack. The build has a limit for each function now, tried with the largest pack that the engine takes. And a firmware is started once before it is given out.*
 
 **Sending black strips** (`986a9a7`). Pictures were late, and the reason was first sought in the drawing. It was the bus: a black strip is drawn in 60 µs and needs up to 370 µs to be sent, and there are 17 of them. *Measure where the time goes before you make something faster.*
 

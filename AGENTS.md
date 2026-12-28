@@ -109,7 +109,7 @@ Paths in this table are below `main/apps/app_eyes/`. The app has three places, a
 | | `changes/` | How one eye turns into the next | Names of eyes |
 | | `packs/` | One folder for each pack, with the pack as bytes in `pack.bin`, what these were made from in `pack.sources`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table, in a `pack.bin` or in a `pack.sources` |
 | **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h`, `take_words.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
-| | `profile.h`, `soak.h` | The measuring firmware and the long tests. Only built when asked for | |
+| | `profile.h`, `soak.h`, `by_itself.h` | The measuring firmware, the long tests, and the normal firmware that opens the eyes by itself. Only built when asked for | |
 | **Door** | `choice.h`, `choice.cmake` | What the pack of a build names comes into the engine here, and nowhere else | |
 
 `tests/folders_test.py` guards the boundary: the engine includes only itself, standard C++ and `choice.h`, knows nothing of the chip, and names no eye and no series. An effect and a change say in letters which kind or tag they ask for, and never with `kind_of()`: that number is only right for the pack of the build.
@@ -127,7 +127,7 @@ All from the top of the repository. The path of the repository must not contain 
 | `python3 tools/check.py readme` | The READMEs list the eyes that the packs have, and the same contributors, the preview commands of `docs/PREVIEW.md` work in a fresh copy, and the pages give the same commands in English, Chinese and Japanese | The same | Minutes |
 | `python3 tools/check.py site` | The install page has what it needs of every pack | Python | Seconds |
 | `python3 tools/check.py page` | The living page draws the pictures that the tests look at, and says everything in each of its languages | Emscripten, Node | Minutes |
-| `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack | ESP-IDF v5.5.5 | Many minutes |
+| `python3 tools/check.py firmware` | The firmware builds without a warning: default, measuring, every pack. No function takes too much of the stack, not even with the largest pack | ESP-IDF v5.5.5 | Many minutes |
 | `python3 tools/check.py soak` | The six long tests of the watch compile | ESP-IDF v5.5.5 | Many minutes |
 | `python3 tools/check.py` | All of it. Names what it left out for want of a tool | | About ten minutes on 12 cores |
 
@@ -175,7 +175,7 @@ python3 tools/watch_count/count.py build/measure sasuke_eternal Glow            
 python3 tools/fast_memory.py build/kimetsu build                                 # what a pack takes of the fast memory, beside the default
 ```
 
-If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which the numbers of the pack are compiled and not read from its file; it will be removed. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
+If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which the numbers of the pack are compiled and not read from its file; it will be removed. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. `-DSTOPWATCH_EYES_OPENS=ON` builds the normal firmware, whose launcher opens the eyes by itself: [the first start of a firmware](docs/DEVELOPMENT.md#the-first-start-of-a-firmware). All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
 
 **When a command fails**, look for its message in [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) before you change anything: what it most likely is, and what to do.
 
@@ -192,7 +192,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 9. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
-10. **Fast memory is nearly used up:** 13 KB are left with the default while it is measured, the largest piece 8 KB, and 12 KB with some packs. The stack of the other core is part of it: no large local array in the drawing. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
+10. **Fast memory is nearly used up:** 13 KB are left with the default while it is measured, the largest piece 8 KB, and 12 KB with some packs. The stack of the other core is part of it: no large local array in the drawing, and no value on a stack that grows with the pack. The build stops at a function that takes more than 2,560 bytes of it. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
 11. **A test for each new thing, and in the engine a fault that it finds.** Add the fault to `tests/eye_faults.py`. A part on a shelf needs only its test. *A test that cannot fail proves nothing.*
 12. **Never write `tests/cost_measured.txt` to make a test pass.** *It holds what a watch has drawn in time.*
 13. **Name every source and licence:** `main/apps/app_eyes/CREDITS.md` for shapes, `THIRD_PARTY.md` for all else. Stills of a series are never committed.
