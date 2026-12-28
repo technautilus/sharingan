@@ -42,6 +42,15 @@ if(STOPWATCH_EYES_SOAK)
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
 endif()
 
+option(STOPWATCH_EYES_OPENS "The normal firmware, whose launcher opens the eyes by itself after a start (app_eyes/by_itself.h)" OFF)
+if(STOPWATCH_EYES_OPENS)
+    if(STOPWATCH_EYES_PROFILE OR STOPWATCH_EYES_SOAK)
+        message(FATAL_ERROR "STOPWATCH_EYES_OPENS is for the normal firmware: the measuring one and the long tests open "
+                            "the eyes themselves. The build folder keeps an option until it is given as OFF.")
+    endif()
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_OPENS=1)
+endif()
+
 # What the eye of this watch is: -DEYES_PACK=<name>, or one style or character alone. See apps/app_eyes/choice.cmake.
 # These only choose the file that it plays. The engine is that for the file of any pack: another pack compiles nothing of
 # it again.
@@ -89,6 +98,14 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     # A field that an initializer leaves out is zero, and the configurations of the drivers rely on that.
     -Wno-missing-field-initializers
 )
+# A function whose values are too large for the stack stops the build: else only a watch finds it, and restarts (issue
+# 190). It may take a third of the stack of the main task, and the eyes, which draw on a task with half of that stack
+# too, a quarter: half of the stack of that one.
+math(EXPR largest_frame "${CONFIG_ESP_MAIN_TASK_STACK_SIZE} / 3")
+math(EXPR largest_frame_of_the_eyes "${CONFIG_ESP_MAIN_TASK_STACK_SIZE} / 4")
+target_compile_options(${COMPONENT_LIB} PRIVATE -Werror=frame-larger-than=${largest_frame})
+file(GLOB_RECURSE eyes_sources "apps/app_eyes/*.cpp")
+set_property(SOURCE ${eyes_sources} APPEND PROPERTY COMPILE_OPTIONS -Werror=frame-larger-than=${largest_frame_of_the_eyes})
 
 # The firmware is built for debugging. The screen of the eye needs full speed for a smooth picture.
 file(GLOB_RECURSE fast_sources "apps/app_eyes/engine/view/*.cpp")
