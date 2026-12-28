@@ -325,6 +325,12 @@ private:
     Rgb base(int step) const;
     // The dark that runs over the iris: up to this step, and softly so over the last of them.
     static constexpr int DuskSteps = 64;
+
+public:
+    // The same in radii of the iris.
+    static constexpr float Dusk = float(DuskSteps) / float(Steps);
+
+private:
     static_assert(256 % DuskSteps == 0);
     int _night   = 0;
     float _shade = 1.0f;  // Of the light of the iris this part is left.

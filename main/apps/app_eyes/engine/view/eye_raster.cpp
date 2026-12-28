@@ -436,7 +436,9 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     // the pattern: the white may still go out around it while the table is used.
     const bool flat    = _next_pose.plain();
     const bool plain   = flat && !_next_opening;
-    _turning           = length >= turnArc() && !resting && flat && (!_next_opening || _next_opening->wide());
+    // The table knows no colour of a shape: an eye with inks is drawn by its outlines, as every eye with lids.
+    _turning =
+        length >= turnArc() && !resting && flat && (!_next_opening || _next_opening->wide()) && figure.inks() == 0;
     const bool moved   = !(_pose == _next_pose);
     // The outlines of a resting eye are kept while they are drawn the same way. Flat on the screen is one way, and on
     // the ball another, with what belongs to it: lids may come before a ball that does not move.
@@ -506,7 +508,27 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     _back  = resting ? 0.0f : arc;
     _split = twice ? split : 0.0f;
     _copies = twice ? MaxCopies : length < sharp || resting ? 1 : MaxCopies;
-    for (int curve = 0; curve < _copies * _count; ++curve) _hole[curve] = figure.hole(curve % _count);
+    _layers = 1 + figure.inks();
+    for (int curve = 0; curve < _copies * _count; ++curve) {
+        _hole[curve]  = figure.hole(curve % _count);
+        _layer[curve] = uint8_t(figure.ink(curve % _count));
+    }
+}
+
+void EyeRaster::light(const EyeFigure& figure, float light, float dim, float dark)
+{
+    for (int ink = 1; ink <= figure.inks(); ++ink) {
+        // The dark has a soft edge, as wide as that in the iris.
+        const float night =
+            std::clamp((dark * (1.0f + Iris::Dusk) - figure.reach(ink)) * (1.0f / Iris::Dusk), 0.0f, 1.0f);
+        const float shine = light * (1.0f - dim) * (1.0f - night);
+        const Rgb colour  = figure.colour(ink);
+        const auto part   = [&](uint8_t of, int most) {
+            return unsigned(float(of) * shine * (float(most) / 255.0f) + 0.5f);
+        };
+        const unsigned pixel = part(colour.r, 31) << 11 | part(colour.g, 63) << 5 | part(colour.b, 31);
+        _tints[ink - 1]      = {uint16_t(pixel << 8 | pixel >> 8), uint8_t(32.0f * figure.strength(ink) + 0.5f)};
+    }
 }
 
 void EyeRaster::build(int half, const EyeFigure& figure, const Iris& iris)
@@ -628,10 +650,11 @@ bool EyeRaster::sort(int curves, int most)
     constexpr int Height = Sub * HalfRows;
     static_assert(std::has_single_bit(unsigned(Height)));
     constexpr int Shift = std::countr_zero(unsigned(Height));
-    std::array<uint16_t, Bands + 1> count{};
-    const auto each = [&](auto use) {
+    std::array<uint16_t, Bands + 1> count;
+    const auto each = [&](int layer, auto use) {
         const EyeFigure::Point* points = _work->outlines.points.data();
         for (int c = 0; c < curves; ++c, points += PointsEach) {
+            if (_layer[c] != layer) continue;
             int before = points[PointsEach - 1].y;
             for (int k = 0; k < PointsEach; ++k) {
                 const int y    = points[k].y;
@@ -645,18 +668,23 @@ bool EyeRaster::sort(int curves, int most)
             }
         }
     };
-    each([&](int band, uint16_t) { ++count[band]; });
     int sum = 0;
-    for (int b = 0; b <= Bands; ++b) {
-        _first[b] = uint16_t(std::min(sum, most));
-        sum += count[b];
-        count[b] = _first[b];
+    for (int layer = 0; layer < _layers; ++layer) {
+        count.fill(0);
+        each(layer, [&](int band, uint16_t) { ++count[band]; });
+        for (int b = 0; b <= Bands; ++b) {
+            _first[layer][b] = uint16_t(std::min(sum, most));
+            sum += count[b];
+        }
     }
     if (sum > most) {
-        _first.fill(0);
+        for (auto& first : _first) first.fill(0);
         return false;
     }
-    each([&](int band, uint16_t edge) { _work->outlines.edges[count[band]++] = edge; });
+    for (int layer = 0; layer < _layers; ++layer) {
+        count = _first[layer];
+        each(layer, [&](int band, uint16_t edge) { _work->outlines.edges[count[band]++] = edge; });
+    }
     return true;
 }
 
@@ -1100,7 +1128,7 @@ inline uint16_t under_edge(uint16_t pixel, int cover)
 
 // The cover of every edge in a band, row by row. The edges and the pixels have a function each, and what is rare has
 // more of them: so the processor has a register for nearly every number in the loops that go over all of them.
-[[gnu::noinline]] void EyeRaster::crossRows(int top, int rows, int half)
+[[gnu::noinline]] void EyeRaster::crossRows(int top, int rows, int half, int layer)
 {
     constexpr int Cells = ScreenSize + 2, Right = ScreenSize * Sub;
     Outlines& work                       = _work->outlines;
@@ -1109,8 +1137,8 @@ inline uint16_t under_edge(uint16_t pixel, int cover)
     uint32_t* const marks                = _touched[half][0].data();
     static_assert(sizeof(work.cover[0][0]) == Cells * sizeof(int16_t) &&
                   sizeof(_touched[0][0]) == Words * sizeof(uint32_t));
-    const uint16_t* edge       = work.edges.data() + _first[top / HalfRows];
-    const uint16_t* const last = work.edges.data() + _first[top / HalfRows + 1];
+    const uint16_t* edge       = work.edges.data() + _first[layer][top / HalfRows];
+    const uint16_t* const last = work.edges.data() + _first[layer][top / HalfRows + 1];
     const int above = top * Sub, limit = rows * Sub;
     for (; edge != last; ++edge) {
         const int k               = *edge;
@@ -1301,15 +1329,77 @@ struct EyeRaster::Laid {
 void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, const Iris& iris, uint16_t* pixels)
 {
     const int band = top / HalfRows;
-    // An eye without shapes, and what lies above and below them.
-    if (_first[band] == _first[band + 1]) return;
-    PartClock clock;
-    crossRows(top, rows, half);
-    clock.to(_times[half].edges);
-
+    const auto none = [&](int layer) { return _first[layer][band] == _first[layer][band + 1]; };
     // From a sum to 0..32.
     const int shift = std::countr_zero(unsigned(Full / 32)) + (_copies == 2 ? 1 : 0);
     static_assert(MaxCopies == 2);
+    PartClock clock;
+    // An eye without shapes, and what lies above and below them.
+    if (!none(0)) {
+        crossRows(top, rows, half, 0);
+        clock.to(_times[half].edges);
+        layBlack(top, rows, half, left, width, shift, iris, pixels);
+        clock.to(_times[half].lay);
+    }
+    for (int layer = 1; layer < _layers; ++layer) {
+        if (none(layer)) continue;
+        crossRows(top, rows, half, layer);
+        clock.to(_times[half].edges);
+        for (int row = 0; row < rows; ++row) {
+            const auto [first, end] = seenIn(top + row, left, width);
+            layInk(pixels + row * width - left, _touched[half][row].data(), _work->outlines.cover[half][row].data(),
+                   shift, first, end, _tints[layer - 1]);
+        }
+        clock.to(_times[half].lay);
+    }
+}
+
+// The columns of a row in which a shape may be seen: from the first, and before the second.
+std::pair<int, int> EyeRaster::seenIn(int y, int left, int width) const
+{
+    const Seen::Row& inside = _seen.rows[y];
+    int first = 0, end = 0;
+    if (_plain) {
+        const int part = _half_width[y];
+        first = Middle - part, end = Middle + part;
+    } else if (inside.to > inside.from) {
+        first = std::max<int>(inside.from - 1, left), end = std::min<int>(inside.to + 1, left + width);
+    }
+    // Nothing where a lid is: the lids only take light away at their edges.
+    if (_opening) first = std::max<int>(first, _opening->from(y)), end = std::min<int>(end, _opening->to(y));
+    return {first, end};
+}
+
+// Lays the shapes of an ink over a row, and leaves its cover and its marks empty.
+void EyeRaster::layInk(uint16_t* line, uint32_t* touched, int16_t* sums, int shift, int first, int end, Tint tint) const
+{
+    int sum = 1 << (shift - 1), cover = 0, x = 0;
+    const auto lay = [&](int to) {
+        const int part = std::clamp(cover, 0, 32) * tint.part >> 5;
+        if (part == 0) return;
+        const int stop = std::min(to, end);
+        for (int at = std::max(x, first); at < stop; ++at) line[at] = blend(line[at], tint.pixel, uint32_t(32 - part));
+    };
+    for (int word = 0; word < Words; ++word) {
+        for (uint32_t bits = touched[word]; bits != 0;) {
+            const int bit = std::countl_zero(bits), at = word * 32 + bit;
+            bits &= ~(0x80000000u >> bit);
+            // Up to here the cover stays as it was, and from here on it is another one.
+            lay(at);
+            sum += sums[at];
+            sums[at] = 0;
+            cover    = sum >> shift;
+            x        = at;
+        }
+        touched[word] = 0;
+    }
+    lay(ScreenSize);
+}
+
+// Lays the black shapes over some rows whose covers are there.
+void EyeRaster::layBlack(int top, int rows, int half, int left, int width, int shift, const Iris& iris,
+                         uint16_t* pixels)
+{
     const int core_radius = iris.coreRadius();
     const Seen& seen      = _seen;
     for (int row = 0; row < rows; ++row) {
@@ -1319,18 +1409,8 @@ void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, c
         if (word == Words) continue;
         touched[Words - 1] |= 1;  // The mark behind the last one, in the column EndMark.
         const int y             = top + row;
-        const Seen::Row& inside = seen.rows[y];
-        Laid laid{.y = y, .black = 0, .first = 0, .end = 0, .red_from = 0, .red_to = 0};
-        if (_plain) {
-            const int part = _half_width[y];
-            laid.first = Middle - part, laid.end = Middle + part;
-        } else if (inside.to > inside.from) {
-            laid.first = std::max<int>(inside.from - 1, left), laid.end = std::min<int>(inside.to + 1, left + width);
-        }
-        // Nothing where a lid is: the lids only take light away at their edges.
-        if (_opening)
-            laid.first = std::max<int>(laid.first, _opening->from(y)),
-            laid.end   = std::min<int>(laid.end, _opening->to(y));
+        const auto [first, end] = seenIn(y, left, width);
+        Laid laid{.y = y, .black = 0, .first = first, .end = end, .red_from = 0, .red_to = 0};
         // The columns in which the part of the shapes that stays red may be.
         int red_from = 0, red_to = 0;
         if (core_radius > 0 && _plain) {
@@ -1344,7 +1424,6 @@ void EyeRaster::drawOutlines(int top, int rows, int half, int left, int width, c
         laid.red_to   = red_from < red_to ? red_to : laid.end;
         layRow(pixels + row * width - left, word, touched, _work->outlines.cover[half][row].data(), shift, laid, iris);
     }
-    clock.to(_times[half].lay);
 }
 
 // Even is for a blur that goes once around: then the angle of a block does not matter.
