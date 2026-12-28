@@ -12,6 +12,9 @@
 // comes. A build may also name one style or one character in place of that of its pack: EYES_STYLE=<name> and
 // EYES_CHARACTER=<name>. choice.cmake takes the three for the watch and for the computer, and tells them to this file.
 //
+// The firmware takes none of that. It plays the file of a pack, pack.bin, and its engine is the same for every pack: it
+// is built with EYES_OF_A_FILE. eyes_of_any_file() in choice.cmake says what goes with that.
+//
 // This file holds names only. Who needs what they name includes it: engine/model/feel.h the style and the character,
 // effects/effects.h and changes/changes.h their lists, engine/model/eye_order.h the eyes.
 
@@ -22,7 +25,9 @@
 #define EYES_TEXT_OF(...) #__VA_ARGS__
 #define EYES_TEXT(...) EYES_TEXT_OF(__VA_ARGS__)
 
-#ifdef EYES_PACK
+#ifdef EYES_OF_A_FILE
+#define EYES_ORDER nobody  // All that an eye has comes with it from the file. What is built is packs/left_out.h.
+#elif defined(EYES_PACK)
 #include EYES_PACK_FILE(EYES_PACK)
 #else
 #include "packs/uchiha/pack.h"

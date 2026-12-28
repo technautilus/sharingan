@@ -391,6 +391,10 @@ WORDS.en = {
     Concern: ["Concern",
       "The look goes aside with worried lids, comes back, and the lower lid smiles a little."],
   },
+
+  // The drawings of the shelf that no pack has: the page shows the name of the file. Other languages say theirs here.
+  drawings: {},
+
   // The changes of main/apps/app_eyes/changes/, as [name on a button, what is seen].
   changes: {
     Tomoe: ["Tomoe",
@@ -538,6 +542,18 @@ WORDS.en = {
       "Only a shape with the whole eye may have an iris of another size than the first one.",
     "an iris is at least 0.6 of that of the first look":
       "The iris must be at least 0.6 of the size of that of the first shape of the eye.",
+    "the iris of the first look, times 1 + the reach of the halo, is 1.406 at most":
+      "The halo reaches too far for an iris of this size.",
+    "there are 0.3 radii of the iris between two streaks of blood":
+      "Two streaks of blood are too close to each other.",
+    "a shape has an ink that its eye has":
+      "A shape has an ink that its eye does not have.",
+    "a light has an ink that its eye has, and is not the pupil":
+      "A light needs an ink that its eye has, and it cannot be the pupil.",
+    "an eye has no more than 36 shapes with its lights":
+      "An eye has room for 36 shapes, with its lights.",
+    "a line around a round opening has no tips":
+      "The line has tips, but a round opening has no corners for them.",
     "no iris is larger than that of the first look":
       "An iris must not be larger than that of the first shape of the eye.",
     "\"every\" and \"none\" stand alone on a list of effects":

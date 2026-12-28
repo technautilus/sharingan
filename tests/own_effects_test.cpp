@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // The effects that a file brings, in a build that takes them (engine/play/own.h): the watch as it comes, with its six
-// effects, is given others. That a file shows the same as the build of its pack is asked by the tests own_effects_*,
+// effects, is given others. That a file shows the same as the build of its pack is asked by the tests pictures_*,
 // which compare films. Here is what those cannot see:
 //
 //   - Which effect a name is, if the file and the build both have one, and what a list of a character makes of it.

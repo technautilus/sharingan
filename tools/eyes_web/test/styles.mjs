@@ -49,7 +49,7 @@ function dressed(engine, odd) {
     const now = Own.whole(engine, eye)[name], mean = (least + greatest) / 2;
     const on = (value, middle, part) => Own.round(value + (middle - value) * part, 4);
     const other = (part) => type === "flag" ? !now : type === "colour" ? Own.ofPanel(now === "#000000" ? "#a07860" : "#b0a898") :
-      type === "number" ? on(now, mean, part) : type === "point" ? now.map((value) => on(value, 0, part)) :
+      type === "number" ? on(now, mean, part) : type === "count" ? Math.max(now - 1, least) : type === "point" ? now.map((value) => on(value, 0, part)) :
       [on(now[0], 0, part), on(now[1], 0, part), on(now[2], (pull[0] + pull[1]) / 2, part / 3)];
     const before = eye.style;
     let taken = false;

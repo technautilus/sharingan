@@ -420,7 +420,7 @@ const Editor = (() => {
     };
     const number = (to, field, name = () => fieldName(field), i = -1) => {
       const [least, most] = i < 0 ? [field.least, field.greatest] : field.pull;
-      const step = 10 ** Math.round(Math.log10((most - least) / 100)), digits = Math.max(-Math.log10(step), 0);
+      const step = field.type === "count" ? 1 : 10 ** Math.round(Math.log10((most - least) / 100)), digits = Math.max(-Math.log10(step), 0);
       const control = slider(to, name, [least, most, step], () => i < 0 ? now(field.name) : now(field.name)[i], (value) => {
         const all = now(field.name), from = i < 0 ? all : all[i];
         const set = (part) => Own.round(from + (value - from) * part, digits);
@@ -450,7 +450,7 @@ const Editor = (() => {
       return label;
     };
     const one = (to, field) => {
-      if (field.type === "number") number(to, field);
+      if (field.type === "number" || field.type === "count") number(to, field);
       if (field.type === "colour") colour(to, field);
       if (field.type === "flag") explain(tick(to, () => fieldName(field), now(field.name), (on) => restyle([[field.name, on]])), field);
     };

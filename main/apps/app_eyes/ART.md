@@ -56,7 +56,7 @@ These five were in this repository, or on the way to it. Each stands for a mista
 - **A target where the still has a glow, or a glow where it has rings.** The colours are measured like the shapes: two that lie 0.02 apart make an edge, and two that lie far apart make a glow.
 - **Pure black and pure white.** A series seldom uses them. The outline of Rengoku's iris is a dark brown and the white of the Uchiha is a cool grey. Pick the colours from the still.
 - **What the still does not have.** A star in the pupil, a second outline, a sparkle. If it is not in the reference, it is not in the eye.
-- **A trick for what the watch cannot draw.** A highlight that is cut out of a shape turns with the pattern, and a tall iris that is drawn as a round one with black sides is a mask. Leave it out, say in the README of your pack what is missing, and ask for it in an issue.
+- **A trick for what the watch cannot draw.** A highlight that is cut out of a shape turns with the pattern (draw it as [a light](README.md#lights)), and a tall iris that is drawn as a round one with black sides is a mask. What the watch cannot draw, leave out, say in the README of your pack what is missing, and ask for it in an issue.
 
 ## The lids
 

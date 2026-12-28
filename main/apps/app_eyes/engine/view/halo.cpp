@@ -32,15 +32,18 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
         _lids          = nullptr;
         return;
     }
-    if (part != _part || colour.r != _colour.r || colour.g != _colour.g || colour.b != _colour.b) {
+    const float night = styles::number_of<&Style::halo_night>(lids.style());
+    if (part != _part || !(_night == night) || colour.r != _colour.r || colour.g != _colour.g ||
+        colour.b != _colour.b) {
         _part   = part;
+        _night  = night;
         _colour = colour;
         // The light falls off fast at first and runs out softly. The pixels that an edge runs through get the first
         // tone, and are no lighter for it than the lid leaves them.
         int lit = 0;
         for (int i = 0; i < int(_tones[0].size()); ++i) {
             const int left     = std::min(Steps - (i - Before), Steps);
-            const uint32_t now = uint32_t(feel::HaloNight * part * left * left) * 256u / (Steps * Steps);  // Of 65536.
+            const uint32_t now = uint32_t(night * part * left * left) * 256u / (Steps * Steps);  // Of 65536.
             const uint32_t r = colour.r * now >> 8, g = colour.g * now >> 8, b = colour.b * now >> 8;
             for (int place = 0; place < 4; ++place) {
                 _tones[place][i] = pack(r, g, b, Thresholds[place]);
@@ -76,7 +79,8 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
     Eyeball ball;
     ball.wear(lids);
     ball.set(look);
-    EYES_FROM_SIZE float Rim = Radius * pattern_size(), Way = Rim * feel::HaloReach;
+    EYES_FROM_SIZE float Rim = Radius * pattern_size();
+    const float Way          = Rim * styles::number_of<&Style::halo_reach>(lids.style());
     const Eyeball::Form form = ball.form();
     const float middle_x = Radius + ball.middleX() * Rim, middle_y = Radius + ball.middleY() * Rim;
     const auto distance = [&](int x, int edge) {
@@ -97,7 +101,7 @@ void Halo::set(const Lids& lids, float light, Rgb colour, const Eyeball::Pose& l
         far[i] = {distance(x, met ? point : edges.upper), distance(x, met ? point : edges.lower)};
     }
     // The halo ends so many steps from the middle of the iris, and so many beyond its rim.
-    EYES_FROM_SIZE int End = int((Rim + Way) * Far), Reach = int(Way * Far);
+    const int End = int((Rim + Way) * Far), Reach = int(Way * Far);
     // The round screen is so many rows high above its middle in a column, and as many below it: the light ends at
     // its rim. That is a few rows more or fewer from one column to the next. In halves of a pixel all are whole
     // numbers: the middle of a column lies an odd number of them beside the middle of the screen.

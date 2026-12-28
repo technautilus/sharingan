@@ -26,11 +26,11 @@ idf.py -B build/kimetsu -DIDF_TARGET=esp32s3 -DEYES_PACK=kimetsu build
 idf.py -B build/kimetsu -p PORT flash
 ```
 
-The build says in one line what it builds: `Irisling: the pack kimetsu`, and whether its eyes are those of the file or compiled. A name that is no pack stops it, with the list of the packs that there are.
+The build says in one line what it builds: `Irisling: the pack kimetsu`. A name that is no pack stops it, with the list of the packs that there are.
 
 A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 
-Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). Such a build has the styles, the characters and the effects compiled into it, because the file of the pack does not have the one that you name. The options work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
+Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). The file of the pack does not have what you name, so the build writes a file of its own into its folder, with a C++ compiler of your computer. The options work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
 
 ```bash
 idf.py -B build/sleepy -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=sleepy build
@@ -148,6 +148,14 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    ```
 
    That is `pack.bin`: the pack as bytes, with its eyes, their styles, their characters, their effects, their changes, the title and the words under "Made by". The watch plays this file. Beside it the tool writes `pack.sources`, which says what the file was made from: commit both. Write them again whenever `pack.h`, a style, a character, an effect or a change that it names, or these lines change. Else the build stops and says what to run.
+
+   Then keep what your eyes show:
+
+   ```bash
+   python3 tests/pictures.py <name>
+   ```
+
+   That writes `tests/pictures/<name>.txt`, sums of the pictures of your pack. Commit it. From then on a test says if a change of the engine makes one of your eyes look or behave in another way. Write it again when you change your eyes.
 5. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 6. Look at it: film every eye of it, and read its cost sheet. [Cover the pattern](../../../../docs/DEVELOPMENT.md#the-character-of-an-eye): could one still tell who it is?
 7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs. It needs numpy and Pillow. The environment of the drawing tools has the first, and gets the second with `build/eyes_tool/bin/pip install pillow`; then start the tool with `build/eyes_tool/bin/python`.
