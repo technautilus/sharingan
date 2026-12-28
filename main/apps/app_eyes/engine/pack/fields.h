@@ -102,7 +102,8 @@ struct Sizes {
     uint16_t keys       = 0,  // and of one of its tracks.
         outs            = 0;
     uint16_t changes    = 0;  // Of the pack.
-    uint16_t inks       = 0;  // Of one eye, at most.
+    uint16_t inks       = 0;  // Of one eye, at most,
+    uint16_t lights     = 0;  // and as many of its lights.
 };
 
 /**
@@ -356,7 +357,7 @@ inline constexpr Values AContour = [] {
 
 inline constexpr Values AnInk = values<Ink>("ink", InkFields);
 
-// 14 is for its lights and 15 for the second outline of its pupil: FORMAT.md.
+// 15 is for the second outline of its pupil: FORMAT.md.
 inline constexpr auto EyeFields = std::to_array<Field>({
     {1, "id", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 31.0f, offsetof(Eye, id),
      "What it is known by: the name of the file of its drawing"},
@@ -387,6 +388,8 @@ inline constexpr auto EyeFields = std::to_array<Field>({
      nullptr, nullptr, false, nullptr, &Sizes::characters},
     {13, "inks", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostInks), offsetof(Eye, design.inks),
      "The colours of those of its shapes that are not black", &AnInk, 1, &Sizes::inks},
+    {14, "lights", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Eye, design.lights),
+     "Its shapes that do not turn with the pattern: each has an ink", &AContour, 1, &Sizes::lights},
     {16, "upright", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, 12.0f, offsetof(Eye, design.upright),
      "In how many positions its pattern stands as it should: 0 is in every one"},
     // 17 was once whether its power may turn it. A file may still have it, and it is skipped: the character says it.
@@ -1224,6 +1227,8 @@ inline constexpr auto SizesFields = std::to_array<Field>({
      "How many changes"},
     {17, "inks", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostInks), offsetof(Sizes, inks),
      "The most inks of one eye"},
+    {18, "lights", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostShapes), offsetof(Sizes, lights),
+     "The most lights of one eye"},
 });
 
 inline constexpr int NumbersEach = 2 * PointsEach;  // Of an outline: x and y of each point.

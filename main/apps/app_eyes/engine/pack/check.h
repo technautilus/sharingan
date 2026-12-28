@@ -237,7 +237,8 @@ private:
         _here = {.record = record};
         return said == are || wrong(Wrong::Sizes, "the record sizes says another number of them");
     }
-    // Every shape has an ink that its eye has. It is asked where the eyes lie in the room, with their lists.
+    // Every shape has an ink that its eye has, and every light has one. And there is room for all of them together:
+    // each of the two lists was held against it alone. It is asked where the eyes lie in the room, with their lists.
     template <typename Kept>
     bool inks(std::span<const Kept> all)
     {
@@ -252,6 +253,19 @@ private:
             _here = {.record = EyesKind, .one = int(i), .value = "contour"};
             for (const Contour& contour : design->contours)
                 if (contour.ink > design->inks.size()) return wrong(Wrong::Rule, "a shape has an ink that its eye has");
+            if (design->lights.empty()) continue;
+            int shapes  = 0;
+            float edges = 0.0f;
+            for (const auto& all_of_them : {design->contours, design->lights})
+                for (const Contour& contour : all_of_them)
+                    shapes += contour.repeat, edges += AContour.edges(&contour, *_sizes);
+            for (const Contour& contour : design->lights)
+                if (contour.ink == 0 || contour.ink > design->inks.size() || contour.pupil)
+                    return wrong(Wrong::Rule, "a light has an ink that its eye has, and is not the pupil");
+            if (shapes > MostShapes) return wrong(Wrong::Rule, "an eye has no more than 36 shapes with its lights");
+            if (edges > edges_for(iris_for_edges(*_sizes)))
+                return wrong(Wrong::Rule,
+                             "the shapes of an eye have more edges than an iris of this size has room for");
         }
         return true;
     }

@@ -384,6 +384,10 @@ WORDS.en = {
       "Two streaks of blood are too close to each other.",
     "a shape has an ink that its eye has":
       "A shape has an ink that its eye does not have.",
+    "a light has an ink that its eye has, and is not the pupil":
+      "A light needs an ink that its eye has, and it cannot be the pupil.",
+    "an eye has no more than 36 shapes with its lights":
+      "An eye has room for 36 shapes, with its lights.",
     "a line around a round opening has no tips":
       "The line has tips, but a round opening has no corners for them.",
     "no iris is larger than that of the first look":

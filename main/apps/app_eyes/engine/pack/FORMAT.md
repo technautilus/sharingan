@@ -166,6 +166,7 @@ the number. A field that is *gone* was in files once: a reader skips it, and its
 | 15 | outs | u16 | The most outs of one track. |
 | 16 | changes | u16 | How many changes. |
 | 17 | inks | u16 | The most inks of one eye. |
+| 18 | lights | u16 | The most lights of one eye. |
 
 An engine has a greatest value for each, and refuses a pack that asks for more. This one takes 200 eyes, 1000 outlines,
 36 shapes in an eye (and so no more contours), 32 rings, 32 stops, 17 looks, 33 characters, 32 names and 32 words on the lists of a character, an iris of 0.76, 32 effects, 4
@@ -214,7 +215,7 @@ An eye:
 | 11 | look | u16 | | Its place in the looks of the pack. 0, the default: the first one, which is that of the pack. Any other must be there. |
 | 12 | character | u16 | | The same for the characters of the pack. |
 | 13 | inks | list | | The colours of those of its shapes that are not black, up to four: see below. |
-| 14 | lights | *kept* | | Highlights that stay in place, a list. |
+| 14 | lights | list | | Its shapes that do not turn with the pattern, as a highlight: contours, each with an ink, and none of them the pupil. With them an eye has 36 shapes at most. An engine from before the lights leaves them out. |
 | 15 | opened | *kept* | | A second outline for its pupil, when it is open. Without one it opens to a circle. |
 | 16 | upright | u8 | | In how many positions, evenly around, its pattern stands as it should, up to 12. 0, the default: in every one. |
 | 17 | turns | *gone* | | Was once 0 for an eye that its power may not turn. A reader skips it, and no writer writes it: whether a pattern turns is said by the character, in its field `turns`, and that counts also in a file that has both. |
