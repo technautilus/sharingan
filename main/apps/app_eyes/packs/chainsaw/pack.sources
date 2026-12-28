@@ -1,5 +1,5 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-5d9382a35b67973c pack.bin
+2c327a7b145a50a6 pack.bin
 5c9b38ed33d649df packs/chainsaw/pack.h
 c1fc034e0dd6828f packs/left_out.h
 7de1b284cf6a9de7 styles/makima.h
@@ -10,8 +10,8 @@ c83d21023c037337 effects/heartbeat.h
 1edb10097559bbb5 changes/bloom.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-ec59933563bee0eb engine/kinds/habits.h
-eefdb3cad086bebb engine/kinds/events.h
+99be2efd1f1a62f1 engine/kinds/habits.h
+39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

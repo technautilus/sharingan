@@ -64,9 +64,12 @@ void table_holds()
         need(field.least < field.greatest && field.text[0] != 0, std::string(field.name) + " has a range and a line of text");
         for (int byte = 0; byte < field.size(); ++byte) ++fields[field.place + byte];
     }
-    // Behind the flag at its end each Power has three bytes that are nothing.
+    // Behind the flag at its end each Power has three bytes that are nothing. Its answers are a list of the file, and
+    // no field.
     for (std::size_t byte = 0; byte < fields.size(); ++byte) {
-        const bool nothing = byte < sizeof(Habits::powers) && byte % sizeof(Power) > offsetof(Power, tires);
+        const bool answers = byte >= offsetof(Habits, does) && byte < offsetof(Habits, does) + sizeof(Habits::does);
+        const bool nothing =
+            answers || (byte < sizeof(Habits::powers) && byte % sizeof(Power) > offsetof(Power, tires));
         need(fields[byte] == !nothing, "every byte of a character is one field of its table, and no other: byte " +
                                            std::to_string(byte) + " is " + std::to_string(fields[byte]));
     }
@@ -120,8 +123,8 @@ void characters_are_complete()
     // What nobody has said is nobody's: no trait, no mood, and no effect.
     constexpr Habits Nobody;
     static_assert(Nobody.away_of == 0 && Nobody.stare_of == 0 && Nobody.ember_of == 0 && Nobody.glare_glow == 0.0f &&
-                  Nobody.glare_light == 0.0f && Nobody.on_shake == Shake::Disturbed &&
-                  Nobody.after_shake == After::Blink);
+                  Nobody.glare_light == 0.0f && Nobody[On::ShakeLight] == Does::Disturbed &&
+                  Nobody[On::AfterShakeLight] == Does::Blink);
     static_assert(Nobody.stare_near == 0.0f && Nobody.stare_tight == 0.0f && Nobody.open_of == 0 &&
                   Nobody.still_of == 100);
     for (const Power& power : Nobody.powers)
@@ -133,15 +136,10 @@ void characters_are_complete()
         need(characters::Share[0].share == Shares{}.share, "and has no effect");
     }
     // The file of the watch as it comes says all of its numbers itself, and how it answers every event: it takes
-    // nothing from nobody. The numbers that its table gives stand in no file.
+    // nothing from nobody.
     if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "uchiha") {
-        namespace engine                       = characters;
-        const std::array<const void*, 7> given = {&engine::OnShake,        &engine::OnShakeHard, &engine::AfterShake,
-                                                  &engine::AfterShakeHard, &engine::OnFinger,    &engine::FingerBlinks,
-                                                  &engine::FingerCasts};
         for (const void* place : characters::pack::Places)
-            need(!of_nobody(place) || std::find(given.begin(), given.end(), place) != given.end(),
-                 "characters/uchiha.h says every number of a character");
+            need(!of_nobody(place), "characters/uchiha.h says every number of a character");
         need(std::size(characters::pack::Events) == std::size_t(EventCount), "and answers every event");
     }
 #ifdef EYES_BARE_OF_THE_TEST
@@ -252,15 +250,16 @@ void keys()
     const int least = characters::Answers ? 10 : 20;  // Not every eye fights.
     // In a pack in which no eye fights, or none glares, no key can come then.
     const bool fighter = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
-        return one.on_shake == Shake::Fight || one.on_shake_hard == Shake::Fight;
+        return one[On::ShakeLight] == Does::Fight || one[On::ShakeHard] == Does::Fight;
     });
     // This test shakes hard. Where that makes nobody fight, but light shaking does, a fight is only on the way there.
     const bool hard = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
-        return (one.on_shake_hard == Shake::AsWeak ? one.on_shake : one.on_shake_hard) == Shake::Fight;
+        return (one[On::ShakeHard] == Does::AsLight ? one[On::ShakeLight] : one[On::ShakeHard]) == Does::Fight;
     });
     // What comes after hard shaking counts here too: an eye may glare only after a weak one.
     const bool glarer = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
-        return (one.after_shake_hard == After::AsWeak ? one.after_shake : one.after_shake_hard) == After::Glare;
+        return (one[On::AfterShakeHard] == Does::AsLight ? one[On::AfterShakeLight] : one[On::AfterShakeHard]) ==
+               Does::Glare;
     });
     need(blinks >= 40 && (fights >= (hard ? least : 1) || !fighter) && (glares >= 20 || !glarer) && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +

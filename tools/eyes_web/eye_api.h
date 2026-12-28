@@ -107,10 +107,12 @@ EYE_API void own_behave(int eye, int turns);
 EYE_API void own_character(int guest);
 // And this number of its character is another one: the number of a field in character_fields().
 EYE_API void own_habit(int number, double value);
+// And what it does at this event is this: their numbers in character_events().
+EYE_API void own_answer(int on, int does);
 // A tap shows the powers of this guest, and none for -1. Without this it shows those of its character.
 EYE_API void own_tap(int guest);
-// The numbers of its character with all of that, by their names, as character_told() has them: a text of JSON. And the
-// rule that they break together, in the words of the reader of a pack, or "".
+// The numbers of its character with all of that, by their names, as character_told() has them, and what it does at each
+// event: { numbers, does }, a text of JSON. And the rule that they break together, in the words of the reader of a pack, or "".
 EYE_API const char* own_habits();
 EYE_API const char* own_habits_wrong();
 // How often it blinks and looks aside in ten minutes in which nobody touches it: { blinks, asides }. Its life is run
@@ -175,9 +177,13 @@ EYE_API const char* pack_order();
 // names; and what a pack must build that names the two: the effects `builds` and the changes `changes`. `goes` says
 // that it names a change of its own. `every` says that its file names no effects, and has all of its pack.
 EYE_API const char* character_told(int eye);
-// The table of these numbers: a text of an array of objects { number, name, file, type, unit, row, least, greatest,
-// usual, text }: `usual` is the number of nobody, and `row` says that a file has it in its table of the events.
+// The table of these numbers: a text of an array of objects { number, name, file, type, unit, least, greatest,
+// usual, text }: `usual` is the number of nobody.
 EYE_API const char* character_fields();
+// What can happen to an eye, and how it may answer: a text of an array of objects { on, nobody, answers } in the order
+// of the events. `nobody` is the answer of an eye without a character, and each of `answers` is { does, number, needs }:
+// it needs "nothing", "effects" or a "sign". The names are those of engine/kinds/events.h, and they stay the same.
+EYE_API const char* character_events();
 // The same character for another module, in bytes: how many, and where they are, until it is asked for the next one.
 EYE_API int character_pack(int eye);
 // One effect of pack_powers(), by its place there, in the same way: with the character of nobody.

@@ -342,8 +342,8 @@ private:
     bool fights() const
     {
         const Habits& habits = _screen->life().habits();
-        const bool hard      = habits.on_shake_hard == Shake::Fight || habits.on_shake_hard == Shake::AsWeak;
-        return habits.on_shake == Shake::Fight && hard && habits.fight_from <= Shaken;
+        const bool hard      = habits[On::ShakeHard] == Does::Fight || habits[On::ShakeHard] == Does::AsLight;
+        return habits[On::ShakeLight] == Does::Fight && hard && habits.fight_from <= Shaken;
     }
     // A scene in which nothing happens would be a cheap one.
     void must(bool happened, const char* what) const

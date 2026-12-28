@@ -107,7 +107,7 @@ WORDS.ja = {
   shakeUnmoved: "動じずにあなたを見る",
   shakeRocked: "まぶたが下がり、眠り込む",
   shakeShut: "終わるまで閉じる",
-  shakeAsWeak: "軽く振ったときと同じ",
+  shakeAsLight: "軽く振ったときと同じ",
   shakeDizzy: "目を回す",
   shakeKnockedOut: "一瞬気を失う",
   shakeGesture: "しぐさをする",
@@ -116,7 +116,7 @@ WORDS.ja = {
   afterSlowBlink: "ゆっくりまばたきする",
   afterGaze: "長く見つめる",
   afterSleep: "数秒眠る",
-  afterAsWeak: "軽く振ったあとと同じ",
+  afterAsLight: "軽く振ったあとと同じ",
   afterGesture: "しぐさをひとつする",
   afterPower: "力を使う",
   byItself: "触れていないとき",
@@ -668,20 +668,22 @@ WORDS.ja = {
       "力を使う前のまばたきと横を見ることは、合わせて 4 回のうち 4 回までです。",
     "AfterFrom is AfterTo at most":
       "揺れの後の最短の時間は、最長の時間以下でなければなりません。",
-    "OnShake names an answer: AsWeak is only for OnShakeHard":
-      "弱い揺れへの反応を「弱い揺れと同じ」にすることはできません。",
-    "AfterShake names an end: AsWeak is only for AfterShakeHard":
-      "弱い揺れの後の動きを「弱い揺れと同じ」にすることはできません。",
     "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
       "まぶたは心配そうに傾いていますが、この目の心配の強さが 0 です。",
     "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
       "まぶたは怒ったように傾いていますが、この目の怒りの強さが 0 です。",
     "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
       "目はふだん笑っていますが、この目の笑いの強さが 0 です。",
-    "OnShake names an answer: KnockedOut is only for OnShakeHard":
-      "目が気絶するのは、強い揺れのときだけです。",
-    "KnockOut names a sign":
+    "an event has an answer that it cannot have":
+      "ある出来事に、その出来事では使えない反応が付いています。",
+    "an eye that is knocked out needs a sign: KnockOut names none":
       "強い揺れで気絶する目には、そのときに表示する記号が必要です。",
+    "each event is there once, in the order of their numbers":
+      "目の反応の一覧では、それぞれの出来事は一度だけ、決まった順に並べます。",
+    "only a power and gestures have a list of effects":
+      "効果の一覧を持てるのは、力としぐさだけです。",
+    "a gesture is an effect by its name, and not \"every\", and closes nothing":
+      "しぐさは効果の名前で指定します。「every」は使えず、しぐさで力を終わらせることもできません。",
     "the shapes of an eye have more edges than an iris of this size has room for":
       "目の図形が多すぎるか、ぎざぎざが多すぎて、この大きさの虹彩では描けません。",
     "an effect is over after 30 seconds at most, also for the slowest eye of the pack":

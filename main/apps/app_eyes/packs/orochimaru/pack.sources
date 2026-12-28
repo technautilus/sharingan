@@ -1,5 +1,5 @@
 # What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
-e85fd7cb583c230b pack.bin
+86ab29054a639314 pack.bin
 9c622b82ab7979fa packs/orochimaru/pack.h
 c1fc034e0dd6828f packs/left_out.h
 3439cb32afa6193f styles/orochimaru.h
@@ -15,8 +15,8 @@ b1fffc4c62dc5242 effects/concern.h
 dc5575ad3aadd323 changes/new_pupil.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-ec59933563bee0eb engine/kinds/habits.h
-eefdb3cad086bebb engine/kinds/events.h
+99be2efd1f1a62f1 engine/kinds/habits.h
+39d78ed9469e8aab engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

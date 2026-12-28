@@ -917,6 +917,8 @@ Four things cannot be said yet, and the compiler says so too:
 
 A file of your own from before this table is rewritten by `python3 tools/eyes/to_events.py <file>`. It changes how the lines are written, and nothing of the eye.
 
+The file of a pack has the same table: [field 154 of a character](engine/pack/FORMAT.md#characters-7). It is a file of version 2. One of version 1, from before that, is still read and shows the same eye. A firmware from before version 2 refuses the new file and says so.
+
 **What it does when the watch is shaken.** What is common to all answers is in `Life::answers()`.
 
 | Answer while it is shaken | |

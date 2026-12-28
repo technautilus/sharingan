@@ -97,7 +97,7 @@ uint16_t place_of(const Style& style, std::vector<Style>& looks)
 }
 
 // The place of the character that an eye has by what was said of it here: like the one at `its`, but for what may turn
-// it, for the numbers that are others, for what a tap shows, and for its own change into the next eye. A new one goes
+// it, for the numbers and the answers that are others, for what a tap shows, and for its own change into the next eye. A new one goes
 // to the end, and there is one for all eyes that have the same.
 class Behaviours {
 public:
@@ -108,7 +108,7 @@ public:
     {
         if (its >= all.size()) return its;
         const bool stays = made.stays && all[its].habits.turns != 0;
-        if (!stays && made.numbers.empty() && !made.tap && change.empty()) return its;
+        if (!stays && made.numbers.empty() && made.answers.empty() && !made.tap && change.empty()) return its;
         return add(its, all[its], made, change);
     }
     // Of an eye that was made: `base` is the character of its guest, with the list of what a tap shows.
@@ -121,13 +121,15 @@ private:
     uint16_t add(int which, const pack::Character& base, const own::Made& made, std::string_view change)
     {
         const bool stays = made.stays && base.habits.turns != 0;
-        const Said said{which, stays, made.numbers, made.tap, std::string(change)};
+        const Said said{which, stays, made.numbers, made.answers, made.tap, std::string(change)};
         const auto [at, fresh] = _made.try_emplace(said, uint16_t(all.size()));
         if (!fresh) return at->second;
         pack::Character its = base;
         its.habits          = made.applied(base.habits);
         // What the character never does was said of the character as it was.
-        if (!made.numbers.empty() || made.tap) its.never = {};
+        if (!made.numbers.empty() || !made.answers.empty() || made.tap) its.never = {};
+        // Its rows are written anew, of its answers and its lists.
+        if (!made.answers.empty() || made.tap) its.events = {};
         // In a file a tap shows what the file says, or nothing: the effects of a guest are not in it.
         if (made.tap && !own::guest(*made.tap)) its.effects = {};
         if (!change.empty()) its.changes = {&_names.emplace_back(Named{change}), 1};
@@ -135,7 +137,8 @@ private:
         return at->second;
     }
 
-    using Said = std::tuple<int, bool, std::vector<std::pair<int, double>>, std::optional<int>, std::string>;
+    using Said = std::tuple<int, bool, std::vector<std::pair<int, double>>, std::map<On, Does>, std::optional<int>,
+                            std::string>;
     std::map<Said, uint16_t> _made;
     std::deque<Named> _names;
 };
@@ -194,6 +197,7 @@ public:
         pack::Character its;
         if (like) its = like->character(), its.habits = like->habits;
         its.effects  = tap ? list(*tap, tap->character().effects) : std::span<const Listed>();
+        its.events   = {};  // The writer makes them of the lists and the answers.
         its.gestures = like ? list(*like, like->character().gestures) : std::span<const Listed>();
         return its;
     }

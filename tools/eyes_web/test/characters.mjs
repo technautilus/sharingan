@@ -44,6 +44,15 @@ const names = (list) => list.map(({ effect }) => effect).sort().join();
 
 // ------------------------------------------------------ The modules --------------------------------------------------
 
+// The events and their answers are the same in every module, and each row of a character is one of them.
+const events = PACKS.map((pack) => engines[pack].UTF8ToString(engines[pack]._character_events()));
+need(new Set(events).size === 1, "two modules know other events");
+const Events = JSON.parse(events[0]), may = (on) => Events.find((one) => one.on === on)?.answers.map(({ does }) => does) ?? [];
+need(Events.length === 8 && Events[1].on === "Tap" && Events[1].nobody === "Look", `the events are ${Events.map(({ on }) => on)}`);
+for (const { on, nobody, answers } of Events) need(may(on).includes(nobody) && answers.every(({ needs }) => ["nothing", "effects", "sign"].includes(needs)), `nobody cannot do ${nobody} at ${on}`);
+for (const character of everybody)
+  for (const { on, does } of told(character).events) need(may(on).includes(does), `${character.eye} does ${does} at ${on}, and that is no answer`);
+
 // In its own pack a copy has the powers of the eye that it was copied from, and lives as that one, picture for picture:
 // each different character once.
 let compared = 0;

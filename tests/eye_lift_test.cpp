@@ -27,8 +27,8 @@ Habits somebody(float tap, float power, float fight)
     habits.cast_hold_from = habits.cast_hold_to = 1.0f;
     habits.blink_after_power = 0, habits.blink_ends = 0, habits.alert_time = 3.0f, habits.follow_of = 0;
     habits.glance_of = habits.away_of = habits.stare_of = habits.ember_of = habits.gesture_of = 0;
-    habits.on_shake = Shake::Fight, habits.on_shake_hard = Shake::AsWeak;
-    habits.after_shake = After::Glare, habits.after_shake_hard = After::AsWeak;
+    habits[On::ShakeLight] = Does::Fight, habits[On::ShakeHard] = Does::AsLight;
+    habits[On::AfterShakeLight] = Does::Glare, habits[On::AfterShakeHard] = Does::AsLight;
     habits.fight_lids = habits.fight_ball = 0.0f;
     return habits;
 }

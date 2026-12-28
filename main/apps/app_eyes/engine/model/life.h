@@ -36,12 +36,12 @@ namespace eyes {
  * after that it is more awake.
  *
  * Not everybody fights. A character names what its eye does while the watch is shaken, from when on the shaking is
- * hard for it and what it does then, and how it ends: OnShake, OnShakeHard and AfterShake (engine/kinds/answers.h).
+ * hard for it and what it does then, and how it ends: On::ShakeLight and the three behind it (engine/kinds/events.h).
  * Whoever says nothing is only a little disturbed.
  *
  * A finger turns the pattern of an eye whose character says that it turns, and ends all that the eye does. Any other
  * eye stays alive under it: it looks at the finger, or its iris is pushed along, or it goes on with what it does
- * (OnFinger). When the finger has gone the look comes back, and the eye may blink or use its power.
+ * (On::Finger). When the finger has gone the look comes back, and the eye may blink or use its power.
  *
  * Now and then it makes a gesture of its own, if its character has some (Gestures): a nod, a twitch, a grin. That is an
  * effect, and no use of the power: nothing comes before it or after it, its lids and its look stay where they are but
@@ -308,6 +308,11 @@ public:
     {
         return _habits->jump_least + _habits->jump_each * std::hypot(to.x - from.x, to.y - from.y);
     }
+    // What this eye does when that happens: engine/kinds/events.h.
+    Does does(On event) const
+    {
+        return (*_habits)[event];
+    }
 
 private:
     enum class Act : uint8_t {
@@ -407,7 +412,7 @@ private:
         bool breaks = false;  // It has got hard in the middle of a gesture: that one goes, and the answer begins anew.
         bool sprung = false;  // The lids have sprung open in this shaking.
         float drawn = 0.0f;   // The blows have drawn the pattern in by this part, and it has stayed so.
-        Shake now  = Shake::Disturbed;
+        Does now    = Does::Disturbed;
         float worn = 0.0f;  // How much of the shaking has got to it: feel::WornIn.
         // Of an eye that gets dizzy, or is knocked out.
         Sign sign   = Sign::None;  // In the place of the pattern.
@@ -541,7 +546,7 @@ private:
     // The shaking makes it dizzy, or disturbs it.
     static bool dazed(const Answering& my)
     {
-        return my.on && (my.now == Shake::Dizzy || my.now == Shake::Disturbed);
+        return my.on && (my.now == Does::Dizzy || my.now == Does::Disturbed);
     }
     // It does something else for the shaking, or no answer of it is left.
     bool level(const Fights&) const
@@ -550,7 +555,7 @@ private:
     }
     bool level(const Answering& my) const
     {
-        if (my.on) return my.now != Shake::Fight;
+        if (my.on) return my.now != Does::Fight;
         return !waits(my);
     }
     static void lean(Level&, float)
@@ -622,22 +627,22 @@ private:
         }
         const bool was = my.on;
         my.on          = _shaken >= (was ? _habits->fight_until : _habits->fight_from) ||
-                         (characters::Signs && was && my.begun && my.now == Shake::Dizzy && my.worn > feel::DazeOut);
+                (characters::Signs && was && my.begun && my.now == Does::Dizzy && my.worn > feel::DazeOut);
         if (my.on) {
             const bool gentle = !was || !my.hard;
             my.hard           = !gentle || my.worn >= _habits->hard_from;
             if (!was) my.sprung = my.breaks = false, my.drawn = 0.0f;
-            const Shake hard = _habits->on_shake_hard;
-            const Shake now  = my.hard && hard != Shake::AsWeak && hard != Shake::KnockedOut ? hard : _habits->on_shake;
+            const Does hard = does(On::ShakeHard);
+            const Does now = my.hard && hard != Does::AsLight && hard != Does::KnockedOut ? hard : does(On::ShakeLight);
             if (!was || now != my.now) {
                 my.now  = now;
                 my.held = 0.0f;
                 my.over = my.begun = false;
-                my.due             = now != Shake::Fight || my.sign != Sign::None;
+                my.due             = now != Does::Fight || my.sign != Sign::None;
                 if (!my.due) return fight();
                 _fight = _won = false;
             }
-            if (gentle && my.hard && now == Shake::Gesture) breaks(_gesture, my);
+            if (gentle && my.hard && now == Does::Gesture) breaks(_gesture, my);
         } else if (was) {
             // A fight ends after the jump that is on its way. An answer that had no time to begin has no end either.
             if (_fight)
@@ -648,19 +653,18 @@ private:
         // Nobody sees where an answer that is not a fight begins: it lets a blink end, and one that is not moved also
         // the power.
         const Act act     = _steps[_at].act;
-        const bool blinks = _blink > 0.0f && !(my.now == Shake::Shut && my.begun);
+        const bool blinks = _blink > 0.0f && !(my.now == Does::Shut && my.begun);
         const bool moves  = act == Act::Jump || act == Act::Shut;
         if constexpr (characters::Signs) {
             // Hard shaking knocks it out for a moment, once what it did before has been seen.
-            if (my.on && _habits->on_shake_hard == Shake::KnockedOut && my.worn >= _habits->hard_from &&
-                my.again <= 0.0f && my.held >= feel::KnockLeast && (my.begun || _fight) && !blinks && !moves &&
-                !casting()) {
+            if (my.on && does(On::ShakeHard) == Does::KnockedOut && my.worn >= _habits->hard_from && my.again <= 0.0f &&
+                my.held >= feel::KnockLeast && (my.begun || _fight) && !blinks && !moves && !casting()) {
                 my.out = Answering::Out::Falls;
                 _fight = _won = false;
                 return plan();
             }
         }
-        const bool waits = my.now == Shake::Unmoved || my.now == Shake::Gesture || (my.now == Shake::Dizzy && my.over);
+        const bool waits = my.now == Does::Unmoved || my.now == Does::Gesture || (my.now == Does::Dizzy && my.over);
         if (my.due && _count > 0 && !blinks && !moves && !(waits && casting()) && !acts(_gesture, my)) plan();
     }
     // An eye whose answer is a gesture ends the one that it makes: it does not break off a laugh, neither to begin
@@ -680,7 +684,7 @@ private:
     }
     bool acts(const Gesturing& my, const Answering& answer) const
     {
-        return answer.now == Shake::Gesture && !answer.breaks && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
+        return answer.now == Does::Gesture && !answer.breaks && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
     }
     static bool begun(const Fights&)
     {
@@ -735,7 +739,7 @@ private:
     {
         if constexpr (characters::Signs) {
             my.out = Answering::Out::No;
-            if (my.now == Shake::Dizzy) my.worn = std::min(my.worn, feel::DazeOut);
+            if (my.now == Does::Dizzy) my.worn = std::min(my.worn, feel::DazeOut);
         }
     }
     // Dizzy or knocked out, picture by picture: the look, the lids, and how fast the sign turns.
@@ -745,7 +749,7 @@ private:
         my.again             = std::max(my.again - seconds, 0.0f);
         constexpr float Turn = 2.0f * std::numbers::pi_v<float>;
         // The harder it has been shaken the faster the sign turns, and it slows down with what is left of that.
-        const bool turning = my.now == Shake::Dizzy && my.sign != Sign::None && my.sign == _habits->daze;
+        const bool turning = my.now == Does::Dizzy && my.sign != Sign::None && my.sign == _habits->daze;
         const float strong = std::min(my.worn / _habits->hard_from, 1.0f);
         my.turn            = turning ? Turn * _habits->spin_pace * strong * seconds : 0.0f;
         if (my.out == Answering::Out::Lies && _steps[_at].act == Act::Lock) {
@@ -753,8 +757,7 @@ private:
             const float left = std::max(1.0f - my.held / _habits->knock_held, 0.0f);
             _look            = {feel::Tremble * left * std::sin(95.0f * my.held), 0.0f};
         }
-        if (my.now != Shake::Dizzy || !my.on || !my.begun || !_awake || _casting || my.out != Answering::Out::No)
-            return;
+        if (my.now != Does::Dizzy || !my.on || !my.begun || !_awake || _casting || my.out != Answering::Out::No) return;
         const float most = std::min(my.worn / feel::DazeFrom, 1.0f);
         my.swims         = std::fmod(my.swims + feel::SwimTurns * seconds, 100.0f);
         const float high = std::min(_style->look_up, _style->look_down);
@@ -776,7 +779,7 @@ private:
     }
     static bool hides(const Answering& my)
     {
-        return my.now == Shake::Shut && (my.on ? my.begun : my.over);
+        return my.now == Does::Shut && (my.on ? my.begun : my.over);
     }
     // What it does next while the watch is shaken, or when that is over. False: nothing of that kind.
     bool answers(Fights&)
@@ -798,7 +801,7 @@ private:
             }
             if (my.out == Out::Lies) {
                 my.out = Out::Wakes;
-                behind(my.now == Shake::Dizzy && my.worn > feel::DazeOut ? _habits->daze : Sign::None);
+                behind(my.now == Does::Dizzy && my.worn > feel::DazeOut ? _habits->daze : Sign::None);
                 add(Act::Lock, 0.15f);
                 return true;
             }
@@ -806,7 +809,7 @@ private:
                 my.out   = Out::No;
                 my.again = feel::KnockAgain;
                 // It is dizzy until that has gone. Any other eye is itself again if nobody shakes it any more.
-                if (my.now != Shake::Dizzy && _shaken < _habits->fight_until) my.on = false, my.over = true;
+                if (my.now != Does::Dizzy && _shaken < _habits->fight_until) my.on = false, my.over = true;
             }
             if (my.over && my.sign != Sign::None) {
                 ending(_slant, true);
@@ -815,14 +818,14 @@ private:
                 add(Act::Away, 0.25f, {0.0f, 0.0f});
                 behind(Sign::None);
                 add(Act::Wait, 0.4f);
-                if (after(my) == After::Blink) my.over = false, _last = 0;
+                if (after(my) == Does::Blink) my.over = false, _last = 0;
                 return true;
             }
         }
         if (my.over) {
             my.over = my.due = false;
             if (_habits->blow_tight != 0.0f) add(Act::See, 0.0f);
-            if (my.now == Shake::Shut) {
+            if (my.now == Does::Shut) {
                 // It opens again when it has been quiet for a while, and is on you.
                 _look = _from = {0.0f, 0.0f};
                 add(Act::Held, feel::ShutOn, {1.0f, 0.0f});
@@ -836,11 +839,11 @@ private:
         }
         if (!my.on) return false;
         if constexpr (characters::Signs) {
-            if (my.now != Shake::Dizzy && my.sign != Sign::None) {
+            if (my.now != Does::Dizzy && my.sign != Sign::None) {
                 behind(Sign::None);  // The sign of what it did before.
                 return true;
             }
-            if (my.now == Shake::Fight) {
+            if (my.now == Does::Fight) {
                 my.due = false;
                 fight();
                 return true;
@@ -848,8 +851,8 @@ private:
         }
         const bool first = !my.begun || my.breaks;
         my.due = my.breaks = false, my.begun = true;
-        if (_habits->spring_open > 0.0f && my.hard && !my.sprung && _awake && my.now != Shake::Shut &&
-            my.now != Shake::Dizzy) {
+        if (_habits->spring_open > 0.0f && my.hard && !my.sprung && _awake && my.now != Does::Shut &&
+            my.now != Does::Dizzy) {
             my.sprung = _seen = true;
             spring(_habits->spring_open);
             add(Act::See, 0.0f);
@@ -858,12 +861,12 @@ private:
             return true;
         }
         switch (my.now) {
-            case Shake::Shut:
+            case Does::Shut:
                 if (first) add(Act::Shut, feel::ShutIn, {1.0f, 0.0f});
                 if (first) add(Act::Wake, 0.0f, {}, Lid::Calm);
                 add(Act::Held, 0.1f, {1.0f, 0.0f});
                 break;
-            case Shake::Gesture:
+            case Does::Gesture:
                 if (!_awake) {
                     blink(Lid::Calm, Blink::Plain);
                     break;
@@ -874,7 +877,7 @@ private:
                 add(Act::Lock, std::max(first ? 0.0f : between(feel::AgainFrom, feel::AgainTo), _effects.left()));
                 gesture(_gesture);  // If it can show none, it goes on looking at you.
                 break;
-            case Shake::Unmoved:
+            case Does::Unmoved:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
                 if (_habits->blow_tight != 0.0f && my.hard) {
                     if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
@@ -885,7 +888,7 @@ private:
                 if (_look.x != 0.0f || _look.y != 0.0f) jump(_look, {0.0f, 0.0f}, false);
                 add(Act::Lock, 0.1f);
                 break;
-            case Shake::Rocked: {
+            case Does::Rocked: {
                 if (!_awake) {
                     blink(Lid::Calm, Blink::Plain);
                     break;
@@ -904,7 +907,7 @@ private:
                     add(Act::Lock, time);
                 break;
             }
-            case Shake::Dizzy:
+            case Does::Dizzy:
                 if constexpr (characters::Signs) {
                     if (!_awake) {
                         blink(Lid::Calm, Blink::Plain);
@@ -1043,7 +1046,7 @@ private:
         const bool free   = !_fight && !_won && !waits(_answering);
         const bool takes  = free && !_habits->turns;
         const bool counts = takes && my.now.on && (my.now.hand || !casting());
-        const bool moves  = _habits->on_finger != Finger::Nothing;
+        const bool moves  = does(On::Finger) != Does::Nothing;
         const bool left   = my.was && !my.now.on;
         my.was            = my.now.on;
         my.hand           = my.now.on ? my.hand || my.now.hand : my.hand && left;
@@ -1061,8 +1064,8 @@ private:
         const bool went = my.goes && !counts;
         if (went) my.goes = false;
         if (!takes || (!went && !left)) return;
-        if (left && my.hand && _habits->finger_casts) cast();
-        my.back = went || (_habits->finger_blinks && !casting());
+        if (left && my.hand && does(On::AfterFinger) == Does::Power) cast();
+        my.back = went || (does(On::AfterFinger) == Does::Blink && !casting());
         if (my.back && !_asked) plan();
     }
     static bool waits(const Fights&)
@@ -1101,7 +1104,7 @@ private:
         if (!my.back) return false;
         my.back = false;
         if (_look.x != 0.0f || _look.y != 0.0f) add(Act::Back, 5.0f / _habits->finger_back);
-        if (_habits->finger_blinks) blink();
+        if (does(On::AfterFinger) == Does::Blink) blink();
         add(Act::Wait, between(0.4f, 1.0f));
         _last = 0;
         return true;
@@ -1116,7 +1119,7 @@ private:
         Look to{0.0f, 0.0f};
         const float far = _habits->finger_far, wide = far * _style->look_wide;
         const float up = far * _style->look_up, down = far * _style->look_down;
-        if (now == Act::Go && _habits->on_finger == Finger::Push) {
+        if (now == Act::Go && does(On::Finger) == Does::Push) {
             // First as far as the finger goes, and then less and less, up to where the eye looks at most.
             const auto pushed = [](float from, float by, float before, float after) {
                 const float room = by < 0.0f ? before : after;
@@ -1167,40 +1170,40 @@ private:
         add(Act::See, 0.0f, {0.0f, my.drawn}, Lid::Calm, feel::BlowBack);
         add(Act::Lock, time - feel::BlowIn);
     }
-    // What a character does when the shaking is over: AfterShake, or AfterShakeHard. The look is on you.
-    After after(const Fights&) const
+    // What a character does when the shaking is over: On::AfterShakeLight, or On::AfterShakeHard. The look is on you.
+    Does after(const Fights&) const
     {
-        return _habits->after_shake;
+        return does(On::AfterShakeLight);
     }
-    After after(const Answering& my) const
+    Does after(const Answering& my) const
     {
-        const After hard = _habits->after_shake_hard;
-        return my.hard && hard != After::AsWeak ? hard : _habits->after_shake;
+        const Does hard = does(On::AfterShakeHard);
+        return my.hard && hard != Does::AsLight ? hard : does(On::AfterShakeLight);
     }
     void ends()
     {
         ending(_slant, true);
         if constexpr (characters::Strikes) {
-            if (after(_answering) == After::Power && strikes()) return;
+            if (after(_answering) == Does::Power && strikes()) return;
         }
         switch (after(_answering)) {
-            case After::Gesture: {
+            case Does::Gesture: {
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
                 const float quiet = between(0.2f, 0.4f);
                 add(Act::Lock, std::max(quiet, _effects.left()));
                 if (!gesture(_gesture)) blink();
                 break;
             }
-            case After::Glare:
+            case Does::Glare:
                 glare();
                 break;
-            case After::SlowBlink:
+            case Does::SlowBlink:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
                 add(Act::Lock, between(0.5f, 0.9f));
                 blink_for(feel::SlowShut, feel::SlowHeld, feel::SlowOpen);
                 add(Act::Wait, 0.8f);
                 break;
-            case After::Gaze:
+            case Does::Gaze:
                 if (_awake) lids(Lid::Calm, _habits->settle_pace);
                 add(Act::Lock, between(_habits->after_from, _habits->after_to));
                 blink_for(feel::SlowShut, feel::SlowHeld, feel::SlowOpen);
@@ -1208,7 +1211,7 @@ private:
                 glance(true);
                 _last = 1;
                 return;
-            case After::Sleep:
+            case Does::Sleep:
                 add(Act::Lock, 0.3f);
                 blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);
                 add(Act::Wait, 0.8f);

@@ -181,7 +181,9 @@ float eye_shaken()
 int eye_on_finger()
 {
     const Habits& habits = characters::of(designs()[screen->current()]);
-    return habits.turns ? 0 : 1 + int(habits.on_finger);
+    if (habits.turns) return 0;
+    const Does does = habits[On::Finger];
+    return does == Does::Look ? 1 : does == Does::Push ? 2 : 3;
 }
 int eye_could_turn()
 {
@@ -383,6 +385,11 @@ void own_habit(int number, double value)
 {
     own::behave(number, value);
 }
+void own_answer(int on, int does)
+{
+    if (on < 0 || on >= EventCount || !possible(On(on), Does(does))) return;
+    own::answer(On(on), Does(does));
+}
 void own_tap(int guest)
 {
     own::tap_shows(guest);
@@ -390,7 +397,8 @@ void own_tap(int guest)
 const char* own_habits()
 {
     static std::string text;
-    text = own::told_numbers(own::behaviour());
+    const Habits its = own::behaviour();
+    text             = "{\"numbers\": " + own::told_numbers(its) + ", \"does\": " + own::told_answers(its) + "}";
     return text.c_str();
 }
 const char* own_habits_wrong()
@@ -551,6 +559,11 @@ const char* character_told(int eye)
 const char* character_fields()
 {
     static const std::string text = own::character_fields();
+    return text.c_str();
+}
+const char* character_events()
+{
+    static const std::string text = own::character_events();
     return text.c_str();
 }
 

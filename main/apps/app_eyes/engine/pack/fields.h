@@ -96,7 +96,7 @@ struct Sizes {
     uint16_t characters = 0;
     float iris        = 0.0f;  // The largest of the looks. The tables of the drawing are made for it.
     uint16_t listed     = 0,
-             never      = 0;  // Of one character, at most: the effects on one of its lists, and what it never does.
+             never      = 0;  // Of one character, at most: what is on one of its lists, and what it never does.
     uint16_t effects    = 0;  // Of the pack.
     uint16_t tracks     = 0;  // Of one effect, at most,
     uint16_t keys       = 0,  // and of one of its tracks.
@@ -145,6 +145,8 @@ struct Field {
     uint16_t Sizes::* place_in = nullptr;
     // Of a list with a second row (Values::beside_size): where that lies, in the value that has the list.
     uint16_t beside = 0;
+    // Only read: a file of before has it, and the writer writes something else in its place.
+    bool before = false;
 };
 
 /**
@@ -159,6 +161,8 @@ struct Values {
     bool (*holds)(const void* value)                      = nullptr;
     bool (*follows)(const void* before, const void* next) = nullptr;
     const char* rule                                      = nullptr;
+    // What a value has that its fields say together. Asked when its lists lie in the memory, before `against`.
+    void (*settle)(void* value) = nullptr;
     // What must hold in a value of a list by its place there and by what `sizes` says: what is wrong, or nothing.
     const char* (*against)(const void* value, uint32_t place, const Sizes& sizes) = nullptr;
     // Of a shape: how many edges the drawing has for it, more or less, in an iris of the size that `sizes` says. All in
@@ -486,7 +490,8 @@ constexpr Type type_of(HabitField::Type type)
         case HabitField::Type::Number: return Type::F32;
         case HabitField::Type::Flag: return Type::U8;
         case HabitField::Type::Count:
-        case HabitField::Type::Choice: return Type::U32;  // Of a name its number in engine/kinds/answers.h.
+        case HabitField::Type::Choice:
+            return Type::U32;  // Of a name its number in engine/kinds/events.h.
     }
     return Type::U32;
 }
@@ -559,7 +564,46 @@ struct Character {
     std::span<const Word> never;  // Words for people and for a check. The engine does not read them.
     std::span<const Listed> gestures;
     std::span<const Named> changes;
+    // What it does at each event. The two lists of effects and Habits::does are made of it.
+    std::span<const Row> events;
+    // What a file of version 1 says in the place of that, by the numbers that the answers had then.
+    struct Before {
+        uint32_t on_shake, on_shake_hard, after_shake, after_shake_hard, on_finger, finger_blinks, finger_casts;
+    } before{};
+
+    void settle();
 };
+
+// The answers of version 1 in the order of their numbers.
+inline constexpr Does ShakenBefore[] = {Does::Disturbed, Does::Fight, Does::Unmoved,    Does::Rocked, Does::Shut,
+                                        Does::AsLight,   Does::Dizzy, Does::KnockedOut, Does::Gesture};
+inline constexpr Does OverBefore[]   = {Does::Blink, Does::Glare,   Does::SlowBlink, Does::Gaze,
+                                        Does::Sleep, Does::AsLight, Does::Gesture,   Does::Power};
+inline constexpr Does FingerBefore[] = {Does::Look, Does::Push, Does::Nothing};
+
+// An event without a row is answered as by nobody.
+inline void Character::settle()
+{
+    if (events.empty()) {
+        habits[On::Rest]            = habits.gesture_of > 0 && !gestures.empty() ? Does::Gesture : Does::Nothing;
+        habits[On::Tap]             = effects.empty() || effects[0].effect == NoEffect ? Does::Look : Does::Power;
+        habits[On::Finger]          = FingerBefore[before.on_finger];
+        habits[On::AfterFinger]     = before.finger_casts    ? Does::Power
+                                      : before.finger_blinks ? Does::Blink
+                                                             : Does::Nothing;
+        habits[On::ShakeLight]      = ShakenBefore[before.on_shake];
+        habits[On::ShakeHard]       = ShakenBefore[before.on_shake_hard];
+        habits[On::AfterShakeLight] = OverBefore[before.after_shake];
+        habits[On::AfterShakeHard]  = OverBefore[before.after_shake_hard];
+        return;
+    }
+    effects = {}, gestures = {};
+    for (const Row& row : events) {
+        habits[row.on] = row.does;
+        if (row.on == On::Tap && row.does == Does::Power) effects = row.effects;
+        if (row.does == Does::Gesture && gestures.empty()) gestures = row.effects;
+    }
+}
 
 inline constexpr auto ListedFields = std::to_array<Field>({
     {1, "effect", Type::Text, 0, Held::Seen, Unit::None, 0.0f, 1.0f, 40.0f, offsetof(Listed, effect),
@@ -619,74 +663,85 @@ inline constexpr Values ANamed    = [] {
     return named;
 }();
 
+inline constexpr auto RowFields = std::to_array<Field>({
+    {1, "on", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(EventCount - 1), offsetof(Row, on),
+     "The event, by its number in engine/kinds/events.h"},
+    {2, "does", Type::U8, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(std::size(EveryAnswer) - 1), offsetof(Row, does),
+     "The answer, by its number there"},
+    {3, "effects", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Row, effects),
+     "What it shows, and how often each: of a power or of gestures", &AListed, 1, &Sizes::listed},
+});
+inline constexpr Values ARow    = [] {
+    Values row  = values<Row>("event", RowFields);
+    row.follows = [](const void* before, const void* next) {
+        return !before || !next || static_cast<const Row*>(before)->on < static_cast<const Row*>(next)->on;
+    };
+    row.rule    = "each event is there once, in the order of their numbers";
+    row.against = [](const void* value, uint32_t, const Sizes&) -> const char* {
+        const Row& one     = *static_cast<const Row*>(value);
+        const bool gesture = one.does == Does::Gesture;
+        if (!one.effects.empty() && !gesture && one.does != Does::Power)
+            return "only a power and gestures have a list of effects";
+        if (!gesture || !one.effects.data()) return nullptr;  // The list is not in the memory yet.
+        for (const Listed& each : one.effects)
+            if (each.effect == EveryEffect || each.closes_of > 0)
+                return "a gesture is an effect by its name, and not \"every\", and closes nothing";
+        return nullptr;
+    };
+    return row;
+}();
+
+// What a file of version 1 has in the place of the table: numbers of the answers of that time.
+inline constexpr auto BeforeFields = [] {
+    constexpr auto place = [](std::size_t one) { return uint16_t(offsetof(Character, before) + one); };
+    using Before         = Character::Before;
+    auto all             = std::to_array<Field>({
+        {110, "on_shake", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(std::size(ShakenBefore) - 1),
+                     place(offsetof(Before, on_shake)), "While it is shaken"},
+        {111, "on_shake_hard", Type::U32, 1, Held::Same, Unit::None, 5.0f, 0.0f, float(std::size(ShakenBefore) - 1),
+                     place(offsetof(Before, on_shake_hard)), "While it is shaken hard"},
+        {112, "after_shake", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(std::size(OverBefore) - 1),
+                     place(offsetof(Before, after_shake)), "When that is over"},
+        {124, "after_shake_hard", Type::U32, 1, Held::Same, Unit::None, 5.0f, 0.0f, float(std::size(OverBefore) - 1),
+                     place(offsetof(Before, after_shake_hard)), "When that is over, and was hard"},
+        {150, "effects", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed),
+                     offsetof(Character, effects), "What its power shows, and how often each", &AListed, 1, &Sizes::listed},
+        {152, "gestures", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed),
+                     offsetof(Character, gestures), "What it does by itself, and how often each", &AGesture, 1, &Sizes::listed},
+        {161, "on_finger", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(std::size(FingerBefore) - 1),
+                     place(offsetof(Before, on_finger)), "Under a finger, if its pattern does not turn"},
+        {166, "finger_blinks", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f,
+                     place(offsetof(Before, finger_blinks)), "It blinks when the finger has gone"},
+        {167, "finger_casts", Type::U32, 1, Held::Same, Unit::None, 0.0f, 0.0f, 1.0f,
+                     place(offsetof(Before, finger_casts)), "It uses its power when the finger has gone"},
+    });
+    for (Field& field : all) field.before = true;
+    return all;
+}();
+inline constexpr auto CharacterLists = std::to_array<Field>({
+    {151, "never", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostNever), offsetof(Character, never),
+     "What its eye never does", &ANever, 1, &Sizes::never},
+    {153, "changes", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Character, changes),
+     "Its own changes into the next eye, in the order in which they are asked", &ANamed, 1, &Sizes::listed},
+    {154, "events", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(EventCount), offsetof(Character, events),
+     "What it does at each event: without one what nobody does", &ARow, 1, &Sizes::listed},
+});
+
 // Its numbers are those of the engine, and the lists are among them: a file has its fields in the order of their
 // numbers.
 inline constexpr auto CharacterFields = [] {
     constexpr auto numbers = fields_of(HabitFields);
-    std::array<Field, numbers.size() + 4> all{};
-    std::copy(numbers.begin(), numbers.end(), all.begin());
+    std::array<Field, numbers.size() + CharacterLists.size() + BeforeFields.size()> all{};
+    auto end = std::copy(numbers.begin(), numbers.end(), all.begin());
     static_assert(offsetof(Character, habits) == 0);
-    all[numbers.size()]     = {150,
-                               "effects",
-                               Type::List,
-                               0,
-                               Held::List,
-                               Unit::None,
-                               0.0f,
-                               0.0f,
-                               float(MostListed),
-                               offsetof(Character, effects),
-                               "What its power shows, and how often each: without one it shows nothing",
-                               &AListed,
-                               1,
-                               &Sizes::listed};
-    all[numbers.size() + 1] = {151,
-                               "never",
-                               Type::List,
-                               0,
-                               Held::List,
-                               Unit::None,
-                               0.0f,
-                               0.0f,
-                               float(MostNever),
-                               offsetof(Character, never),
-                               "What its eye never does",
-                               &ANever,
-                               1,
-                               &Sizes::never};
-    all[numbers.size() + 2] = {152,
-                               "gestures",
-                               Type::List,
-                               0,
-                               Held::List,
-                               Unit::None,
-                               0.0f,
-                               0.0f,
-                               float(MostListed),
-                               offsetof(Character, gestures),
-                               "What it does by itself, and how often each: without one it does nothing",
-                               &AGesture,
-                               1,
-                               &Sizes::listed};
-    all[numbers.size() + 3] = {153,
-                               "changes",
-                               Type::List,
-                               0,
-                               Held::List,
-                               Unit::None,
-                               0.0f,
-                               0.0f,
-                               float(MostListed),
-                               offsetof(Character, changes),
-                               "Its own changes into the next eye, in the order in which they are asked",
-                               &ANamed,
-                               1,
-                               &Sizes::listed};
+    end = std::copy(CharacterLists.begin(), CharacterLists.end(), end);
+    std::copy(BeforeFields.begin(), BeforeFields.end(), end);
     std::sort(all.begin(), all.end(), [](const Field& one, const Field& next) { return one.number < next.number; });
     return all;
 }();
 inline constexpr Values ACharacter = [] {
     Values character  = values<Character>("character", CharacterFields);
+    character.settle  = [](void* value) { static_cast<Character*>(value)->settle(); };
     character.against = [](const void* value, uint32_t, const Sizes&) {
         return broken(static_cast<const Character*>(value)->habits);
     };
@@ -1218,7 +1273,7 @@ inline constexpr auto SizesFields = std::to_array<Field>({
     {9, "iris", Type::F32, 1, Held::Same, Unit::Screen, 0.0f, 0.0f, styles::PackSizeMost, offsetof(Sizes, iris),
      "The iris_size of its first look, which is the largest, 0 without a look"},
     {10, "listed", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostListed), offsetof(Sizes, listed),
-     "The most names on one list of a character: of effects, of gestures or of changes"},
+     "The most on one list of a character: events, effects of one of them, or changes"},
     {11, "never", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostNever), offsetof(Sizes, never),
      "The most words of one character for what it never does"},
     {12, "effects", Type::U16, 1, Held::Same, Unit::None, 0.0f, 0.0f, float(MostOwnEffects), offsetof(Sizes, effects),

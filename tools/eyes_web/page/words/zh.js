@@ -107,7 +107,7 @@ WORDS.zh = {
   shakeUnmoved: "看着你，不为所动",
   shakeRocked: "眼睑下垂，渐渐睡着",
   shakeShut: "闭上，直到结束",
-  shakeAsWeak: "与轻轻摇晃时相同",
+  shakeAsLight: "与轻轻摇晃时相同",
   shakeDizzy: "头晕：目光打转",
   shakeKnockedOut: "一时被击晕",
   shakeGesture: "做它的小动作",
@@ -116,7 +116,7 @@ WORDS.zh = {
   afterSlowBlink: "慢慢眨眼",
   afterGaze: "久久看着你",
   afterSleep: "睡几秒",
-  afterAsWeak: "与轻轻摇晃之后相同",
+  afterAsLight: "与轻轻摇晃之后相同",
   afterGesture: "做一个小动作",
   afterPower: "使用能力",
   byItself: "无人触碰时",
@@ -668,20 +668,22 @@ WORDS.zh = {
       "使用力量之前，眨眼和看向旁边加起来，每 4 次最多 4 次。",
     "AfterFrom is AfterTo at most":
       "摇晃之后，最短的时间不能比最长的时间更长。",
-    "OnShake names an answer: AsWeak is only for OnShakeHard":
-      "对轻微摇晃的反应不能写成“与轻微摇晃相同”。",
-    "AfterShake names an end: AsWeak is only for AfterShakeHard":
-      "轻微摇晃之后的动作不能写成“与轻微摇晃相同”。",
     "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
       "眼皮倾斜成担心的样子，但这只眼睛的担心程度为 0。",
     "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
       "眼皮倾斜成生气的样子，但这只眼睛的生气程度为 0。",
     "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
       "眼睛平时带着微笑，但它的微笑程度为 0。",
-    "OnShake names an answer: KnockedOut is only for OnShakeHard":
-      "只有用力摇晃才能让眼睛晕过去。",
-    "KnockOut names a sign":
+    "an event has an answer that it cannot have":
+      "有一个事件的反应是它不能有的。",
+    "an eye that is knocked out needs a sign: KnockOut names none":
       "用力摇晃会晕过去的眼睛，必须有一个晕倒时显示的符号。",
+    "each event is there once, in the order of their numbers":
+      "在眼睛反应的列表里，每个事件只能出现一次，并按顺序排列。",
+    "only a power and gestures have a list of effects":
+      "只有力量和小动作才能有效果列表。",
+    "a gesture is an effect by its name, and not \"every\", and closes nothing":
+      "小动作必须写出效果的名字。不能用“every”，小动作也不能结束力量。",
     "the shapes of an eye have more edges than an iris of this size has room for":
       "有一只眼睛的图形太多或锯齿太多，它的虹膜放不下。",
     "an effect is over after 30 seconds at most, also for the slowest eye of the pack":

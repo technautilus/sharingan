@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "answers.h"
 #include "listed.h"
 #include <array>
 #include <cstddef>
@@ -28,7 +27,7 @@
 // numbers of the character, as ever: GestureOf, CastEvery, HardFrom, AfterFrom.
 namespace eyes {
 
-enum class On : uint32_t {
+enum class On : uint8_t {
     Rest            = 0,  // Nobody touches it.
     Tap             = 1,
     Finger          = 2,  // One is held down, on an eye whose pattern does not turn. One that turns goes with it.
@@ -40,8 +39,9 @@ enum class On : uint32_t {
 };
 inline constexpr int EventCount = 8;
 
-// What an answer looks like is in engine/model/life.h.
-enum class Does : uint32_t {
+// What an answer looks like is in engine/model/life.h. The numbers of both stand in the files of packs: a new one gets
+// the next number, and none is used twice.
+enum class Does : uint8_t {
     Nothing = 0,     // It goes on with what it does.
     Look    = 1,     // At a tap at you, and at a finger along with it.
     Gesture = 2,     // One of its list, and while it is shaken one after another. Without any that it can show it looks
@@ -63,6 +63,15 @@ enum class Does : uint32_t {
     KnockedOut = 16,  // For a moment the eye goes out and shows another sign (KnockOut). Then it goes on as in light
                       // shaking, and that does not happen again for some seconds.
     AsLight = 17,     // The same as for light shaking, or after it.
+};
+
+// What may stand in the place of the pattern for a while, in the colours of the eye itself: engine/view/signs.h. It
+// comes and goes behind shut lids.
+enum class Sign : uint32_t {
+    None     = 0,  // The pattern of the eye.
+    Spiral   = 1,
+    Cross    = 2,  // An X.
+    Pinpoint = 3,  // The eye is all white, with a dot in it.
 };
 
 // What a file calls them, by their numbers.
@@ -132,6 +141,13 @@ struct Event {
     }
 };
 
+// The same as the file of a pack has it, and as it lies in the memory: with a list as long as it is.
+struct Row {
+    On on     = On::Rest;
+    Does does = Does::Nothing;
+    std::span<const Listed> effects;
+};
+
 // Whether a table is one: no event stands in it twice, each answer is one that its event may have, and only an answer
 // that shows effects has a list of them.
 constexpr bool sound_events(std::span<const Event> rows)
@@ -162,6 +178,12 @@ struct Answered {
         for (const Event& row : rows) all.to[std::size_t(row.on)] = row;
         return all;
     }
+    constexpr std::array<Does, EventCount> does() const
+    {
+        std::array<Does, EventCount> all{};
+        for (std::size_t i = 0; i < all.size(); ++i) all[i] = to[i].does;
+        return all;
+    }
     // Its power is what a tap shows.
     constexpr std::span<const Listed> effects() const
     {
@@ -173,6 +195,19 @@ struct Answered {
         for (const Event& row : to)
             if (row.does == Does::Gesture && !row.list().empty()) return row.list();
         return None;
+    }
+    // Complete: what a list that is left out stands for is said, and a power beside a list of its own keeps that. A row
+    // points into this value.
+    constexpr std::array<Row, EventCount> rows() const
+    {
+        std::array<Row, EventCount> all{};
+        for (std::size_t i = 0; i < all.size(); ++i) {
+            const Event& row = to[i];
+            all[i]           = {row.on, row.does, row.list()};
+            if (all[i].effects.empty() && row.does == Does::Gesture) all[i].effects = gestures();
+            if (all[i].effects.empty() && row.does == Does::Power) all[i].effects = effects();
+        }
+        return all;
     }
 
 private:

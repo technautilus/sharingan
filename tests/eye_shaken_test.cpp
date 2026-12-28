@@ -689,7 +689,7 @@ void hand()
             }
             if (eye.habits.fight_lids > 0.0f) continue;  // Its lids move with each blow.
             // Knocked out it is shut twice, and after four seconds that may happen again.
-            const bool falls = eye.habits.on_shake_hard == Shake::KnockedOut;
+            const bool falls = eye.habits[On::ShakeHard] == Does::KnockedOut;
             // Pauses of the hand may end it and begin it again, seldom.
             need(fights <= 3 + 2 * falls && shuts <= 5 + 4 * falls,
                  std::string(name) + " changes its mind too often under an uneven hand: " + std::to_string(fights) +
@@ -717,7 +717,7 @@ void anywhere()
                 assert(held >= 0.0f);
             } else if (at % 3 == 1 && eye.life.cast()) {
                 // At once, or as soon as a blink is over that changes a sign.
-                const bool signs = eye.habits.on_shake_hard == Shake::KnockedOut;
+                const bool signs = eye.habits[On::ShakeHard] == Does::KnockedOut;
                 float time       = 0.0f;
                 do eye.step(strength), time += Refresh, assert(time < (signs ? 0.45f : 1.5f * Refresh));
                 while (!eye.life.casting());

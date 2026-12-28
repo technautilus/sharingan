@@ -204,13 +204,14 @@ void tables_are_whole()
 template <typename Value, typename One>
 void made_of(const Values& values, std::span<const One> lines)
 {
-    // A character has its four lists besides, among the numbers of the engine: the numbers go up.
-    const std::size_t lists = std::is_same_v<Value, Character> ? 4 : 0;
-    need(values.size == sizeof(Value) && values.fields.size() == lines.size() + lists,
+    // A character has its lists besides, and what a file of version 1 has, among the numbers of the engine: the numbers
+    // go up.
+    const std::size_t more = std::is_same_v<Value, Character> ? CharacterLists.size() + BeforeFields.size() : 0;
+    need(values.size == sizeof(Value) && values.fields.size() == lines.size() + more,
          std::string("as many fields of the value ") + values.name);
     std::vector<Field> fields;
     std::copy_if(values.fields.begin(), values.fields.end(), std::back_inserter(fields),
-                 [](const Field& field) { return field.type != Type::List; });
+                 [](const Field& field) { return field.begins; });
     need(fields.size() == lines.size(), "and the lists");
     const Value own{};
     for (std::size_t i = 0; i < lines.size(); ++i) {
@@ -267,14 +268,9 @@ void page_says_the_same(const char* file)
         }
     }
     const auto& records = Records<Eye>;
-    // Of a character the page has the four lists, as the numbers are in the file of the engine.
-    static constexpr auto Lists = [] {
-        std::array<Field, 4> lists{};
-        std::copy_if(CharacterFields.begin(), CharacterFields.end(), lists.begin(),
-                     [](const Field& field) { return field.type == Type::List; });
-        return lists;
-    }();
-    static constexpr Values TheLists     = values<Character>("character", Lists);
+    // Of a character the page has the lists and what version 1 had, as the numbers are in the file of the engine.
+    static constexpr Values TheLists     = values<Character>("character", CharacterLists);
+    static constexpr Values TheBefore    = values<Character>("character", BeforeFields);
     const std::vector<const Values*> all = {&records[0].values,
                                             &records[1].values,
                                             &records[2].values,
@@ -288,10 +284,12 @@ void page_says_the_same(const char* file)
                                             &records[5].values,
                                             &records[6].values,
                                             &TheLists,
+                                            &ARow,
                                             &AListed,
                                             &ANever,
-                                            &AGesture,
                                             &ANamed,
+                                            &TheBefore,
+                                            &AGesture,
                                             &records[7].values,
                                             &AnEffect<Eye>,
                                             &ATrack,
@@ -332,7 +330,7 @@ int main()
     made_of<Character>(ACharacter, std::span<const HabitField>(HabitFields));
     page_says_the_same(PACK_PAGE);
     fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + InkFields.size() + RingFields.size() +
-                  LookFields.size() + CharacterFields.size() + ListedFields.size() + NeverFields.size() +
+                  LookFields.size() + CharacterFields.size() + RowFields.size() + ListedFields.size() + NeverFields.size() +
                   GestureFields.size() + NamedFields.size() + EffectFields.size() + TrackFields.size() +
                   KeyFields.size() + OutFields.size() + ChangeFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);

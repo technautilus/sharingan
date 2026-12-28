@@ -155,27 +155,23 @@ function makeOwn() {
 
   // ------------------------------------------------- How it behaves -----------------------------------------------
 
-  const Answers = {
-    Shake: ["Disturbed", "Fight", "Unmoved", "Rocked", "Shut", "AsWeak", "Dizzy", "KnockedOut", "Gesture"],
-    After: ["Blink", "Glare", "SlowBlink", "Gaze", "Sleep", "AsWeak", "Gesture", "Power"],
-    Sign: ["None", "Spiral", "Cross", "Pinpoint"], Finger: ["Look", "Push", "Nothing"],
-  };
-  // The answers to shaking: what they are called in an eye, their kind, their number in the table of the numbers, and their
-  // event.
-  const Shaken = { weak: ["Shake", "on_shake", "ShakeLight"], after: ["After", "after_shake", "AfterShakeLight"],
-                   hard: ["Shake", "on_shake_hard", "ShakeHard"], after_hard: ["After", "after_shake_hard", "AfterShakeHard"] };
-  const Events = ["Rest", "Tap", "Finger", "AfterFinger", "ShakeLight", "AfterShakeLight", "ShakeHard", "AfterShakeHard"];
-  const habitTables = new WeakMap();  // Of each engine: the table of the numbers.
-  function habitTable(engine) {
-    if (!habitTables.has(engine)) habitTables.set(engine, JSON.parse(engine.UTF8ToString(engine._character_fields())));
-    return habitTables.get(engine);
+  const Signs = ["None", "Spiral", "Cross", "Pinpoint"];
+  // The events of the shaking, by what they are called in an eye.
+  const Shaken = { weak: "ShakeLight", after: "AfterShakeLight", hard: "ShakeHard", after_hard: "AfterShakeHard" };
+  // Of each engine: the table of the numbers, and the events with the answers that each may have.
+  const habitTables = new WeakMap(), eventTables = new WeakMap();
+  const kept = (tables, engine, make) => tables.get(engine) ?? tables.set(engine, JSON.parse(engine.UTF8ToString(make()))).get(engine);
+  const habitTable = (engine) => kept(habitTables, engine, engine._character_fields);
+  const events = (engine) => kept(eventTables, engine, engine._character_events);
+  // What an eye can do at one of them: { does, number, needs } of each answer.
+  const answersTo = (engine, line) => events(engine).find(({ on }) => on === Shaken[line]).answers;
+  // All its numbers as they are, by their names, and beside them what it does at each event.
+  function told_now(engine, eye) {
+    give(engine, eye);
+    return JSON.parse(engine.UTF8ToString(engine._own_habits()));
   }
-  // Every number that is not that of its character, by its name.
-  const others = ({ behaves = {} }) => ({ ...behaves.numbers, ...Object.fromEntries(Object.entries(Shaken)
-    .filter(([line]) => line in behaves).map(([line, [type, name]]) => [name, Answers[type].indexOf(behaves[line])])) });
-  // All its numbers as they are, by their names, and one of its answers among them.
-  const habits = (engine, eye) => (give(engine, eye), JSON.parse(engine.UTF8ToString(engine._own_habits())));
-  const answer = (numbers, line) => Answers[Shaken[line][0]][numbers[Shaken[line][1]]];
+  const habits = (engine, eye) => told_now(engine, eye).numbers;
+  const answer = (engine, eye, line) => told_now(engine, eye).does[Shaken[line]];
   // What is said of it, always in the same order, and nothing that is empty.
   const inOrder = ({ tap, numbers = {}, ...said }) => ({
     ...tap === undefined ? {} : { tap }, ...Object.fromEntries(Object.keys(Shaken).filter((line) => line in said).map((line) => [line, said[line]])),
@@ -183,13 +179,13 @@ function makeOwn() {
   });
   // Gives it other numbers or answers. Returns why a build would refuse them, or "": then the eye is as before.
   function behave(engine, eye, said) {
-    const before = eye.behaves, usual = habits(engine, { ...eye, behaves: {} });
+    const before = eye.behaves, { numbers: usual, does } = told_now(engine, { ...eye, behaves: {} });
     const all = { ...before, numbers: { ...before.numbers } };
     // One who is knocked out shows a sign, and a character may have none for that.
     if (said.hard) delete all.numbers.knock_out;
-    if (said.hard === "KnockedOut" && !usual.knock_out) all.numbers.knock_out = Answers.Sign.indexOf("Cross");
+    if (said.hard === "KnockedOut" && !usual.knock_out) all.numbers.knock_out = Signs.indexOf("Cross");
     for (const name in said) (name in Shaken ? all : all.numbers)[name] = said[name];
-    for (const line in Shaken) if (all[line] === answer(usual, line)) delete all[line];
+    for (const line in Shaken) if (all[line] === does[Shaken[line]]) delete all[line];
     for (const name in all.numbers) if (all.numbers[name] === usual[name]) delete all.numbers[name];
     eye.behaves = inOrder(all), give(engine, eye);
     const says = engine.UTF8ToString(engine._own_habits_wrong());
@@ -254,10 +250,12 @@ function makeOwn() {
     const bits = tags(engine).reduce((sum, tag, i) => sum | (eye.tags.includes(tag) ? 1 << i : 0), 0);
     engine._own_begin(kinds(engine).indexOf(eye.kind), eye.white ? 1 : 0, bits, eye.pupil, ...eye.core);
     engine._own_behave(eye.place ?? -1, eye.turns ? 1 : 0);
-    const guest = (one) => guests.get(engine)?.get(nameOf(one)) ?? -1, tap = eye.behaves?.tap, said = others(eye);
+    const guest = (one) => guests.get(engine)?.get(nameOf(one)) ?? -1, { tap, numbers = {}, ...said } = eye.behaves ?? {};
     if (eye.character) engine._own_character(guest(eye.character));
     if (tap) engine._own_tap(tap === "look" ? -1 : guest(tap));
-    for (const name in said) engine._own_habit(habitTable(engine).find((field) => field.name === name).number, said[name]);
+    for (const name in numbers) engine._own_habit(habitTable(engine).find((field) => field.name === name).number, numbers[name]);
+    for (const line in said)
+      engine._own_answer(events(engine).findIndex(({ on }) => on === Shaken[line]), answersTo(engine, line).find(({ does }) => does === said[line]).number);
     for (const [at, colour] of eye.colours)
       engine._own_colour(at, ...[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
     for (const shape of eye.shapes) {
@@ -308,18 +306,19 @@ function makeOwn() {
   // if not, the eye has the numbers of its character.
   function readBehaves(engine, said, need) {
     need(said && typeof said === "object" && !Array.isArray(said), "noBehaves");
-    const { tap, numbers = {} } = said, eye = {}, answers = Object.values(Shaken).map(([, name]) => name);
+    const { tap, numbers = {} } = said, eye = {};
     if (tap !== undefined) {
       need(tap === "look" || [tap?.pack, tap?.effect].every((name) => typeof name === "string" && /^\w{1,40}$/.test(name)), "noPower");
       eye.tap = tap === "look" ? tap : { pack: tap.pack, effect: tap.effect };
     }
     for (const line in Shaken) if (line in said) {
-      need(Answers[Shaken[line][0]].includes(said[line]), "noBehaves");
-      eye[line] = said[line];
+      const does = said[line] === "AsWeak" ? "AsLight" : said[line];  // It was called so before the table of the events.
+      need(answersTo(engine, line).some((one) => one.does === does), "noBehaves");
+      eye[line] = does;
     }
     need(numbers && typeof numbers === "object" && !Array.isArray(numbers), "noBehaves");
     for (const name in numbers) {
-      const field = habitTable(engine).find((one) => one.name === name && name !== "turns" && !answers.includes(name)), value = numbers[name];
+      const field = habitTable(engine).find((one) => one.name === name && name !== "turns"), value = numbers[name];
       need(field && Number.isFinite(value) && value >= field.least && value <= field.greatest && (field.type === "float" || Number.isInteger(value)), "habitValue", { name: name.slice(0, 40) });
       (eye.numbers ??= {})[name] = value;
     }
@@ -545,10 +544,10 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
     const rows = new Map(like.events.map((row) => [row.on, row]));
     if (tap) rows.set("Tap", { on: "Tap", does: effects.length ? "Power" : "Look", list: effects });
     for (const line in Shaken) if (line in eye.behaves)
-      rows.set(Shaken[line][2], { on: Shaken[line][2], does: eye.behaves[line].replace("AsWeak", "AsLight"), list: [] });
+      rows.set(Shaken[line], { on: Shaken[line], does: eye.behaves[line], list: [] });
     for (const row of [...rows.values()]) if (row.on.startsWith("After") && row.does === "Power")
       rows.set(row.on, { ...row, list: row.on === "AfterFinger" || like.every && !tap ? [] : effects.slice(0, 1).map(({ effect }) => ({ effect, share: 1, closes_of: 0 })) });
-    return { ...like, never: [], effects, events: Events.filter((on) => rows.has(on)).map((on) => rows.get(on)) };
+    return { ...like, never: [], effects, events: events(engine).filter(({ on }) => rows.has(on)).map(({ on }) => rows.get(on)) };
   }
   // The powers of a character are said for each kind of its own pack, and this eye may have another place among those here.
   const costs = (engine, eye, { powers }) => powers[Math.min(kinds(engine).indexOf(eye.kind) >>> 0, powers.length - 1)];
@@ -556,9 +555,9 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
   function character(engine, eye, file, base) {
     const own = Object.keys(eye.behaves).length > 0, like = ownLike(engine, eye, base);
     if (!like || (!own && !like.goes && (eye.turns || !like.numbers.turns) && same(costs(engine, eye, like), like.power))) return "";
-    const numbers = { ...like.numbers, ...others(eye), ...eye.turns ? {} : { turns: 0 } };
-    const written = (type, value) => type === "float" ? float(value) : type in Answers ? `${type}::${Answers[type][value]}` : value;
-    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual, row }) => !row && numbers[name] !== usual)
+    const numbers = { ...like.numbers, ...eye.behaves.numbers, ...eye.turns ? {} : { turns: 0 } };
+    const written = (type, value) => type === "float" ? float(value) : type === "Sign" ? `Sign::${Signs[value]}` : value;
+    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual }) => numbers[name] !== usual)
       .map(({ name, file, type, text }) => `// ${text}.\ninline constexpr ${type === "uint32_t" ? "int" : type} ${file} = ${written(type, numbers[name])};\n`);
     const list = (all) => all.length ? `, {${all.map(({ effect, share, closes_of }) =>
       `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}}` : "";
@@ -637,7 +636,7 @@ ${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}
 `;
   }
 
-  return { shelf, forget, needsPack, kinds, tags, from, give, room, outlines, canOpen, table, whole, said, restyle, wrong, fits, told, packed, met, take, guestsOf, Answers, habits, answer, behave, taps, day, changes, moves, move, lasts, ofPanel, save, packOf, read, trouble,
+  return { shelf, forget, needsPack, kinds, tags, from, give, room, outlines, canOpen, table, whole, said, restyle, wrong, fits, told, packed, met, take, guestsOf, answersTo, habits, answer, behave, taps, day, changes, moves, move, lasts, ofPanel, save, packOf, read, trouble,
            fileName, badFile, pattern, style, character, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.

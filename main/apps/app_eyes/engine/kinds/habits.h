@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-#include "answers.h"
 #include "character.h"
 #include <array>
 #include <cstddef>
@@ -207,12 +206,6 @@
            "Of a hundred times that it has rested on you, so many end in a blink. 0: none, for one who does not blink")\
     number(108, uint32_t, blink_ends, BlinkEnds, 100, Hundred, 0, 100,                                                 \
            "Of a hundred stares, glows and glares so many end in a blink")                                             \
-    number(110, Shake, on_shake, OnShake, Shake::Disturbed, Choice, 0, 8,                                              \
-           "What it does while the watch is shaken: answers.h")                                                        \
-    number(111, Shake, on_shake_hard, OnShakeHard, Shake::AsWeak, Choice, 0, 8,                                        \
-           "What it does from the moment the shaking has been hard for a while, until it is over")                     \
-    number(112, After, after_shake, AfterShake, After::Blink, Choice, 0, 7,                                            \
-           "What it does when the shaking is over")                                                                    \
     number(113, float, hard_from, HardFrom, 0.60f, Part, 0.01f, 1.0f,                                                  \
            "The shaking is hard when so much of it has got to the eye: feel::WornIn")                                  \
     number(114, float, after_from, AfterFrom, 2.0f, Seconds, 0.0f, 60.0f,                                              \
@@ -228,15 +221,13 @@
     number(119, uint32_t, fight_home, FightHome, 0, Hundred, 0, 100,                                                   \
            "Of a hundred jumps of a fight from a point aside so many go back to the middle: it holds on to you")       \
     number(120, Sign, daze, Daze, Sign::Spiral, Choice, 0, 3,                                                          \
-           "Dizzy: what turns in the place of the pattern, or nothing: answers.h")                                     \
+           "Dizzy: what turns in the place of the pattern, or nothing: events.h")                                     \
     number(121, Sign, knock_out, KnockOut, Sign::Cross, Choice, 0, 3,                                                  \
            "Knocked out: what stands in the place of the pattern for a moment")                                        \
     number(122, float, knock_held, KnockHeld, 0.9f, Seconds, 0.1f, 5.0f,                                               \
            "Knocked out: it stands there for so long")                                                                 \
     number(123, float, spin_pace, SpinPace, 1.7f, Times, 0.0f, 4.0f,                                                   \
            "Dizzy: it turns so many times in a second at most")                                                        \
-    number(124, After, after_shake_hard, AfterShakeHard, After::AsWeak, Choice, 0, 7,                                  \
-           "What it does when the shaking is over and has been hard")                                                  \
     number(125, float, spring_open, SpringOpen, 0.0f, Part, 0.0f, 1.0f,                                                \
            "When the shaking becomes hard the lids spring open once, so far on the way to wide open")                  \
     number(126, float, spring_held, SpringHeld, 0.35f, Seconds, 0.05f, 5.0f,                                           \
@@ -273,8 +264,6 @@
            "One time in so many a second effect follows the first. 0: never")                                          \
     number(160, uint32_t, turns, Turns, 0, None, 0, 1,                                                                 \
            "A finger turns its pattern, and its power and a change may turn it too")                                   \
-    number(161, Finger, on_finger, OnFinger, Finger::Look, Choice, 0, 2,                                               \
-           "What it does under a finger if its pattern does not turn: answers.h")                                      \
     number(162, float, finger_pace, FingerPace, 14.0f, Pace, 1.0f, 50.0f,                                              \
            "How fast the look or the iris goes to where the finger takes it")                                          \
     number(163, float, finger_back, FingerBack, 8.0f, Pace, 0.5f, 50.0f,                                               \
@@ -283,10 +272,6 @@
            "It goes with the finger this part of the way that the eye looks at most")                                  \
     number(165, float, finger_tight, FingerTight, 0.015f, Part, 0.0f, 0.1f,                                            \
            "Under a finger its pattern is drawn together by this part, at once")                                       \
-    number(166, uint32_t, finger_blinks, FingerBlinks, 0, None, 0, 1,                                                  \
-           "It blinks when the finger has gone")                                                                       \
-    number(167, uint32_t, finger_casts, FingerCasts, 0, None, 0, 1,                                                    \
-           "It uses its power when a finger has gone that was more than a tap")                                        \
     number(170, float, smile_most, SmileMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
            "An effect that smiles with the lids takes this eye so far at most: 0 is an eye that never smiles")         \
     number(171, float, worry_most, WorryMost, 0.0f, Part, 0.0f, 1.0f,                                                  \
@@ -334,7 +319,9 @@ EYES_HABITS(EYES_ONE)
 // What it never does: words for the maker, and for the check that asks them of the eye (tests/eye_sheet.cpp). The
 // engine does not read them.
 inline constexpr std::string_view Never[] = {""};
-inline constexpr struct Gone {} Effects, Gestures;  // Two lines of before the table: characters.h looks whether one is still written.
+// Lines that a file had before it had the table. They are here so that characters.h sees whether a file still writes one.
+inline constexpr struct Gone {
+} Effects, Gestures, FingerBlinks, FingerCasts;
 inline constexpr Event Events[]   = {{On::Tap, Does::Look}};  // What follows what: events.h, which has the rest of it.
 inline constexpr Named Changes[]  = {{NoChange}};  // Into the next eye, in the same way.
 
@@ -356,7 +343,17 @@ struct Habits {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) type name = own;
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
+    // What it does at each event: the answers of its table (events.h), whose lists of effects lie elsewhere.
+    std::array<Does, EventCount> does = Nobody.does();
 
+    constexpr Does operator[](On on) const
+    {
+        return does[std::size_t(on)];
+    }
+    constexpr Does& operator[](On on)
+    {
+        return does[std::size_t(on)];
+    }
     // What its power costs an eye of this kind. A kind beyond the table pays as the last line says, and so does an eye
     // without a kind.
     constexpr const Power& power(uint8_t kind) const
@@ -385,7 +382,7 @@ struct HabitField {
         Number,  // One float.
         Count,   // One whole number, four bytes.
         Flag,    // One byte: 0 or 1.
-        Choice,  // One of the names of answers.h, by its number: four bytes.
+        Choice,  // One of the signs of events.h, by its number: four bytes.
     };
     enum class Unit : uint8_t {
         None,
@@ -422,19 +419,7 @@ constexpr HabitField::Type type_of(uint32_t)
 {
     return HabitField::Type::Count;
 }
-constexpr HabitField::Type type_of(Shake)
-{
-    return HabitField::Type::Choice;
-}
-constexpr HabitField::Type type_of(After)
-{
-    return HabitField::Type::Choice;
-}
 constexpr HabitField::Type type_of(Sign)
-{
-    return HabitField::Type::Choice;
-}
-constexpr HabitField::Type type_of(Finger)
 {
     return HabitField::Type::Choice;
 }
@@ -465,101 +450,10 @@ inline constexpr auto HabitFields = std::to_array<HabitField>({
 #undef EYES_ONE
 });
 
-// The answers of a character in its numbers, as the life and the file of a pack have them until both have the table
-// itself: OnShake and those after it. A file of characters/ does not write these numbers.
-constexpr Shake shake_of(Does does)
-{
-    switch (does) {
-        case Does::Gesture:
-            return Shake::Gesture;
-        case Does::Fight:
-            return Shake::Fight;
-        case Does::Unmoved:
-            return Shake::Unmoved;
-        case Does::Rocked:
-            return Shake::Rocked;
-        case Does::Shut:
-            return Shake::Shut;
-        case Does::Dizzy:
-            return Shake::Dizzy;
-        case Does::KnockedOut:
-            return Shake::KnockedOut;
-        case Does::AsLight:
-            return Shake::AsWeak;
-        default:
-            return Shake::Disturbed;
-    }
-}
-constexpr After after_of(Does does)
-{
-    switch (does) {
-        case Does::Gesture:
-            return After::Gesture;
-        case Does::Power:
-            return After::Power;
-        case Does::SlowBlink:
-            return After::SlowBlink;
-        case Does::Glare:
-            return After::Glare;
-        case Does::Gaze:
-            return After::Gaze;
-        case Does::Sleep:
-            return After::Sleep;
-        case Does::AsLight:
-            return After::AsWeak;
-        default:
-            return After::Blink;
-    }
-}
 constexpr Habits answering(Habits habits, const Answered& all)
 {
-    const Does finger       = all[On::Finger].does;
-    habits.on_shake         = shake_of(all[On::ShakeLight].does);
-    habits.on_shake_hard    = shake_of(all[On::ShakeHard].does);
-    habits.after_shake      = after_of(all[On::AfterShakeLight].does);
-    habits.after_shake_hard = after_of(all[On::AfterShakeHard].does);
-    habits.on_finger = finger == Does::Push ? Finger::Push : finger == Does::Nothing ? Finger::Nothing : Finger::Look;
-    habits.finger_blinks = all[On::AfterFinger].does == Does::Blink;
-    habits.finger_casts  = all[On::AfterFinger].does == Does::Power;
+    habits.does = all.does();
     return habits;
-}
-
-// And back: the answer to an event that these numbers and the two lists of a character give.
-constexpr Does does_of(Shake shake)
-{
-    for (uint32_t i = 0; i < uint32_t(std::size(AnswerNames)); ++i)
-        if (possible(On::ShakeHard, Does(i)) && shake_of(Does(i)) == shake) return Does(i);
-    return Does::Disturbed;
-}
-constexpr Does does_of(After after)
-{
-    for (uint32_t i = 0; i < uint32_t(std::size(AnswerNames)); ++i)
-        if (possible(On::AfterShakeHard, Does(i)) && after_of(Does(i)) == after) return Does(i);
-    return Does::Blink;
-}
-constexpr Does answer_of(const Habits& habits, On on, bool has_effects, bool has_gestures)
-{
-    switch (on) {
-        case On::Rest:
-            return has_gestures ? Does::Gesture : Does::Nothing;
-        case On::Tap:
-            return has_effects ? Does::Power : Does::Look;
-        case On::Finger:
-            return habits.on_finger == Finger::Push      ? Does::Push
-                   : habits.on_finger == Finger::Nothing ? Does::Nothing
-                                                         : Does::Look;
-        case On::AfterFinger:
-            return habits.finger_casts ? Does::Power : habits.finger_blinks ? Does::Blink : Does::Nothing;
-        case On::ShakeLight:
-            return does_of(habits.on_shake);
-        case On::AfterShakeLight:
-            return does_of(habits.after_shake);
-        case On::ShakeHard:
-            return does_of(habits.on_shake_hard);
-        case On::AfterShakeHard:
-            return does_of(habits.after_shake_hard);
-    }
-    return Does::Nothing;
 }
 
 // What the life cannot do yet: another list of gestures for each event, and after shaking another power than the first

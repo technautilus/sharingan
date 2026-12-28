@@ -27,8 +27,8 @@ int main()
     const auto of      = [](const char* eye) { return characters::of(designs()[eye_named(eye)]); };
     const Habits& pack = characters::All[0];
     need(of("one_tomoe").glance_of > pack.glance_of, "the 1st is that of curious");
-    need(of("nanashi").on_finger == Finger::Push, "the 16th is that of the finger that pushes");
+    need(of("nanashi")[On::Finger] == Does::Push, "the 16th is that of the finger that pushes");
     need(of("indra").glance_of == 70, "the 17th is that of rengoku");
-    need(!of("example").turns && of("example").on_shake == Shake::Fight, "the 32nd is that of the last file,");
+    need(!of("example").turns && of("example")[On::ShakeLight] == Does::Fight, "the 32nd is that of the last file,");
     need(of("example").glance_of == pack.glance_of && pack.turns, "which has all else of the character of the pack");
 }

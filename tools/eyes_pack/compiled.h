@@ -64,7 +64,10 @@ struct Compiled {
             never.emplace_back();
             for (const std::string_view word : lists.never)
                 if (!word.empty()) never.back().push_back({word});  // A list with an empty word says nothing.
-            characters.push_back({characters::All[i], lists.effects, never.back(), lists.gestures, lists.changes});
+            characters.push_back({.habits  = characters::All[i],
+                                  .never   = never.back(),
+                                  .changes = lists.changes,
+                                  .events  = lists.events});
         }
         points          = outlines_of(eyes);
         pack.about      = about;

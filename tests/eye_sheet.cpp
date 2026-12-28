@@ -61,6 +61,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <functional>
 #include <string>
 #include <string_view>
 #include <type_traits>
@@ -138,7 +139,7 @@ template <typename Type, typename Number>
 Said said(const Number& number, const char* type, const char* name, const char* own, const char* text)
 {
     const std::string begins = std::string("inline constexpr ") + type + " " + name + " = ";
-    // One of several names, as Shake::Fight. The engine's word serves for a name that nobody has written down here.
+    // One of several names, as Does::Fight. The engine's word serves for a name that nobody has written down here.
     if constexpr (std::is_enum_v<Type>)
         return {&number, begins + written_or(Type(number), own) + ";", text, name, false};
     else
@@ -163,24 +164,22 @@ const Event& row_of(On on, std::span<const Event> own, std::span<const Event> pa
     }
     return Nobody[on];
 }
-// The numbers that the table gives are told as its rows, and FingerBlinks and FingerCasts are one of them.
+// The numbers and the lists, and with them the other rows of the table: that of the tap is a list, and what it does by
+// itself is told by GestureOf.
 All with_rows(All all, std::span<const Event> own, std::span<const Event> pack)
 {
-    static constexpr std::pair<std::string_view, On> Given[] = {{"OnShake", On::ShakeLight},
-                                                                {"OnShakeHard", On::ShakeHard},
-                                                                {"AfterShake", On::AfterShakeLight},
-                                                                {"AfterShakeHard", On::AfterShakeHard},
-                                                                {"OnFinger", On::Finger},
-                                                                {"FingerBlinks", On::AfterFinger}};
-    std::erase_if(all, [](const Said& one) { return one.name == "FingerCasts"; });
-    for (Said& one : all)
-        for (const auto& [name, on] : Given) {
-            if (one.name != name) continue;
-            const Event& said = row_of(on, own, pack);
-            one.place         = &said;
-            one.line          = row(on, std::string(AnswerNames[int(said.does)]));
-            one.nothing       = on == On::AfterFinger && said.does == Does::Nothing;
-        }
+    static constexpr std::pair<On, const char*> Told[] = {
+        {On::Finger, "What it does under a finger if its pattern does not turn"},
+        {On::AfterFinger, "What it does when the finger has gone"},
+        {On::ShakeLight, "What it does while the watch is shaken"},
+        {On::AfterShakeLight, "What it does when the shaking is over"},
+        {On::ShakeHard, "What it does from the moment the shaking has been hard for a while, until it is over"},
+        {On::AfterShakeHard, "What it does when the shaking is over and has been hard"}};
+    for (const auto& [on, text] : Told) {
+        const Event& said = row_of(on, own, pack);
+        all.push_back({&said, row(on, std::string(AnswerNames[int(said.does)])), text, std::string(EventNames[int(on)]),
+                       on == On::AfterFinger && said.does == Does::Nothing});
+    }
     return all;
 }
 
@@ -517,8 +516,8 @@ std::array<int, Effects::Count> made_by(const EyeDesign& eye)
     static const Effects all;
     const Habits& habits = characters::of(eye);
     std::array<int, Effects::Count> seen{};
-    if (habits.gesture_of == 0 && habits.on_shake != Shake::Gesture && habits.on_shake_hard != Shake::Gesture &&
-        habits.after_shake != After::Gesture && habits.after_shake_hard != After::Gesture)
+    if (habits.gesture_of == 0 && habits[On::ShakeLight] != Does::Gesture && habits[On::ShakeHard] != Does::Gesture &&
+        habits[On::AfterShakeLight] != Does::Gesture && habits[On::AfterShakeHard] != Does::Gesture)
         return seen;
     Dice dice(1);
     for (int use = 0; use < Uses; ++use)
@@ -667,19 +666,19 @@ std::string under_finger(const EyeDesign& eye, const Habits& habits)
                (eye.upright == 1 ? " position" : " positions");
     }
     std::string text = "?";
-    switch (habits.on_finger) {
-        case Finger::Look:
+    switch (habits[On::Finger]) {
+        case Does::Look:
             text = "looks at it and goes with it";
             break;
-        case Finger::Push:
+        case Does::Push:
             text = "is pushed along by it";
             break;
-        case Finger::Nothing:
+        default:
             text = "takes no notice of it";
             break;
     }
-    if (habits.finger_blinks) text += ", blinks when it leaves";
-    if (habits.finger_casts) text += ", uses its power when it leaves and was more than a tap";
+    if (habits[On::AfterFinger] == Does::Blink) text += ", blinks when it leaves";
+    if (habits[On::AfterFinger] == Does::Power) text += ", uses its power when it leaves and was more than a tap";
     return text;
 }
 
@@ -745,8 +744,8 @@ void show(int number)
         const std::string does = row.substr(row.find("Does::"), row.size() - 1 - row.find("Does::"));
         return does == "Does::AsLight" ? "the same" : does;
     };
-    line("shaken", "lightly " + answer("OnShake") + ", then " + answer("AfterShake") + "; hard " +
-                       answer("OnShakeHard") + ", then " + answer("AfterShakeHard"));
+    line("shaken", "lightly " + answer("ShakeLight") + ", then " + answer("AfterShakeLight") + "; hard " +
+                       answer("ShakeHard") + ", then " + answer("AfterShakeHard"));
     line("finger", under_finger(eye, habits));
     line("turning", habits.turns == 0 ? "nothing turns its pattern" : "its power may turn its pattern");
     if (count > 1)
@@ -767,17 +766,17 @@ struct Idle {
     void (*start)(Habits&) = [](Habits&) {};  // Makes it happen, where the character of the watch does not do it.
 };
 constexpr float NoJump = 100.0f;  // Further than any look goes.
-constexpr bool answers_with(const Habits& habits, Shake answer)
+constexpr bool answers_with(const Habits& habits, Does answer)
 {
-    return habits.on_shake == answer || habits.on_shake_hard == answer;
+    return habits[On::ShakeLight] == answer || habits[On::ShakeHard] == answer;
 }
-constexpr bool ends_with(const Habits& habits, After end)
+constexpr bool ends_with(const Habits& habits, Does end)
 {
-    return habits.after_shake == end || habits.after_shake_hard == end;
+    return habits[On::AfterShakeLight] == end || habits[On::AfterShakeHard] == end;
 }
 constexpr void never_fights(Habits& habits)
 {
-    habits.on_shake = Shake::Unmoved, habits.on_shake_hard = Shake::AsWeak;
+    habits[On::ShakeLight] = Does::Unmoved, habits[On::ShakeHard] = Does::AsLight;
 }
 constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.quick_of == 0; }, [](Habits& h) { h.quick_of = 0; }, "QuickFrom, QuickTo"},
@@ -799,56 +798,55 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
      "NarrowWeak, NarrowStrong, NarrowLeast"},
     // What shaking brings: engine/kinds/events.h.
-    {[](const Habits& h) { return !answers_with(h, Shake::Fight); }, never_fights,
+    {[](const Habits& h) { return !answers_with(h, Does::Fight); }, never_fights,
      "FightNear, FightReach, FightLids, FightBall, FightHome, FightSlant"},
-    {[](const Habits& h) { return !answers_with(h, Shake::Dizzy) && !answers_with(h, Shake::Disturbed); }, never_fights,
-     "ShakenSlant", [](Habits& h) { h.on_shake = Shake::Disturbed, h.worry_most = h.anger_most = 1.0f; }},
-    {[](const Habits& h) { return !answers_with(h, Shake::Fight) && h.blow_tight == 0.0f; },
+    {[](const Habits& h) { return !answers_with(h, Does::Dizzy) && !answers_with(h, Does::Disturbed); }, never_fights,
+     "ShakenSlant", [](Habits& h) { h[On::ShakeLight] = Does::Disturbed, h.worry_most = h.anger_most = 1.0f; }},
+    {[](const Habits& h) { return !answers_with(h, Does::Fight) && h.blow_tight == 0.0f; },
      [](Habits& h) { never_fights(h), h.blow_tight = 0.0f; }, "LockFrom, LockTo"},
-    {[](const Habits& h) { return !ends_with(h, After::Glare); },
-     [](Habits& h) { h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak; },
+    {[](const Habits& h) { return !ends_with(h, Does::Glare); },
+     [](Habits& h) { h[On::AfterShakeLight] = Does::Blink, h[On::AfterShakeHard] = Does::AsLight; },
      "GlarePace, GlareFrom, GlareTo, GlareGlow"},
     // After a glare the eye is awake, and after its power if that takes up a lid that hangs.
-    {[](const Habits& h) { return !ends_with(h, After::Glare) && (h.droop == 0.0f || h.lift_at_power == 0.0f); },
+    {[](const Habits& h) { return !ends_with(h, Does::Glare) && (h.droop == 0.0f || h.lift_at_power == 0.0f); },
      [](Habits& h) {
-         h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak;
+         h[On::AfterShakeLight] = Does::Blink, h[On::AfterShakeHard] = Does::AsLight;
          h.lift_at_power = 0.0f;
      },
      "AlertTime", [](Habits& h) { h.droop = 0.4f; }},
     // Only a lid that hangs can be taken up.
     {[](const Habits& h) { return h.droop == 0.0f; }, [](Habits& h) { h.droop = 0.0f; },
      "LiftAtTap, LiftAtPower, LiftInFight", [](Habits& h) { h.droop = 0.4f; }},
-    {[](const Habits& h) { return !answers_with(h, Shake::Fight) && !ends_with(h, After::Glare); },
+    {[](const Habits& h) { return !answers_with(h, Does::Fight) && !ends_with(h, Does::Glare); },
      [](Habits& h) {
          never_fights(h);
-         h.after_shake = After::Blink, h.after_shake_hard = After::AsWeak;
+         h[On::AfterShakeLight] = Does::Blink, h[On::AfterShakeHard] = Does::AsLight;
      },
      "LiftInFight", [](Habits& h) { h.droop = 0.4f; }},
-    {[](const Habits& h) { return !ends_with(h, After::Gaze) && !ends_with(h, After::Sleep); },
-     [](Habits& h) { h.after_shake = After::Glare, h.after_shake_hard = After::AsWeak; }, "AfterFrom, AfterTo",
-     [](Habits& h) { h.after_shake = After::Sleep; }},
+    {[](const Habits& h) { return !ends_with(h, Does::Gaze) && !ends_with(h, Does::Sleep); },
+     [](Habits& h) { h[On::AfterShakeLight] = Does::Glare, h[On::AfterShakeHard] = Does::AsLight; },
+     "AfterFrom, AfterTo", [](Habits& h) { h[On::AfterShakeLight] = Does::Sleep; }},
     {[](const Habits& h) {
-         return h.on_shake_hard == Shake::AsWeak && h.after_shake_hard == After::AsWeak && h.spring_open == 0.0f &&
-                h.blow_tight == 0.0f && h.on_shake != Shake::Dizzy && h.on_shake != Shake::Rocked;
+         return h[On::ShakeHard] == Does::AsLight && h[On::AfterShakeHard] == Does::AsLight && h.spring_open == 0.0f &&
+                h.blow_tight == 0.0f && h[On::ShakeLight] != Does::Dizzy && h[On::ShakeLight] != Does::Rocked;
      },
      [](Habits& h) {
-         h.on_shake = Shake::Fight, h.on_shake_hard = Shake::AsWeak, h.after_shake_hard = After::AsWeak;
+         h[On::ShakeLight] = Does::Fight, h[On::ShakeHard] = Does::AsLight, h[On::AfterShakeHard] = Does::AsLight;
          h.spring_open = h.blow_tight = 0.0f;
      },
-     "HardFrom", [](Habits& h) { h.on_shake_hard = Shake::Unmoved; }},
-    {[](const Habits& h) { return !answers_with(h, Shake::Dizzy); }, never_fights, "Daze, SpinPace",
-     [](Habits& h) { h.on_shake = Shake::Dizzy, h.daze = Sign::Spiral; }},
-    {[](const Habits& h) { return !answers_with(h, Shake::KnockedOut); }, never_fights, "KnockOut, KnockHeld",
-     [](Habits& h) { h.on_shake_hard = Shake::KnockedOut, h.knock_out = Sign::Cross; }},
+     "HardFrom", [](Habits& h) { h[On::ShakeHard] = Does::Unmoved; }},
+    {[](const Habits& h) { return !answers_with(h, Does::Dizzy); }, never_fights, "Daze, SpinPace",
+     [](Habits& h) { h[On::ShakeLight] = Does::Dizzy, h.daze = Sign::Spiral; }},
+    {[](const Habits& h) { return !answers_with(h, Does::KnockedOut); }, never_fights, "KnockOut, KnockHeld",
+     [](Habits& h) { h[On::ShakeHard] = Does::KnockedOut, h.knock_out = Sign::Cross; }},
     {[](const Habits& h) { return h.spring_open == 0.0f; }, [](Habits& h) { h.spring_open = 0.0f; }, "SpringHeld",
-     [](Habits& h) { h.on_shake = Shake::Unmoved, h.spring_open = 1.0f; }},
+     [](Habits& h) { h[On::ShakeLight] = Does::Unmoved, h.spring_open = 1.0f; }},
     {[](const Habits& h) { return h.blow_tight == 0.0f; }, [](Habits& h) { h.blow_tight = 0.0f; }, "BlowGathers",
-     [](Habits& h) { h.on_shake = Shake::Unmoved, h.blow_tight = 0.1f; }},
+     [](Habits& h) { h[On::ShakeLight] = Does::Unmoved, h.blow_tight = 0.1f; }},
     {[](const Habits& h) { return h.turns != 0; }, [](Habits& h) { h.turns = 1; },
-     "OnFinger, FingerPace, FingerBack, FingerFar, FingerTight, FingerBlinks, FingerCasts",
-     [](Habits& h) { h.turns = 0; }},
-    {[](const Habits& h) { return h.on_finger == Finger::Nothing; },
-     [](Habits& h) { h.turns = 0, h.on_finger = Finger::Nothing; }, "FingerPace, FingerFar",
+     "Finger, FingerPace, FingerBack, FingerFar, FingerTight, AfterFinger", [](Habits& h) { h.turns = 0; }},
+    {[](const Habits& h) { return h[On::Finger] == Does::Nothing; },
+     [](Habits& h) { h.turns = 0, h[On::Finger] = Does::Nothing; }, "FingerPace, FingerFar",
      [](Habits& h) { h.turns = 0; }},
 };
 bool idle(const EyeDesign& eye, std::string_view name)
@@ -894,6 +892,24 @@ std::vector<Pose> life_with(const Habits& habits)
     }
     return poses;
 }
+// What is tried with a name: a number at both ends of its range, and every answer that an event may have.
+std::vector<std::function<void(Habits&)>> changes_of(std::string_view name)
+{
+    std::vector<std::function<void(Habits&)>> all;
+    for (int on = 0; on < EventCount; ++on)
+        for (const Possible& one : EveryAnswer)
+            if (name == EventNames[on] && possible(On(on), one.does))
+                all.push_back([=](Habits& habits) { habits[On(on)] = one.does; });
+    if (!all.empty()) return all;
+    const HabitField& field = field_of(name);
+    for (const float end : {field.least, field.greatest})
+        all.push_back([=](Habits& habits) {
+            const auto whole = uint32_t(end);
+            std::memcpy(reinterpret_cast<unsigned char*>(&habits) + field.place,
+                        field.type == HabitField::Type::Number ? static_cast<const void*>(&end) : &whole, 4);
+        });
+    return all;
+}
 int idle_is_idle()
 {
     // Where the build has one character, the life has its numbers as constants, and nobody can change them.
@@ -909,17 +925,10 @@ int idle_is_idle()
         const std::vector<Pose> usual = life_with(calm), lively = life_with(busy);
         for (int i = 0; i < names_in(one.numbers); ++i) {
             const std::string_view name = name_in(one.numbers, i);
-            const HabitField& field     = field_of(name);
-            // To both ends of its range, here where it is to count for nothing, and where the thing happens.
+            // Here where it is to count for nothing, and where the thing happens.
             bool counts = false;
-            for (const float end : {field.least, field.greatest}) {
-                const auto with = [&](Habits habits) {
-                    auto* const at   = reinterpret_cast<unsigned char*>(&habits) + field.place;
-                    const auto whole = uint32_t(end);
-                    std::memcpy(at, field.type == HabitField::Type::Number ? static_cast<const void*>(&end) : &whole,
-                                4);
-                    return life_with(habits);
-                };
+            for (const auto& change : changes_of(name)) {
+                const auto with = [&](Habits habits) { return change(habits), life_with(habits); };
                 ++tried;
                 if (with(calm) != usual && ++wrong)
                     std::printf("%s counts, and is called idle\n", std::string(name).c_str());
@@ -1005,13 +1014,14 @@ void lists_are_built(std::string_view list, const char* what, const char* whole,
 // fight without a word: so it is asked for. A character for single eyes has what it leaves out from that of its pack,
 // also the X or the sleep of somebody else: so it is told what it has from there.
 constexpr std::string_view Shaking =
-    "OnShake, OnShakeHard, AfterShake, AfterShakeHard, HardFrom, AfterFrom, AfterTo, FightFrom, FightUntil, LockFrom, "
+    "ShakeLight, ShakeHard, AfterShakeLight, AfterShakeHard, HardFrom, AfterFrom, AfterTo, FightFrom, FightUntil, "
+    "LockFrom, "
     "LockTo, FightNear, FightReach, FightLids, FightBall, FightHome, GlarePace, GlareFrom, GlareTo, GlareGlow, "
     "AlertTime, LiftInFight, Daze, SpinPace, KnockOut, KnockHeld, SpringOpen, SpringHeld, BlowTight, BlowGathers";
 // A fight that moves the iris no further than this part of the opening is not seen as one: a quarter in the eyes of
 // which people said that they do not move at all, and more than a third in the watch as it comes.
 constexpr float Seen                = 0.27f;
-constexpr std::string_view Answered = "OnShake, OnShakeHard, AfterShake, AfterShakeHard";
+constexpr std::string_view Answered = "ShakeLight, ShakeHard, AfterShakeLight, AfterShakeHard";
 void answers_are_said()
 {
     // That is told by look_through().
@@ -1030,7 +1040,7 @@ void answers_are_said()
                                                 [&](const Said& said) { return said.name == number.name; });
                 if (own->line != number.line) lines.push_back(number.line);
             }
-            if (who == Shelf::Who::Nobody && number.name == "OnShake")
+            if (who == Shelf::Who::Nobody && number.name == "ShakeLight")
                 refused.push_back(
                     Characters.path(place) + ", for " + eyes_of(eyes) +
                     ": nobody has said what it does when the watch is shaken, so its look slips a little and it blinks "
@@ -1041,11 +1051,11 @@ void answers_are_said()
         // that does something else when it is shaken hard fights only below that. A reach below 1 is a small fight on
         // purpose.
         const Habits& habits   = characters::All[place];
-        const bool fights_hard = habits.on_shake_hard == Shake::Fight || habits.on_shake_hard == Shake::AsWeak;
+        const bool fights_hard = habits[On::ShakeHard] == Does::Fight || habits[On::ShakeHard] == Does::AsLight;
         const float shaken     = fights_hard ? 1.0f : std::max(habits.fight_from, habits.hard_from - 0.01f);
         std::vector<std::string> small;
         for (int eye = 0; eye < int(designs().size()); ++eye)
-            if (characters::Worn_by.of[eye] == place && answers_with(habits, Shake::Fight) &&
+            if (characters::Worn_by.of[eye] == place && answers_with(habits, Does::Fight) &&
                 habits.fight_reach >= 1.0f && part_of(designs()[eye], way(designs()[eye], shaken, 20.0f)) < Seen)
                 small.push_back(design_file(eye));
         if (!small.empty())

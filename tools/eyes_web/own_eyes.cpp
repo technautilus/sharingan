@@ -413,6 +413,10 @@ void behave(int number, double value)
     else
         all.insert(at, {number, value});
 }
+void answer(On on, Does does)
+{
+    making.answers[on] = does;
+}
 void tap_shows(int guest)
 {
     making.tap = guest;
@@ -421,6 +425,10 @@ Habits Made::applied(Habits to) const
 {
     if (stays) to.turns = 0;
     for (const auto& [number, value] : numbers) write_number(to, number, value);
+    for (const auto& [on, does] : answers) to[on] = does;
+#ifdef EYES_CHARACTERS_LIVE
+    if (tap) to[On::Tap] = guest(*tap) ? Does::Power : Does::Look;
+#endif
     return to;
 }
 Habits behaviour()

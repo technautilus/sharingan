@@ -112,7 +112,7 @@ void used()
         need(listed == 0 || often || shaken, whom + " has a list Gestures, and GestureOf is 0: none of them comes.");
         need(listed == 0 || shows > 0, whom + " has only gestures that this eye cannot show.");
         // What makes an answer with the power: a first name on the list Effects, and an eye that can show it.
-        if (his.after_shake != After::Power && his.after_shake_hard != After::Power) continue;
+        if (his[On::AfterShakeLight] != Does::Power && his[On::AfterShakeHard] != Does::Power) continue;
         const int8_t first = characters::signature_of(all[eye]);
         need(first != Effects::None, whom + " ends a shaking with its power, and its list Effects names no signature.");
         need(effects.fits(first, all[eye]), whom + " ends a shaking with a signature that this eye cannot show.");
