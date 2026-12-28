@@ -121,8 +121,9 @@ float EyeFigure::reach_of(const EyeDesign& design, int ink)
 bool EyeFigure::same_lights(const EyeDesign& design, int ink, const Ink& other, int shown, int olds) const
 {
     const Ink& one = design.inks[ink - 1];
-    if (one.colour.r != other.colour.r || one.colour.g != other.colour.g || one.colour.b != other.colour.b ||
-        one.strength != other.strength)
+    const auto same = [](Rgb a, Rgb b) { return a.r == b.r && a.g == b.g && a.b == b.b; };
+    if (!same(one.colour, other.colour) || one.strength != other.strength || !same(one.lit, other.lit) ||
+        one.lit_strength != other.lit_strength || one.wave != other.wave)
         return false;
     for (const Contour& contour : design.contours)
         if (contour.ink == ink) return false;
@@ -332,13 +333,19 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         float radius, angle;
         int8_t old;
         bool guest, still;
+        uint8_t order;
     };
     std::array<Place, MaxShapes> news;
     int count = 0;
     const auto add = [&](const Contour& contour, bool guest, bool still) {
         for (int k = 0; k < contour.repeat && count < MaxShapes; ++k) {
-            news[count++] = {&contour, contour.radius, contour.angle + 2.0f * Pi * k / contour.repeat,
-                             -1,       guest,          still};
+            news[count++] = {&contour,
+                             contour.radius,
+                             contour.angle + 2.0f * Pi * k / contour.repeat,
+                             -1,
+                             guest,
+                             still,
+                             order_of(k, contour.repeat)};
         }
     };
     int index = 0;
@@ -403,7 +410,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 old_at[++went]          = uint8_t(++_ink_count);
             }
             while (came < now) {
-                (*_inks)[_ink_count] = {design.inks[came], reach_of(design, came + 1), 0.0f, 1.0f};
+                (*_inks)[_ink_count] = {design.inks[came], reach_of(design, came + 1), 0.0f, 1.0f, came + 1};
                 new_at[++came]       = uint8_t(++_ink_count);
             }
         };
@@ -414,10 +421,12 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
                 for (int j = 0, n = 0; j < olds; ++j) {
                     if (_shapes[j].ink != old) continue;
                     while (news[n].contour->ink != ink) ++n;
+                    _shapes[j].order = news[n].order;
                     taken[j] = int8_t(n), news[n++].old = int8_t(j);
                 }
                 (*_inks)[_ink_count]    = were[old - 1];
                 (*_inks)[_ink_count].to = 1.0f;
+                (*_inks)[_ink_count].number = ink;
                 old_at[old] = new_at[ink] = uint8_t(++_ink_count);
                 went = old, came = ink;
                 break;
@@ -520,6 +529,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         mark(shape.to, *place.contour);
         take(shape.from, shape.to);
         shape.still = place.still;
+        shape.order = place.order;
         shape.ink   = place.contour->ink <= inks ? new_at[place.contour->ink] : 0;
         if (shape.ink > 0) {
             shape.from  = shape.to;

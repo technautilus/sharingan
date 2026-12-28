@@ -26,9 +26,10 @@
 namespace eyes::play {
 
 // Which of these words an engine knows, as one number: a pack file says in its head the lowest that it needs, which is
-// what words_of() below gives for each word. 1 is all up to Channel::Dark, as no firmware was given out that reads a file
-// and does not know those. 2 is Channel::Pupil. Whoever adds a word after a release makes it one more, there and here.
-inline constexpr uint32_t Vocabulary = 2;
+// what words_of() below gives for each word. 1 is all up to Channel::Dark, as no firmware was given out that reads a
+// file and does not know those. 2 is Channel::Pupil, and 3 is Ink1 to Ink4. Whoever adds a word after a release makes
+// it one more, there and here.
+inline constexpr uint32_t Vocabulary = 3;
 
 // A number of the pose that a track can write.
 enum class Channel : uint8_t {
@@ -54,11 +55,18 @@ enum class Channel : uint8_t {
     // The pupil, in an eye that has a shape for it (Contour::pupil). It keeps its length: below 0 it gets narrower, and
     // is gone at -1, and above 0 it opens, up to a circle at 1.
     Pupil = 13,
+    // The shapes that have a colour, in an eye that has this ink (EyeDesign::inks): 0 is their colour as it is drawn,
+    // and 1 the one that they have when they are lit.
+    Ink1 = 14,
+    Ink2 = 15,
+    Ink3 = 16,
+    Ink4 = 17,
 };
 // All of them.
 inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight, Channel::Turn,
                                      Channel::Upper, Channel::Lower, Channel::LookX, Channel::LookY, Channel::Smile,
-                                     Channel::Slant, Channel::Dim,   Channel::Dark,  Channel::Pupil};
+                                     Channel::Slant, Channel::Dim,   Channel::Dark,  Channel::Pupil, Channel::Ink1,
+                                     Channel::Ink2,  Channel::Ink3,  Channel::Ink4};
 // Whether it is the lids, their faces or the look, which the life puts into the pose.
 constexpr bool leans(Channel channel)
 {
@@ -72,13 +80,19 @@ constexpr bool dims(Channel channel)
 // The vocabulary that has this word.
 constexpr uint32_t words_of(Channel channel)
 {
-    return channel >= Channel::Pupil ? 2 : 1;
+    return channel >= Channel::Ink1 ? 3 : channel >= Channel::Pupil ? 2 : 1;
 }
 // Whether it narrows or opens the pupil.
 constexpr bool widens(Channel channel)
 {
     return channel == Channel::Pupil;
 }
+// Which ink of the eye it lights up, counted from 1, or 0.
+constexpr int ink_of(Channel channel)
+{
+    return channel >= Channel::Ink1 && channel <= Channel::Ink4 ? int(channel) - int(Channel::Ink1) + 1 : 0;
+}
+static_assert(ink_of(Channel::Ink4) == MostInks);
 
 // How the pose gets the value of a track.
 enum class Mix : uint8_t {
@@ -330,6 +344,10 @@ constexpr Reach limits(Channel channel)
         case Channel::Dim:
             return {0.0f, 0.9f};  // Of an eye that is rings up to the corners nothing would be left at 1.
         case Channel::Dark:
+        case Channel::Ink1:
+        case Channel::Ink2:
+        case Channel::Ink3:
+        case Channel::Ink4:
             return {0.0f, 1.0f};
         case Channel::Turn:
             break;
@@ -373,13 +391,13 @@ struct Effect {
     const char* joins              = nullptr;  // The name of an effect that it never comes without: see Effect::joins().
 };
 
-// Whether all that is seen of an effect is the pupil.
-constexpr bool only_widens(const Effect& effect)
+// Whether all that is seen of an effect is on some shapes of the eye: on its pupil, or on those of an ink.
+constexpr bool only_on_shapes(const Effect& effect)
 {
     if (effect.moves.motion != Motion::None) return false;
     for (const Track& track : effect.tracks)
         for (const Out& out : track.outs)
-            if (!widens(out.channel)) return false;
+            if (!widens(out.channel) && ink_of(out.channel) == 0) return false;
     return true;
 }
 
@@ -390,11 +408,22 @@ constexpr bool has_pupil(const EyeDesign& eye)
     return false;
 }
 
-// Whether this eye can show it, with the numbers of its tags. Nobody has to say of an effect that it needs a pupil:
-// where all of it is the pupil, it is not for an eye that has no shape for one.
+// Whether an eye has a shape on which something of such an effect is seen.
+constexpr bool has_one_of(const Effect& effect, const EyeDesign& eye)
+{
+    for (const Track& track : effect.tracks)
+        for (const Out& out : track.outs) {
+            const int ink = ink_of(out.channel);
+            if (ink > 0 ? ink <= int(eye.inks.size()) : has_pupil(eye)) return true;
+        }
+    return false;
+}
+
+// Whether this eye can show it, with the numbers of its tags. Nobody has to say of an effect that it needs a pupil or
+// an ink: where all of it is on such shapes, it is not for an eye that has none of them.
 constexpr bool fits(const Effect& effect, const EyeDesign& eye, uint16_t tags)
 {
-    return fits(effect.fits, eye, tags) && (!only_widens(effect) || has_pupil(eye));
+    return fits(effect.fits, eye, tags) && (!only_on_shapes(effect) || has_one_of(effect, eye));
 }
 
 // Whether a number of the pose gets the steps of the value: then its last step must be seen, too.

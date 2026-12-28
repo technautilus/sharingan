@@ -42,6 +42,12 @@ struct Rgb {
 struct Ink {
     Rgb colour;
     float strength = 1.0f;  // This part of what lies below is covered: 1 lets nothing of it through.
+    // An effect lights it up (Pose::ink1 and the others): then it has this colour and this strength.
+    Rgb lit            = {255, 255, 255};
+    float lit_strength = 1.0f;
+    // With 0 all of its shapes light up together. Above it those that one shape is repeated in light up one after the
+    // other, clockwise from the first: at 1 the last one begins when the others are lit.
+    float wave = 0.0f;
 };
 
 struct Ring {

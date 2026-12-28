@@ -172,6 +172,7 @@ public:
             pose.press *= part, pose.near *= part, pose.tight *= part, pose.split *= part, pose.glow *= part;
             if constexpr (Effects::Dims) pose.dim *= part, pose.dark *= part;
             if constexpr (Effects::Widens) pose.pupil *= part;
+            pose.ink1 *= part, pose.ink2 *= part, pose.ink3 *= part, pose.ink4 *= part;
             pose.white *= part;
             end_size(pose, part);
             // A negative comes back from the middle, as it does by itself: Zone::burst().
