@@ -7,6 +7,7 @@
 // the watch as it comes, once with the example, and once with each of those that wait in the folder.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/engine/model/life.h"
+#include "../main/apps/app_eyes/engine/kinds/habit_limits.h"
 #include "eye_habit_ranges.h"
 #include "eye_pictures.h"
 #include <cassert>
@@ -60,7 +61,8 @@ void numbers()
 {
     for (const Habits& habits : characters::All) {
         need(outside(habits).empty(), outside(habits));
-        need(broken(habits, Refresh).empty(), broken(habits, Refresh));
+        const char* const why = broken(habits);
+        need(!why, why ? why : "");
     }
 }
 

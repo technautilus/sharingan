@@ -392,6 +392,50 @@ WORDS.zh = {
       "眼睛的文件名只能用小写字母、数字和 _；中心部分要先写小的距离，再写大的。",
     "the stops go from the middle, 0, to the rim, 1, each further out than the last":
       "眼睛的颜色要从 0 排到 1，一个比一个靠外。",
+    "HoldFrom and HoldTo are 0.1 or more: an eye that rests for no time never gets on":
+      "眼睛在两次动作之间至少要停 0.1 秒。",
+    "AwayMost is more than AwayOf: it is what that grows to. 0 if it does not grow":
+      "越久没人碰，眼睛越容易觉得无聊。它的最大次数必须大于起始次数，或者为 0。",
+    "GlanceOf, AwayOf or AwayMost, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on you and blinks":
+      "瞥视、无聊、凝视、发光和小动作加起来，每 100 次最多 90 次。",
+    "QuickOf, SlowOf and HalfOf are 100 together at most":
+      "快眨、慢眨和半眨加起来，每 100 次最多 100 次。",
+    "BriefOf and LongOf are 100 together at most":
+      "短停留和长停留加起来，每 100 次最多 100 次。",
+    "OpenOf and StillOf are 100 together at most":
+      "使用力量时，睁大眼睛和眼皮不动加起来，每 100 次最多 100 次。",
+    "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom":
+      "最短的一次眨眼太短，可能看不到眼睛闭上。",
+    "FightUntil is less than FightFrom, or a fight would begin and end in every picture":
+      "结束战斗的摇晃必须比开始战斗的摇晃弱。",
+    "TapWaitFrom is TapWaitTo at most":
+      "点按后最短的等待不能比最长的等待更长。",
+    "an eye that lets you wait after a tap shows at once that it has felt it: FingerTight is 0.01 or more":
+      "点按后要等一会儿的眼睛，手指按下时花纹必须收紧至少 0.01。",
+    "BlinkEvery is more than twice BlinkSpread and a blink, or two of them would run into each other":
+      "定时眨眼的间隔太短，两次眨眼会重叠。",
+    "BlinkBefore and AsideBefore are 4 together at most":
+      "使用力量之前，眨眼和看向旁边加起来，每 4 次最多 4 次。",
+    "AfterFrom is AfterTo at most":
+      "摇晃之后，最短的时间不能比最长的时间更长。",
+    "OnShake names an answer: AsWeak is only for OnShakeHard":
+      "对轻微摇晃的反应不能写成“与轻微摇晃相同”。",
+    "AfterShake names an end: AsWeak is only for AfterShakeHard":
+      "轻微摇晃之后的动作不能写成“与轻微摇晃相同”。",
+    "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
+      "眼皮倾斜成担心的样子，但这只眼睛的担心程度为 0。",
+    "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
+      "眼皮倾斜成生气的样子，但这只眼睛的生气程度为 0。",
+    "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
+      "眼睛平时带着微笑，但它的微笑程度为 0。",
+    "OnShake names an answer: KnockedOut is only for OnShakeHard":
+      "只有用力摇晃才能让眼睛晕过去。",
+    "KnockOut names a sign":
+      "用力摇晃会晕过去的眼睛，必须有一个晕倒时显示的符号。",
+    "the shapes of an eye have more edges than an iris of this size has room for":
+      "有一只眼睛的图形太多或锯齿太多，它的虹膜放不下。",
+    "an effect is over after 30 seconds at most, also for the slowest eye of the pack":
+      "对包中最慢的眼睛来说，有一个力量效果超过 30 秒。",
     "a contour lies less than 270 from the middle of the eye":
       "有一个图形离眼睛中心太远。",
     "the rings go outward, each by 1 or more":
