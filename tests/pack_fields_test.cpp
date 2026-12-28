@@ -130,9 +130,9 @@ void tables_are_whole()
     // engine/pack/FORMAT.md has for it, and a name in this list.
     const EyeDesign design{};
     const auto& [name, kind, white, tags, contours, inner, middle, outer, rings, pupil, core_in, core_out, stops,
-                 upright, inks] = design;
+                 upright, inks, lights] = design;
     whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings,
-          pupil, core_in, core_out, stops, upright, inks);
+          pupil, core_in, core_out, stops, upright, inks, lights);
     const Contour contour{};
     const auto& [points, radius, angle, repeat, hole, pupil_shape, ink] = contour;
     whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape, ink);

@@ -532,7 +532,23 @@ EYE = Eye(
 - **In a fast turn** an eye with inks is drawn by its outlines, also before its white is there. An eye without inks is a blur then. After the fastest flicks the shapes of an eye with inks are seen as two pictures over each other, a little apart.
 - **What it costs:** as much as a black shape with the same outline. All shapes of an eye together have room for 36, each counted as often as it is repeated.
 
-For an eye that is put together from what is there, [`plain_shapes.py`](../../../tools/eyes/patterns/plain_shapes.py) has a square, a dot, a bar and a highlight. The editor of the living page has them on its shelf, but draws every shape black still.
+### Lights
+
+![Above, an eye with black and red dots and a white highlight of two shapes: at rest, with its pattern turned by the finger, and looking aside. Below, it turns into another eye with the same highlight](../../../docs/images/lights.png)
+
+A **light** is a shape that does not turn with the pattern, such as a highlight. It belongs to an ink, beside or instead of the shapes that turn:
+
+```python
+    inks=[Ink((230, 20, 20), [(disc(150, 215, 16), 3)]),                                   # Turns.
+          Ink((255, 255, 255), strength=0.9, lights=[(disc(110, 100, 20), 1), (disc(190, 200, 8), 1)])],  # Does not.
+```
+
+- **What moves it:** the look, as it moves the iris. The finger, the power and a change turn the pattern below it, and it has no blur then.
+- **What it covers:** the same as any shape of its ink. As the last ink it lies above the whole pattern.
+- **From one eye to the next:** if both eyes have an ink with the same colour, the same strength and the same lights, and no shapes that turn, it stays as it is. Else it fades like any ink. So give a highlight an ink of its own.
+- It counts among the 36 shapes.
+
+For an eye that is put together from what is there, [`plain_shapes.py`](../../../tools/eyes/patterns/plain_shapes.py) has a square, a dot, a bar and a highlight. The editor of the living page has them on its shelf, but draws every shape black still, and turns each of them.
 
 ### An eye that stands upright
 

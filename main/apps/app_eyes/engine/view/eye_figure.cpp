@@ -110,9 +110,42 @@ float EyeFigure::reach_of(const EyeDesign& design, int ink)
 {
     float sum = 0.0f;
     int count = 0;
-    for (const Contour& contour : design.contours)
-        if (contour.ink == ink) sum += contour.radius * contour.repeat, count += contour.repeat;
+    for (const auto& shapes : {design.contours, design.lights})
+        for (const Contour& contour : shapes)
+            if (contour.ink == ink) sum += contour.radius * contour.repeat, count += contour.repeat;
     return count > 0 ? sum / (Radius * count) : 0.0f;
+}
+
+// Whether an ink that is on the screen is the same as one of this eye, and has nothing but the same lights: between two
+// eyes with one highlight it stays, and neither fades nor comes anew.
+bool EyeFigure::same_lights(const EyeDesign& design, int ink, const Ink& other, int shown, int olds) const
+{
+    const Ink& one = design.inks[ink - 1];
+    if (one.colour.r != other.colour.r || one.colour.g != other.colour.g || one.colour.b != other.colour.b ||
+        one.strength != other.strength)
+        return false;
+    for (const Contour& contour : design.contours)
+        if (contour.ink == ink) return false;
+    int left = 0;
+    for (int i = 0; i < olds; ++i) {
+        if (_shapes[i].ink != shown) continue;
+        if (!_shapes[i].still) return false;
+        ++left;
+    }
+    if (left == 0) return false;
+    for (const Contour& contour : design.lights) {
+        if (contour.ink != ink) continue;
+        for (int k = 0; k < contour.repeat; ++k, --left) {
+            const float angle = contour.angle + 2.0f * Pi * k / contour.repeat;
+            const bool there  = std::any_of(_shapes.begin(), _shapes.begin() + olds, [&](const Shape& shape) {
+                return shape.ink == shown && shape.hole == contour.hole && shape.from.radius == contour.radius &&
+                       std::fabs(std::remainder(shape.from.angle - angle, 2.0f * Pi)) < 1e-4f &&
+                       std::equal(shape.from.points.begin(), shape.from.points.end(), contour.points);
+            });
+            if (!there) return false;
+        }
+    }
+    return left == 0;
 }
 
 // The same for the inks. There is room for so many of an eye beside those of the next one: after very quick presses the
@@ -298,21 +331,24 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         const Contour* contour;
         float radius, angle;
         int8_t old;
-        bool guest;
+        bool guest, still;
     };
     std::array<Place, MaxShapes> news;
     int count = 0;
-    int index = 0;
-    for (const Contour& contour : design.contours) {
-        const bool guest = index++ >= own;
+    const auto add = [&](const Contour& contour, bool guest, bool still) {
         for (int k = 0; k < contour.repeat && count < MaxShapes; ++k) {
-            news[count++] = {&contour, contour.radius, contour.angle + 2.0f * Pi * k / contour.repeat, -1, guest};
+            news[count++] = {&contour, contour.radius, contour.angle + 2.0f * Pi * k / contour.repeat,
+                             -1,       guest,          still};
         }
-    }
+    };
+    int index = 0;
+    for (const Contour& contour : design.contours) add(contour, index++ >= own, false);
+    for (const Contour& contour : design.lights) add(contour, false, true);
     // There must be room for every new shape. Only very quick presses leave so many old ones.
     _count         = std::min(_count, MaxShapes - count);
     const int olds = _count;
-    for (int i = 0; i < olds; ++i) _shapes[i].from.angle += _angle + direction * turn;
+    for (int i = 0; i < olds; ++i)
+        if (!_shapes[i].still) _shapes[i].from.angle += _angle + direction * turn;
     _angle = -direction * turn;
 
     const auto distance = [&](int old, const Place& place) {
@@ -350,12 +386,44 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         taken[o]    = int8_t(n);
     }
 
-    // The inks of the old eye go, and those of the new one come, each with its shapes in their places.
-    for (int i = 0; i < _ink_count; ++i) (*_inks)[i].to = 0.0f;
-    const int before = _ink_count;
-    for (const Ink& ink : design.inks.first(std::min(design.inks.size(), std::size_t(MostInks)))) {
-        (*_inks)[_ink_count] = {ink, reach_of(design, _ink_count - before + 1), 0.0f, 1.0f};
-        ++_ink_count;
+    // The inks of the old eye go, and those of the new one come, each with its shapes in their places. Lights that both
+    // eyes have stay. Of both eyes a later ink lies above an earlier one.
+    const int inks = int(std::min(design.inks.size(), std::size_t(MostInks)));
+    std::array<uint8_t, MaxInks + 1> old_at{};  // Where an ink is now, counted from 1.
+    std::array<uint8_t, MostInks + 1> new_at{};
+    if (inks > 0 || _ink_count > 0) {
+        const Inks were = *_inks;
+        const int had   = _ink_count;
+        _ink_count      = 0;
+        int went = 0, came = 0;
+        const auto all_up_to = [&](int old, int now) {
+            while (went < old) {
+                (*_inks)[_ink_count]    = were[went];
+                (*_inks)[_ink_count].to = 0.0f;
+                old_at[++went]          = uint8_t(++_ink_count);
+            }
+            while (came < now) {
+                (*_inks)[_ink_count] = {design.inks[came], reach_of(design, came + 1), 0.0f, 1.0f};
+                new_at[++came]       = uint8_t(++_ink_count);
+            }
+        };
+        for (int ink = 1; ink <= inks; ++ink) {
+            for (int old = went + 1; old <= had; ++old) {
+                if (!same_lights(design, ink, were[old - 1].ink, old, olds)) continue;
+                all_up_to(old - 1, ink - 1);
+                for (int j = 0, n = 0; j < olds; ++j) {
+                    if (_shapes[j].ink != old) continue;
+                    while (news[n].contour->ink != ink) ++n;
+                    taken[j] = int8_t(n), news[n++].old = int8_t(j);
+                }
+                (*_inks)[_ink_count]    = were[old - 1];
+                (*_inks)[_ink_count].to = 1.0f;
+                old_at[old] = new_at[ink] = uint8_t(++_ink_count);
+                went = old, came = ink;
+                break;
+            }
+        }
+        all_up_to(had, inks);
     }
 
     // How far a shape has to slide out along its own direction until its last point is at the rim.
@@ -377,6 +445,7 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         shape.stays  = false;
         shape.motion = Motion::Morph;
         if (shape.ink > 0) {
+            shape.ink   = old_at[shape.ink];
             shape.to    = shape.from;
             shape.sinks = false;
             continue;
@@ -450,9 +519,9 @@ void EyeFigure::show(const EyeDesign& design, int direction, const Change& chang
         std::copy_n(place.contour->points, 2 * PointsEach, shape.to.points.begin());
         mark(shape.to, *place.contour);
         take(shape.from, shape.to);
-        shape.ink = place.contour->ink <= _ink_count - before ? place.contour->ink : 0;
+        shape.still = place.still;
+        shape.ink   = place.contour->ink <= inks ? new_at[place.contour->ink] : 0;
         if (shape.ink > 0) {
-            shape.ink   = uint8_t(shape.ink + before);
             shape.from  = shape.to;
             shape.sinks = false;
             continue;
@@ -564,7 +633,8 @@ void EyeFigure::outline(int index, float back, float scale, Point* points) const
         return;
     }
     const float part   = now.part;
-    const float turned = mix(shape.from.angle, shape.to.angle, part) + now.twist + this->turned() - back;
+    float turned       = mix(shape.from.angle, shape.to.angle, part) + now.twist;
+    if (!shape.still) turned = turned + this->turned() - back;
     const float c      = std::cos(turned) * scale;
     const float s      = std::sin(turned) * scale;
     const float radius = (mix(shape.from.radius, shape.to.radius, part) + now.slide) / PointUnit;
@@ -610,7 +680,7 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
     const float keep        = 1.0f - now.push / feel::Reach;
     const float push        = now.push / PointUnit;
     // Far above zero, so that the rounding below is the same everywhere.
-    const float whole  = mix(shape.from.angle, shape.to.angle, part) + now.twist + this->turned();
+    const float whole = mix(shape.from.angle, shape.to.angle, part) + now.twist + (shape.still ? 0.0f : this->turned());
     const float turned = whole * Unit + 64.0f * FullTurn + 0.5f;
     const float radius = (mix(shape.from.radius, shape.to.radius, part) + now.slide) / PointUnit;
     const float reach  = feel::Reach / PointUnit;

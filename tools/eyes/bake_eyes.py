@@ -104,8 +104,8 @@ def load(file, folder=PATTERNS):
             raise Wrong("the colour of an ink is (red, green, blue), each a whole number up to 255")
         if not 0 <= ink.strength <= 1:
             raise Wrong("the strength of an ink goes from 0 to 1")
-        if not ink.shapes:
-            raise Wrong("an ink has a shape at least")
+        if not ink.shapes and not ink.lights:
+            raise Wrong("an ink has a shape or a light at least")
     for shape, repeat in all_shapes(eye):
         if getattr(shape, "geom_type", None) not in ("Polygon", "MultiPolygon") or shape.is_empty:
             raise Wrong("a shape must have an area: a line gets one from .buffer(half its width)")
@@ -217,8 +217,9 @@ def resample(ring):
 
 
 def all_shapes(eye):
-    """Its black shapes, and then those of its inks."""
-    return list(eye.shapes) + [shape for ink in eye.inks for shape in ink.shapes]
+    """Its black shapes, then those of its inks, and then its lights."""
+    return list(eye.shapes) + [shape for ink in eye.inks for shape in ink.shapes] + [
+        shape for ink in eye.inks for shape in ink.lights]
 
 
 def reach(eye):
@@ -290,21 +291,25 @@ def bake(files, folder=PATTERNS):
             if eye.name in names:
                 raise Wrong(f"another eye is called {eye.name} already")
             names.add(eye.name)
-            contours = []
-            coloured = [(shape, repeat, number) for number, ink in enumerate(eye.inks, 1) for shape, repeat in ink.shapes]
-            for shape, repeat, ink in [(*black, 0) for black in eye.shapes] + coloured:
+            contours, lights = [], []
+            drawn = [(*black, 0, contours) for black in eye.shapes]
+            for part, to in (("shapes", contours), ("lights", lights)):
+                drawn += [(*shape, number, to) for number, ink in enumerate(eye.inks, 1) for shape in getattr(ink, part)]
+            for shape, repeat, ink, to in drawn:
                 for points, radius, angle, times, hole, pupil in contours_of(shape, repeat, eye.slit):
                     key = points.tobytes()
                     if key not in known:
-                        known[key] = f"{file}_P{len(contours)}"
+                        known[key] = f"{file}_P{len(contours) + len(lights)}"
                         values = ", ".join(str(v) for v in points.flatten())
                         lines.append(f"constexpr int16_t {known[key]}[] = {{{values}}};")
-                    contours.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}"
-                                    f"{f', {str(bool(pupil)).lower()}, {ink}' if ink else ', true' if pupil else ''}}}")
+                    to.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}"
+                              f"{f', {str(bool(pupil)).lower()}, {ink}' if ink else ', true' if pupil else ''}}}")
         except Wrong as wrong:
             sys.exit(f"{(folder / file).relative_to(folder.parent)}.py: {wrong}")
         if contours:
             lines.append(f"constexpr Contour {file}_Shapes[] = {{{', '.join(contours)}}};")
+        if lights:
+            lines.append(f"constexpr Contour {file}_Lights[] = {{{', '.join(lights)}}};")
         if eye.rings:
             values = ", ".join(f"{{{r * SCALE:.3f}f, {w * SCALE:.3f}f, {s:.2f}f}}" for r, w, s in eye.rings)
             lines.append(f"constexpr Ring {file}_Rings[] = {{{values}}};")
@@ -325,6 +330,8 @@ def bake(files, folder=PATTERNS):
             more += f", {eye.upright}"
         if eye.inks:
             more += f", {file}_Inks"
+        if lights:
+            more += f", {file}_Lights"
         entries.append(f'[[maybe_unused]] constexpr EyeDesign {file} = {{"{eye.name}", {words(eye)}, '
                        f'{f"{file}_Shapes" if contours else "{}"}, {rgb}, '
                        f'{f"{file}_Rings" if eye.rings else "{}"}, {eye.pupil * SCALE:.3f}f, '

@@ -339,7 +339,7 @@ Time can only be measured on a watch. There are two instruments.
 | Making the tables of the colours in two halves (until `e004cf4`) | One core waited for the other. Four jobs, and whoever is free takes the next |
 | Sending every strip in every picture (until `986a9a7`) | A black strip is drawn in 60 µs, but the bus needs up to 370 µs to carry it |
 | A library call for each pair of pixels, a division in a loop | See [the lessons](DEVELOPMENT.md#lessons) |
-| Shapes for highlights and for the negative, or curves for one single effect | They would make every picture heavier, or be of use to one eye only |
+| Shapes for the negative, or curves for one single effect | They would make every picture heavier, or be of use to one eye only |
 | A language for scripts in the firmware; packs that bring code for pixels | Their cost could not be stated, and a foreign file could stop the watch |
 | Text on the watch while the eye is shown | Only the eye is to be shown |
 
@@ -350,7 +350,7 @@ State of December 2026. `git log` has the current state.
 | | What |
 | --- | --- |
 | **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack, with their styles, characters, effects and changes. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. The engine finds the pace of each scene by itself, 59 or an even 30 pictures a second. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
-| **In work** | Highlights that stay in place while the pattern turns, and shapes that light up with an effect ([issue 160](https://github.com/yunho7687/irisling/issues/160)). **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
+| **In work** | Shapes that light up with an effect ([issue 160](https://github.com/yunho7687/irisling/issues/160)). **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The controls in the file of the pack too. The end of the compiled way on the computer ([issue 162](https://github.com/yunho7687/irisling/issues/162)). Then **a pack without a new build**: a watch loads the file of another pack. The partition `packs` in `partitions.csv` is for it. The watch already looks there, and nothing writes it yet. A page that puts such a pack on a watch from the browser. |
 
 ## Glossary

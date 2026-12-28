@@ -541,6 +541,10 @@ WORDS.zh = {
       "有两条血靠得太近。",
     "a shape has an ink that its eye has":
       "有一个形状用了这只眼睛没有的墨色。",
+    "a light has an ink that its eye has, and is not the pupil":
+      "高光要用这只眼睛有的墨色，也不能当瞳孔。",
+    "an eye has no more than 36 shapes with its lights":
+      "一只眼睛连高光在内，最多有 36 个形状。",
     "a line around a round opening has no tips":
       "眼睛两端是圆的，没有眼角，眼线不能有尖。",
     "no iris is larger than that of the first look":

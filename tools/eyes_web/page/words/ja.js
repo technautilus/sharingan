@@ -541,6 +541,10 @@ WORDS.ja = {
       "血の筋どうしが近すぎます。",
     "a shape has an ink that its eye has":
       "ある形に、この目にないインクが指定されています。",
+    "a light has an ink that its eye has, and is not the pupil":
+      "ハイライトには、この目にあるインクが必要です。瞳孔にはできません。",
+    "an eye has no more than 36 shapes with its lights":
+      "1つの目に置ける形は、ハイライトも含めて36個までです。",
     "a line around a round opening has no tips":
       "目の端が丸く、目頭も目尻もないので、線に先端は付けられません。",
     "no iris is larger than that of the first look":

@@ -142,7 +142,7 @@ void what_is_new_is_skipped()
     // Fields of every type, in every value of the file.
     const std::vector<tree::Field> news = {
         {19, tree::U8, 5, {1, 2, 3, 4, 5}, {}},
-        {14, tree::I16, 3, Bytes(6, 7), {}},
+        {22, tree::I16, 3, Bytes(6, 7), {}},
         {15, tree::F32, 1, {0, 0, 192, 127}, {}},
         {20, tree::Text, 0, {'n', 'e', 'w'}, {}},
         {21, tree::Row, 0, Bytes(10, 1), {}},
@@ -251,6 +251,18 @@ void heads()
     need(check({odd, sound().size()}).what == Wrong::Address, "a file at no multiple of 4 is refused");
 }
 
+// The first eye with one ink and with a light: its first shape once more, so many times around and with this ink.
+tree::Value& with_light(File& f, uint8_t ink, uint8_t repeat)
+{
+    f.at(2).at(17).data[0] = f.at(2).at(18).data[0] = 1;
+    tree::Value one;
+    one.insert({1, tree::U8, 3, {255, 255, 255}, {}});
+    f.eye(0).at(13).values.push_back(one);
+    tree::Value& light  = f.eye(0).at(14).values.emplace_back(f.eye(0).at(7).values[0]);
+    light.at(4).data[0] = repeat, light.at(6).data[0] = ink;
+    return light;
+}
+
 void parts()
 {
     const auto f32 = [](int eye, int field, float value, std::size_t which = 0) {
@@ -282,6 +294,22 @@ void parts()
     refused(
         "a shape with an ink that no eye can have", [](File& f) { f.eye(0).at(7).values[0].at(6).data[0] = 5; },
         Wrong::Range, 5, "ink");
+    {
+        File whole(sound());
+        with_light(whole, 1, 1);
+        const Fault fault = Tried(whole.bytes()).fault;
+        need(!fault, "an eye may have a light: " + said(fault));
+    }
+    refused("a light without an ink", [&](File& f) { with_light(f, 0, 1); }, Wrong::Rule, 5);
+    refused("a light with an ink that its eye does not have", [&](File& f) { with_light(f, 2, 1); }, Wrong::Rule, 5);
+    refused("a light that is the pupil", [&](File& f) { with_light(f, 1, 1).at(9).data[0] = 1; }, Wrong::Rule, 5);
+    refused(
+        "more shapes with the lights than an eye has room for", [&](File& f) { with_light(f, 1, 36); }, Wrong::Rule, 5);
+    refused(
+        "more lights than sizes says", [&](File& f) { with_light(f, 1, 1), f.at(2).at(18).data[0] = 0; }, Wrong::Sizes,
+        5, "lights");
+    refused(
+        "more lights than an eye can have", [](File& f) { f.at(2).at(18).data[0] = 37; }, Wrong::Range, 2, "lights");
     refused("more eyes than the engine takes", [](File& f) { f.at(2).at(1).data = {0xFF, 0xFF}; }, Wrong::Range, 2, "eyes");
     refused("more shapes than the engine takes", [](File& f) { f.at(2).at(6).data[0] = 37; }, Wrong::Range, 2, "shapes");
 
@@ -719,8 +747,16 @@ void too_many_edges()
         jagged(f, high, repeat, contours);
         return Tried(f.bytes()).fault;
     };
+    // Two shapes that an eye may have, and one of them is a light: with it there are three.
+    const auto lit = [&](std::size_t contours) {
+        File f(sound());
+        jagged(f, 200, 1, contours);
+        with_light(f, 1, 1);
+        return Tried(f.bytes()).fault;
+    };
     need(!fault(200, 1) && !fault(200, 1, 2) && !fault(5, 36), "an eye may have a jagged shape, and 36 small ones");
-    for (const Fault& wrong : {fault(200, 6), fault(60, 36), fault(200, 1, 3)})
+    need(!lit(1), "and a jagged light");
+    for (const Fault& wrong : {fault(200, 6), fault(60, 36), fault(200, 1, 3), lit(2)})
         need(wrong.what == Wrong::Rule && wrong.record == 5 && wrong.one == 0 && wrong.rule &&
                  std::string_view(wrong.rule).find("more edges") != std::string_view::npos,
              "an eye with too many edges is refused, and it says why: " + said(wrong));

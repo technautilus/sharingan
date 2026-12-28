@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // Shapes in a colour (Ink in engine/model/eye_design.h): what they cover, what covers them, and how they come and go.
+// And lights, which do not turn with the pattern.
 // The eyes are those of tests/packs/inks.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
@@ -135,18 +136,20 @@ int inked(const EyeFigure& figure)
 void it_is(const EyeFigure& figure, const EyeDesign& eye, const std::string& when)
 {
     int count = 0;
-    for (const Contour& contour : eye.contours) count += contour.ink > 0 ? contour.repeat : 0;
+    for (const auto& shapes : {eye.contours, eye.lights})
+        for (const Contour& contour : shapes) count += contour.ink > 0 ? contour.repeat : 0;
     need(figure.inks() == int(eye.inks.size()) && inked(figure) == count,
          when + " there are the inks of that eye alone");
     for (int ink = 1; ink <= figure.inks(); ++ink) {
         need(figure.strength(ink) == eye.inks[ink - 1].strength, when + " each covers as much as it should");
         // Every ink of these eyes has one kind of shape, but for that of the facets, which has a dot in the middle too.
         float nearest = 1e9f, furthest = 0.0f;
-        for (const Contour& contour : eye.contours) {
-            if (contour.ink != ink) continue;
-            nearest  = std::min(nearest, contour.radius / Radius),
-            furthest = std::max(furthest, contour.radius / Radius);
-        }
+        for (const auto& shapes : {eye.contours, eye.lights})
+            for (const Contour& contour : shapes) {
+                if (contour.ink != ink) continue;
+                nearest  = std::min(nearest, contour.radius / Radius),
+                furthest = std::max(furthest, contour.radius / Radius);
+            }
         need(figure.reach(ink) >= nearest - 1e-5f && figure.reach(ink) <= furthest + 1e-5f,
              when + " each knows how far out it lies");
     }
@@ -220,6 +223,107 @@ void in_a_fast_turn()
     need(posed.raster->copies() > 0, "and with them the outlines are drawn");
 }
 
+using Outline = std::array<EyeFigure::Point, PointsEach>;
+// The outlines of the lights as they are now, turned back as a blur asks for it.
+std::vector<Outline> lights_of(const EyeFigure& figure, float back = 0.0f)
+{
+    std::vector<Outline> all;
+    for (int i = 0; i < figure.count(); ++i)
+        if (figure.still(i)) figure.outline(i, back, 1.0f, all.emplace_back().data());
+    return all;
+}
+bool alike(const std::vector<Outline>& a, const std::vector<Outline>& b)
+{
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](const Outline& one, const Outline& other) {
+        return std::equal(one.begin(), one.end(), other.begin(),
+                          [](const auto& p, const auto& q) { return p.x == q.x && p.y == q.y; });
+    });
+}
+
+void a_light_does_not_turn()
+{
+    const int gleam = eye_named("gleam");
+    PosedEye posed(gleam);
+    const auto there = lights_of(posed.figure);
+    need(there.size() == 2, "the lights of an eye are there");
+    const Picture before = alone(posed);
+    const Light white = at(before, 110, 100), red = light_of(designs()[gleam].inks[0].colour);
+    need(near(white, {(255 * 9 + 90) * 31 / 2550, (255 * 9 + 110) * 63 / 2550, (255 * 9 + 90) * 31 / 2550}),
+         "a light has the colour and the strength of its ink");
+    need(near(at(before, 150, 215), red), "beside it there is a shape with an ink");
+    // The finger turns the pattern by half of the way from one shape to the next.
+    posed.figure.turn(3.14159265f / 3.0f, 0.0f, Refresh);
+    need(alike(lights_of(posed.figure), there), "a finger does not turn the lights");
+    const Picture after = alone(posed);
+    need(near(at(after, 110, 100), white) && near(at(after, 190, 200), at(before, 190, 200)),
+         "they are drawn where they were");
+    need(!near(at(after, 150, 215), red, 3) && near(at(after, 150, 85), red),
+         "and the other shapes with an ink have turned");
+    need(alike(lights_of(posed.figure, 0.4f), there), "a light has no blur when the pattern turns");
+    EyeFigure figure;
+    figure.put(designs()[gleam], 1.0f);
+    need(alike(lights_of(figure), there), "nor does an eye that is there at once, turned by hand, turn its lights");
+    // It lies above the shapes of the inks before it. Here a red one is turned below it.
+    const float way = std::atan2(100.0f - 150.0f, 110.0f - 150.0f) - std::atan2(215.0f - 150.0f, 0.0f);
+    PosedEye below(gleam);
+    below.figure.turn(way, 0.0f, Refresh);
+    const Light above = at(alone(below), 110, 100);
+    need(above.r >= white.r && above.g < white.g && above.g > 50,
+         "a light lies above the shapes of the inks before it");
+}
+
+// Two eyes with the same highlight: it stays as it is while everything else changes.
+void a_light_that_both_have_stays()
+{
+    const EyeDesign &one = designs()[eye_named("gleam")], &other = designs()[eye_named("gleam_too")];
+    for (const Change* how : {&changes::Rings::How, &changes::Ripples::How, &changes::Waves::How})
+        for (const bool backward : {false, true})
+            for (const bool there : {false, true}) {
+                const EyeDesign &from = there ? one : other, &to = there ? other : one;
+                EyeFigure figure;
+                figure.put(from, 0.0f);
+                const auto lights = lights_of(figure);
+                figure.turn(0.3f, 9.0f, Refresh);
+                figure.show(to, 1, *how, backward);
+                const auto stays = [&] {
+                    need(alike(lights_of(figure), lights), "a light that both eyes have stays in its place");
+                    int ink = 0, last = 0;
+                    for (int i = 0; i < figure.count(); ++i) {
+                        if (figure.still(i)) {
+                            need(ink == 0 || figure.ink(i) == ink, "it is one ink");
+                            ink = figure.ink(i);
+                        } else {
+                            last = std::max(last, figure.ink(i));
+                        }
+                    }
+                    need(figure.strength(ink) == one.inks.back().strength, "it does not fade");
+                    need(ink > last, "and it stays above the other inks of both eyes");
+                };
+                stays();
+                while (figure.changing()) figure.update(Refresh), stays();
+                it_is(figure, to, "after a change with a light that stays");
+                // And once more in the middle of a change.
+                figure.show(from, 1, *how, backward);
+                for (int i = 0; i < 12; ++i) figure.update(Refresh), stays();
+                figure.show(to, -1, *how, backward);
+                stays();
+                while (figure.changing()) figure.update(Refresh), stays();
+                it_is(figure, to, "after a change back");
+            }
+    // A light in another colour is another one.
+    std::vector<Ink> inks(other.inks.begin(), other.inks.end());
+    inks.back().colour.g -= 60;
+    EyeDesign third = other;
+    third.inks      = inks;
+    EyeFigure figure;
+    figure.put(one, 0.0f);
+    figure.show(third, 1, changes::Rings::How);
+    need(lights_of(figure).size() == 4, "a light of another colour comes while the old one goes");
+    while (figure.changing()) figure.update(Refresh);
+    need(lights_of(figure).size() == 2 && figure.colour(figure.inks()).g == inks.back().colour.g,
+         "and it is there then");
+}
+
 // The whole eye with its life: the light of the app is that of the inks too.
 void with_the_app()
 {
@@ -258,6 +362,8 @@ int main()
     they_come_and_go();
     quick_keys();
     in_a_fast_turn();
+    a_light_does_not_turn();
+    a_light_that_both_have_stays();
     with_the_app();
     std::puts("shapes have a colour, and it comes and goes with their eye");
 }
