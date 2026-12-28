@@ -67,6 +67,9 @@ struct Pose {
     // The light of the iris goes: so much of all of it, and so far the dark has run from the pupil to the rim, 0..1.
     float dim  = 0.0f;
     float dark = 0.0f;
+    // The pupil, if the eye has a shape that is one: 0 as it is drawn, -1 so narrow that it is gone, and 1 wide open, a
+    // circle as large as the pupil is long.
+    float pupil = 0.0f;
     // How much of its own size the eye has, 0..1: nothing while it is the pattern of the pack. Only a build whose eyes
     // have sizes holds this number (sized.h).
     EYES_HAS_ITS_SIZE
@@ -116,6 +119,7 @@ inline constexpr Bounds SlantBounds{-1.0f, 1.0f};
 inline constexpr float DimMost = 0.9f;  // Something of an eye is always to be seen.
 inline constexpr Bounds DimBounds{0.0f, DimMost};
 inline constexpr Bounds DarkBounds{0.0f, 1.0f};
+inline constexpr Bounds PupilBounds{-1.0f, 1.0f};
 inline constexpr Bounds LeanBounds{-1.0f, 1.0f};  // For each number of a Lean: there is no more of a lid or of a look.
 // An eye is never larger than the pattern of its pack, which the drawing has no room for, or smaller than its style says.
 inline constexpr Bounds SizedBounds{0.0f, 1.0f};
@@ -143,6 +147,7 @@ constexpr Pose held(Pose pose)
     pose.slant = SlantBounds.hold(pose.slant);
     pose.dim   = DimBounds.hold(pose.dim);
     pose.dark  = DarkBounds.hold(pose.dark);
+    pose.pupil = PupilBounds.hold(pose.pupil);
     hold_size(pose);
     hold_height(pose);
     return pose;

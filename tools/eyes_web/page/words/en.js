@@ -387,5 +387,43 @@ WORDS.en = {
       "A movement that settles must not follow another one, and none may follow it.",
     "all tracks together take a number of the pose no further than the drawing is made for":
       "The movements of an effect go further than the eye can be drawn.",
+    "its turn must be from 0 to two whole turns":
+      "A change turns the eye by less than 0 or by more than two whole turns.",
+    "its pace must be from 1 to 25":
+      "The speed of a change must be from 1 to 25.",
+    "its bounce must be a part of the way from 0 to less than a half":
+      "A change may swing past its end by less than half of its way.",
+    "its pull must be a part from 0 to less than 1":
+      "In a change the shapes may draw together by 0 or more, and by less than 1.",
+    "its flare must be a part from 0 to 1":
+      "A change may light up the iris by 0 to 1.",
+    "its shutter must be a part above 0 and up to 1: feel::Shutter is the usual one":
+      "The blur of the movement in a change must be above 0 and at most 1. The usual value is 0.85.",
+    "its smear must be from 0 to a whole turn":
+      "The additional blur of a change must be from 0 to a whole turn.",
+    "dissolve must be a part of the way from 0 to 1":
+      "The time in which the blur and the dark of a change come and go must be from 0 to 1 of its way.",
+    "its swing must be a whole turn or less, to either side":
+      "On their way the shapes of a change may turn by a whole turn at most, to either side.",
+    "its pupil and swell must be 0 or more, and together no larger than the iris":
+      "In a change the pupil becomes larger than the iris, or its size is below 0.",
+    "dark must be a part from 0 to 1":
+      "A change may darken the iris by 0 to 1.",
+    "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1":
+      "A part of a change ends before it begins, or lies outside the change.",
+    "something of it still changes after the end of the way: with a smear, rings.to + dissolve must be 1 or less, and in the dark darkened.to + dissolve":
+      "The blur or the dark of a change is not gone when the change ends.",
+    "its shapes can do only one of these: go with the ripples, come in as guests, stay in their place, or sink":
+      "The shapes of a change must do only one of these: move with the ripples, come in from the rim, stay in their place, or sink.",
+    "no change is called \"none\"":
+      "A change must not be called \"none\".",
+    "a change is at rest after 4 seconds at most":
+      "A change lasts longer than 4 seconds.",
+    "no two changes have one name":
+      "Two changes have the same name.",
+    "the change for every two eyes is one that the pack has":
+      "The change for all eyes is not in the file.",
+    "the change for every two eyes has no ripples and no guests: not every two can have it":
+      "The change for all eyes has ripples, or shapes that come in from the rim. Not all eyes can have that.",
   },
 };

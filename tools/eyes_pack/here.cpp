@@ -93,8 +93,7 @@ const Places& characters::given_ways(const EyeDesign& eye)
 {
     static const std::vector<Places> all = [] {
         std::vector<Places> made;
-        for (const auto& one : here().characters())
-            made.push_back(places_in<Places>(one.changes, EYES_TEXT(EYES_CHANGES)));
+        for (const auto& one : here().characters()) made.push_back(places_given(one.changes));
         return made;
     }();
     const auto* const its = here().character(eye);
