@@ -81,7 +81,7 @@ A smile brings the lower lid up in a bow, worry and anger turn the upper lid, an
 
 It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own, small things that it does by itself now and then, such as a nod, and [an upper lid that hangs](../main/apps/app_eyes/README.md#a-lid-that-hangs), and [an answer of its own to a tap](../main/apps/app_eyes/README.md#the-answer-to-a-tap-and-where-the-look-rests).
 
-**Not yet:** a slit that narrows: [issue 105](https://github.com/yunho7687/irisling/issues/105). For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#make-a-character).
+For shaking it chooses among [eight answers](../main/apps/app_eyes/README.md#make-a-character).
 
 ## Its powers
 
@@ -93,7 +93,7 @@ It can also have [gestures](../main/apps/app_eyes/README.md#gestures) of its own
 
 **How.** By hand. Most effects are a description: a few moments, and the value at each. `effects/glow.h` is an example and consists of numbers only. [Add an effect](../main/apps/app_eyes/README.md#add-an-effect) has the steps, and [the effects](../main/apps/app_eyes/effects/README.md) shows the existing ones. A pack names its effects in `EYES_EFFECTS`. Choose those that stand for something in the story of the eye: [Whose trait it is](DEVELOPMENT.md#whose-trait-it-is).
 
-**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image. It cannot draw something new, such as a cut across the screen.
+**Not yet:** an effect moves what the engine can draw: glow, distance, tightness, turn, double image, the light of the iris, a [pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil). It cannot draw something new, such as a cut across the screen.
 
 ## From one eye to the next
 

@@ -70,7 +70,7 @@ int main()
     const Listed glow[]   = {{"Glow", 3}};
     characters[0].effects  = glow;
     characters[0].gestures = glow;
-    const Named own[]      = {{"Kindle"}, {"Rings"}};  // This build has only the second one.
+    const Named own[]      = {{"Kindle"}, {"Rings"}};  // Neither the build nor the file has the first one.
     characters[0].changes  = own;
     other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;
     other.sizes                        = pack::sizes_of(other);
@@ -110,7 +110,9 @@ int main()
             assert(characters::ways_of(eye).at == characters::built_ways(eye).at);
             continue;
         }
-        assert(characters::ways_of(eye).at[0] == place_in(EYES_TEXT(EYES_CHANGES), "Rings") &&
+        // The file and the build both have it: that of the file is meant.
+        assert(given_changes().place("Rings") >= 0 && given_changes().place("Kindle") < 0);
+        assert(characters::ways_of(eye).at[0] == changes::Roster::Count + given_changes().place("Rings") &&
                characters::ways_of(eye).at[1] == Places::None);
         const int at = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
         for (int i = 0; i < Effects::Count; ++i)

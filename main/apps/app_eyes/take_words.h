@@ -42,4 +42,21 @@ inline void take_effects([[maybe_unused]] std::span<const play::OwnEffect> effec
 #endif
 }
 
+// And for the changes that it brings. `common` is the name of the one for every two eyes. A file that says nothing of
+// changes gives an empty list, and its eyes get a quiet one: never those of the pack in this build, which belong to the
+// eyes of that. nullptr: no file is shown, and the build has its own.
+struct ChangesOfFile {
+    std::span<const OwnChange> changes;
+    std::string_view common;
+};
+inline void take_changes([[maybe_unused]] const ChangesOfFile* file)
+{
+#ifdef EYES_CHARACTERS_LIVE
+    taken::changes = {};
+    if (!file) return;
+    taken::changes        = {file->changes, -1, true};
+    taken::changes.common = taken::changes.place(file->common);
+#endif
+}
+
 }  // namespace eyes

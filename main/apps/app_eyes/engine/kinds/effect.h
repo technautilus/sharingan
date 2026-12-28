@@ -89,6 +89,8 @@ public:
     static constexpr bool Leans = false;
     // The same for one that takes light from the iris.
     static constexpr bool Dims = false;
+    // And for one that narrows or opens the pupil.
+    static constexpr bool Widens = false;
 
 protected:
     ~Effect() = default;  // Nobody owns an effect through this.

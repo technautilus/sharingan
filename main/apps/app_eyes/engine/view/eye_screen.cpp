@@ -74,7 +74,7 @@ void EyeScreen::show(int direction)
     const bool possible      = kind.needs == Needs::Whole ? _figure->formed()
                                : kind.needs == Needs::Own ? _figure->holds((kind.backward ? to : from).contours)
                                                           : true;
-    const Change& change     = possible ? kind.change : changes::Roster::plain(turns);
+    const Change& change     = possible ? kind.change : changes::plain(turns);
     const bool backward      = possible && kind.backward;
     uncover(_shown);
     if constexpr (!characters::AllTurn) {
@@ -175,6 +175,7 @@ void EyeScreen::move(float seconds)
     // The hand turns the pattern, and with its power the eye turns it by itself.
     const float own = seconds > 0.0f ? _pose.turn : 0.0f;
     _figure->turn(turned + own, _wheel.speed() + (own != 0.0f ? own / seconds : 0.0f), seconds);
+    if constexpr (Effects::Widens) _figure->open(_lidded ? _pose.pupil : 0.0f);
     clock.to(_times[0].figure);
     // The colours come first. Their tables are the most work before the first strip, and they need nothing of the
     // lids, the ball and the halo: once this is done, another core can make them while this one goes on.

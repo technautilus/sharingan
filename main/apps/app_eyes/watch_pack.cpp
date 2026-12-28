@@ -26,7 +26,8 @@ namespace {
 
 pack::Table table;
 
-// A build with STOPWATCH_EYES_FROM_FILE: the styles, the characters and the effects are those of the file, too.
+// A build with STOPWATCH_EYES_FROM_FILE: the styles, the characters, the effects and the changes are
+// those of the file, too.
 #ifdef EYES_CHARACTERS_LIVE
 // The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, their
 // gestures, asked for when one is due, and the changes that they name for themselves, asked for at a key. They are 5
@@ -41,7 +42,7 @@ void share_out()
     for (std::size_t i = 0; i < table.characters().size(); ++i) {
         lists->shares[i] = play::shares_given(table.characters()[i].effects);
         lists->moves[i]  = play::shares_given(table.characters()[i].gestures);
-        lists->ways[i]   = places_in<Places>(table.characters()[i].changes, EYES_TEXT(EYES_CHANGES));
+        lists->ways[i]   = places_given(table.characters()[i].changes);
     }
 }
 #endif

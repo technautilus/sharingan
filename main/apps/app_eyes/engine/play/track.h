@@ -25,10 +25,10 @@
 // goes to the end of its list with the next number, and into tests/effects/vocabulary_test.cpp.
 namespace eyes::play {
 
-// Which of these words an engine knows, as one number: a pack file says in its head the lowest that it needs. 1 is all
-// that there are today. Whoever adds a word makes it 2, and the writer (engine/pack/writer.h) then has to say 2 for a
-// pack that uses the new word, and 1 for any other.
-inline constexpr uint32_t Vocabulary = 1;
+// Which of these words an engine knows, as one number: a pack file says in its head the lowest that it needs, which is
+// what words_of() below gives for each word. 1 is all up to Channel::Dark, as no firmware was given out that reads a file
+// and does not know those. 2 is Channel::Pupil. Whoever adds a word after a release makes it one more, there and here.
+inline constexpr uint32_t Vocabulary = 2;
 
 // A number of the pose that a track can write.
 enum class Channel : uint8_t {
@@ -51,11 +51,14 @@ enum class Channel : uint8_t {
     Dim  = 11,  // The whole iris gives this part less light.
     Dark = 12,  // The dark runs from the pupil over the iris: 0 is none of it, and 1 all, up to the rim. An eye without
                 // a white has no rim at which it could stop: all of that one gets darker instead.
+    // The pupil, in an eye that has a shape for it (Contour::pupil). It keeps its length: below 0 it gets narrower, and
+    // is gone at -1, and above 0 it opens, up to a circle at 1.
+    Pupil = 13,
 };
 // All of them.
 inline constexpr std::array Channels{Channel::Split, Channel::Glow,  Channel::Near,  Channel::Tight, Channel::Turn,
                                      Channel::Upper, Channel::Lower, Channel::LookX, Channel::LookY, Channel::Smile,
-                                     Channel::Slant, Channel::Dim,   Channel::Dark};
+                                     Channel::Slant, Channel::Dim,   Channel::Dark,  Channel::Pupil};
 // Whether it is the lids, their faces or the look, which the life puts into the pose.
 constexpr bool leans(Channel channel)
 {
@@ -65,6 +68,16 @@ constexpr bool leans(Channel channel)
 constexpr bool dims(Channel channel)
 {
     return channel == Channel::Dim || channel == Channel::Dark;
+}
+// The vocabulary that has this word.
+constexpr uint32_t words_of(Channel channel)
+{
+    return channel >= Channel::Pupil ? 2 : 1;
+}
+// Whether it narrows or opens the pupil.
+constexpr bool widens(Channel channel)
+{
+    return channel == Channel::Pupil;
 }
 
 // How the pose gets the value of a track.
@@ -310,6 +323,7 @@ constexpr Reach limits(Channel channel)
         case Channel::LookX:
         case Channel::LookY:
         case Channel::Slant:
+        case Channel::Pupil:
             return {-1.0f, 1.0f};  // All of the way.
         case Channel::Smile:
             return {0.0f, 1.0f};
@@ -359,10 +373,28 @@ struct Effect {
     const char* joins              = nullptr;  // The name of an effect that it never comes without: see Effect::joins().
 };
 
-// Whether this eye can show it, with the numbers of its tags.
+// Whether all that is seen of an effect is the pupil.
+constexpr bool only_widens(const Effect& effect)
+{
+    if (effect.moves.motion != Motion::None) return false;
+    for (const Track& track : effect.tracks)
+        for (const Out& out : track.outs)
+            if (!widens(out.channel)) return false;
+    return true;
+}
+
+constexpr bool has_pupil(const EyeDesign& eye)
+{
+    for (const Contour& contour : eye.contours)
+        if (contour.pupil) return true;
+    return false;
+}
+
+// Whether this eye can show it, with the numbers of its tags. Nobody has to say of an effect that it needs a pupil:
+// where all of it is the pupil, it is not for an eye that has no shape for one.
 constexpr bool fits(const Effect& effect, const EyeDesign& eye, uint16_t tags)
 {
-    return fits(effect.fits, eye, tags);
+    return fits(effect.fits, eye, tags) && (!only_widens(effect) || has_pupil(eye));
 }
 
 // Whether a number of the pose gets the steps of the value: then its last step must be seen, too.
@@ -393,6 +425,14 @@ constexpr bool dims(const Effect& effect)
     for (const Track& track : effect.tracks)
         for (const Out& out : track.outs)
             if (dims(out.channel)) return true;
+    return false;
+}
+// And whether one narrows or opens the pupil.
+constexpr bool widens(const Effect& effect)
+{
+    for (const Track& track : effect.tracks)
+        for (const Out& out : track.outs)
+            if (widens(out.channel)) return true;
     return false;
 }
 
