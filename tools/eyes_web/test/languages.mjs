@@ -54,7 +54,7 @@ for (const pack of PACKS) {
     if (!file) continue;
     for (const line in told[file]) need(get(`who-${line}`).textContent === told[file][line][language], `${language}, ${pack}: ${line} of ${file} is "${get(`who-${line}`).textContent}"`);
     pictures(70), get("edit").click(), pictures(5);
-    need(get("who").hidden, `${language}, ${pack}: an eye that was made here is said to be ${file}`);
+    need(get("who").hidden && !get("like").hidden && !get("character-told").hidden, `${language}, ${pack}: an eye that was made here is said to be ${file}, or not to behave like it`);
     // The hint goes with the tick, and with what the eye does then.
     for (const turns of get("may-turn").hidden ? [] : [false, true]) {
       get("turns").checked = turns, get("turns").onchange({ target: get("turns") }), pictures(40);
@@ -108,7 +108,7 @@ const whole = (one) => typeof one === "string" ? one : [one.tag, one.hidden, one
 function words(one) {
   if (typeof one === "string") return [one];
   if (["code", "pre", "style"].includes(one.tag)) return [];
-  return [one.title, one.placeholder, one.attributes["aria-label"] ?? "", ...one.childNodes.flatMap(words)].filter(Boolean);
+  return [one.title, one.placeholder, one.attributes["aria-label"] ?? "", one.attributes.label ?? "", ...one.childNodes.flatMap(words)].filter(Boolean);
 }
 
 // `turn` changes the language in the middle.
@@ -190,6 +190,7 @@ async function visit(language, turn) {
   get("save-pack").click();
   for (const id of ["save-title", "save-author", "save-licence"]) get(id).value = "A1";
   say("a pack to be saved"), get("save-file").click();
+  await settle(() => saved || get("save-wrong").textContent);
   need(saved, `${language}: no pack is saved: "${get("save-wrong").textContent}"`);
   get("saving-done").click(), await openPack(saved), await settle(() => ask("visitor && shown?.inFile"));
   browser.pictures(40), say("their pack is opened");

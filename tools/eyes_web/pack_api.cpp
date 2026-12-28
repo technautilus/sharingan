@@ -8,11 +8,11 @@
 // before the check of the engine has gone through all of it, and its texts go to the page as texts of JSON.
 #include "eye_api.h"
 #include "engine.h"
+#include "own_character.h"
 #include "own_eyes.h"
 #include "own_style.h"
 #include "engine/pack/reader.h"
 #include "engine/pack/writer.h"
-#include "../eyes_pack/effects.h"
 #include <algorithm>
 #include <cstdio>
 #include <deque>
@@ -158,6 +158,49 @@ private:
     std::deque<std::string> _names;
 };
 
+// The effects that a file will have: those on the lists of the characters in it, each once. The same name is the same
+// effect in every pack: a file of effects/.
+class Powers {
+public:
+    std::vector<pack::EffectSaid> all;
+
+    explicit Powers(std::string_view tags) : _tags(tags)
+    {
+    }
+    // The character of a guest for the file, or for nullptr that of nobody.
+    pack::Character of(const own::Guest* guest)
+    {
+        if (!guest) return {};
+        pack::Character its = guest->character();
+        its.habits          = guest->habits;
+        const auto& effects = guest->said.effects.effects;
+        const auto tags_of  = [&](const pack::EffectSaid& one) {
+            return own::tags_there(one.tags, guest->said.words.tags, _tags);
+        };
+        // An effect for eyes with a tag that this file does not know is for none of its eyes.
+        const auto kept = [&](std::span<const Listed> list, std::vector<Listed>& to) {
+            for (const Listed& listed : list)
+                for (const pack::EffectSaid& one : effects)
+                    if (listed.effect == one.name && !(tags_of(one) & NoTag)) to.push_back(listed);
+        };
+        std::vector<Listed>&shown = _lists.emplace_back(), &moves = _lists.emplace_back();
+        kept(its.effects, shown), kept(its.gestures, moves);
+        for (const pack::EffectSaid& one : effects) {
+            const std::string_view name = one.name;
+            const auto there            = [&](const pack::EffectSaid& other) { return name == other.name; };
+            if (tags_of(one) & NoTag || std::any_of(all.begin(), all.end(), there)) continue;
+            all.push_back(one);
+            all.back().tags = tags_of(one);
+        }
+        its.effects = shown, its.gestures = moves;
+        return its;
+    }
+
+private:
+    std::string_view _tags;
+    std::deque<std::vector<Listed>> _lists;
+};
+
 // The file that is shown, as the writer wants it. It reads the bytes that the visitor has.
 std::vector<pack::Eye> shown_table;
 pack::Pack<pack::Eye> shown;
@@ -254,6 +297,23 @@ void file_hide()
     own::visit(nullptr);
 }
 
+namespace {
+std::vector<uint8_t> packed;
+}
+int character_pack(int eye)
+{
+    packed = own::packed_character(eye);
+    return int(packed.size());
+}
+const uint8_t* character_bytes()
+{
+    return packed.data();
+}
+int guest_take(int size)
+{
+    return own::take_guest({reinterpret_cast<const uint8_t*>(room.data()), std::size_t(size)});
+}
+
 int file_again()
 {
     const std::vector<uint8_t> again = pack::write(open_pack);
@@ -276,16 +336,14 @@ void file_eye()
 
 const char* file_write(int first)
 {
-    // As tools/eyes_pack/compiled.h does it for a pack of the repository, whose style and character come first.
+    // As tools/eyes_pack/compiled.h does it for a pack of the repository, whose style comes first. The characters are
+    // those of the eyes: one for all that have the same.
     std::vector<Style> looks{styles::All[0]};
-    const characters::Lists& lists = characters::AllLists[0];
-    std::vector<pack::Character::Word> never;
-    for (const std::string_view word : lists.never)
-        if (!word.empty()) never.push_back({word});
-    // Its changes are for the eyes of the pack: an eye that was made here names its own, or has the quiet one.
+    const std::string kinds = own::with_spaces(KindWords), tags = own::with_spaces(TagWords);
     Behaviours behave;
-    behave.all = {{characters::All[0], lists.effects, never, lists.gestures, {}}};
     Changes changes;
+    Powers powers(tags);
+    std::map<int, uint16_t> like;
     std::vector<pack::Eye> eyes;
     for (const Written& one : written) {
         pack::Eye eye;
@@ -293,23 +351,19 @@ const char* file_write(int first)
         eye.design.name = one.name.c_str();
         eye.id          = one.id;
         eye.look        = place_of(one.made.style, looks);
-        eye.character   = behave.of(0, one.made.stays, one.made.change ? changes.add(*one.made.change) : "");
+        // Its changes are for the eyes of its pack: an eye that was made here names its own, or has the quiet one.
+        const auto [at, fresh] = like.try_emplace(one.made.like, uint16_t(behave.all.size()));
+        if (fresh) behave.all.push_back(powers.of(own::guest(one.made.like)));
+        eye.character = behave.of(at->second, one.made.stays, one.made.change ? changes.add(*one.made.change) : "");
         eyes.push_back(eye);
     }
-    const auto list = [](std::string_view words) {
-        std::string all;
-        for (int i = 0; i < names_in(words); ++i) all += (i > 0 ? " " : "") + std::string(name_in(words, i));
-        return all;
-    };
-    const std::string kinds = list(KindWords), tags = list(TagWords);
     pack::Pack<pack::Eye> whole;
-    whole.words      = {kinds, tags};
-    whole.eyes       = {uint16_t(first), eyes};
-    whole.looks      = {looks};
+    whole.words           = {kinds, tags};
+    whole.eyes            = {uint16_t(first), eyes};
+    whole.looks           = {looks};
     whole.characters      = {behave.all};
     whole.changes.changes = changes.all;
-    const pack::EffectsOfBuild effects;
-    whole.effects = effects.record();
+    whole.effects         = {powers.all, true};
     return sent(whole);
 }
 

@@ -2,14 +2,17 @@
 //
 //   { name, kind, white, tags, colours: [[at, "#rrggbb"], ...], shapes: [{ from, piece, times, out, turn }, ...],
 //     rings: [[radius, width, strength], ...], pupil, core: [from, to], upright, turns, pack, style: { white: "#rrggbb", ... },
-//     change: { like, pace, turn, bounce, flare, dark } }
+//     character: { pack, eye }, change: { like, pace, turn, bounce, flare, dark } }
 //
 // Lengths are in radii of the iris, and `at` is a distance from its middle, 0, to its rim, 1. A shape is a black piece of
 // a drawing of the repository: the file of the drawing, the number of the piece, how often it goes around, how far it is
 // moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. `kind`, `white`,
 // `tags` and `upright` are those of a drawing: a kind and tags are words that the pack lists, and an eye without a kind has
-// "". `turns` is no line of a drawing: false says that the eye has a character of its own, in which nothing turns its
-// pattern, and all else is as in that of its pack. true is the character of the pack as it is.
+// "". `turns` is no line of a drawing: false says that nothing turns its pattern, and all else is as its
+// character says.
+//
+// `character` is how it behaves: as this eye of this pack of the repository, with the powers of that one, whatever pack is
+// open. null is nobody: characters/plain.h. Then it looks about and blinks, and a tap only makes it look at you.
 //
 // `style` is what is around the iris, the lids and the white and all else that a file of styles/ says: only what is not as
 // in the style of the pack, by the names of the table in engine/kinds/style.h. The numbers are those that such a file has.
@@ -23,11 +26,13 @@
 // be those of the file, "file/" and the id of an eye there. So it is saved with that file, and not as a file of its own.
 //
 // The file of an eye is this object with two more lines, and is a trial: another version may not read it. This one also
-// reads version 1, which had no style and no pack, and version 0, which had a `level` in place of kind, white and tags.
+// reads version 2, which had no character, version 1, which had no style and no pack, and version 0, which had a `level` in
+// place of kind, white and tags. An eye from before version 3 had the character of the pack that was open: none was said,
+// and so it has none here.
 "use strict";
 
 function makeOwn() {
-  const Format = "irisling-eye-trial", Version = 2;
+  const Format = "irisling-eye-trial", Version = 3;
   const Levels = ["Tomoe", "Mangekyo", "Eternal", "Rinnegan"];  // Of version 0.
   const Units = 150;  // Of a drawing, from the middle to the rim.
   const MostUpright = 12;  // As the drawing tool allows.
@@ -52,14 +57,14 @@ function makeOwn() {
     return shelves.get(engine);
   }
   // Other eyes have come, those of a file or those of the pack: the shelf and the style of the pack are others too.
-  const forget = (engine) => { shelves.delete(engine), styles.delete(engine); };
+  const forget = (engine) => { shelves.delete(engine), styles.delete(engine), guests.delete(engine); };
   // The words of the pack.
   const kinds = (engine) => all(engine._own_kinds(), (i) => engine.UTF8ToString(engine._own_kind(i)));
   const tags = (engine) => all(engine._own_tags(), (i) => engine.UTF8ToString(engine._own_tag(i)));
 
   // The eye of a drawing, to begin with. With its place in the pack it also has the style that it has there.
   function from(engine, drawing, name, place = -1) {
-    const eye = { name, ...JSON.parse(engine.UTF8ToString(engine._shelf_eye(shelf(engine).indexOf(drawing)))), turns: true, pack: "", style: {}, change: null };
+    const eye = { name, ...JSON.parse(engine.UTF8ToString(engine._shelf_eye(shelf(engine).indexOf(drawing)))), turns: true, pack: "", style: {}, character: null, change: null };
     restyle(engine, eye, Object.entries(JSON.parse(engine.UTF8ToString(engine._style_numbers(place)))));
     return eye;
   }
@@ -102,6 +107,34 @@ function makeOwn() {
   const ofPanel = (colour) => "#" + rgbOf(colour)
     .map((value, i) => Math.min(Math.round(value / [8, 4, 8][i]) * [8, 4, 8][i], [248, 252, 248][i]).toString(16).padStart(2, "0")).join("");
 
+  // ------------------------------------------------- Its character ------------------------------------------------
+
+  // A module has the characters of its pack. So `from`, the engine of the pack of a character, says what it is, and the
+  // engine that shows the eye takes it from there. What it is: character_told() in ../eye_api.h.
+  const guests = new WeakMap(), tellings = new WeakMap();  // Of each engine: those that it has taken, and what it told.
+  const nameOf = ({ pack, eye }) => `${pack}/${eye}`;
+  const placeIn = (from, { eye }) => from.UTF8ToString(from._pack_order()).split(/, */).indexOf(eye);
+  function told(from, character) {
+    const all = tellings.get(from) ?? tellings.set(from, new Map()).get(from), place = placeIn(from, character);
+    if (place >= 0 && !all.has(place)) all.set(place, JSON.parse(from.UTF8ToString(from._character_told(place))));
+    return all.get(place);
+  }
+  // The same in bytes, for take(). Nothing if that pack has no such eye.
+  function packed(from, character) {
+    const place = placeIn(from, character);
+    if (place < 0) return null;
+    const size = from._character_pack(place), at = from._character_bytes();
+    return from.HEAPU8.slice(at, at + size);
+  }
+  const met = (engine, character) => !character || !!guests.get(engine)?.has(nameOf(character));
+  // Returns false if the engine has no room for its powers beside those of the others that it has taken.
+  function take(engine, character, bytes) {
+    engine.HEAPU8.set(bytes, engine._file_room(bytes.length));
+    const guest = engine._guest_take(bytes.length);
+    if (guest >= 0) (guests.get(engine) ?? guests.set(engine, new Map()).get(engine)).set(nameOf(character), guest);
+    return guest >= 0;
+  }
+
   // ----------------------------------------------- How it comes and goes ------------------------------------------
 
   // The changes that an eye can name: { name, pace, turn, bounce, flare, dark, every } of each.
@@ -135,6 +168,7 @@ function makeOwn() {
     const bits = tags(engine).reduce((sum, tag, i) => sum | (eye.tags.includes(tag) ? 1 << i : 0), 0);
     engine._own_begin(kinds(engine).indexOf(eye.kind), eye.white ? 1 : 0, bits, eye.pupil, ...eye.core);
     engine._own_behave(eye.place ?? -1, eye.turns ? 1 : 0);
+    if (eye.character) engine._own_character(guests.get(engine)?.get(nameOf(eye.character)) ?? -1);
     for (const [at, colour] of eye.colours)
       engine._own_colour(at, ...[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
     for (const shape of eye.shapes) {
@@ -161,8 +195,8 @@ function makeOwn() {
 
   // ------------------------------------------------- Its file -----------------------------------------------------
 
-  const save = ({ name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns, pack, style, change }) =>
-    JSON.stringify({ format: Format, version: Version, name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns, pack, style, change },
+  const save = ({ name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns, pack, style, character, change }) =>
+    JSON.stringify({ format: Format, version: Version, name, kind, white, tags, colours, shapes, rings, pupil, core, upright, turns, pack, style, character, change },
                    null, 1)
       .replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, inner) => `[${inner.replace(/\s+/g, " ")}]`) + "\n";
 
@@ -182,7 +216,7 @@ function makeOwn() {
     let file;
     try { file = JSON.parse(text); } catch { throw trouble("notSaved"); }
     need(file && typeof file === "object" && file.format === Format, "notSaved");
-    need([0, 1, Version].includes(file.version), "otherVersion");
+    need([0, 1, 2, Version].includes(file.version), "otherVersion");
     if (file.version === 0) {
       need(Levels.includes(file.level), "noLevel");
       file = { ...file, kind: file.level.toLowerCase(), white: file.level !== "Rinnegan", tags: [] };
@@ -229,6 +263,7 @@ function makeOwn() {
       turns: file.turns ?? true,
       pack: typeof file.pack === "string" && /^\w{1,40}$/.test(file.pack) ? file.pack : "",
       style: {},
+      character: null,
       change: null,
     };
     need(Number.isInteger(eye.upright), "uprightWhole");
@@ -238,7 +273,7 @@ function makeOwn() {
          "colourOrder");
     need(eye.core[0] <= eye.core[1], "coreOrder");
     need(room(engine, eye) >= 0, "tooMany");
-    const { fields } = table(engine), style = file.version === Version ? file.style : {};
+    const { fields } = table(engine), style = file.version >= 2 ? file.style : {};
     need(style && typeof style === "object" && !Array.isArray(style), "noStyle");
     for (const name of Object.keys(style))
       need(fields.some((field) => field.name === name), "styleUnknown", { name: name.slice(0, 40) });
@@ -253,7 +288,11 @@ function makeOwn() {
     need(outline.every(Boolean) || !outline.some(Boolean), "outlineWhole");
     const words = wrong(engine, eye, false);
     need(!words, words);
-    const { change } = file;
+    const { change, character } = file;
+    if (file.version >= 3 && character !== null) {
+      need([character?.pack, character?.eye].every((name) => typeof name === "string" && /^\w{1,40}$/.test(name)), "noCharacter");
+      eye.character = { pack: character.pack, eye: character.eye };
+    }
     if (change === undefined || change === null) return eye;
     need(changes(engine).some(({ name }) => name === change.like), "noChange");
     eye.change = { like: change.like };
@@ -340,7 +379,6 @@ ${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n`
   function style(engine, eye, file) {
     const all = whole(engine, eye), fields = said(engine, eye), outline = fields.filter(inOutline);
     if (!fields.length) return "";
-    const float = (value) => `${String(value).includes(".") || String(value).includes("e") ? value : `${value}.0`}f`;
     const line_of = ({ file, name, type, unit, text }) =>
       `// ${text}${unit === "pixels" ? ", in pixels" : ""}.\n` + `inline constexpr ` +
       (type === "colour" ? `Rgb ${file} = {${rgbOf(all[name]).join(", ")}}` :
@@ -363,56 +401,87 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
 `;
   }
 
-  // main/apps/app_eyes/characters/<file>.h: that nothing turns its pattern, or "" if it has the character of the pack as it is.
-  function character(engine, eye, file) {
-    if (eye.turns || !engine._pack_turns()) return "";
+  const float = (value) => `${/[.e]/.test(String(value)) ? value : `${value}.0`}f`;
+  // main/apps/app_eyes/characters/<file>.h: how it behaves, or "" if a file that is there says it: that of its character, or
+  // characters/plain.h. `like` is what told() says of its character.
+  const Answers = {
+    Shake: ["Disturbed", "Fight", "Unmoved", "Rocked", "Shut", "AsWeak", "Dizzy", "KnockedOut", "Gesture"],
+    After: ["Blink", "Glare", "SlowBlink", "Gaze", "Sleep", "AsWeak", "Gesture", "Power"],
+    Sign: ["None", "Spiral", "Cross", "Pinpoint"], Finger: ["Look", "Push", "Nothing"],
+  };
+  // The powers of a character are said for each kind of its own pack, and this eye may have another place among those here.
+  const costs = (engine, eye, { powers }) => powers[Math.min(kinds(engine).indexOf(eye.kind) >>> 0, powers.length - 1)];
+  // A character may name a change of its own. On the page the eye goes as its maker says, so its file has none.
+  function character(engine, eye, file, like) {
+    if (!like || (!like.goes && (eye.turns || !like.numbers.turns) && same(costs(engine, eye, like), like.power))) return "";
+    const numbers = { ...like.numbers, ...eye.turns ? {} : { turns: 0 } };
+    const written = (type, value) => type === "float" ? float(value) : type in Answers ? `${type}::${Answers[type][value]}` : value;
+    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual }) => numbers[name] !== usual)
+      .map(({ name, file, type, text }) => `// ${text}.\ninline constexpr ${type === "uint32_t" ? "int" : type} ${file} = ${written(type, numbers[name])};\n`);
+    const list = (name, all) => all.length ? `inline constexpr Listed ${name}[] = {${all.map(({ effect, share, closes_of }) =>
+      `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}};\n` : "";
     return `#pragma once
-// ${line(eye.name) || file}: how this eye behaves, made in the editor of tools/eyes_web. It says only what is not as in the character of
-// its pack, ${engine.UTF8ToString(engine._pack_character())}.h. README.md says how a character for single eyes works.
+// ${line(eye.name) || file}: how this eye behaves, made in the editor of tools/eyes_web. It began as ${like.file}.h, and says all that is not as
+// in plain.h. README.md says how a character works.
 #include "../engine/kinds/character.h"
+#include <string_view>
 
 namespace eyes::feel {
 
-inline constexpr bool Turns = false;  // Nothing turns its pattern: no finger, no power and no change.
+// What its power costs it: how far the lids open, how much the lower one strains, how fast it is, and whether it tires.
+inline constexpr Power Powers[] = {
+${like.powers.map(() => `    {${like.power.map((value) => typeof value === "number" ? float(value) : value).join(", ")}},\n`).join("")}};
 
+${lines.join("")}
+// What its power shows, and what it does by itself.
+${list("Effects", like.effects)}${list("Gestures", like.gestures)}${like.never.length ? `
+// What it never does.
+inline constexpr std::string_view Never[] = {${like.never.map((word) => `"${word}"`).join(", ")}};
+` : ""}
 }  // namespace eyes::feel
 `;
   }
 
   // The change of that pack, which has to be one for every two eyes. A pack names a change and has no numbers for it: those
   // that are others here are said beside it, for a file in changes/.
-  function changeLine(engine, eye) {
+  function changeLine(engine, eye, named) {
+    // A change that its character names has to be there, and the last one is that for all.
+    const line_of = (last) => `#define EYES_CHANGES ${[...named.filter((one) => one !== last), last].join(", ")}`;
     const its = eye.change && changes(engine)[placeOf(engine, eye.change)];
-    if (!its) return "// It says nothing else, so this one is quiet: the pupil opens and closes.\n#define EYES_CHANGES Dilate";
+    if (!its) return "// It says nothing else, so this one is quiet: the pupil opens and closes.\n" + line_of("Dilate");
     const said = Numbers.filter((number) => number in eye.change)
       .map((number) => `${number} ${eye.change[number]}${number === "turn" ? " degrees" : ""}`).join(", ");
     return (its.every ? "" : `// On the page it comes and goes with ${its.name}, which not every two eyes can have.\n`) +
       (said ? `// On the page ${its.name} has other numbers: ${said}. A file of its own in changes/ can say them.\n` : "") +
-      `#define EYES_CHANGES ${its.every ? its.name : "Dilate"}`;
+      line_of(its.every ? its.name : "Dilate");
   }
 
-  // The powers of the pack that the eye at a place can show. eye_pack_test wants two for every eye.
+  // The powers that the eye at a place shows.
   const powers = (engine, place) => engine.UTF8ToString(engine._pack_effects(place)).split(", ").filter(Boolean);
 
-  // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with all else as in the pack in which it was made. `place`
-  // is where the engine has the eye.
-  function pack(engine, eye, file, place) {
-    const text = (at) => engine.UTF8ToString(at);
+  // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with the style of the pack in which it was made. `like` is what
+  // told() says of its character.
+  function pack(engine, eye, file, like) {
+    const text = (at) => engine.UTF8ToString(at), own = character(engine, eye, file, like);
+    const builds = own ? [...new Set([...like.effects, ...like.gestures].map(({ effect }) => effect))] : like?.builds ?? [];
     return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
 
 #define EYES_STYLE ${text(engine._pack_style())}
 ${said(engine, eye).length ? `// What is around the eye is its own: ../../styles/${file}.h says what is not as in the style above.
 #define EYES_STYLES (${file}, ${file})
 ` : ""}
-#define EYES_CHARACTER ${text(engine._pack_character())}
-${character(engine, eye, file) ? `// Nothing turns its pattern: ../../characters/${file}.h says so.
-#define EYES_CHARACTERS (${file}, ${file})
+${own ? `// Its own character: ../../characters/${file}.h.
+#define EYES_CHARACTER ${file}
+` : !like ? `// Nobody yet: it looks about and blinks, and has no power. ../../characters/README.md says how to make a character.
+#define EYES_CHARACTER plain
+` : `#define EYES_CHARACTER ${like.base}
+${like.file === like.base ? "" : `#define EYES_CHARACTERS (${like.file}, ${file})
+`}`}${builds.length ? `
+// The effects that its character names.
+#define EYES_EFFECTS ${builds.join(", ")}
 ` : ""}
-// The powers that this eye can show.
-#define EYES_EFFECTS ${powers(engine, place).join(", ")}
-
 // A watch with one eye needs one change, for a key that shows the same eye again.
-${changeLine(engine, eye)}
+${changeLine(engine, eye, own ? [] : like?.changes ?? [])}
 // The kinds and the tags of its drawing are words of these lists.
 #define EYES_KINDS ${kinds(engine).join(", ")}
 ${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}
@@ -421,7 +490,7 @@ ${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}
 `;
   }
 
-  return { shelf, forget, kinds, tags, from, give, room, outlines, table, whole, said, restyle, wrong, changes, moves, move, lasts, ofPanel, save, packOf, read, trouble,
+  return { shelf, forget, kinds, tags, from, give, room, outlines, table, whole, said, restyle, wrong, told, packed, met, take, changes, moves, move, lasts, ofPanel, save, packOf, read, trouble,
            fileName, badFile, pattern, style, character, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.

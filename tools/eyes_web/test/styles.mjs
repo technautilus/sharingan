@@ -10,7 +10,8 @@
 //
 // compare: every picture of the scene, of programs that this computer has compiled:
 //   - every pack with styles that can change (scene_<pack>), and without (plain_<pack>);
-//   - the eye with its style given while the program runs, and the pack that names the written file (written_<pack>).
+//   - the eye with its style and its character given while the program runs, and the pack that names the written files
+//     (written_<pack>).
 // And in the module of the page: that eye once more, and the file of a pack that the page has written of it.
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -71,6 +72,20 @@ function moved(engine, eye, i) {
   return eye;
 }
 
+// And it has the character of an eye of another pack, or is nobody. Every third one does not turn: then the editor writes a
+// file for it. Returns what the page knows of the character.
+const homes = {};  // A module of each pack, for its characters.
+function behaving(engine, eye, i) {
+  if (i === 0) return null;
+  // Not with Clench: in a compiled pack a small or tall iris loses its shapes in it, issue 171.
+  const all = [...packs.slice(i + 1), ...packs.slice(0, i + 1)].map((pack) => homes[pack].UTF8ToString(homes[pack]._pack_order()).split(/, */)
+    .map((one) => ({ pack, eye: one })).filter((one) => !Own.told(homes[pack], one).effects.some(({ effect }) => effect === "Clench"))).find((some) => some.length);
+  eye.character = all[i % all.length], eye.turns = i % 3 !== 2;
+  const from = homes[eye.character.pack];
+  need(Own.take(engine, eye.character, Own.packed(from, eye.character)), `the character ${eye.character.pack}/${eye.character.eye} is not taken`);
+  return Own.told(from, eye.character);
+}
+
 // ---------------------------------------------------- Written --------------------------------------------------------
 
 const engineOf = (pack) => require(join(page, `pack_${pack}.js`))();
@@ -78,25 +93,33 @@ const engineOf = (pack) => require(join(page, `pack_${pack}.js`))();
 async function write(pack, i) {
   const engine = await engineOf(pack), { eye, kept, of } = dressed(engine, i % 2);
   moved(engine, eye, i);
+  const like = behaving(engine, eye, i);
   need(kept <= of / 3, `${pack}: the build would refuse most of the numbers: ${kept} of ${of}`);
   need(Own.save(Own.read(engine, Own.save(eye))) === Own.save(eye), `${pack}: another eye after saving and opening it`);
-  const style = Own.style(engine, eye, Name), line = Own.pack(engine, eye, Name, 0).match(/^#define EYES_STYLES .*$/m)?.[0];
-  const change = Own.pack(engine, eye, Name, 0).match(/^#define EYES_CHANGES .*$/m)?.[0];
-  need(change === `#define EYES_CHANGES ${eye.change.like}`, `${pack}: the pack does not name the change ${eye.change.like}: ${change}`);
+  const style = Own.style(engine, eye, Name), text = Own.pack(engine, eye, Name, like), line = text.match(/^#define EYES_STYLES .*$/m)?.[0];
+  const change = text.match(/^#define EYES_CHANGES .*$/m)?.[0], character = Own.character(engine, eye, Name, like);
+  need(change?.split(" ").at(-1) === eye.change.like, `${pack}: the pack does not name the change ${eye.change.like}: ${change}`);
   need(style && line === `#define EYES_STYLES (${Name}, ${Name})`, `${pack}: the pack does not name the style: ${line}`);
   // The eye itself is a drawing of the pack: what the drawing tool makes of a new one is looked at in written_files.mjs.
   const to = join(folder, pack), file = engine.UTF8ToString(engine._eye_name(0)), from = (at) => relative(at, to).replaceAll("\\", "/");
   rmSync(to, { recursive: true, force: true });
   mkdirSync(to, { recursive: true });
-  writeFileSync(join(to, `${Name}.h`), style.replace(/"\.\.\//g, `"${relative(to, app).replaceAll("\\", "/")}/`));
+  const here = (text) => text.replace(/"\.\.\//g, `"${relative(to, app).replaceAll("\\", "/")}/`);
+  writeFileSync(join(to, `${Name}.h`), here(style));
+  // Its character: the lines of the pack, and the file, if it has one.
+  if (character) writeFileSync(join(to, "character.h"), here(character));
+  const behaves = text.match(/^#define EYES_(CHARACTERS?|EFFECTS) .*$/gm).map((one) => one.includes("CHARACTERS") ? one.replace(Name, file) : one.replace(` ${Name}`, ` ${from(join(app, "characters"))}/character`));
   writeFileSync(join(to, "pack.h"), `#include "${relative(to, join(app, "packs", pack)).replaceAll("\\", "/")}/pack.h"
 #undef EYES_ORDER
 #undef EYES_FIRST
 #undef EYES_MEASURED
+#undef EYES_CHARACTER
 #undef EYES_CHARACTERS
+#undef EYES_EFFECTS
 #undef EYES_STYLES
 #undef EYES_CHANGES
 ${change}
+${behaves.join("\n")}
 #define EYES_ORDER ${file}
 ${line?.replace(`(${Name}, ${Name})`, `(${from(join(app, "styles"))}/${Name}, ${file})`)}
 `);
@@ -119,7 +142,7 @@ async function refusals() {
     return Own.wrong(engine, one);
   };
   need(Own.wrong(engine, eye()) === "", "the style of a pack is refused");
-  need(Own.style(engine, eye(), Name) === "" && !Own.pack(engine, eye(), Name, 0).includes("EYES_STYLES"), "a style that says nothing has a file");
+  need(Own.style(engine, eye(), Name) === "" && !Own.pack(engine, eye(), Name).includes("EYES_STYLES"), "a style that says nothing has a file");
   const size = Own.table(engine).pack.iris_size;
   need(!wrongWith([["iris_size", Own.round(size * 0.6, 3)]]), "an iris of 0.6 of that of the pack is refused");
   says([["iris_size", size * 1.05]], "A single eye can be smaller than its pack, not larger.");
@@ -142,7 +165,7 @@ async function refusals() {
   need(drawn([["iris_size", size * 1.3]]) === whole, "an iris that is too large for the pack is drawn so");
   need(drawn([["iris_size", size * 0.4]]) === least, "an iris that is too small is drawn so");
   // Its change: one that every two eyes can have goes into the pack, and of other numbers it only says which they are.
-  const lineWith = (change) => Own.pack(engine, { ...eye(), change }, Name, 0).match(/(?:^\/\/.*\n)*^#define EYES_CHANGES .*$/m)[0];
+  const lineWith = (change) => Own.pack(engine, { ...eye(), change }, Name).match(/(?:^\/\/.*\n)*^#define EYES_CHANGES .*$/m)[0];
   const usual = Own.changes(engine).find(({ name }) => name === "Kindle");
   need(lineWith(null).endsWith("EYES_CHANGES Dilate") && lineWith({ like: "Kindle" }).endsWith("EYES_CHANGES Kindle"), "the pack has another change than the eye");
   need(lineWith({ like: "Kindle", turn: 90, dark: 0.5 }).includes("turn 90 degrees, dark 0.5."), `the pack does not say the numbers: ${lineWith({ like: "Kindle", turn: 90, dark: 0.5 })}`);
@@ -223,18 +246,21 @@ async function look(pack, i) {
 
   // The eye twice, as the first picture turns in from the one before it: on a watch that has it alone, from itself.
   const made = [], eye = moved(engine, dressed(engine, i % 2).eye, i);
-  const told = new Proxy(engine, { get: (its, name) => typeof name === "string" && /^_own_(begin|colour|shape|ring|stand|style|change)$/.test(name) ?
+  const told = new Proxy(engine, { get: (its, name) => typeof name === "string" && /^_own_(begin|colour|shape|ring|stand|style|change|behave|character)$/.test(name) ?
     (...values) => (made.push([name.slice(1), ...values]), its[name](...values)) : its[name] });
+  // Its character comes first, for both.
+  if (behaving(told, eye, i)) made.push(["guest_take", ...Own.packed(homes[eye.character.pack], eye.character)]);
   for (let k = 0; k < 2; ++k) Own.give(told, eye), made.push(["own_place"]);
   const at = count + 1, live = scene(1, [...made, ["eye_open", at, Seed]], (step) => step ? ["eye_go", at, step] : ["eye_step", 0]);
-  const { file, bytes } = PackFile.write(engine, [eye], { title: "Written" }, 0, { licence: "", drawings: {} }), alive = here(engine, live);
+  const { file, bytes } = PackFile.write(told, [eye], { title: "Written" }, 0, { licence: "", drawings: {} }), alive = here(engine, live.filter(([name]) => name !== "guest_take"));
   need(!file.fault, `${pack}: the file of the pack is refused: ${JSON.stringify(file.fault)}`);
   PackFile.read(engine, bytes), engine._file_show();
   compare(`${pack} with a style that is given, and with the pack file of it`, alive, here(engine, scene(1)));
-  return compare(`${pack} with a style that is given, and with the file of it`,
+  return compare(`${pack} with a style and a character that are given, and with the files of them`,
                  await pictures(`scene_${pack}`, live), await pictures(`written_${pack}`, scene(1)));
 }
 
+for (const pack of packs) homes[pack] = await engineOf(pack);
 if (what === "write") {
   const written = [];
   for (const [i, pack] of packs.entries()) written.push(await write(pack, i));

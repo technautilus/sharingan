@@ -89,8 +89,11 @@ void ring(float radius, float width, float strength);
 void stand(int upright);
 // Its style, to be changed until the eye has its place: begin() gives it that of the pack (own_style.h).
 Style& style();
-// It stands for this eye of the file, and behaves as that one does. Without this it has the character of the pack.
+// It stands for this eye of the file, and behaves as that one does.
 void behave_as(int eye);
+// It has the character of this guest (own_character.h). Without this, and if it stands for no eye of a file, it is
+// nobody: it has the numbers of the engine and no effect, as characters/plain.h says.
+void be_like(int guest);
 // Its character is that one, but for its number Turns: nothing turns its pattern.
 void stay();
 // Whether the character of an eye lets its pattern turn, stay() aside.
@@ -145,7 +148,8 @@ struct Made {
     std::vector<Stop> stops;
     EyeDesign design{};
     Style style{};
-    int behaves_as = -1;  // This eye of the file, or as the pack says.
+    int behaves_as = -1;  // This eye of the file.
+    int like       = -1;  // This guest.
     bool stays     = false;
     bool could     = false;  // What could_turn() says of it, once it has its place.
     Habits habits{};         // Its own character, if it stays.

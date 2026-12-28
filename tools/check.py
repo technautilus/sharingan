@@ -252,6 +252,7 @@ def page():
     run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/shaking.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/editor.mjs", OUT / "web/page")
+    run("node", "tools/eyes_web/test/characters.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
     run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
     run("node", "tools/eyes_web/test/pack_files.mjs", OUT / "web/page")
