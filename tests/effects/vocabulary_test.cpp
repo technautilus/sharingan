@@ -66,7 +66,5 @@ int main()
     // A new word of the lists above makes this a 2, there and here: the head of a file says it, and so an engine
     // without that word refuses the file.
     static_assert(Vocabulary == 1);
-    // The file says this word too, but it is none of a description.
-    keeps<eyes::At30>("At30", "0:Never 1:Heavy 2:Always");
     std::puts("ok");
 }

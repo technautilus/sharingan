@@ -68,10 +68,9 @@ struct EffectsOfBuild {
         return track;
     }
 
-    // With the word of the pack for its heavy scenes.
     OwnEffects<Eye> record() const
     {
-        return {uint8_t(At30::EYES_AT_30), said};
+        return {said, true};
     }
 };
 

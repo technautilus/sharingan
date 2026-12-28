@@ -208,8 +208,7 @@ void visit(std::unique_ptr<Visitor> next_one)
     // The effects and the changes of the build look their words up in those of the file, which brings effects of its own.
     if (visitor) {
         take_words({visitor->table.words().kinds, visitor->table.words().tags});
-        const uint8_t at_30 = visitor->table.at_30();
-        take_effects(visitor->table.effects(), at_30 != pack::NoWordAt30, At30(at_30));
+        take_effects(visitor->table.effects(), visitor->table.has_effects());
 #ifdef EYES_CHARACTERS_LIVE
         // An empty list would be no effect at all.
         static constexpr Listed Any[] = {{.effect = EveryEffect}};
@@ -222,7 +221,7 @@ void visit(std::unique_ptr<Visitor> next_one)
 #endif
     } else {
         take_words(BuildWords);
-        take_effects({}, false, At30::EYES_AT_30);
+        take_effects({}, false);
     }
     table() = new_table();
     for (Made& made : rooms) made = {};

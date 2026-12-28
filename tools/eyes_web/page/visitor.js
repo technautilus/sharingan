@@ -140,8 +140,7 @@ const Visitor = (() => {
     const good = all.filter(([, { counts }]) => counts), heavy = good.filter(([, { beyond }]) => beyond.length);
     const failed = all.filter(([, sheet]) => sheet.failed);
     const names = (some) => some.map(([place]) => nameAt(file, place)).join(word("between"));
-    const at30 = file.at_30 || file.at_30 === 0 && file.changed.size;  // Saved with another eye it says so: file_save().
-    const verdict = () => heavy.length ? word(at30 ? "eyesAt30" : "eyesHeavier", { eyes: names(heavy) }) :
+    const verdict = () => heavy.length ? word("eyesHeavier", { eyes: names(heavy) }) :
       word(done < eyes.length ? "notHeavierYet" : "notHeavier");
     get("visitor-verdict").className = heavy.length ? "heavy" : "";
     write(get("visitor-verdict"), !good.length ? done < eyes.length ? "counting" : () => "" :

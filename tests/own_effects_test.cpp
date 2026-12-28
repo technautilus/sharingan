@@ -102,7 +102,7 @@ void a_name_is_that_of_the_file()
     const Listed list[]  = {{"Glow", 3}, {"Mine", 2}, {"Blood", 1, 4}, {"Nobody's"}};
     const Listed every[] = {{"every"}};
 
-    take_effects({}, false, At30::Never);
+    take_effects({}, false);
     need(effects.named("Mine") == Effects::None && effects.named("glow") == glow,
          "without a file the build has its own");
     Shares shares = play::shares_given(list);
@@ -119,7 +119,7 @@ void a_name_is_that_of_the_file()
     std::vector<OwnEffect> mine{own("Mine", simple(Channel::Split, 0.1f)), own("Glow", simple(Channel::Glow, 0.5f)),
                                 own("Spin", simple(Channel::Turn, 1.0f))};
     mine[0].tags = 1;
-    take_effects(mine, true, At30::Never);
+    take_effects(mine, true);
     const int first = Effects::Built;
     need(effects.named("Mine") == first && effects.named("Glow") == first + 1 && effects.named("Spin") == first + 2,
          "the effects of a file have the numbers behind those of the build");
@@ -146,28 +146,9 @@ void a_name_is_that_of_the_file()
     bare.tags      = 2;
     need(effects[first].fits(carries) && !effects[first].fits(bare), "an effect asks for its tags");
 
-    take_effects({}, true, At30::Never);
+    take_effects({}, true);
     shares = play::shares_given(every);
     for (int i = 0; i < Effects::Count; ++i) need(shares.share[i] == 0, "a file that says it has no effect has none");
-}
-
-void the_file_says_which_scenes_are_slow()
-{
-    for (const At30 word : {At30::Never, At30::Heavy, At30::Always}) {
-        const std::vector<OwnEffect> mine{own("Mine", simple(Channel::Split, 0.1f))};
-        take_effects(mine, true, word);
-        Shown shown{std::make_unique<EyeScreen>(0)};
-        EyeScreen& screen = *shown.screen;
-        for (int i = 0; i < 200; ++i) shown.next();
-        need(!screen.life().heavy(), "an eye that rests is nothing heavy");
-        need(screen.at30() == (word == At30::Always), "at rest only a file that always has 30 has them");
-        need(screen.cast(int8_t(Effects::Built)), "it takes a wish");
-        for (int i = 0; i < 20; ++i) shown.next();
-        need(screen.life().heavy() && screen.at30() == (word != At30::Never),
-             "and its power has them as the file says");
-    }
-    take_effects({}, false, At30::Always);
-    need(play::own_effects().at_30 == At30::EYES_AT_30, "a file without effects leaves the word to the build");
 }
 
 void five_have_a_player()
@@ -175,7 +156,7 @@ void five_have_a_player()
     std::vector<OwnEffect> mine;
     static const char* const Names[] = {"A", "B", "C", "D", "E", "F", "G"};
     for (int i = 0; i < 7; ++i) mine.push_back(own(Names[i], simple(Channel::Split, 0.02f * float(i + 1))));
-    take_effects(mine, true, At30::Never);
+    take_effects(mine, true);
     const auto shown = [&](const Effects& effects) {
         Pose pose;
         effects.show(pose);
@@ -225,7 +206,7 @@ void they_are_seen_in_their_order()
     play::Effect most                      = simple(Channel::Split, 0.3f);
     most.tracks.items[0].outs.items[0].mix = Mix::Most;
     const std::vector<OwnEffect> mine{own("Adds", simple(Channel::Split, 0.1f)), own("Most", most)};
-    take_effects(mine, true, At30::Never);
+    take_effects(mine, true);
     Effects effects;
     Dice dice(1);
     const Cue cue{eye_of("itachi"), 1.0f};
@@ -319,7 +300,7 @@ void a_stranger_may_write_what_is_sound(int rounds)
                 effect.closes_of = 2;
             mine.push_back(own(Names[i], effect));
         }
-        take_effects(mine, true, At30::Heavy);
+        take_effects(mine, true);
         listed        = play::shares_given(every);
         const int eye = int(dice.next() % designs().size());
         Shown shown{std::make_unique<EyeScreen>(eye, dice.next())};
@@ -420,7 +401,6 @@ void the_smallest_ball_has_its_pattern()
 int main(int count, char** arguments)
 {
     a_name_is_that_of_the_file();
-    the_file_says_which_scenes_are_slow();
     five_have_a_player();
     they_are_seen_in_their_order();
     the_smallest_ball_has_its_pattern();

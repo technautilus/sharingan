@@ -798,13 +798,10 @@ struct Looks {
 struct Characters {
     std::span<const Character> characters;
 };
-inline constexpr uint8_t NoWordAt30 = 255;
 template <typename Kept>
 struct OwnEffects {
-    // Which scenes have 30 pictures in a second: At30 in engine/model/rhythm.h. In a file without this record: the word
-    // of the build.
-    uint8_t at_30 = NoWordAt30;
     std::span<const EffectOf<Kept>> effects;
+    bool given = false;  // Whether the file has this record: the reader says it, and it is no field.
 };
 
 inline constexpr auto AboutFields = std::to_array<Field>({
@@ -886,8 +883,6 @@ inline constexpr auto CharactersFields = std::to_array<Field>({
 });
 template <typename Kept>
 inline constexpr auto OwnEffectsFields = std::to_array<Field>({
-    {1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f, 0.0f, 2.0f, offsetof(OwnEffects<Kept>, at_30),
-     "Which scenes have 30 pictures in a second, and not 59: 0 none, 1 the heavy ones, 2 all"},
     {2, "effects", Type::List, 0, Held::List, Unit::None, 0.0f, 0.0f, float(MostOwnEffects),
      offsetof(OwnEffects<Kept>, effects), "The effects, in the order in which the dice pick them", &AnEffect<Kept>, 1,
      &Sizes::effects},

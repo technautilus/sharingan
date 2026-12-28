@@ -342,7 +342,7 @@ inline constexpr bool Turns = false;  // Nothing turns its pattern: no finger, n
 
   // main/apps/app_eyes/packs/<file>/pack.h: this eye alone, with all else as in the pack in which it was made. `place`
   // is where the engine has the eye, and `heavy` says that its cost sheet is above that of the watch as it comes.
-  function pack(engine, eye, file, place, heavy = false) {
+  function pack(engine, eye, file, place) {
     const text = (at) => engine.UTF8ToString(at);
     return `// ${line(eye.name) || file}: a watch of one eye, made in the editor of tools/eyes_web. ../README.md says what each line does.
 
@@ -359,10 +359,6 @@ ${character(engine, eye, file) ? `// Nothing turns its pattern: ../../characters
 
 // A watch with one eye needs one change, for a key that shows the same eye again.
 #define EYES_CHANGES ${text(engine._pack_change())}
-${heavy ? `
-// It takes more work to draw than the watch as it comes: its power and its fights have 30 pictures in a second, not 59.
-#define EYES_AT_30 Heavy
-` : ""}
 // The kinds and the tags of its drawing are words of these lists.
 #define EYES_KINDS ${kinds(engine).join(", ")}
 ${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}

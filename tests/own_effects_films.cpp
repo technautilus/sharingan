@@ -110,17 +110,14 @@ void pictures(int eye)
         for (int i = 0; i < 200; ++i) shown.next();  // It opens.
         need(screen.idle() && screen.cast(which), "an eye that rests takes a wish");
         Sum all;
-        int slow  = 0;
         bool seen = false;
         for (int i = 0; i < 240; ++i) {
-            slow += screen.at30();
             seen = seen || !screen.life().effects()[which].over();
             shown.next(i % 12 == 0 ? &picture : nullptr);
             if (i % 12 == 0) all.add(picture.data(), picture.size() * sizeof picture[0]);
         }
         need(seen, "the wish is seen in the pictures");
-        std::printf("%s, %s: pictures %016" PRIx64 ", %d at 30\n", designs()[eye].name, named(effects, which).c_str(),
-                    all.value, slow);
+        std::printf("%s, %s: pictures %016" PRIx64 "\n", designs()[eye].name, named(effects, which).c_str(), all.value);
     }
 }
 

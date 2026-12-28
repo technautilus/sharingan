@@ -184,8 +184,10 @@ public:
         _words  = &pack.words;
         _points = &pack.outlines.points;
         if (records(Records<Kept>, &pack) && as_many(6, pack.sizes.looks, pack.looks.looks.size()) &&
-            as_many(7, pack.sizes.characters, pack.characters.characters.size()))
-            effects(pack.effects.effects, pack.effects.at_30 != NoWordAt30);
+            as_many(7, pack.sizes.characters, pack.characters.characters.size())) {
+            pack.effects.given = _has_effects;
+            effects(pack.effects.effects, pack.effects.given);
+        }
         return _fault;
     }
     // How much of a room it needs, or has used.
@@ -211,6 +213,7 @@ private:
     std::byte* _room;
     std::size_t _used = 0;
     std::size_t _at   = 0, _end = 0;  // Where it is, and where what it reads ends.
+    bool _has_effects = false;  // Whether the file has that record.
     const Sizes* _sizes                     = nullptr;
     const Words* _words                     = nullptr;
     const std::span<const int16_t>* _points = nullptr;
@@ -368,6 +371,7 @@ private:
                 if (!value(known[next].values, static_cast<std::byte*>(pack) + known[next].place)) return false;
                 if (_at != _end) return wrong(Wrong::Length);
                 _end = file;
+                _has_effects |= kind == EffectsKind;
                 ++next;
             } else if (needed) {
                 return wrong(Wrong::Unknown);

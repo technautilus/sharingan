@@ -6,7 +6,6 @@
 #pragma once
 #include "changes/changes.h"
 #include "effects/effects.h"
-#include "engine/model/rhythm.h"
 #include "engine/model/words.h"
 
 namespace eyes {
@@ -34,11 +33,10 @@ inline void take_words(const WordLists& lists)
 
 // The same for the effects that the file brings itself, after its words. They lie in its table, and stay there for as
 // long. A build that has its characters compiled has its effects compiled too, and takes none.
-inline void take_effects([[maybe_unused]] std::span<const play::OwnEffect> effects, [[maybe_unused]] bool given,
-                         [[maybe_unused]] At30 at_30)
+inline void take_effects([[maybe_unused]] std::span<const play::OwnEffect> effects, [[maybe_unused]] bool given)
 {
 #ifdef EYES_CHARACTERS_LIVE
-    play::taken::own = given ? play::OwnEffects{effects, at_30, true} : play::OwnEffects{};
+    play::taken::own = given ? play::OwnEffects{effects, true} : play::OwnEffects{};
 #endif
 }
 

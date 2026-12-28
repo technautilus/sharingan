@@ -105,13 +105,6 @@ uint16_t still_of(uint16_t its, std::vector<pack::Character>& all, std::map<uint
     return at->second;
 }
 
-// The word for the heavy scenes in a file with eyes that were made here. That of the pack stands for eyes that a watch
-// has drawn, and nobody has measured these: so their heavy scenes have at least the even 30.
-uint8_t made_at_30(uint8_t its)
-{
-    return its == uint8_t(At30::Never) ? uint8_t(At30::Heavy) : its;
-}
-
 // The file that is shown, as the writer wants it. It reads the bytes that the visitor has.
 std::vector<pack::Eye> shown_table;
 pack::Pack<pack::Eye> shown;
@@ -167,8 +160,7 @@ const char* file_open(int size)
              line("kinds", quoted(words.kinds)) + line("tags", quoted(words.tags)) + line("iris", iris) +
              line("looks", std::to_string(looks.looks.size())) +
              line("characters", std::to_string(characters.characters.size())) +
-             line("effects", effects.at_30 == pack::NoWordAt30 ? "null" : std::to_string(effects.effects.size())) +
-             line("at_30", effects.at_30 == pack::NoWordAt30 ? "null" : std::to_string(effects.at_30)) +
+             line("effects", effects.given ? std::to_string(effects.effects.size()) : "null") +
              line("style", quoted(against)) + line("first", std::to_string(eyes.first)) +
              line("eyes", "[" + its + "]") + "}";
     return answer.c_str();
@@ -260,8 +252,7 @@ const char* file_write(int first)
     whole.looks      = {looks};
     whole.characters = {behave};
     const pack::EffectsOfBuild effects;
-    whole.effects       = effects.record();
-    whole.effects.at_30 = made_at_30(whole.effects.at_30);
+    whole.effects = effects.record();
     return sent(whole);
 }
 
@@ -291,6 +282,5 @@ const char* file_save()
     whole.eyes  = {shown.eyes.first, eyes};
     whole.looks = {looks};
     whole.characters = {behave};
-    if (!written.empty()) whole.effects.at_30 = made_at_30(whole.effects.at_30);  // Without effects it has no word.
     return sent(whole);
 }

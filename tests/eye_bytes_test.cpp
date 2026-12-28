@@ -201,8 +201,7 @@ bool same(const play::Pace& a, const play::Pace& b)
 template <typename Kept>
 void same_effects(const Pack<Kept>& pack)
 {
-    need(pack.effects.at_30 == uint8_t(At30::EYES_AT_30),
-         "the file says which scenes have 30 pictures, as the pack does");
+    need(pack.effects.given, "the file has effects of its own");
     std::size_t next = 0;
     int place        = 0;
     const auto look  = [&]<typename Kind>(const Kind*) {
