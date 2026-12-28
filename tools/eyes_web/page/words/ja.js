@@ -11,6 +11,7 @@ WORDS.ja = {
   nextEye: "次の目",
   tap: "タップ",
   tapDoes: "力を使う",
+  tapLooks: "こちらを見る",
   drag: "ドラッグ",
   dragDoes: "模様を回す",
   dragLooks: "指を目で追う",
@@ -70,6 +71,18 @@ WORDS.ja = {
   mayTurn: "模様が回ってもよい",
   standsStill: "この目の性格では、模様は回りません。描いたとおりの向きで止まっています。",
 
+  // Its character.
+  likeWhom: "性格は「{eye}」と同じです。",
+  likeNobody: "この目にはまだ性格がありません。エディターの一覧から選べます。",
+  behaves: "性格",
+  characterNone: "性格なし",
+  characterText: "どのパックを開いていても、選んだ目と同じように振る舞い、同じ力を使います。",
+  characterNoneText: "この目には性格がありません。あたりを見て、まばたきをし、タップするとこちらを見ます。力はありません。一覧から目を選ぶと、その性格になります。",
+  characterInFile: "この目の性格は、ファイルで決められています。",
+  characterMissing: "この目には性格がありません。このパックの腕時計では、目は力を使いません。「性格」の一覧から選べます。",
+  noCharacter: "この目の性格は、このページにない目のものです。",
+  manyPowers: "これらの目の性格を合わせると、力が多すぎて一つのファイルに入りません。一つのファイルに保存する目を減らしてください。",
+
   around: "模様のまわりの目",
   posedEye: "このまぶたのときの目",
   dragPoints: "図の点をドラッグしてください。",
@@ -92,8 +105,25 @@ WORDS.ja = {
   slowSkin: "肌の描画には、腕時計でずっと長い時間がかかります。その影響は、この欄の最後の集計に表示されます。",
   asInPack: "すべてパックのとおりに戻す",
 
+  // 次の目への変わり方と、戻り方。
+  comes: "移り変わり方",
+  quiet: "静か",
+  quietText: "瞳孔が開いて閉じます。模様は回りません。",
+  asInFile: "ファイルのとおり",
+  fileNames: "この目にファイルが指定した変化：{names}。",
+  fileNamesNone: "この目だけの変化は、ファイルに指定されていません。",
+  pace: "長さ",
+  changeTurn: "回転",
+  changeBounce: "行き過ぎ",
+  changeFlare: "明るさ",
+  changeDark: "暗さ",
+  seconds: "{n} 秒",
+  changeTheirs: "「{eye}」との間では「{change}」になります。先に選ぶその目が指定しています。",
+  changeNot: "「{eye}」との間では「{change}」になります。選んだ変化は、この二つの目には使えません。",
+
   save: "保存",
   open: "開く",
+  savedWrong: "保存しました。ただし、いま開いているパックはこの目を受け付けません：{reason}",
   delete: "削除",
   deleteSure: "もう一度押すと削除",
 
@@ -158,6 +188,8 @@ WORDS.ja = {
   noStyle: "ファイルの中の目の形が正しくありません。",
   styleUnknown: "目の形に、ここでは使えない数「{name}」があります。",
   styleValue: "目の形の「{name}」が正しくありません。",
+  noChange: "この目の変化は、このページにはありません。",
+  changeValue: "変化の「{name}」は 0 以上の数でなければなりません。",
   outlineWhole: "まぶたの輪郭がそろっていません。",
   tooMany: "この目は図形が多すぎて、腕時計では表示できません。",
 
@@ -170,8 +202,9 @@ WORDS.ja = {
   packUnread: "ブラウザーがファイルを読み込めませんでした。",
   packStyle: "目の形のひとつが規則に反しています。{reason}",
   packWent: "このファイルに最も合うパック「{pack}」に切り替えました。",
-  packFrom: "ファイルから：目、種類とタグ、目の形、性格、力。パック「{pack}」から：変化。",
-  packFromOld: "ファイルから：目、種類とタグ、目の形、性格。パック「{pack}」から：力と変化。",
+  packFrom: "ファイルから：目、種類とタグ、目の形、性格、力、変化。",
+  packFromOld: "ファイルから：目、種類とタグ、目の形、性格、変化。パック「{pack}」から：力。",
+  packQuiet: "ファイルに変化の指定はありません。その目には静かな変化を使います。",
   packNoTitle: "タイトルのないパック",
   packAuthor: "作者：{author}",
   packLicence: "ライセンス：{licence}",
@@ -180,13 +213,14 @@ WORDS.ja = {
   manyEyes: "目が 200 個を超えています。",
   manyOutlines: "目の輪郭が全部で 1000 種類を超えています。",
   manyStyles: "目の形が、パックの形を含めて 17 種類を超えています。",
+  manyChanges: "目の変化が 16 種類を超えています。",
   savePack: "パックのファイルに保存",
   packTitle: "パックのタイトル",
   yourName: "作者",
   yourLicence: "ライセンス",
   mayBeEmpty: "この 3 行は空のままでもかまいません。",
   allMyEyes: "自分の目すべて（{n} 個）",
-  packAsShown: "目は、今パック「{pack}」で表示されているとおりに保存されます。性格もこのパックのものです。",
+  packAsShown: "目は、今パック「{pack}」で表示されているとおりに保存されます。性格は目ごとに保存されます。",
   creditsWritten: "目の図形は次の原画から来ています。その出典をファイルに書き込みます。",
   packNotSaved: "ファイルを保存できません。{reason}",
   packEyeWrong: "目「{eye}」が規則に反しています。{reason}",
@@ -200,6 +234,36 @@ WORDS.ja = {
   packOfFile: "ファイルのすべての目（{n} 個）が保存されます。変更した目は、今の表示のとおりです。性格はファイルのものです。",
   creditsKept: "次の出典をファイルに書き込みます：ファイルにあったものと、図形を使った原画のもの。",
   eyesHeavier: "次の目の描画には、実測済みの標準の腕時計より多くの処理が必要です：{eyes}。毎秒 59 コマでは間に合わない場面では、腕時計が自動的に一定の 30 コマに切り替えます。このページでは常に 59 コマで表示します。",
+
+  // main/apps/app_eyes/changes/ の変化：[ボタンの名前、見え方]。
+  changes: {
+    Tomoe: ["勾玉",
+      "模様がゆっくり回り、新しい形が古い形から分かれて出てきます。"],
+    Awakening: ["開眼",
+      "形が集まって回り、新しい模様へと広がります。"],
+    Eternal: ["融合",
+      "模様はそのままで、もう一方の目にだけある形が縁から回りながら入り、ひとつになります。"],
+    Ripples: ["波紋",
+      "瞳孔から波紋が広がり、前の目を縁の外へ押し出します。"],
+    Waves: ["波",
+      "瞳孔から波紋が広がり、前の目を縁の外へ押し出します。模様は回りません。"],
+    Rings: ["輪",
+      "模様が輪に見えるまで回り、その輪から新しい模様が現れます。"],
+    Kamui: ["渦",
+      "模様が渦を巻いて瞳孔に吸い込まれ、新しい模様が渦を巻いて出てきます。"],
+    Snap: ["折り返し",
+      "それぞれの形が新しい形へ折り返し、少し行き過ぎてから戻ります。"],
+    Dilate: ["瞳孔の拡大",
+      "虹彩が細い輪になるまで瞳孔が開き、新しい目の上で閉じます。"],
+    NewPupil: ["新しい瞳孔",
+      "中央の形が新しい形に変わり、新しい色が縁へ広がります。模様は回りません。"],
+    Surface: ["浮かび上がり",
+      "模様がその場で虹彩から浮かび上がります。模様は回りません。"],
+    Bloom: ["開花",
+      "前の模様が虹彩に沈み、新しい模様が瞳孔から広がります。模様は回りません。"],
+    Kindle: ["点灯",
+      "虹彩の光が消え、暗闇の中で新しい目が光り始めます。模様は回りません。"],
+  },
 
   counts: {
     "strips sent in ten pictures": "10 コマで送る帯の数",
@@ -391,6 +455,50 @@ WORDS.ja = {
       "目のファイル名に使えるのは英小文字、数字、_ です。中心部は、小さいほうの距離を先に書きます。",
     "the stops go from the middle, 0, to the rim, 1, each further out than the last":
       "目の色は 0 から 1 まで、内側から外側へ順に並べる必要があります。",
+    "HoldFrom and HoldTo are 0.1 or more: an eye that rests for no time never gets on":
+      "目は動きと動きの間に、少なくとも 0.1 秒は止まる必要があります。",
+    "AwayMost is more than AwayOf: it is what that grows to. 0 if it does not grow":
+      "長く触れないほど、目は退屈しやすくなります。その最大の回数は最初の回数より大きくするか、0 にします。",
+    "GlanceOf, AwayOf or AwayMost, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on you and blinks":
+      "ちら見、退屈、凝視、発光、しぐさは、合わせて 100 回のうち 90 回までです。",
+    "QuickOf, SlowOf and HalfOf are 100 together at most":
+      "速いまばたき、遅いまばたき、半分のまばたきは、合わせて 100 回のうち 100 回までです。",
+    "BriefOf and LongOf are 100 together at most":
+      "短い休みと長い休みは、合わせて 100 回のうち 100 回までです。",
+    "OpenOf and StillOf are 100 together at most":
+      "力を使うとき、目を見開くこととまぶたを動かさないことは、合わせて 100 回のうち 100 回までです。",
+    "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom":
+      "最も短いまばたきが短すぎて、目が閉じて見えないことがあります。",
+    "FightUntil is less than FightFrom, or a fight would begin and end in every picture":
+      "戦いを終える揺れは、戦いを始める揺れより弱くなければなりません。",
+    "TapWaitFrom is TapWaitTo at most":
+      "タップ後の最短の待ち時間は、最長の待ち時間以下でなければなりません。",
+    "an eye that lets you wait after a tap shows at once that it has felt it: FingerTight is 0.01 or more":
+      "タップ後に待たせる目は、指の下で模様を 0.01 以上縮める必要があります。",
+    "BlinkEvery is more than twice BlinkSpread and a blink, or two of them would run into each other":
+      "規則的なまばたきの間隔が短すぎて、2 回のまばたきが重なります。",
+    "BlinkBefore and AsideBefore are 4 together at most":
+      "力を使う前のまばたきと横を見ることは、合わせて 4 回のうち 4 回までです。",
+    "AfterFrom is AfterTo at most":
+      "揺れの後の最短の時間は、最長の時間以下でなければなりません。",
+    "OnShake names an answer: AsWeak is only for OnShakeHard":
+      "弱い揺れへの反応を「弱い揺れと同じ」にすることはできません。",
+    "AfterShake names an end: AsWeak is only for AfterShakeHard":
+      "弱い揺れの後の動きを「弱い揺れと同じ」にすることはできません。",
+    "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
+      "まぶたは心配そうに傾いていますが、この目の心配の強さが 0 です。",
+    "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
+      "まぶたは怒ったように傾いていますが、この目の怒りの強さが 0 です。",
+    "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
+      "目はふだん笑っていますが、この目の笑いの強さが 0 です。",
+    "OnShake names an answer: KnockedOut is only for OnShakeHard":
+      "目が気絶するのは、強い揺れのときだけです。",
+    "KnockOut names a sign":
+      "強い揺れで気絶する目には、そのときに表示する記号が必要です。",
+    "the shapes of an eye have more edges than an iris of this size has room for":
+      "目の図形が多すぎるか、ぎざぎざが多すぎて、この大きさの虹彩では描けません。",
+    "an effect is over after 30 seconds at most, also for the slowest eye of the pack":
+      "パックの中で最も遅い目では、30 秒より長く続く力の効果があります。",
     "a contour lies less than 270 from the middle of the eye":
       "目の中心から離れすぎた図形があります。",
     "the rings go outward, each by 1 or more":

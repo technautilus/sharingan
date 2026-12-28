@@ -14,21 +14,21 @@ const PackFile = (() => {
     return bytes.length;
   }
 
-  // What is in a file: { size, title, author, licence, credits, tool, kinds, tags, iris, looks, characters, effects, style,
-  // first, eyes: [{ id, name, look, character }, ...] }. `effects` is how many it has, or null in a
-  // file from before there were any. `style` is what the tests of a build would say against one of its looks
+  // What is in a file: { size, title, author, licence, credits, tool, kinds, tags, iris, looks, characters, effects, changes,
+  // style, first, eyes: [{ id, name, look, character }, ...] }. `effects` is how many it has, and `changes` how many changes;
+  // each is null in a file that says nothing of them. `style` is what the tests of a build would say against one of its looks
   // beside the pack of this engine, or "". A file that is not sound gives { fault: { reason, record, one, field, at } }.
   const read = (engine, bytes) => JSON.parse(engine.UTF8ToString(engine._file_open(put(engine, bytes))));
 
-  // Why a file is refused, as words for language.js. For three numbers there is more to say than that they are too large.
-  const Many = { "sizes.eyes": "manyEyes", "sizes.outlines": "manyOutlines", "sizes.looks": "manyStyles" };
+  // Why a file is refused, as words for language.js. For four numbers there is more to say than that they are too large.
+  const Many = { "sizes.eyes": "manyEyes", "sizes.outlines": "manyOutlines", "sizes.looks": "manyStyles", "sizes.changes": "manyChanges" };
   const why = ({ reason, field }) => [Many[field] ?? reason];
   // Where that is, for somebody who makes such files: "eyes[3] contour.outline, byte 1204".
   const where = ({ record, one, field, at }) =>
     record && [record + (one < 0 ? "" : `[${one}]`), field && ` ${field}`, `, byte ${at}`].join("");
 
-  // The pack that shows a file. The changes are those of that pack, and so are the powers if the file has none. With the same
-  // words they know what the eyes are. Among such packs one with an iris of the same size comes first, as that may be where the file is from, and
+  // The pack that shows a file. Which eyes a change is meant for is said by the code of that pack, and the powers are its
+  // own if the file has none. With the same words they know what the eyes are. Among such packs one with an iris of the same size comes first, as that may be where the file is from, and
   // then the one that is open. Without any the open pack shows it. `packs` has { iris, kinds, tags } of each by its name.
   function home(packs, now, file) {
     const alike = Object.keys(packs).filter((name) => packs[name].kinds === file.kinds && packs[name].tags === file.tags);

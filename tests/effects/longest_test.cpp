@@ -37,20 +37,20 @@ public:
 
 // How long one use of it takes. The player begins one key in a picture: so many pictures it may be behind.
 constexpr float Behind = (play::MostPlanned + 2) * Refresh;
-float took(eyes::Effect& effect, uint32_t seed)
+float took(eyes::Effect& effect, uint32_t seed, float eye_pace)
 {
     Dice dice(seed * 2654435761u);
-    effect.plan({designs()[0], 1.0f}, dice);
+    effect.plan({designs()[0], eye_pace}, dice);
     effect.begin();
     float seconds = 0.0f;
     for (; !effect.over() && seconds < 100.0f; seconds += Refresh) effect.update(Refresh);
     return seconds;
 }
 
-void holds(const std::string& name, eyes::Effect& effect, float longest, int uses)
+void holds(const std::string& name, eyes::Effect& effect, float longest, int uses, float eye_pace = 1.0f)
 {
     for (int seed = 1; seed <= uses; ++seed) {
-        const float seconds = took(effect, uint32_t(seed));
+        const float seconds = took(effect, uint32_t(seed), eye_pace);
         need(seconds <= longest + Behind,
              name + " took " + std::to_string(seconds) + " seconds, and longest() says " + std::to_string(longest));
     }
@@ -68,6 +68,9 @@ int those_of_the_build()
                                                    std::to_string(longest) + " seconds: no file may say it");
             Kind effect;
             holds(Kind::Description.name, effect, longest, 60);
+            // For an eye that is slower, or faster: what counts in the pace of the eye takes so much longer.
+            for (const float pace : {0.4f, 0.8f, 3.0f})
+                holds(Kind::Description.name, effect, play::longest(Kind::Description, pace), 20, pace);
             ++count;
         }
     };
@@ -94,6 +97,7 @@ int those_of_the_dice()
             track.follows      = t > 0 && pick(2) == 0;
             track.beats        = {1, uint8_t(1 + pick(2))};
             track.every.times  = between(0.0f, 2.0f);
+            track.every.per    = pick(3) == 0 ? Per::Pace : Per::Second;
             for (int k = 0; k < track.keys.count; ++k) {
                 play::Key& key = track.keys.items[k];
                 key.at.times   = pick(3) == 0 ? 0.0f : between(0.0f, 3.0f);
@@ -102,6 +106,8 @@ int those_of_the_dice()
                 key.to.like    = int8_t(k > 0 && pick(3) == 0 ? pick(k) : -1);
                 key.pace       = std::exp(between(-1.5f, 4.0f));
                 key.held       = pick(2) == 0 ? between(0.0f, 2.0f) : 0.0f;
+                key.at.per     = pick(3) == 0 ? Per::Pace : Per::Second;
+                key.pace_per   = pick(3) == 0 ? Per::Pace : Per::Second;
                 if (pick(4) == 0)
                     key.back = play::Character::SettlePace;
                 else
@@ -114,10 +120,11 @@ int those_of_the_dice()
         }
         if (!play::sound(effect)) continue;
         ++sound;
-        const float longest = play::longest(effect);
+        const float eye_pace = pick(2) == 0 ? 1.0f : between(0.3f, 3.0f);
+        const float longest  = play::longest(effect, eye_pace);
         slow += longest > pack::MostSeconds;
         Any played(effect);
-        holds("a thrown effect", played, longest, 3);
+        holds("a thrown effect", played, longest, 3, eye_pace);
     }
     need(sound > 1000 && slow > 10, "the dice write many effects that are sound, and some that last too long");
     return sound;

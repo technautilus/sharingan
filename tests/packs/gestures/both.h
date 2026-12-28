@@ -12,6 +12,7 @@ namespace eyes::feel {
 
 inline constexpr bool Turns         = false;
 inline constexpr int GestureOf      = 20;
+inline constexpr uint32_t EmberOf   = 0;
 inline constexpr float GestureEvery = 0.0f;
 // clang-format off
 inline constexpr Event Events[] = {
@@ -19,5 +20,7 @@ inline constexpr Event Events[] = {
     {On::Tap,  Does::Power, {{"Glow"}}},
 };
 // clang-format on
+// Not true, as one of its gestures glows: the sheet has to say so.
+inline constexpr std::string_view Never[] = {"light"};
 
 }  // namespace eyes::feel

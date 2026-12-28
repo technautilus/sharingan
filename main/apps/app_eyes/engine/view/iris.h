@@ -306,6 +306,7 @@ private:
     // The iris gets darker from here to the rim.
     static constexpr float RimFrom = 212.0f;
     static constexpr int RimStep   = int(RimFrom) * StepsEach;
+    static constexpr float RimEdge = float(Steps) / StepsEach;  // Where the steps of the iris end, and those of the white begin.
     std::array<uint16_t, Steps - RimStep> _rim;   // How much light is left, 0..256.
     std::array<uint16_t, Steps - RimStep> _line;  // The same with a white around the iris: all of it, up to a black line.
 

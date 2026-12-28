@@ -6,7 +6,6 @@
 #pragma once
 #include "../model/eye_design.h"
 #include <algorithm>
-#include <array>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -36,7 +35,6 @@ struct PupilNow {
 struct PupilPoint {
     float x, y;
 };
-using PupilPoints = std::array<PupilPoint, PointsEach>;
 
 // An outline is this contour now.
 inline void mark(NoPupil&, const Contour&) {}
@@ -99,67 +97,99 @@ inline float half_sine(float turns)
 }
 
 /**
- * @brief Moves the points of an outline that is on its way from one to another to where the pupil has them.
+ * @brief Where the points of an outline go that is on its way from one to another, while the pupil moves.
  *
- * Below 0 it gets narrower and keeps its length. Above 0 it goes over into a circle around its middle, as large as it is
- * long. Says whether it has: false leaves the points as they were drawn, and then `points` hold nothing.
+ * Below 0 it gets narrower and keeps its length. Above 0 it goes over into a circle around its middle, as large as it
+ * is long. If nothing `moves`, the points stay as they are drawn, and at() must not be asked.
+ *
+ * It keeps no points: whoever draws asks for one after the other, and each is worked out from the drawn one. The fast
+ * turn draws at the lower end of the small stack of the other core, where 64 points of 8 bytes were a tenth of it.
  */
+struct NoOpening {
+    static constexpr bool moves = false;
+    template <typename Drawn>
+    PupilPoint at(int k, const Drawn& drawn) const
+    {
+        return drawn(k);
+    }
+};
+struct Opening {
+    bool moves  = false;
+    float opens = 0.0f;
+    float c = 1.0f, s = 0.0f;                         // The direction across the pupil,
+    float middle = 0.0f, height = 0.0f, half = 0.0f;  // its middle across and along it, and half its length.
+    int upper = 0, first = 0;                         // Its upper end, and so many points on the lower one.
+    float each = 0.0f, back = 0.0f;                   // One part of so many, on the way down and up again.
+
+    // A drawn point across the pupil and along it, from its middle.
+    template <typename Drawn>
+    PupilPoint across(int k, const Drawn& drawn) const
+    {
+        const PupilPoint at = drawn(k);
+        return {at.x * c + at.y * s - middle, at.y * c - at.x * s - height};
+    }
+    template <typename Drawn>
+    PupilPoint at(int point, const Drawn& drawn) const
+    {
+        PupilPoint at = across(point, drawn);
+        if (opens < 0.0f) {
+            at.x *= 1.0f + opens;
+        } else {
+            // On the circle its two ends stay where they are, and the points between them lie evenly on both sides:
+            // there are few of them where the pupil is straight.
+            const int k        = (point - upper + PointsEach) % PointsEach;
+            const bool left_of = k < first;
+            const float sine =
+                std::clamp(half_sine(left_of ? k * each - 0.5f : 0.5f - (k - first) * back), -1.0f, 1.0f);
+            const float side = half * std::sqrt(1.0f - sine * sine);
+            at.x += ((left_of ? -side : side) - at.x) * opens;
+            at.y += (half * sine - at.y) * opens;
+        }
+        const float x = at.x + middle, y = at.y + height;
+        return {x * c - y * s, x * s + y * c};
+    }
+};
 template <typename Drawn>
-bool opened(const NoneNow&, const NoPupil&, const NoPupil&, float, const Drawn&, PupilPoints&)
+NoOpening opening(const NoneNow&, const NoPupil&, const NoPupil&, float, const Drawn&)
 {
-    return false;
+    return {};
 }
 template <typename Drawn>
-bool opened(const PupilNow& now, const PupilOf& from, const PupilOf& to, float part, const Drawn& drawn, PupilPoints& points)
+Opening opening(const PupilNow& now, const PupilOf& from, const PupilOf& to, float part, const Drawn& drawn)
 {
-    const float opens = now.opens * (from.share + (to.share - from.share) * part);
-    if (opens == 0.0f) return false;
-    // The points across the pupil and along it, and how far they go.
+    Opening it;
+    it.opens = now.opens * (from.share + (to.share - from.share) * part);
+    if (it.opens == 0.0f) return it;
     const float across = from.across + (to.across - from.across) * part;
-    const float c = std::cos(across), s = std::sin(across);
+    it.c = std::cos(across), it.s = std::sin(across);
     constexpr float Far = std::numeric_limits<float>::max();
     float left = Far, right = -Far, top = Far, bottom = -Far;
     for (int k = 0; k < PointsEach; ++k) {
-        const PupilPoint at = drawn(k);
-        points[k]           = {at.x * c + at.y * s, at.y * c - at.x * s};
-        left = std::min(left, points[k].x), right = std::max(right, points[k].x);
-        top = std::min(top, points[k].y), bottom = std::max(bottom, points[k].y);
+        const PupilPoint at = it.across(k, drawn);  // Its middle is still 0.
+        left = std::min(left, at.x), right = std::max(right, at.x);
+        top = std::min(top, at.y), bottom = std::max(bottom, at.y);
     }
-    const float middle = 0.5f * (left + right), height = 0.5f * (top + bottom), half = 0.5f * (bottom - top);
-    if (half <= 0.0f) return false;  // It has shrunk to a point.
-    for (PupilPoint& at : points) at.x -= middle, at.y -= height;
-    if (opens < 0.0f) {
-        for (PupilPoint& at : points) at.x *= 1.0f + opens;
-    } else {
-        // On the circle its two ends stay where they are, and the points between them lie evenly on both sides: there are few
-        // of them where the pupil is straight. The end of a blunt one is in the middle of its edge.
+    it.middle = 0.5f * (left + right), it.height = 0.5f * (top + bottom), it.half = 0.5f * (bottom - top);
+    if (it.half <= 0.0f) return it;  // It has shrunk to a point.
+    if (it.opens > 0.0f) {
+        // The end of a blunt one is in the middle of its edge.
         const auto end = [&](float side) {
             int best    = 0;
             float score = -Far;
             for (int k = 0; k < PointsEach; ++k) {
-                const float now = side * points[k].y - 0.05f * std::fabs(points[k].x);
+                const PupilPoint at = it.across(k, drawn);
+                const float now     = side * at.y - 0.05f * std::fabs(at.x);
                 if (now > score) score = now, best = k;
             }
             return best;
         };
         // All outlines run the same way round: from the upper end down on the left.
-        const int upper = end(-1.0f), lower = end(1.0f), first = (lower - upper + PointsEach) % PointsEach;
-        if (first == 0) return false;
-        const float each = 1.0f / first, back = 1.0f / (PointsEach - first);
-        for (int k = 0; k < PointsEach; ++k) {
-            PupilPoint& at      = points[(upper + k) % PointsEach];
-            const bool left_of = k < first;
-            const float sine    = std::clamp(half_sine(left_of ? k * each - 0.5f : 0.5f - (k - first) * back), -1.0f, 1.0f);
-            const float side    = half * std::sqrt(1.0f - sine * sine);
-            at.x += ((left_of ? -side : side) - at.x) * opens;
-            at.y += (half * sine - at.y) * opens;
-        }
+        it.upper = end(-1.0f), it.first = (end(1.0f) - it.upper + PointsEach) % PointsEach;
+        if (it.first == 0) return it;
+        it.each = 1.0f / it.first, it.back = 1.0f / (PointsEach - it.first);
     }
-    for (PupilPoint& at : points) {
-        const float x = at.x + middle, y = at.y + height;
-        at = {x * c - y * s, x * s + y * c};
-    }
-    return true;
+    it.moves = true;
+    return it;
 }
 
 }  // namespace eyes

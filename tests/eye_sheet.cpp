@@ -513,6 +513,33 @@ void effects(const EyeDesign& eye)
     line("effects", shown.empty() ? "none" : joined(shown) + "  (in so many of 100 uses of its power)");
     if (!idle.empty()) line("", "built, but never seen in this eye: " + joined(idle));
 }
+// And its gestures, which it makes by itself or when it is shaken: how often each comes in so many.
+std::array<int, Effects::Count> made_by(const EyeDesign& eye)
+{
+    static const Effects all;
+    const Habits& habits = characters::of(eye);
+    std::array<int, Effects::Count> seen{};
+    if (habits.gesture_of == 0 && habits.on_shake != Shake::Gesture && habits.on_shake_hard != Shake::Gesture &&
+        habits.after_shake != After::Gesture && habits.after_shake_hard != After::Gesture)
+        return seen;
+    Dice dice(1);
+    for (int use = 0; use < Uses; ++use)
+        if (const int which = all.gesture(eye, dice); which != Effects::None) ++seen[which];
+    return seen;
+}
+void gestures(const EyeDesign& eye)
+{
+    const std::array<int, Effects::Count> seen = made_by(eye);
+    std::vector<std::string> made;
+    for (int i = 0; i < Effects::Count; ++i)
+        if (seen[i] > 0) made.push_back(effect(i) + " " + std::to_string((seen[i] * 100 + Uses / 2) / Uses));
+    if (made.empty()) return;
+    static const Effects all;
+    std::vector<std::string> light;
+    for (int i = 0; i < Effects::Count; ++i)
+        if (seen[i] > 0 && all[i].glows()) light.push_back(effect(i));
+    line("gestures", joined(made) + "  (in so many of 100)" + (light.empty() ? "" : "; with light: " + joined(light)));
+}
 // What people know an eye by: the first name on the list of its character, whatever its share is. Nothing if the list
 // has no name of its own.
 std::string signature(int place)
@@ -701,6 +728,7 @@ void show(int number)
                       : silent          ? "none: its power shows no effect"
                                         : "nobody has said one: its list is every effect of the pack");
     effects(eye);
+    gestures(eye);
     const Power& power = habits.power(eye.kind);
     line("its power", std::string(power.tires ? "tires it" : "does not tire it") + ", opens its lids by " +
                           part(power.open) + ", pace " + part(power.pace));
@@ -915,10 +943,14 @@ std::vector<std::string> refused, left_out, shared;
 template <typename Wearers>
 void look_through(const Shelf& shelf, const Wearers& worn)
 {
-    if (!shelf.given)
-        return refused.push_back(std::string("the pack names no ") + shelf.one +
-                                 " of its own. Write in its pack.h: #define " + shelf.whole + " <name>, with a file " +
-                                 shelf.folder + "<name>.h for its eyes.");
+    // A pack whose eyes all have one of their own needs none.
+    if (const auto bare = wearers(worn, 0); !shelf.given && !bare.empty())
+        return refused.push_back(std::string("the pack names no ") + shelf.one + " of its own, and " + eyes_of(bare) +
+                                 (bare.size() == 1 ? " has none" : " have none") + ". Write in its pack.h: #define " +
+                                 shelf.whole + " <name>, with a file " + shelf.folder + "<name>.h, or give " +
+                                 (bare.size() == 1 ? "that eye" : "each of them") + " its own with " + shelf.beside +
+                                 ".");
+    const std::string whose = shelf.given ? shelf.path(0) : std::string("the ") + shelf.one + " of each eye";
     // What nobody has chosen, the pack has not either: so it is told once, with the eyes that have it so.
     std::vector<std::vector<std::pair<Said, Shelf::Who>>> all;
     for (int place = 0; place < shelf.count; ++place) all.push_back(shelf.numbers(place));
@@ -934,10 +966,10 @@ void look_through(const Shelf& shelf, const Wearers& worn)
             nothing.push_back(shown(number));
             continue;
         }
-        left_out.push_back(shelf.path(0) + ", for " + eyes_of(eyes) + ": " + number.line + "  // " + number.text + ".");
+        left_out.push_back(whose + ", for " + eyes_of(eyes) + ": " + number.line + "  // " + number.text + ".");
     }
     if (!nothing.empty())
-        left_out.push_back(shelf.path(0) + ": " + joined(nothing) +
+        left_out.push_back(whose + ": " + joined(nothing) +
                            ". All of these are 0, and the eyes have nothing of it. Write those that they should have.");
 }
 
@@ -984,7 +1016,8 @@ constexpr float Seen                = 0.27f;
 constexpr std::string_view Answered = "OnShake, OnShakeHard, AfterShake, AfterShakeHard";
 void answers_are_said()
 {
-    if (!Characters.given) return;  // That is told by look_through().
+    // That is told by look_through().
+    if (!Characters.given && !wearers(characters::Worn_by, 0).empty()) return;
     for (int place = 0; place < Characters.count; ++place) {
         const std::vector<std::string> eyes = wearers(characters::Worn_by, place);
         if (eyes.empty()) continue;
@@ -1058,10 +1091,14 @@ std::string broken(std::string_view word, int number)
     if (word == "turns" && habits.turns != 0)
         return "a finger, its power or a change may turn its pattern. Write: inline constexpr bool Turns = false;";
     if (word == "light") {
-        if (habits.ember_of > 0 || seen.light > 0)
-            return "it glows by itself. Write: inline constexpr uint32_t EmberOf = 0;";
-        if (glows_after_fight(eye)) return "it glows after a fight. Write: inline constexpr float GlareGlow = 0.0f;";
+        if (habits.ember_of > 0) return "it glows by itself. Write: inline constexpr uint32_t EmberOf = 0;";
         static const Effects effects;
+        const auto made = made_by(eye);
+        for (int i = 0; i < Effects::Count; ++i)
+            if (made[i] > 0 && effects[i].glows())
+                return "it makes the gesture " + effect(i) + ", which glows. Take it off the list Gestures";
+        if (seen.light > 0) return "it glows in ten minutes in which nobody touches it";
+        if (glows_after_fight(eye)) return "it glows after a fight. Write: inline constexpr float GlareGlow = 0.0f;";
         const auto shown = shown_by(eye);
         for (int i = 0; i < Effects::Count; ++i)
             if (shown[i] > 0 && effects[i].glows())

@@ -10,6 +10,18 @@ For an AI agent, or anybody else, who is about to change this repository. Read t
 - The **default** is the pack `uchiha`, 27 eyes of Naruto. A build that names no pack has it.
 - The same code runs on a computer, as previews and tests, and in a browser: the [living page](https://yunho7687.github.io/irisling/). So most work needs no watch.
 
+## First an issue, then the work
+
+This holds for everybody who works on the repository, and for an agent too.
+
+1. **Search first,** open and closed: `gh issue list --state all --search "<words>"`. If the issue is there, take that one.
+2. **Else open one** before you begin. It says what is wrong or wanted, and *Done when*: the points by which one sees that it is finished. An agent that has not been told to write on GitHub shows the text to its person first.
+3. **The first line of the pull request names it:** `Closes #n`, or `Part of #n` if something of it stays open.
+4. **Plans, questions and what you leave open** go into the issue as comments, so that others can follow.
+5. **Something new that you find on the way** gets an issue of its own. Do not do it on the side.
+
+A typing error that you repair needs no issue.
+
 ## Two kinds of pull request
 
 First decide which one yours is. One that mixes both should be split: the engine first, the pack that uses it after that.
@@ -17,10 +29,10 @@ First decide which one yours is. One that mixes both should be split: the engine
 | | A pack | The engine |
 | --- | --- | --- |
 | What it is | A new pack, or a change to one: drawings, a `pack.h`, styles, characters, effects and changes, the page of the pack | Something new that a pack may say: a field of an eye, a number of a style or a character, a part of the drawing, a block of the player of effects |
-| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` of your pack, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
+| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` and `pack.sources` of your pack, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
 | It never touches | `main/apps/app_eyes/engine/`, and `packs/uchiha/`, which is the watch that everybody gets | `packs/uchiha/`, and any name of an eye or a series in `engine/` |
-| What proves it | The [profile](#understand-the-character-first) of each eye, its tests, its page, its cost sheet, a picture or a GIF | The films of the default are the same picture for picture, the objects of its firmware are compared, deliberate faults are found, and a maintainer makes a measuring run on a watch |
-| The rule | It uses what the engine has | A pack that does not use the new thing pays nothing and stays the same |
+| What proves it | The [profile](#understand-the-character-first) of each eye, its tests, its page, its cost sheet, a picture or a GIF | The films of the default are the same picture for picture, what it costs every watch is counted, deliberate faults are found, and a maintainer makes a measuring run on a watch |
+| The rule | It uses what the engine has | A pack that does not use the new thing stays the same, picture for picture, and the pull request says what the new thing costs every watch |
 
 **How they meet.** If the engine cannot draw what your eye needs, do not bend the pack and do not slip a change into `engine/`. Write under *What is missing* on the page of the pack what the engine lacks, and open an issue with the still that shows it. That wish becomes an engine pull request, by you or by somebody else. [CONTRIBUTING.md](CONTRIBUTING.md#two-kinds-of-pull-request) has a real example of each.
 
@@ -95,7 +107,7 @@ Paths in this table are below `main/apps/app_eyes/`. The app has three places, a
 | | `characters/` | How an eye behaves. Numbers only | Code |
 | | `effects/` | What shows the power of an eye | Names of eyes |
 | | `changes/` | How one eye turns into the next | Names of eyes |
-| | `packs/` | One folder for each pack, with its eyes as bytes in `pack.bin`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table or in a `pack.bin` |
+| | `packs/` | One folder for each pack, with the pack as bytes in `pack.bin`, what these were made from in `pack.sources`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table, in a `pack.bin` or in a `pack.sources` |
 | **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h`, `take_words.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
 | | `profile.h`, `soak.h` | The measuring firmware and the long tests. Only built when asked for | |
 | **Door** | `choice.h`, `choice.cmake` | What the pack of a build names comes into the engine here, and nowhere else | |
@@ -130,6 +142,7 @@ build/eyes_preview/eye_pack_test_kimetsu                                        
 build/eyes_preview/eye_cost_pack_kimetsu                                         # its cost sheet, beside the default
 build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 5        # five seconds of an eye, as a film
 python3 tools/eyes_preview/sheet.py build/out.png --every 0.25 build/out.rgb     # pictures of the film on one PNG: look at it
+build/eyes_preview/gaze_preview_file main/apps/app_eyes/packs/kimetsu/pack.bin film build/out.rgb 1 5    # the same from a pack.bin alone; its target is gaze_preview_file
 ```
 
 Every part and every pack has targets with its own name; [the guide has the table](main/apps/app_eyes/README.md#tests-and-previews). `ctest --test-dir build/eyes_preview -R _<name>` runs all tests with that name, and calls each one that you have not built *Not Run*, which counts as failed: name them behind `--target` first. Without `--target` everything is built, which takes minutes.
@@ -137,10 +150,17 @@ Every part and every pack has targets with its own name; [the guide has the tabl
 **The drawing tools** need an environment of their own:
 
 ```bash
-python3.12 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
+python3 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
 build/eyes_tool/bin/python tools/eyes/sketch.py example build/example.svg    # one drawing on its sheet
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py                           # writes packs/eye_designs.cpp from all drawings, and pack.bin of the packs
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py --check                   # or only says whether it is up to date
+```
+
+**The file of a pack.** The watch plays `pack.bin`. If it is older than what it is made from, every build stops and names the command:
+
+```bash
+python3 tools/eyes/write_packs.py            # writes pack.bin and pack.sources of all packs; or name one
+python3 tools/eyes/write_packs.py --check    # only says whether they are up to date
 ```
 
 **The firmware**, in a shell in which ESP-IDF v5.5.5 is active. Building is safe; flashing is not yours to decide, see below.
@@ -155,7 +175,7 @@ python3 tools/watch_count/count.py build/measure sasuke_eternal Glow            
 python3 tools/fast_memory.py build/kimetsu build                                 # what a pack takes of the fast memory, beside the default
 ```
 
-If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
+If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which the numbers of the pack are compiled and not read from its file; it will be removed. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
 
 **When a command fails**, look for its message in [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) before you change anything: what it most likely is, and what to do.
 
@@ -164,15 +184,15 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 **Before all others: an eye is a character.** Its traits come from its own story, and not from another eye. [Understand the character first](#understand-the-character-first) says what is done before a file is written.
 
 1. **The default stays as it is**, unless the pull request says that it changes it. The same pictures, and for a change that should cost nothing the same machine code. *Everybody gets the default, and it is the only one that was measured with nothing late.* Do not touch `main/apps/app_eyes/packs/uchiha/pack.h`.
-2. **What a pack does not use costs it nothing.** A new number has a default that means "as before". *Else every new idea makes every watch slower.*
-3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
+2. **What a pack does not use changes nothing in its pictures, and what it costs is said.** A new number has a default that means "as before". The watch plays a file that may ask for anything, so every watch has the code of a new thing in the drawing: the pull request says what that costs every watch, in cycles and in bytes of the fast memory. *Else every new idea makes every watch slower, and nobody notices.*
+3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. A file for single eyes takes what it leaves out from the style or the character of its pack. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
 4. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
-5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` or a `pack.bin` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
+5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp`, a `pack.bin` or a `pack.sources` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`: a build stops if you forget it. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
 6. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file names the fields by these numbers, and the words of a description by theirs.*
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 9. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
-10. **Fast memory is nearly used up:** 28 KB are left with the default while it is measured, the largest piece 16 KB, and 10 KB with some packs. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
+10. **Fast memory is nearly used up:** 13 KB are left with the default while it is measured, the largest piece 8 KB, and 12 KB with some packs. The stack of the other core is part of it: no large local array in the drawing. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
 11. **A test for each new thing, and in the engine a fault that it finds.** Add the fault to `tests/eye_faults.py`. A part on a shelf needs only its test. *A test that cannot fail proves nothing.*
 12. **Never write `tests/cost_measured.txt` to make a test pass.** *It holds what a watch has drawn in time.*
 13. **Name every source and licence:** `main/apps/app_eyes/CREDITS.md` for shapes, `THIRD_PARTY.md` for all else. Stills of a series are never committed.
@@ -193,13 +213,13 @@ The answer to "can a player define X?". [docs/MAKE-IT-YOUR-OWN.md](docs/MAKE-IT-
 | Shape of the eye: lids and their faces (a smile, worry, anger), white, shadow, line around the iris, size of the iris, line along the lids, skin, the shade and the fold on it | `styles/<name>.h` | `EYES_STYLE` | [Make a style](main/apps/app_eyes/README.md#make-a-style) | Numbers | `eye_style_test_<name>` |
 | The same for single eyes of a pack | `styles/<name>.h`, which may say only what it changes | `EYES_STYLES` | [A style for single eyes](main/apps/app_eyes/packs/README.md#a-style-for-single-eyes), or the editor | Numbers | `eye_styles_test_<pack>` |
 | How the eye behaves, whether its pattern turns, what it does under a finger | `characters/<name>.h` | `EYES_CHARACTER` | [Make a character](main/apps/app_eyes/README.md#make-a-character) | Numbers | `eye_character_test_<name>` |
-| The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes) | Numbers | `eye_characters_test_<pack>` |
+| The same for single eyes | `characters/<name>.h` | `EYES_CHARACTERS` | [A character for single eyes](main/apps/app_eyes/packs/README.md#a-character-for-single-eyes), or the editor, which chooses one that is there | Numbers | `eye_characters_test_<pack>` |
 | Its powers | `effects/<name>.h` | `EYES_EFFECTS` | [Add an effect](main/apps/app_eyes/README.md#add-an-effect) | A description in numbers; code only if tracks cannot say it | `effect_<name>_test`, `effect_effects_test_<pack>` |
 | Which of them one eye has, and how often each comes | The row of `On::Tap` in `characters/<name>.h` | `EYES_CHARACTERS` | [The effects of a character](main/apps/app_eyes/README.md#the-effects-of-a-character) | Names and shares | `eye_pack_test_<pack>` |
 | What it does at a tap, under a finger, while it is shaken and after each | The table `Events` in `characters/<name>.h` | `EYES_CHARACTERS` | [What it does when something happens](main/apps/app_eyes/README.md#what-it-does-when-something-happens) | Names | `eye_character_test_<name>` |
 | What it does by itself now and then: a nod, a twitch | An effect, and the row of `On::Rest` in `characters/<name>.h` | `EYES_EFFECTS`, `EYES_CHARACTERS` | [Gestures](main/apps/app_eyes/README.md#gestures) | Names and shares | `eye_pack_test_<pack>` |
 | How one eye turns into the next | `changes/<name>.h` | `EYES_CHANGES` | [Add a change](main/apps/app_eyes/README.md#add-a-change) | Numbers, and one function | `eye_changes_test_<name>` |
-| Which change is a single eye's own | The list `Changes` in `characters/<name>.h` | `EYES_CHARACTERS` | [Its own change into the next eye](main/apps/app_eyes/README.md#its-own-change-into-the-next-eye) | Names | `eye_pack_test_<pack>` |
+| Which change is a single eye's own | The list `Changes` in `characters/<name>.h` | `EYES_CHARACTERS` | [Its own change into the next eye](main/apps/app_eyes/README.md#its-own-change-into-the-next-eye), or the editor, which also sets five of its numbers | Names | `eye_pack_test_<pack>` |
 | All of it, and the order of the eyes | `packs/<name>/pack.h` | | [Make a pack](main/apps/app_eyes/packs/README.md#make-a-pack), or the editor for one eye | Names | `ctest -R _<name>` |
 
 **Not possible today.** A pack is chosen when the firmware is built; a watch cannot load one. A lid is one arc, without a corner. The faces of the lids come with shaking and with an effect, not yet with a blink or a glance. How many pictures a second a scene has is set by nobody: the engine draws 59, and settles at an even 30 where that is too much ([the pace](docs/ARCHITECTURE.md#the-pace)). A single eye can have a smaller iris than its pack, not a larger one. Black shapes only, no highlights (both in work). No marks on the skin. For anything else that is missing: an issue with a still, and no workaround in the pack.
@@ -215,7 +235,7 @@ Paths are below `main/apps/app_eyes/` unless they begin with `tests/` or `tools/
 | **A pack** of what is there | [The profile](#understand-the-character-first) of each eye first. Then [packs/README.md](main/apps/app_eyes/packs/README.md), `packs/example/pack.h` | `packs/<name>/pack.h`, `packs/<name>/README.md` with a heading, a first sentence and a picture (the check `site` asks for them) and the table "In the list of the README" with the names of the series, of the pack (its line *The pack*) and of the eyes in English, Chinese and Japanese (the last two may be left out: the English one is shown then, and no check fails). The living page reads this table too, so nothing in `tools/eyes_web/` changes for a pack, the table in `packs/README.md`, the list in the READMEs (by the tool) | `eye_pack_test_<name>`, the other four tests with `_<name>`, `eye_cost_pack_<name>`, `tools/readme_media/make_media.py list`, `check.py folders readme site` |
 | **An eye** | [Its profile](#understand-the-character-first) first. Then [Add an eye](main/apps/app_eyes/README.md#add-an-eye), [ART.md](main/apps/app_eyes/ART.md), `tools/eyes/patterns/example.py`, `tools/eyes/drawing.py` | `tools/eyes/patterns/<name>.py`, its entry in `tools/eyes/patterns/README.md`, the table (by the tool), a pack that names it, its names on the page of that pack, the list in the READMEs (by the tool), `CREDITS.md` if a shape is somebody's | `bake_eyes.py --check`, the tests of that pack, `tools/readme_media/make_media.py list` |
 | **An effect** | For one eye: [its profile](#understand-the-character-first) first. Then [Add an effect](main/apps/app_eyes/README.md#add-an-effect), [what is dear and what is cheap](docs/PERFORMANCE.md#for-a-maker-what-is-dear-and-what-is-cheap), `effects/glow.h`, `engine/play/track.h` | `effects/<name>.h`, one `#include` in `effects/effects.h`, `tests/effects/<name>_test.cpp`, its entry in `effects/README.md` | `effect_<name>_test`, `effect_effects_test_all_effects`, `eye_cost_all_effects` |
-| **A change between eyes** | [Add a change](main/apps/app_eyes/README.md#add-a-change), `changes/tomoe.h`, `engine/kinds/change.h` | `changes/<name>.h`, one `#include` in `changes/changes.h`, its entry in `changes/README.md`, a test in `tests/changes/` if it has something special | `eye_changes_test_<name>`, `eye_cost_change_<name>` |
+| **A change between eyes** | [Add a change](main/apps/app_eyes/README.md#add-a-change), `changes/tomoe.h`, `engine/kinds/change.h` | `changes/<name>.h`, one `#include` in `changes/changes.h`, its entry in `changes/README.md`, its name and what is seen in the three languages of `tools/eyes_web/page/words/` (the editor offers it by itself), a test in `tests/changes/` if it has something special | `eye_changes_test_<name>`, `eye_cost_change_<name>` |
 | **A style** (shape of the eye) | [Make a style](main/apps/app_eyes/README.md#make-a-style), `styles/uchiha.h`, `styles/dark.h` for a short one | `styles/<name>.h`, its entry in `styles/README.md` | `eye_style_test_<name>`, `eye_cost_style_<name>` |
 | **A character** | [The profile](#understand-the-character-first) first. Then [What suits whom](docs/DEVELOPMENT.md#what-suits-whom), [Make a character](main/apps/app_eyes/README.md#make-a-character), `characters/plain.h` to begin with, `characters/still.h` for a short one | `characters/<name>.h`, its entry in `characters/README.md` | `eye_character_test_<name>`, `eye_cost_character_<name>` |
 | **A number of a style or a character** (engine) | `engine/kinds/style.h` or `engine/kinds/habits.h`, and who reads it: `engine/view/lids.cpp`, `engine/view/eyeball.h`, `engine/model/life.h` | One new line at the end of the list, the code that reads it, the guide; for a style its name in the other languages in `tools/eyes_web/page/words/` | `eye_styles_test`, `eye_characters_test`, all tests, the proof below |

@@ -12,6 +12,7 @@ WORDS.en = {
   nextEye: "The next eye",
   tap: "Tap",
   tapDoes: "it uses its power",
+  tapLooks: "it looks at you",
   drag: "Drag",
   dragDoes: "turn the pattern",
   dragLooks: "it looks at your finger",
@@ -72,6 +73,18 @@ WORDS.en = {
   mayTurn: "Its pattern may turn",
   standsStill: "The character of this eye never turns its pattern. It stands as it is drawn.",
 
+  // Its character.
+  likeWhom: "Behaves like {eye}.",
+  likeNobody: "This eye has no character yet. The editor has a list to choose one from.",
+  behaves: "Character",
+  characterNone: "No character",
+  characterText: "The eye behaves like this one, with its powers, in every pack.",
+  characterNoneText: "This eye has no character. It looks about and blinks, and a tap makes it look at you. It has no power. Choose from the list whose character it gets.",
+  characterInFile: "This eye has the character that the file gives it.",
+  characterMissing: "This eye has no character. Its pack is a watch whose eye has no power. The section Character has a list to choose from.",
+  noCharacter: "This eye has the character of an eye that this page does not have.",
+  manyPowers: "The characters of these eyes have too many powers together for one file. Save fewer eyes in one file.",
+
   // The eye around its pattern.
   around: "The eye around it",
   posedEye: "The eye with these lids",
@@ -95,8 +108,25 @@ WORDS.en = {
   slowSkin: "A skin takes the watch much more time to draw. The count at the end of this column says what follows from it.",
   asInPack: "All as in the pack",
 
+  // How it turns into the next eye, and back.
+  comes: "How it comes and goes",
+  quiet: "Quiet",
+  quietText: "The pupil opens and closes. Nothing turns.",
+  asInFile: "As in the file",
+  fileNames: "The file names for this eye: {names}.",
+  fileNamesNone: "The file names no change for this eye alone.",
+  pace: "Duration",
+  changeTurn: "Turn",
+  changeBounce: "Swings over",
+  changeFlare: "Lights up",
+  changeDark: "Gets dark",
+  seconds: "{n} s",
+  changeTheirs: "With \"{eye}\" you see {change}: that eye names it, and is asked first.",
+  changeNot: "With \"{eye}\" you see {change}: those two eyes cannot have the chosen one.",
+
   save: "Save",
   open: "Open",
+  savedWrong: "The eye is saved. The pack that is open refuses it: {reason}",
   delete: "Delete",
   deleteSure: "Click again to delete",
 
@@ -164,6 +194,8 @@ WORDS.en = {
   noStyle: "The file has no sound style.",
   styleUnknown: "The style has a number that is not known here: \"{name}\".",
   styleValue: "The style has no sound \"{name}\".",
+  noChange: "The change of this eye is not known here.",
+  changeValue: "The number \"{name}\" of its change is not a number from 0 up.",
   outlineWhole: "The outline of the lids is not whole.",
   tooMany: "This eye has more shapes than the watch can show.",
 
@@ -178,9 +210,10 @@ WORDS.en = {
   packUnread: "The browser could not read it.",
   packStyle: "A shape of the eye in it breaks a rule. {reason}",
   packWent: "The page has switched to the pack \"{pack}\", which fits this file best.",
-  packFrom: "From this file: eyes, kinds and tags, shape of the eye, character, powers. From the pack \"{pack}\": changes.",
+  packFrom: "From this file: eyes, kinds and tags, shape of the eye, character, powers, changes.",
   // The same of an older file, which has no powers.
-  packFromOld: "From this file: eyes, kinds and tags, shape of the eye, character. From the pack \"{pack}\": powers and changes.",
+  packFromOld: "From this file: eyes, kinds and tags, shape of the eye, character, changes. From the pack \"{pack}\": powers.",
+  packQuiet: "The file names no changes. Its eyes have a quiet one.",
   packNoTitle: "A pack without a title",
   packAuthor: "Author: {author}",
   packLicence: "Licence: {licence}",
@@ -189,13 +222,14 @@ WORDS.en = {
   manyEyes: "There are more than 200 eyes.",
   manyOutlines: "The eyes have more than 1000 different outlines.",
   manyStyles: "The eyes have more than 17 different shapes, that of the pack included.",
+  manyChanges: "The eyes have more than 16 different changes.",
   savePack: "Save a pack file",
   packTitle: "Title of the pack",
   yourName: "Author",
   yourLicence: "Licence",
   mayBeEmpty: "These three lines may stay empty.",
   allMyEyes: "All my eyes ({n})",
-  packAsShown: "The file has the eyes as the pack \"{pack}\" shows them now, with the character of that pack.",
+  packAsShown: "The file has the eyes as the pack \"{pack}\" shows them now. Each has its own character.",
   creditsWritten: "These credits are written into the file, because shapes of the eyes come from these drawings:",
   packNotSaved: "The file cannot be saved. {reason}",
   packEyeWrong: "The eye \"{eye}\" breaks a rule. {reason}",
@@ -209,6 +243,36 @@ WORDS.en = {
   packOfFile: "The file has all its eyes ({n}), the changed ones as you see them now. Their characters are those of the file.",
   creditsKept: "These credits are written into the file: its own, and those of the drawings that you took shapes from.",
   eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. Where a scene is too much for 59 pictures a second, the watch goes on at an even 30 by itself. This page always shows 59.",
+
+  // The changes of main/apps/app_eyes/changes/, as [name on a button, what is seen].
+  changes: {
+    Tomoe: ["Tomoe",
+      "The pattern turns slowly, and each new shape comes out of an old one."],
+    Awakening: ["Awakening",
+      "The shapes draw together, spin and are flung out into the new pattern."],
+    Eternal: ["Joining",
+      "The pattern stays, and the shapes that the other eye has more turn in from the rim and join it."],
+    Ripples: ["Ripples",
+      "Ripples run out from the pupil and push the old eye over the rim."],
+    Waves: ["Waves",
+      "Ripples run out from the pupil and push the old eye over the rim. Nothing turns."],
+    Rings: ["Rings",
+      "The pattern spins until it is only rings, and the new one comes out of them."],
+    Kamui: ["Whirl",
+      "The pattern whirls into the pupil, and the new one whirls out of it."],
+    Snap: ["Snap",
+      "The shapes fold over into the new ones, a little too far, and swing back."],
+    Dilate: ["Wide pupil",
+      "The pupil opens until only a thin ring of the iris is left, and closes on the new eye."],
+    NewPupil: ["New pupil",
+      "The middle flows into its new form, and the new colour runs out to the rim. Nothing turns."],
+    Surface: ["Surfacing",
+      "The pattern comes out of the iris where it stands. Nothing turns."],
+    Bloom: ["Bloom",
+      "The pattern sinks into the iris, and the new one grows out of the pupil. Nothing turns."],
+    Kindle: ["Kindling",
+      "The light of the iris goes out, and the new eye lights up in the dark. Nothing turns."],
+  },
 
   // What the cost sheet counts, by the names in tests/eye_cost.h. These are English already.
   counts: {},
@@ -269,6 +333,50 @@ WORDS.en = {
       "The file name of an eye has small letters, digits and _, and its core goes from the smaller distance to the larger one.",
     "the stops go from the middle, 0, to the rim, 1, each further out than the last":
       "The colours of an eye must go from 0 to 1, each further out than the last.",
+    "HoldFrom and HoldTo are 0.1 or more: an eye that rests for no time never gets on":
+      "An eye must rest for at least 0.1 seconds between two movements.",
+    "AwayMost is more than AwayOf: it is what that grows to. 0 if it does not grow":
+      "The eye gets bored more often the longer nobody touches it. The largest number for that must be greater than the first one, or 0.",
+    "GlanceOf, AwayOf or AwayMost, StareOf, EmberOf and GestureOf are 90 together at most: the other times it rests on you and blinks":
+      "Glances, boredom, stares, glowing and gestures together must be at most 90 of 100 times.",
+    "QuickOf, SlowOf and HalfOf are 100 together at most":
+      "Quick, slow and half blinks together must be at most 100 of 100 times.",
+    "BriefOf and LongOf are 100 together at most":
+      "Short and long rests together must be at most 100 of 100 times.",
+    "OpenOf and StillOf are 100 together at most":
+      "When the eye uses its power, opening its lids and keeping them still together must be at most 100 of 100 times.",
+    "the shortest blink is shut for a picture, or it may never be seen shut: LidHeld times QuickFrom, or SlowFrom":
+      "The shortest blink is so short that the eye may never be seen shut.",
+    "FightUntil is less than FightFrom, or a fight would begin and end in every picture":
+      "The shaking that ends a fight must be weaker than the shaking that begins it.",
+    "TapWaitFrom is TapWaitTo at most":
+      "The shortest wait after a tap must not be longer than the longest one.",
+    "an eye that lets you wait after a tap shows at once that it has felt it: FingerTight is 0.01 or more":
+      "An eye that waits after a tap must draw its pattern together a little under the finger, by 0.01 or more.",
+    "BlinkEvery is more than twice BlinkSpread and a blink, or two of them would run into each other":
+      "For regular blinks the time between them is too short: two blinks would overlap.",
+    "BlinkBefore and AsideBefore are 4 together at most":
+      "Before it uses its power, a blink and a look aside together must be at most 4 of 4 times.",
+    "AfterFrom is AfterTo at most":
+      "After shaking, the shortest time must not be longer than the longest one.",
+    "OnShake names an answer: AsWeak is only for OnShakeHard":
+      "The answer to weak shaking must not be \"as for weak shaking\".",
+    "AfterShake names an end: AsWeak is only for AfterShakeHard":
+      "What the eye does after weak shaking must not be \"as for weak shaking\".",
+    "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
+      "The lids slant as in a worried eye, but the eye has 0 for how worried it can look.",
+    "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
+      "The lids slant as in an angry eye, but the eye has 0 for how angry it can look.",
+    "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
+      "The eye smiles at rest, but has 0 for how far it can smile.",
+    "OnShake names an answer: KnockedOut is only for OnShakeHard":
+      "Only hard shaking may knock the eye out.",
+    "KnockOut names a sign":
+      "An eye that hard shaking knocks out needs a sign that it shows then.",
+    "the shapes of an eye have more edges than an iris of this size has room for":
+      "The shapes of an eye are too many or too jagged for the size of its iris.",
+    "an effect is over after 30 seconds at most, also for the slowest eye of the pack":
+      "With the slowest eye of the pack an effect lasts longer than 30 seconds.",
     "a contour lies less than 270 from the middle of the eye":
       "A shape lies too far from the middle of the eye.",
     "the rings go outward, each by 1 or more":

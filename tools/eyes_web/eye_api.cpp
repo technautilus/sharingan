@@ -5,6 +5,7 @@
  */
 #include "eye_api.h"
 #include "engine.h"
+#include "own_character.h"
 #include "own_eyes.h"
 #include "own_style.h"
 #include <algorithm>
@@ -46,6 +47,7 @@ void pose(EyeScreen& screen, float seconds)
 void open(EyeScreen& screen, float seconds)
 {
     own::only_pack(screen.current() < own::pack_size());
+    own::meet(screen.current(), screen.current());
     pose(screen, seconds);
     own::only_pack(false);
 }
@@ -151,6 +153,7 @@ void eye_go(int eye, int direction)
     // The table goes on behind the pack: round its end only the way there differs, and not what is shown. To the same
     // eye it is once around, as the key of a watch with one eye shows its change too.
     const int count = int(designs().size()), way = ((eye - screen->current()) % count + count) % count;
+    own::meet(screen->current(), eye);
     screen->step(direction > 0 ? (way != 0 ? way : count) : way - count);
 }
 int eye_formed()
@@ -365,6 +368,31 @@ void own_behave(int eye, int turns)
     own::behave_as(eye);
     if (turns == 0) own::stay();
 }
+void own_character(int guest)
+{
+    own::be_like(guest);
+}
+void own_order(int place)
+{
+    own::order(place);
+}
+void own_change(int which, float pace, float turn, float bounce, float flare, float dark)
+{
+    own::change(which, {pace, turn, bounce, flare, dark});
+}
+const char* own_change_wrong()
+{
+    const char* const wrong = own::change_wrong();
+    return wrong ? wrong : "";
+}
+float own_change_seconds()
+{
+    return own::change_seconds();
+}
+void own_change_now()
+{
+    own::change_now(screen->current());
+}
 void own_style(int field, float first, float second, float third)
 {
     own::write(own::style(), field, {first, second, third});
@@ -378,6 +406,10 @@ const char* own_style_wrong(int all)
 int own_place()
 {
     return own::place();
+}
+int own_aside()
+{
+    return own::place_still();
 }
 const uint8_t* own_still()
 {
@@ -445,14 +477,61 @@ const char* pack_effects(int eye)
     text.clear();
     constexpr std::string_view Names = EYES_TEXT(EYES_EFFECTS);
     const Effects effects;
-    for (int i = 0; i < Effects::Built; ++i)  // Those of a file have no name here, and no pack.h can name them.
-        if (effects.shows(i, designs()[eye])) text += (text.empty() ? "" : ", ") + std::string(name_in(Names, i));
+    for (int i = 0; i < Effects::Count; ++i) {
+        // One that is not of the pack came with the character of the eye, and is called as its file is.
+        if (!effects.shows(i, designs()[eye])) continue;
+        text += (text.empty() ? "" : ", ") + std::string(i < Effects::Built ? name_in(Names, i) : effects[i].name());
+    }
     return text.c_str();
 }
-const char* pack_change()
+
+const char* pack_order()
+{
+    return EYES_TEXT(EYES_ORDER);
+}
+const char* character_told(int eye)
 {
     static std::string text;
-    constexpr std::string_view Names = EYES_TEXT(EYES_CHANGES);
-    text = name_in(Names, names_in(Names) - 1);
+    text = own::told_character(eye);
+    return text.c_str();
+}
+const char* character_fields()
+{
+    static const std::string text = own::character_fields();
+    return text.c_str();
+}
+
+const char* change_list()
+{
+    static const std::string text = [] {
+        std::string all;
+        for (int i = 0; i < own::every_change(); ++i) {
+            const OwnChange& one = own::change_of(i);
+            const Change& how    = one.how;
+            all += (i ? ", " : "") + ("{\"name\": \"" + std::string(one.name)) + "\", \"pace\": " + number(how.pace) +
+                   ", \"turn\": " + number(how.turn * 180.0f / std::numbers::pi_v<float>) +
+                   ", \"bounce\": " + number(how.bounce) + ", \"flare\": " + number(how.flare) +
+                   ", \"dark\": " + number(how.dark) +
+                   ", \"every\": " + (needs_of(how) == Needs::Nothing ? "true" : "false") + "}";
+        }
+        return "[" + all + "]";
+    }();
+    return text.c_str();
+}
+int change_can(int which, int eye, int other)
+{
+    return own::can_change(which, eye, other);
+}
+const char* change_met(int eye, int other)
+{
+    static std::string text;
+    const own::Met met = own::met(eye, other);
+    text               = "{\"name\": \"" + met.name + "\", \"whose\": " + std::to_string(int(met.whose)) + "}";
+    return text.c_str();
+}
+const char* change_names(int eye)
+{
+    static std::string text;
+    text = own::changes_of(eye);
     return text.c_str();
 }

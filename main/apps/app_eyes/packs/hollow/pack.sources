@@ -1,0 +1,24 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+4a5abead9ebb2a19 pack.bin
+be97ed8ee4b3faad packs/hollow/pack.h
+c1fc034e0dd6828f packs/left_out.h
+ae20f2ef4be203e3 styles/hollow_ichigo.h
+87c813a7ac2c1865 styles/grimmjow.h
+1395032744eec8db characters/hollow_ichigo.h
+88ba4fef04930b43 characters/grimmjow.h
+d3624640be1c8338 effects/laugh.h
+dbe4bfb0f3485cb4 effects/pounce.h
+4a511182658ea614 effects/snicker.h
+97f9de1888719d51 effects/smirk.h
+dc5575ad3aadd323 changes/new_pupil.h
+8543cf8d669c1004 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+6dbb2f3260bfc3fb engine/kinds/habits.h
+29cfd9b197430f6e engine/kinds/events.h
+5f73ecdb8261729a engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+ebf74de3a3d39ef2 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+52e0c833581a5d39 the drawing of hollow_ichigo
+3770a7659d33cc78 the drawing of grimmjow
+63f277b39831b5a4 its title, its author and its credits

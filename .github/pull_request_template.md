@@ -1,3 +1,8 @@
+Closes #
+
+<!-- The number of the issue, in the first line. Write "Part of #" if something of it stays open. No issue yet? Search, and
+     open one that says what is wrong or wanted and when it is done. A repaired typing error needs none: delete the line. -->
+
 <!-- One subject for each pull request. Keep the part that is yours, and delete the other one and the lines that do not fit.
      If both are yours, please split it: the engine first, then the pack. CONTRIBUTING.md says more about the two kinds. -->
 
@@ -27,6 +32,7 @@ For every pack or part:
 
 - [ ] The films of the default are the same before and after, or I say below what is different.
 - [ ] The objects of the default firmware: the same, different (which ones), or not compared.
+- [ ] If the drawing has something new: what it costs every watch, in cycles and in bytes of the fast memory.
 - [ ] The tests find deliberate faults in it: I have added some to `tests/eye_faults.py`.
 - [ ] A measuring run on a watch: done, or open for a maintainer.
 

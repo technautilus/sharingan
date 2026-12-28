@@ -98,9 +98,21 @@ EYE_API float own_shape(int drawing, int piece, int times, float out, float turn
 EYE_API void own_ring(float radius, float width, float strength);
 // In how many positions it stands upright. 0: it is free.
 EYE_API void own_stand(int upright);
-// It stands for this eye of the file that is shown, and has its character. Without this it has that of the pack.
+// It stands for this eye of the file that is shown, and has its character.
 // If `turns` is 0, it has a character of its own, which says that nothing turns its pattern, and all else as that one.
 EYE_API void own_behave(int eye, int turns);
+// It has the character of this guest: guest_take(). Without this it is nobody, unless it stands for an eye of a file.
+EYE_API void own_character(int guest);
+// It stands at this place of the list of the eyes, whatever its place in the engine is.
+EYE_API void own_order(int place);
+// Its own change into the next eye and back: a place in change_list(), and the numbers that are to be others there.
+// Below zero a number stays as it is. The turn is in degrees. Without this an eye that is made here has the quiet one.
+EYE_API void own_change(int which, float pace, float turn, float bounce, float flare, float dark);
+// What the check of a file would say of that change, or "" for nothing; and how many seconds it takes until all rests.
+EYE_API const char* own_change_wrong();
+EYE_API float own_change_seconds();
+// Gives this change, and nothing else, to the eye on the screen, if it was made here.
+EYE_API void own_change_now();
 // Its style: without this it is that of the pack. A field, by its number in style_fields(), and as many numbers of the
 // three as it has, as a file of styles/ writes them.
 EYE_API void own_style(int field, float first, float second, float third);
@@ -109,6 +121,8 @@ EYE_API void own_style(int field, float first, float second, float third);
 EYE_API const char* own_style_wrong(int all);
 // Its place among the eyes, for eye_go(). The eye before it on the screen stays until the change is over.
 EYE_API int own_place();
+// Or a place in which nobody sees it, for change_can() and change_met(). The next one takes it.
+EYE_API int own_aside();
 // A small picture of it, as eye_still().
 EYE_API const uint8_t* own_still();
 // The same eye with its lids as they lie on one of their arcs, by the number of that field.
@@ -128,14 +142,42 @@ EYE_API const char* style_files();
 // The same of characters/.
 EYE_API const char* character_files();
 
-// What this pack names, for a pack with one eye: its style, its character, those of its effects that the eye can show,
-// and the change that takes every pair.
+// What this pack names, for a pack with one eye: its style, its character, and those of its effects that the eye can
+// show.
 EYE_API const char* pack_style();
 EYE_API const char* pack_character();
 // Whether that character lets a pattern turn.
 EYE_API int pack_turns();
 EYE_API const char* pack_effects(int eye);
-EYE_API const char* pack_change();
+
+// The eyes of this pack in their order, with ", " between them, whatever file is shown.
+EYE_API const char* pack_order();
+// The character of one of them, by its place there: a text of an object of JavaScript with `file`, its name in
+// characters/, and `base`, that of the pack; `power`, what its power costs it, and `powers`, that of each kind;
+// `effects` and `gestures`, each a list of { effect, share, closes_of }; `never`; `numbers`, all its numbers by their
+// names; and what a pack must build that names the two: the effects `builds` and the changes `changes`. `goes` says
+// that it names a change of its own. `every` says that its file names no effects, and has all of its pack.
+EYE_API const char* character_told(int eye);
+// The table of these numbers: a text of an array of objects { number, name, file, type, unit, least, greatest, usual,
+// text }: `usual` is the number of nobody.
+EYE_API const char* character_fields();
+// The same character for another module, in bytes: how many, and where they are, until it is asked for the next one.
+EYE_API int character_pack(int eye);
+EYE_API const uint8_t* character_bytes();
+// Takes such bytes out of file_room(). Returns the number of the guest for own_character(), -1 if they are not sound,
+// and -2 if there is no room for its powers beside those of the others.
+EYE_API int guest_take(int size);
+
+// The changes of changes/ that an eye can name for itself: a text of an array of JavaScript with the name and the five
+// numbers of each, and `every`: whether every two eyes can have it, as far as its shapes go.
+EYE_API const char* change_list();
+// Whether two eyes can have one of them: 0 or 1.
+EYE_API int change_can(int which, int eye, int other);
+// What two eyes get, there and back: a text of an object with its name, "" for the quiet one, and `whose`: the first
+// eye has named it (1), the other one (2), or neither (0).
+EYE_API const char* change_met(int eye, int other);
+// The names of the changes that an eye names, with a space between them.
+EYE_API const char* change_names(int eye);
 
 // ---- The file of a pack, main/apps/app_eyes/engine/pack/FORMAT.md: pack_api.cpp. It is read by the reader of the watch.
 

@@ -1,0 +1,76 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+94582270a3569a78 pack.bin
+d1a32950c7ee0c52 packs/uchiha/pack.h
+c1fc034e0dd6828f packs/left_out.h
+fe8e59752392260a styles/uchiha.h
+762470cd038f383e characters/uchiha.h
+ca78ee5e1ea82187 characters/itachi.h
+0fe60bc9177d756d characters/sasuke_boy.h
+c0579429a32bc828 characters/sasuke_team.h
+574e365d48f4883b characters/sasuke_leaving.h
+e880d44ef666692c characters/sasuke.h
+76b26f56c308fec4 characters/sasuke_eternal.h
+4f66cde7ebaaa000 characters/sasuke_rinnegan.h
+34a66f0acd8ea609 characters/sarada.h
+d6dd79d1a57a8d66 characters/fugaku.h
+414a58e4ca32edb2 characters/shisui.h
+82066ac925e4bd28 characters/kakashi.h
+14cb6c1ad8e1d508 characters/shin.h
+d76e0a3efd6de812 characters/nanashi.h
+39b3f35eecc74829 characters/indra.h
+e4252afe097a4282 characters/izuna.h
+385592f26a4fda0b characters/madara.h
+14114a89fa1eb740 characters/nagato.h
+9986ea73ccf6b38f characters/momoshiki.h
+91f95771f9fb9d13 characters/momoshiki_gold.h
+62d37a981ea8ca80 characters/urashiki.h
+aa06c2a758ff9fc8 characters/urashiki_blue.h
+22bf0fab8a87cb70 characters/kaguya.h
+695d27ee3236f101 effects/turn.h
+34f2de46481f4c73 effects/afterimage.h
+f38f9118c77284b2 effects/ring_push.h
+ac76f088a81af96f effects/glow.h
+52d8266367677814 effects/negative.h
+e3771273e6c03132 effects/blood.h
+16bbe7b6bc5d6b89 changes/ripples.h
+375460637df7f0e2 changes/waves.h
+ef1a8dd7dc64ca13 changes/tomoe.h
+79e73d330ce4bfa2 changes/awakening.h
+da000d1d1e28c422 changes/eternal.h
+7c2a6f2e116d061f changes/rings.h
+8543cf8d669c1004 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+6dbb2f3260bfc3fb engine/kinds/habits.h
+29cfd9b197430f6e engine/kinds/events.h
+5f73ecdb8261729a engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+ebf74de3a3d39ef2 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+84cbc1b7873ad8cd the drawing of one_tomoe
+09cfd6baa9b5b154 the drawing of two_tomoe
+a395af3fc759fa67 the drawing of three_tomoe
+d9face158c05d3ae the drawing of itachi
+94bb7a8491317bbe the drawing of sasuke
+88c7b9044f4571e1 the drawing of sasuke_eternal
+453304dce9028575 the drawing of sarada
+a8f06a3787aaac54 the drawing of fugaku
+2a915dade581969b the drawing of shisui
+fa1c289b67796eb8 the drawing of obito_kakashi
+e8826a4120799329 the drawing of shin
+cbcded7d07d8dd06 the drawing of naori
+6e2e06af673de787 the drawing of naka
+465fbb9877a4e370 the drawing of rai
+961605c31b89c096 the drawing of baru
+beccc149fc4811e9 the drawing of nanashi
+1d0f7fe219ab8cb5 the drawing of indra
+8853c236996dfdbc the drawing of izuna
+6b6ecd3f171de1c6 the drawing of madara
+ad416c3deb76a45a the drawing of madara_eternal
+9b14ccabc6e9a6b2 the drawing of nagato
+7b1b20f30307eb07 the drawing of sasuke_rinnegan
+241588cce4e40505 the drawing of momoshiki
+1ea1d9d8410e35a8 the drawing of momoshiki_gold
+8effb6b9958cbb64 the drawing of urashiki
+c75c3c718d2466f2 the drawing of urashiki_blue
+9a8c9ba278c827c7 the drawing of kaguya
+e4af9238624380ad its title, its author and its credits

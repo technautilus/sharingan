@@ -36,6 +36,7 @@ HEARTBEAT, RING_PUSH, RING_WAVE = "effects/heartbeat.h", "effects/ring_push.h", 
 ROOM = "engine/model/room.h"
 WORDS, HABITS = "engine/model/words.h", "engine/kinds/habits.h"
 LISTED = "engine/kinds/listed.h"
+HABIT_LIMITS = "engine/kinds/habit_limits.h"
 PACK_CHECK, PACK_FIELDS, LONGEST = "engine/pack/check.h", "engine/pack/fields.h", "engine/play/longest.h"
 PACK_WRITER = "engine/pack/writer.h"
 TOMOE, TAKE_WORDS = "changes/tomoe.h", "take_words.h"
@@ -210,7 +211,7 @@ FAULTS = {
     "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
     "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
     "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
-    "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
+    "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::rim_end(pattern_size());"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.bright * (1.0f - pose.glow)", "pose.bright"),
@@ -587,6 +588,8 @@ OWN_TABLES = {"-DEYES_PACK=../../../../tests/packs/standing": "tests/packs/stand
               "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp"}
 # The pack of tests/CMakeLists.txt that is broken in every way.
 BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
+# An iris that meets its white without a line.
+NO_LINE = ["-DEYES_STYLE=plain"]
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
@@ -678,14 +681,14 @@ ELSEWHERE = {
     "the answer to the shaking comes when a finger has gone": ((LIFE, "answer = std::exchange(_wish, Effects::None);", "answer = _wish;"), SHAKEN_TEST, SHAKEN),
     "the lids do not spring open": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "false && my.hard"), SHAKEN_TEST, SHAKEN),
     "the lids spring open again and again": ((LIFE, "my.sprung = _seen = true;", "_seen = true;"), SHAKEN_TEST, SHAKEN),
-    "the lids spring open in the first shaking only": ((LIFE, "if (!was) my.sprung = false, my.drawn", "if (!was) my.drawn"), SHAKEN_TEST, SHAKEN),
+    "the lids spring open in the first shaking only": ((LIFE, "if (!was) my.sprung = my.breaks = false, my.drawn", "if (!was) my.breaks = false, my.drawn"), SHAKEN_TEST, SHAKEN),
     "the lids spring open when it is shaken weakly": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "_habits->spring_open > 0.0f"), SHAKEN_TEST, SHAKEN),
     "a weak blow draws the pattern in": ((LIFE, "_habits->blow_tight != 0.0f && my.hard", "_habits->blow_tight != 0.0f"), SHAKEN_TEST, SHAKEN),
     "nothing of a blow stays": ((LIFE, "my.drawn + blow * _habits->blow_gathers", "0.0f"), SHAKEN_TEST, SHAKEN),
     "the pattern stays drawn in when the shaking is over": ((LIFE, "if (_habits->blow_tight != 0.0f) add(Act::See, 0.0f);", ""), SHAKEN_TEST, SHAKEN),
     "what the blows have gathered hides the next one": ((LIFE, "TightBounds.greatest - std::fabs(blow);", "TightBounds.greatest;"), SHAKEN_TEST, SHAKEN),
-    "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
-    "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
+    "an answer follows the strength of each stroke": ((LIFE, "my.hard           = !gentle || my.worn >=", "my.hard           = _shaken >="), SHAKEN_TEST, SHAKEN),
+    "a hard shaking that becomes weak is a weak one": ((LIFE, "= !gentle || my.worn", "= my.worn"), SHAKEN_TEST, SHAKEN),
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
     "a tap is taken behind lids that the shaking has shut": ((LIFE, " || hides(_answering)", ""), SHAKEN_TEST, SHAKEN),
     "an eye that was rocked does not sleep": ((LIFE, "blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);", "blink();"), SHAKEN_TEST, SHAKEN),
@@ -784,7 +787,7 @@ ELSEWHERE = {
     "a pupil gets narrow in the frame of its outline": ((PUPIL, " : 0.0f) - contour.angle};", " : 0.0f)};"), "eye_pupils_test", PUPILS),
     "a pupil opens inside out": ((PUPIL, "left_of ? -side : side", "left_of ? side : -side"), "eye_pupils_test", PUPILS),
     "the points of an open pupil lie as those of the drawing do": ((PUPIL, "half_sine(left_of ? k * each - 0.5f : 0.5f - (k - first) * back)", "at.y / half"), "eye_pupils_test", PUPILS),
-    "a fast turn draws the pupil as it is at rest": ((FIGURE, "return other ? pupil[k] : drawn(k);", "return drawn(k);"), "eye_pupils_test", PUPILS),
+    "a fast turn draws the pupil as it is at rest": ((FIGURE, "return pupil.moves ? pupil.at(k, drawn) : drawn(k);", "return drawn(k);"), "eye_pupils_test", PUPILS),
     "the next eye has the pupil of the last one": ((FIGURE, "                mark(shape.to, *place.contour);\n                lead", "                lead"), "eye_pupils_test", PUPILS),
     "a pupil that comes with a change does not know what it is": ((FIGURE, "        mark(shape.to, *place.contour);\n        take", "        take"), "eye_pupils_test", PUPILS),
     "a second key forgets how much of a shape is the pupil": ((PUPIL, "from.share += (to.share - from.share) * part;", ""), "eye_pupils_test", PUPILS),
@@ -793,6 +796,8 @@ ELSEWHERE = {
     "an eye without a pupil has no rest while one would move": ((FIGURE_H, "return shape.from.share > 0.0f || shape.to.share > 0.0f;", "return true || shape.bare;"), "eye_pupils_test", PUPILS),
     "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyWidens || play::has_pupil(eye));", ";"), "eye_pupils_test", PUPILS),
     "two effects turn a pupil inside out": ((POSE, "pose.pupil = PupilBounds.hold(pose.pupil);", ""), "eye_pupils_test", PUPILS),
+    "an iris without a line ends black before its white": ((IRIS, "if (s >= RimStep && meets && _line", "if (false && _line"), "eye_style_test", NO_LINE),
+    "the white begins a pixel too late where no line is": ((IRIS, "if (!_ringed && has_no_line(*_style)) part = 1.0f;", ""), "eye_style_test", NO_LINE),
     "a smile of an effect does not reach the lids": ((LIFE, "const float smile  = _lean.smile +", "const float smile  = 0.0f +"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
@@ -930,7 +935,17 @@ ELSEWHERE.update({
 # The effects in the file of a pack.
 ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, old, new, test in (
     ("a file has an effect that nobody can play", PACK_CHECK, "if (const play::Broken broken = play::broken(one)) return wrong(Wrong::Rule, broken.rule);", "", "pack_broken_test"),
-    ("a file has an effect that lasts for an hour", PACK_CHECK, "return play::longest(one) <= MostSeconds ||", "return true ||", "pack_broken_test"),
+    ("a file has an effect that lasts for an hour", PACK_CHECK, "if (!(play::longest(one) <= MostSeconds))", "if (false)", "pack_broken_test"),
+    ("an effect of a file lasts for an hour in a slow eye", PACK_CHECK, "play::longest(one, slowest())", "play::longest(one)", "pack_broken_test"),
+    ("nobody asks whether the numbers of a character go together", PACK_FIELDS, "return broken(static_cast<const Character*>(value)->habits);", "return static_cast<const char*>(value ? nullptr : \"\");", "pack_broken_test"),
+    ("an eye of a file rests for no time", HABIT_LIMITS, "if (std::min(habits.hold_from, habits.hold_to) < LeastHold)", "if (false)", "pack_broken_test"),
+    ("a lid that smiles is pulled by nothing", PACK_FIELDS, "shape.shut, shape.smile_lower, shape.smile_shut,", "shape.shut,", "pack_broken_test"),
+    ("a lid that worries is pulled by nothing", PACK_FIELDS, "shape.worried_upper, shape.angry_upper}", "shape.angry_upper}", "pack_broken_test"),
+    ("an eye has more edges than there is room for", PACK_CHECK, "if (of.edges && (edges += of.edges(now, *_sizes))", "if (of.edges && (edges = 0.0f)", "pack_broken_test"),
+    ("nobody counts how often a shape with many edges is repeated", PACK_FIELDS, "return float(contour.repeat) * (float(PointsEach)", "return (float(PointsEach)", "pack_broken_test"),
+    ("the edges of a shape count only as it is drawn, and not as it may stand", PACK_FIELDS, "most = std::max(most, along)", "most = along", "pack_broken_test"),
+    ("nobody counts that a slow eye goes back slowly", LONGEST, "key.pace_per == Per::Pace ? key.pace * eye_pace : key.pace", "key.pace", "effects/longest_test"),
+    ("nobody counts that a slow eye waits longer", LONGEST, "time.per == Per::Pace ? length / eye_pace : length", "length", "effects/longest_test"),
     ("two effects of a file have one name", PACK_CHECK, "if (of_name(name_of(all[i])) != all.begin() + long(i))", "if (false)", "pack_broken_test"),
     ("two effects of a file wait for each other", PACK_CHECK, "if ((on && on[0] != 0) || closes_of(*other) > 0)", "if (closes_of(*other) > 0)", "pack_broken_test"),
     ("nobody sees that a file has effects of its own", PACK_CHECK, "_has_effects |= kind == EffectsKind;", "", "pack_broken_test"),

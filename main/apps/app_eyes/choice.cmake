@@ -141,27 +141,37 @@ endfunction()
 # to eyes::pack_bytes(). See pack_file.h.
 function(eyes_pack_source source file)
     set(script "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/pack_source.cmake")
+    # First it is asked whether the file is as new as what it was made from: eyes_pack_file().
+    get_filename_component(folder "${file}" DIRECTORY)
+    get_filename_component(pack "${folder}" NAME)
+    set(fresh "")
+    if(TARGET eyes_fresh_${pack})
+        set(fresh eyes_fresh_${pack})
+    endif()
     add_custom_command(OUTPUT "${source}"
         COMMAND ${CMAKE_COMMAND} "-DIN=${file}" "-DOUT=${source}" -P "${script}"
-        DEPENDS "${file}" "${script}"
+        DEPENDS "${file}" "${script}" ${fresh}
         COMMENT "The eyes of ${file}"
         VERBATIM)
 endfunction()
 # eyes_pack_file(<variable> <pack>): the file of a pack. A pack of packs/ has it in its folder, and without it the build
-# stops here. For a pack that lies elsewhere, as those of tests/packs do, the build writes it, with a compiler of this
-# computer: nobody keeps it.
+# stops here. It also stops, each time that it runs, if that file is older than what it was made from: a watch would show
+# the old eyes, and nobody would know why. For a pack that lies elsewhere, as those of tests/packs do, the build writes
+# the file, with a compiler of this computer: nobody keeps it.
 function(eyes_pack_file variable pack)
     set(here "${CMAKE_CURRENT_FUNCTION_LIST_DIR}")
     set(file "${here}/packs/${pack}/pack.bin")
+    set(tool "${here}/../../../tools/eyes/write_packs.py")
+    if(NOT EYES_PYTHON)  # The firmware has one from ESP-IDF.
+        find_program(EYES_PYTHON NAMES python3 python REQUIRED)
+    endif()
     if(pack MATCHES "/")
         get_filename_component(name "${pack}" NAME)
         set(file "${CMAKE_CURRENT_BINARY_DIR}/packs/${name}.bin")
         file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/packs")
-        find_program(EYES_PYTHON NAMES python3 python REQUIRED)
         # All that a file may hold: the pack, the eyes, the styles, the characters and the effects, and what writes them.
         file(GLOB_RECURSE parts CONFIGURE_DEPENDS "${here}/packs/${pack}/*.h" "${here}/packs/${pack}/*.cpp" "${here}/styles/*.h"
              "${here}/characters/*.h" "${here}/effects/*.h" "${here}/engine/*.h" "${here}/../../../tools/eyes_pack/*")
-        set(tool "${here}/../../../tools/eyes/write_packs.py")
         add_custom_command(OUTPUT "${file}"
             COMMAND "${EYES_PYTHON}" "${tool}" "${pack}" --to "${file}"
             DEPENDS ${parts} "${tool}" "${here}/packs/eye_designs.cpp"
@@ -169,6 +179,9 @@ function(eyes_pack_file variable pack)
             VERBATIM)
     elseif(NOT EXISTS "${file}")
         message(FATAL_ERROR "The pack ${pack} has no file with its eyes. This writes it: python3 tools/eyes/write_packs.py ${pack}")
+    else()
+        add_custom_target(eyes_fresh_${pack} COMMAND "${EYES_PYTHON}" "${tool}" --fresh "${pack}"
+            COMMENT "Is the file of the pack ${pack} as new as its sources?" VERBATIM)
     endif()
     set(${variable} "${file}" PARENT_SCOPE)
 endfunction()
