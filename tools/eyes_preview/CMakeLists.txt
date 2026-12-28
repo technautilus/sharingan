@@ -188,6 +188,7 @@ target_compile_definitions(eyes_dims PUBLIC EYES_EFFECTS=Glow,Dusk,Nightfall)
 target_compile_options(eyes_dims PUBLIC "SHELL:-include \"${repo}/tests/eye_dims.h\"")
 # Shapes in a colour.
 target_compile_definitions(eyes_inks PUBLIC EYES_PACK=../../../../tests/packs/inks)
+target_compile_options(eyes_inks PUBLIC "SHELL:-include \"${repo}/tests/eye_inks.h\"")
 # And two that move the pupil, in a pack whose eyes have one: see tests/packs/pupils and tests/eye_pupils.h.
 target_compile_definitions(eyes_pupils PUBLIC EYES_PACK=../../../../tests/packs/pupils)
 target_compile_options(eyes_pupils PUBLIC "SHELL:-include \"${repo}/tests/eye_pupils.h\"")

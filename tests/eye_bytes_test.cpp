@@ -49,7 +49,9 @@ void same_eye(const EyeDesign& a, const EyeDesign& b, const std::string& which)
         }
     need(a.inks.size() == b.inks.size(), which + ": as many inks");
     for (std::size_t i = 0; i < a.inks.size(); ++i)
-        need(same(a.inks[i].colour, b.inks[i].colour) && same(a.inks[i].strength, b.inks[i].strength),
+        need(same(a.inks[i].colour, b.inks[i].colour) && same(a.inks[i].strength, b.inks[i].strength) &&
+                 same(a.inks[i].lit, b.inks[i].lit) && same(a.inks[i].lit_strength, b.inks[i].lit_strength) &&
+                 same(a.inks[i].wave, b.inks[i].wave),
              which + ": its ink " + std::to_string(i));
     for (std::size_t i = 0; i < a.rings.size(); ++i)
         need(same(a.rings[i].radius, b.rings[i].radius) && same(a.rings[i].width, b.rings[i].width) &&
@@ -443,9 +445,12 @@ int main(int count, char** arguments)
     // The head asks for no more words than the effects need: an engine that is older than a word reads all other packs.
     uint32_t words = 0;
     std::memcpy(&words, bytes.data() + 16, sizeof words);
-    bool widens = false;
-    for (const auto& effect : from.pack.effects.effects) widens = widens || play::widens(effect.kept().effect);
-    need(words == (widens ? 2u : 1u), "the head says which words the effects need, and not " + std::to_string(words));
+    uint32_t needs = 1;
+    for (const auto& effect : from.pack.effects.effects)
+        for (const auto& track : effect.kept().effect.tracks)
+            for (const auto& out : track.outs)
+                needs = std::max(needs, play::ink_of(out.channel) > 0 ? 3u : play::widens(out.channel) ? 2u : 1u);
+    need(words == needs, "the head says which words the effects need, and not " + std::to_string(words));
     shown(from);
     there_and_back<EyeDesign>(bytes, from);
     there_and_back<Eye>(bytes, from);

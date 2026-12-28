@@ -137,8 +137,8 @@ void tables_are_whole()
     const auto& [points, radius, angle, repeat, hole, pupil_shape, ink] = contour;
     whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape, ink);
     const Ink one_ink{};
-    const auto& [ink_colour, covers] = one_ink;
-    whole(AnInk, 0, one_ink, ink_colour, covers);
+    const auto& [ink_colour, covers, lit, lit_covers, wave] = one_ink;
+    whole(AnInk, 0, one_ink, ink_colour, covers, lit, lit_covers, wave);
     begins_alike(AnInk, one_ink);
     const Ring ring{};
     const auto& [ring_radius, width, strength] = ring;

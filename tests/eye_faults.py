@@ -1051,7 +1051,7 @@ ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for 
 )})
 
 # Shapes in a colour. Their eyes stand in a table of their own.
-INKS = ["-DEYES_PACK=../../../../tests/packs/inks"]
+INKS = ["-UEYES_EFFECTS", "-DEYES_PACK=../../../../tests/packs/inks", "-include", "../tests/eye_inks.h"]
 ELSEWHERE.update({name: ((file, old, new), "eye_inks_test", INKS) for name, file, old, new in (
     ("an ink covers all of what lies below", RASTER, "std::clamp(cover, 0, 32) * tint.part >> 5", "std::clamp(cover, 0, 32)"),
     ("the edges of an ink are those of the black shapes too", RASTER, "if (_layer[c] != layer) continue;", "if (layer > 0 && _layer[c] != layer) continue;"),
@@ -1060,7 +1060,7 @@ ELSEWHERE.update({name: ((file, old, new), "eye_inks_test", INKS) for name, file
     ("an ink stays light in an iris that gets dark", RASTER, "light * (1.0f - dim) * (1.0f - night)", "light * (1.0f - dim)"),
     ("an ink stays light in an iris that is dimmed", RASTER, "light * (1.0f - dim) * (1.0f - night)", "light * (1.0f - night)"),
     ("an ink gets dark before the dark has come to it", RASTER, "- figure.reach(ink)) *", ") *"),
-    ("the ink of the new eye is there at once", FIGURE, "came + 1), 0.0f, 1.0f};", "came + 1), 1.0f, 1.0f};"),
+    ("the ink of the new eye is there at once", FIGURE, "came + 1), 0.0f, 1.0f, ", "came + 1), 1.0f, 1.0f, "),
     ("the ink of the old eye stays to the end", FIGURE, "(*_inks)[_ink_count].to = 0.0f;", "(*_inks)[_ink_count].to = 1.0f;"),
     ("the shapes of the new eye have the inks of the old one", FIGURE, "? new_at[place.contour->ink] : 0;", "? place.contour->ink : 0;"),
     ("an ink that has gone keeps its place", FIGURE, "(*_inks)[i].from > 0.0f && fainter(i) < MostInks", "fainter(i) < MostInks"),
@@ -1072,9 +1072,21 @@ ELSEWHERE.update({name: ((file, old, new), "eye_inks_test", INKS) for name, file
     ("a light of the new eye turns", FIGURE, "        shape.still = place.still;\n", "        shape.still = false;\n"),
     ("a light of an eye that is there at once turns", FIGURE_H, "shape.still = still;", "shape.still = false;"),
     ("a light that both eyes have fades and comes anew", FIGURE, "if (!same_lights(design, ink, were[old - 1].ink, old, olds)) continue;", "continue;"),
-    ("a light of another colour is the same light", FIGURE, "one.colour.g != other.colour.g", "false"),
+    ("a light of another colour is the same light", FIGURE, "!same(one.colour, other.colour)", "false"),
+    ("a light that lights up in another way is the same light", FIGURE, "!same(one.lit, other.lit)", "false"),
     ("a light that stays lies below the new inks", FIGURE, "all_up_to(old - 1, ink - 1);", "all_up_to(old - 1, came);"),
     ("the light that stays is there twice", FIGURE, "taken[j] = int8_t(n), news[n++].old = int8_t(j);", "taken[j] = int8_t(n), ++n;"),
+    ("what is lit gets dark with the iris", RASTER, "float(bright) * light - from", "float(bright) * shine - from"),
+    ("an ink keeps its strength when it is lit", RASTER, "said.strength + way * (said.lit_strength - said.strength)", "said.strength"),
+    ("every ink lights up with the first", RASTER, "lit[figure.number(ink) - 1]", "lit[0]"),
+    ("an effect knows an ink by its place on the screen", FIGURE, "1.0f, came + 1};", "1.0f, _ink_count + 1};"),
+    ("a light that stays has its old number", FIGURE, "                (*_inks)[_ink_count].number = ink;\n", ""),
+    ("the last of a wave begins with the first", RASTER, "way - later * float(figure.order(shape))", "way - 0.0f * float(figure.order(shape))"),
+    ("the shapes of a wave are as far as the first", RASTER, "until != last && _waves->step[shape(until)] == step", "until != last"),
+    ("a hole is not laid with its shape in a wave", RASTER, "return one != other ? one < other : a < b;", "return a < b;"),
+    ("an effect on an ink is for every eye", TRACK, "ink <= int(eye.inks.size())", "true"),
+    ("two effects light an ink further than it goes", POSE, "InkBounds{0.0f, 1.0f}", "InkBounds{0.0f, 2.0f}"),
+    ("an ink goes out in one picture when a finger comes", LIFE, "            pose.ink1 *= part, pose.ink2 *= part, pose.ink3 *= part, pose.ink4 *= part;\n", ""),
 )})
 ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for name, file, old, new in (
     ("a file has a shape with an ink that its eye does not have", PACK_CHECK, "if (contour.ink > design->inks.size())", "if (false)"),
