@@ -1060,16 +1060,28 @@ ELSEWHERE.update({name: ((file, old, new), "eye_inks_test", INKS) for name, file
     ("an ink stays light in an iris that gets dark", RASTER, "light * (1.0f - dim) * (1.0f - night)", "light * (1.0f - dim)"),
     ("an ink stays light in an iris that is dimmed", RASTER, "light * (1.0f - dim) * (1.0f - night)", "light * (1.0f - night)"),
     ("an ink gets dark before the dark has come to it", RASTER, "- figure.reach(ink)) *", ") *"),
-    ("the ink of the new eye is there at once", FIGURE, "_ink_count - before + 1), 0.0f, 1.0f};", "_ink_count - before + 1), 1.0f, 1.0f};"),
-    ("the ink of the old eye stays to the end", FIGURE, "(*_inks)[i].to = 0.0f;", "(*_inks)[i].to = 1.0f;"),
-    ("the shapes of the new eye have the inks of the old one", FIGURE, "shape.ink   = uint8_t(shape.ink + before);", ""),
+    ("the ink of the new eye is there at once", FIGURE, "came + 1), 0.0f, 1.0f};", "came + 1), 1.0f, 1.0f};"),
+    ("the ink of the old eye stays to the end", FIGURE, "(*_inks)[_ink_count].to = 0.0f;", "(*_inks)[_ink_count].to = 1.0f;"),
+    ("the shapes of the new eye have the inks of the old one", FIGURE, "? new_at[place.contour->ink] : 0;", "? place.contour->ink : 0;"),
     ("an ink that has gone keeps its place", FIGURE, "(*_inks)[i].from > 0.0f && fainter(i) < MostInks", "fainter(i) < MostInks"),
     ("after quick keys there are more inks than there is room for", FIGURE, "(*_inks)[i].from > 0.0f && fainter(i) < MostInks", "(*_inks)[i].from > 0.0f"),
     ("the shapes of an ink that is gone stay", FIGURE, "if (_shapes[i].ink > 0 && now == 0) continue;", ""),
     ("an ink is looked for in the table of a fast turn", RASTER, "(!_next_opening || _next_opening->wide()) && figure.inks() == 0", "(!_next_opening || _next_opening->wide())"),
+    ("a light turns with the pattern", FIGURE, "    if (!shape.still) turned = turned", "    turned = turned"),
+    ("a light begins a change where the pattern has turned to", FIGURE, "        if (!_shapes[i].still) _shapes[i].from.angle +=", "        _shapes[i].from.angle +="),
+    ("a light of the new eye turns", FIGURE, "        shape.still = place.still;\n", "        shape.still = false;\n"),
+    ("a light of an eye that is there at once turns", FIGURE_H, "shape.still = still;", "shape.still = false;"),
+    ("a light that both eyes have fades and comes anew", FIGURE, "if (!same_lights(design, ink, were[old - 1].ink, old, olds)) continue;", "continue;"),
+    ("a light of another colour is the same light", FIGURE, "one.colour.g != other.colour.g", "false"),
+    ("a light that stays lies below the new inks", FIGURE, "all_up_to(old - 1, ink - 1);", "all_up_to(old - 1, came);"),
+    ("the light that stays is there twice", FIGURE, "taken[j] = int8_t(n), news[n++].old = int8_t(j);", "taken[j] = int8_t(n), ++n;"),
 )})
 ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for name, file, old, new in (
     ("a file has a shape with an ink that its eye does not have", PACK_CHECK, "if (contour.ink > design->inks.size())", "if (false)"),
+    ("a file has a light without an ink", PACK_CHECK, "if (contour.ink == 0 || contour.ink > design->inks.size() || contour.pupil)", "if (contour.ink > design->inks.size() || contour.pupil)"),
+    ("a file has a light that is the pupil", PACK_CHECK, "contour.ink > design->inks.size() || contour.pupil)", "contour.ink > design->inks.size())"),
+    ("a file has an eye with too many shapes with its lights", PACK_CHECK, "if (shapes > MostShapes)", "if (false)"),
+    ("the edges of the lights are not counted", PACK_CHECK, "            if (edges > edges_for(iris_for_edges(*_sizes)))\n", "            if (false)\n"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
