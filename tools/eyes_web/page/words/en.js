@@ -231,6 +231,9 @@ WORDS.en = {
   creditsKept: "These credits are written into the file: its own, and those of the drawings that you took shapes from.",
   eyesHeavier: "These eyes take more work to draw than the default watch, which was measured: {eyes}. Where a scene is too much for 59 pictures a second, the watch goes on at an even 30 by itself. This page always shows 59.",
 
+  // The drawings of the shelf that no pack has: the page shows the name of the file. Other languages say theirs here.
+  drawings: {},
+
   // The changes of main/apps/app_eyes/changes/, as [name on a button, what is seen].
   changes: {
     Tomoe: ["Tomoe",
