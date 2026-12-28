@@ -7,11 +7,15 @@ the colours of an iris are read, and how a pattern stands.
 
 import math
 from pathlib import Path
+import sys
 import tempfile
 
 from bake_eyes import bake, listed, load, strange_words
 from drawing import MIDDLE_AT, RED, Eye, Wrong, path, stops, three
 from words_for_levels import rewritten
+
+# A drawing that is written anew within a second, and just as long, would be taken from the copy that Python keeps.
+sys.dont_write_bytecode = True
 
 
 def same(a, b, apart=1e-9):
