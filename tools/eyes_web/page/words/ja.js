@@ -536,5 +536,43 @@ WORDS.ja = {
       "落ち着いて止まる動きは、ほかの動きに続けられず、ほかの動きも続けられません。",
     "all tracks together take a number of the pose no further than the drawing is made for":
       "効果の動きが、目を描ける範囲を超えています。",
+    "its turn must be from 0 to two whole turns":
+      "変化のときに目が回る角度が 0 未満か、2 回転を超えています。",
+    "its pace must be from 1 to 25":
+      "変化の速さは 1 から 25 まででなければなりません。",
+    "its bounce must be a part of the way from 0 to less than a half":
+      "変化が終わりを行き過ぎる幅は、全体の半分未満でなければなりません。",
+    "its pull must be a part from 0 to less than 1":
+      "変化のときに形が縮まる割合は、0 以上 1 未満でなければなりません。",
+    "its flare must be a part from 0 to 1":
+      "変化のときに虹彩が明るくなる割合は、0 から 1 まででなければなりません。",
+    "its shutter must be a part above 0 and up to 1: feel::Shutter is the usual one":
+      "変化のときの動きのぼけは、0 より大きく 1 以下でなければなりません。通常の値は 0.85 です。",
+    "its smear must be from 0 to a whole turn":
+      "変化に加えるぼけは、0 から 1 回転まででなければなりません。",
+    "dissolve must be a part of the way from 0 to 1":
+      "変化のぼけと暗さが現れて消えるまでの長さは、全体の 0 から 1 まででなければなりません。",
+    "its swing must be a whole turn or less, to either side":
+      "変化のときに形が移動しながら回る角度は、どちらの向きにも 1 回転までです。",
+    "its pupil and swell must be 0 or more, and together no larger than the iris":
+      "変化のときの瞳孔が虹彩より大きいか、大きさが 0 未満です。",
+    "dark must be a part from 0 to 1":
+      "変化のときに虹彩が暗くなる割合は、0 から 1 まででなければなりません。",
+    "a piece of the way, such as morph or spread, must go from a smaller to a larger number, both from 0 to 1":
+      "変化のある段階が始まる前に終わっているか、変化の範囲の外にあります。",
+    "something of it still changes after the end of the way: with a smear, rings.to + dissolve must be 1 or less, and in the dark darkened.to + dissolve":
+      "変化が終わるときに、ぼけか暗さが残っています。",
+    "its shapes can do only one of these: go with the ripples, come in as guests, stay in their place, or sink":
+      "変化の形ができるのは、波紋とともに動く、縁から入る、その場にとどまる、沈む、のうち 1 つだけです。",
+    "no change is called \"none\"":
+      "変化の名前に none は使えません。",
+    "a change is at rest after 4 seconds at most":
+      "4 秒より長い変化があります。",
+    "no two changes have one name":
+      "同じ名前の変化が 2 つあります。",
+    "the change for every two eyes is one that the pack has":
+      "すべての目に使う変化がファイルにありません。",
+    "the change for every two eyes has no ripples and no guests: not every two can have it":
+      "すべての目に使う変化に、波紋か、縁から入る形があります。すべての目で使えるわけではありません。",
   },
 };

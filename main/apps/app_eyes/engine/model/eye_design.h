@@ -26,6 +26,7 @@ struct Contour {
     float angle;            // Radians, clockwise from the right.
     uint8_t repeat;
     bool hole;  // It takes away from the shape around it.
+    bool pupil = false;  // It is the pupil of the eye, which an effect may narrow and open: Pose::pupil.
 };
 
 struct Rgb {
