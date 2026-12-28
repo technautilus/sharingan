@@ -136,16 +136,16 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 
 | Pack | Left, by count |
 | --- | --- |
-| `nova`, `kimetsu`, with the figure in the slow memory | 28,135 each |
-| `byakugan`, with the figure in the slow memory | 25,063 |
-| `gaara` | 21,475 |
-| `hollow` | 18,211 |
-| `grandline` | 16,099 |
-| The default | 13,539 |
-| `example`, `naruto` | 12,899 each |
-| `chainsaw`, `espada`, `orochimaru` | 12,259 each |
+| `nova`, `kimetsu`, with the figure in the slow memory | 25,823 each |
+| `byakugan`, with the figure in the slow memory | 22,751 |
+| `gaara` | 19,163 |
+| `hollow` | 15,899 |
+| `grandline` | 13,787 |
+| The default | 11,227 |
+| `example`, `naruto` | 10,587 each |
+| `chainsaw`, `espada`, `orochimaru` | 9,947 each |
 
-The normal firmware of the default leaves 24,763 bytes.
+The normal firmware of the default leaves 22,203 bytes.
 
 **In the engine,** in this order:
 

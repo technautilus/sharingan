@@ -303,7 +303,7 @@ Three memories are available. The names in the code decide which one is used:
 
 | Memory | Size | Who gets it |
 | --- | --- | --- |
-| **Fast memory**, inside the chip | 512 KB for everything, 13 KB left when the default was measured | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
+| **Fast memory**, inside the chip | 512 KB for everything, 11 KB left with the default in the measuring firmware, by count | `make_fast()`: the tables that the inner loops read, and the stack of the task on the other core. `FAST_CODE`: the inner loops themselves |
 | PSRAM, a chip of its own | 8 MB | `make_slow()`: everything else, including the screen object itself |
 | Memory of the clock (RTC) | 8 KB | Not to be used. The SDK allocates it as "internal", and it is several times slower |
 
