@@ -787,7 +787,7 @@ ELSEWHERE = {
     "a second key forgets which way the pupil gets narrow": ((PUPIL, "from.across += (to.across - from.across) * part;", ""), "eye_pupils_test", PUPILS),
     "a pupil that moves is drawn as it was kept": ((FIGURE_H, " && !in_motion(*this);", ";"), "eye_pupils_test", PUPILS),
     "an eye without a pupil has no rest while one would move": ((FIGURE_H, "return shape.from.share > 0.0f || shape.to.share > 0.0f;", "return true || shape.bare;"), "eye_pupils_test", PUPILS),
-    "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyWidens || play::has_pupil(eye));", ";"), "eye_pupils_test", PUPILS),
+    "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyOnShapes || play::has_one_of(Described, eye));", ";"), "eye_pupils_test", PUPILS),
     "two effects turn a pupil inside out": ((POSE, "pose.pupil = PupilBounds.hold(pose.pupil);", ""), "eye_pupils_test", PUPILS),
     "an iris without a line ends black before its white": ((IRIS, "if (s >= RimStep && meets && _line", "if (false && _line"), "eye_style_test", NO_LINE),
     "the white begins a pixel too late where no line is": ((IRIS, "if (!_ringed && has_no_line(*_style)) part = 1.0f;", ""), "eye_style_test", NO_LINE),
