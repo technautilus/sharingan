@@ -63,9 +63,7 @@ public:
             (*_inks)[_ink_count] = {ink, reach_of(design, _ink_count + 1), 1.0f, 1.0f};
             ++_ink_count;
         }
-        int index = 0;
-        for (const Contour& contour : design.contours) {
-            const bool guest = index++ >= own;
+        const auto lay = [&](const Contour& contour, bool guest, bool still) {
             for (int k = 0; k < contour.repeat && _count < MaxShapes; ++k) {
                 Shape& shape    = _shapes[_count++];
                 shape           = {};
@@ -77,8 +75,12 @@ public:
                 shape.hole  = contour.hole;
                 shape.guest = guest;
                 shape.ink   = contour.ink <= _ink_count ? contour.ink : 0;
+                shape.still = still;
             }
-        }
+        };
+        int index = 0;
+        for (const Contour& contour : design.contours) lay(contour, index++ >= own, false);
+        for (const Contour& contour : design.lights) lay(contour, false, true);
         _hand = hand;
         ++_version;
     }
@@ -117,6 +119,11 @@ public:
     {
         return _shapes[shape].hole;
     }
+    // It is a light of its eye: what turns the pattern does not turn it.
+    bool still(int shape) const
+    {
+        return _shapes[shape].still;
+    }
     // The inks that are on the screen now. A shape has the place of its own, counted from 1, or 0 if it is black.
     int inks() const
     {
@@ -140,7 +147,8 @@ public:
     {
         return (*_inks)[ink - 1].reach;
     }
-    // Writes the outline of one shape, turned back by an angle: earlier in the spin.
+    // Writes the outline of one shape, turned back by an angle: earlier in the spin. A shape that is still has only
+    // one.
     void outline(int shape, float back, float scale, Point* points) const;
     // The same outline by angle and distance, where it is now. Straight lines between the points are near enough to
     // it: there are more points where it comes near the middle of the screen. Returns their number, up to MaxPolar, or 0
@@ -240,7 +248,9 @@ private:
         bool hole;
         bool ends;   // It is gone when the change is over.
         bool bare;   // It comes from nothing or becomes nothing.
-        uint8_t ink;   // Its place in _inks, counted from 1. Such a shape keeps its outline, and its ink comes or goes.
+        // Its place in _inks, counted from 1. Such a shape keeps its outline, and its ink comes or goes.
+        uint8_t ink : 7;
+        uint8_t still : 1;  // It does not turn with the pattern.
         float travel;  // Pixels that it slides out along its own direction until all of it is beyond the rim.
         bool guest;  // It belongs to the second pattern of its eye.
         bool sinks;  // It goes, or comes, in the piece `sink` of the change.
@@ -296,6 +306,7 @@ private:
     void freeze();
     float shown(int ink) const;
     void freezeInks();
+    bool same_lights(const EyeDesign& design, int ink, const Ink& other, int shown, int olds) const;
     static float reach_of(const EyeDesign& design, int ink);
     static void align(Pose& from, const Pose& to);
 };

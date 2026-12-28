@@ -75,6 +75,9 @@ struct EyeDesign {
     uint8_t upright = 0;  // In how many positions, evenly around, it stands as it should, 0..12. One of them is that
                           // of its drawing. 0: it is free, and stays where the finger leaves it.
     std::span<const Ink> inks = {};  // MostInks at most.
+    // Shapes that do not turn with the pattern, as a highlight. Each has an ink. They lie on the iris and look where it
+    // looks.
+    std::span<const Contour> lights = {};
 };
 
 // The eyes of the watch, in their order.
