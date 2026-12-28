@@ -9,6 +9,7 @@
 #include "awakening.h"
 #include "bloom.h"
 #include "../engine/kinds/change.h"
+#include "../engine/kinds/change_limits.h"
 #include "dilate.h"
 #include "eternal.h"
 #include "kamui.h"
@@ -49,6 +50,16 @@ template <typename... Kinds>
 struct List {
     static constexpr int Count                            = sizeof...(Kinds);
     static constexpr std::array<const Change*, Count> All = {&Kinds::How...};
+
+    // The compiler names the change that stops it here, and engine/kinds/change_limits.h says what its numbers may be.
+    template <typename Kind>
+    static constexpr bool can_be_drawn()
+    {
+        static_assert(limits::wrong(Kind::How) == nullptr,
+                      "a number of this change is one that the drawing cannot use");
+        return true;
+    }
+    static_assert((can_be_drawn<Kinds>() && ...));
 
     // What each of them asks for, in the letters of its file and in the numbers of the pack that is shown.
     static constexpr std::array<AskedWords, Count> Words = {Kinds::Words...};

@@ -458,8 +458,8 @@ was built with.
 - **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
   styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
   and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. One run on a
-  watch, with the default pack and three of its eyes (28 December 2026, 19962ec3), had no picture torn or late. Another
+  file, and makes its tables for the size of the iris that the file says. Two runs on a
+  watch, with the default pack and three of its eyes (28 December 2026, the last at ecb86917), had no picture torn or late. Another
   pack, and an iris of another size, have not been measured in this way.
 - **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
   does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The watch of today shows the effects that it was
