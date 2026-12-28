@@ -273,6 +273,7 @@ WORDS.zh = {
     "pixels of the negative": "负片的像素",
     "points in the table of the fast spin": "快速旋转表里的点",
     "pixels from the table of the fast spin": "从快速旋转表取的像素",
+    "outlines left out for want of room": "因空间不足而省略的轮廓",
   },
   fields: {
     inner: ["左眼角", "屏幕左边的眼角，从虹膜平时的位置量起"],

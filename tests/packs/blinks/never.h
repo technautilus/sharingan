@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 #pragma once
-// It never blinks: only the first blink opens it.
+// It never blinks, and no blink opens it.
 #include "../../../main/apps/app_eyes/engine/kinds/character.h"
 
 namespace eyes::feel {

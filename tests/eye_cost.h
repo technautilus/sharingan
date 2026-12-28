@@ -48,6 +48,7 @@ enum class Asked : int {
     Turned,      // Pixels of the negative.
     SpinPoints,  // In a fast spin: points of the outlines on their way into its table,
     SpinPixels,  // and pixels that are made from that table.
+    Lacking,     // Outlines that should be there and are not, as the engine has no room for their edges.
     Count,
 };
 inline constexpr int AskedCount = int(Asked::Count);
@@ -73,6 +74,7 @@ inline constexpr std::array<const char*, AskedCount> AskedNames = {
     "pixels of the negative",
     "points in the table of the fast spin",
     "pixels from the table of the fast spin",
+    "outlines left out for want of room",
 };
 
 // What is laid over the plain eye. Two of them in one picture are more work than each alone.
@@ -137,6 +139,7 @@ public:
             if (red > 0.0f) cost[Asked::Red] += row.cut(disc.row(y, red)).size();
         }
 
+        cost[Asked::Lacking]    = screen.lacking();
         const EyeFigure& figure = screen.figure();
         if (screen.copies() > 0) {
             cost[Asked::Outlines] = figure.count() * screen.copies();
