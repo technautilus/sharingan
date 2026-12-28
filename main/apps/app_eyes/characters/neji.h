@@ -110,7 +110,6 @@ inline constexpr int BlinkAfterPower = 0;
 // What he does by himself now and then: he has read you, and judges.
 inline constexpr int GestureOf      = 14;     // Of a hundred next things so many are this one,
 inline constexpr float GestureEvery = 35.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"Verdict"}};
 
 // How far his lids go with it: a cold line, and no rage. He does not smile since his father died, and does not worry.
 inline constexpr float SmileMost = 0.0f;
@@ -135,12 +134,20 @@ inline constexpr float GlareTo    = 1.8f;
 inline constexpr float AlertTime  = 0.0f;
 
 // What he does when it is shaken.
-inline constexpr Shake OnShake     = Shake::Unmoved;  // Weakly: nothing.
-inline constexpr Shake OnShakeHard = Shake::Fight;    // Hard: short, exact jumps, one for each blow.
-inline constexpr After AfterShake  = After::Blink;    // After weak shaking one quick blink.
-
-// After hard shaking he has you again: a cold glare, without a light.
-inline constexpr After AfterShakeHard = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Verdict"}}},
+    // What his power shows: he sees far, and nothing else. No light, ever.
+    {On::Tap,             Does::Power, {{"Farsight"}}},
+    {On::Finger,          Does::Nothing},
+    {On::AfterFinger,     Does::Nothing},
+    {On::ShakeLight,      Does::Unmoved},  // Weakly: nothing.
+    {On::AfterShakeLight, Does::Blink},    // After weak shaking one quick blink.
+    {On::ShakeHard,       Does::Fight},    // Hard: short, exact jumps, one for each blow.
+    // After hard shaking he has you again: a cold glare, without a light.
+    {On::AfterShakeHard,  Does::Glare},
+};
+// clang-format on
 
 // His lids are as cold in it as when he judges, from the first blow on.
 inline constexpr float FightSlant  = 1.0f;
@@ -149,13 +156,10 @@ inline constexpr float RestSlant   = 0.0f;
 
 // A finger does nothing. He has seen it coming.
 inline constexpr int Turns         = 0;
-inline constexpr Finger OnFinger   = Finger::Nothing;
 inline constexpr float FingerPace  = 14.0f;  // With Nothing these say nothing.
 inline constexpr float FingerBack  = 8.0f;
 inline constexpr float FingerFar   = 0.0f;
 inline constexpr float FingerTight = 0.0f;
-inline constexpr int FingerBlinks  = 0;
-inline constexpr int FingerCasts   = 0;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.0f;     // No light.
@@ -169,9 +173,6 @@ inline constexpr float EmberOutFrom  = 1.0f;
 inline constexpr float EmberOutTo    = 1.0f;
 inline constexpr float EmberNarrow   = 0.0f;
 inline constexpr float UprightPace   = 9.0f;  // His pupil is upright again soon.
-
-// What his power shows: he sees far, and nothing else. No light, ever.
-inline constexpr Listed Effects[] = {{"Farsight"}};
 
 // What he never does: the profile says why.
 inline constexpr std::string_view Never[] = {"SoftBeats", "Glow", "Negative", "light", "looks away", "tires", "turns"};

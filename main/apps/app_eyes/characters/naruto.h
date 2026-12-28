@@ -103,8 +103,6 @@ inline constexpr float WorryMost = 0.5f;
 inline constexpr float AngerMost = 0.5f;
 // When nothing happens a little of the smile is there. Shaking and his power take it away.
 inline constexpr float RestSmile = 0.15f;
-// He grins, and then he means it. Less often the great strength of his own body wells up.
-inline constexpr Listed Effects[]   = {{"Grin", 3}, {"ChakraSurge"}};
 inline constexpr float CastHoldFrom = 0.25f;  // The stare before the power, in seconds.
 inline constexpr float CastHoldTo   = 0.70f;
 // No two times are the same. The kinds of eye stay apart all the same: the strongest opens its lids least, and is
@@ -137,9 +135,16 @@ inline constexpr float FightFrom  = 0.15f;  // From here on the eye answers,
 inline constexpr float FightUntil = 0.08f;  // until the shaking is weaker than this.
 // He gets dizzy: the look swims, then a spiral turns in his eye. Shaken hard he is knocked out for a moment, with an X.
 // No cold look at the end: he blinks it away, laughs, and is himself again: his gesture.
-inline constexpr Shake OnShake     = Shake::Dizzy;
-inline constexpr Shake OnShakeHard = Shake::KnockedOut;
-inline constexpr After AfterShake  = After::Gesture;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Cheer"}}},
+    // He grins, and then he means it. Less often the great strength of his own body wells up.
+    {On::Tap,             Does::Power, {{"Grin", 3}, {"ChakraSurge"}}},
+    {On::ShakeLight,      Does::Dizzy},
+    {On::AfterShakeLight, Does::Gesture},
+    {On::ShakeHard,       Does::KnockedOut},
+};
+// clang-format on
 inline constexpr Sign Daze         = Sign::Spiral;
 inline constexpr Sign KnockOut     = Sign::Cross;
 inline constexpr float HardFrom    = 0.72f;
@@ -147,7 +152,6 @@ inline constexpr float HardFrom    = 0.72f;
 // He wants to be noticed. So now and then, when nobody has touched him, he blinks, laughs and grins at you.
 inline constexpr int GestureOf      = 14;     // Of a hundred next things so many are this one,
 inline constexpr float GestureEvery = 20.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"Cheer"}};
 
 // The eye glows by itself now and then while it rests on you. The light is never all that the power has.
 inline constexpr float GlareGlow     = 0.0f;   // In the glare it glows so much.

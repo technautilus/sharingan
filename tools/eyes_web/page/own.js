@@ -160,8 +160,11 @@ function makeOwn() {
     After: ["Blink", "Glare", "SlowBlink", "Gaze", "Sleep", "AsWeak", "Gesture", "Power"],
     Sign: ["None", "Spiral", "Cross", "Pinpoint"], Finger: ["Look", "Push", "Nothing"],
   };
-  // The answers to shaking: what they are called in an eye, their kind, and their number in the table.
-  const Shaken = { weak: ["Shake", "on_shake"], after: ["After", "after_shake"], hard: ["Shake", "on_shake_hard"], after_hard: ["After", "after_shake_hard"] };
+  // The answers to shaking: what they are called in an eye, their kind, their number in the table of the numbers, and their
+  // event.
+  const Shaken = { weak: ["Shake", "on_shake", "ShakeLight"], after: ["After", "after_shake", "AfterShakeLight"],
+                   hard: ["Shake", "on_shake_hard", "ShakeHard"], after_hard: ["After", "after_shake_hard", "AfterShakeHard"] };
+  const Events = ["Rest", "Tap", "Finger", "AfterFinger", "ShakeLight", "AfterShakeLight", "ShakeHard", "AfterShakeHard"];
   const habitTables = new WeakMap();  // Of each engine: the table of the numbers.
   function habitTable(engine) {
     if (!habitTables.has(engine)) habitTables.set(engine, JSON.parse(engine.UTF8ToString(engine._character_fields())));
@@ -537,7 +540,15 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
   function ownLike(engine, eye, base) {
     if (!Object.keys(eye.behaves).length) return base;
     const { tap } = eye.behaves, like = base ?? JSON.parse(engine.UTF8ToString(engine._character_told(-1)));
-    return { ...like, never: [], ...tap ? { effects: tap === "look" ? [] : [{ effect: tap.effect, share: 1, closes_of: 0 }] } : {} };
+    const effects = !tap ? like.effects : tap === "look" ? [] : [{ effect: tap.effect, share: 1, closes_of: 0 }];
+    // The rows of its table (../../../main/apps/app_eyes/engine/kinds/events.h). A power after shaking names the first effect.
+    const rows = new Map(like.events.map((row) => [row.on, row]));
+    if (tap) rows.set("Tap", { on: "Tap", does: effects.length ? "Power" : "Look", list: effects });
+    for (const line in Shaken) if (line in eye.behaves)
+      rows.set(Shaken[line][2], { on: Shaken[line][2], does: eye.behaves[line].replace("AsWeak", "AsLight"), list: [] });
+    for (const row of [...rows.values()]) if (row.on.startsWith("After") && row.does === "Power")
+      rows.set(row.on, { ...row, list: row.on === "AfterFinger" || like.every && !tap ? [] : effects.slice(0, 1).map(({ effect }) => ({ effect, share: 1, closes_of: 0 })) });
+    return { ...like, never: [], effects, events: Events.filter((on) => rows.has(on)).map((on) => rows.get(on)) };
   }
   // The powers of a character are said for each kind of its own pack, and this eye may have another place among those here.
   const costs = (engine, eye, { powers }) => powers[Math.min(kinds(engine).indexOf(eye.kind) >>> 0, powers.length - 1)];
@@ -547,10 +558,10 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
     if (!like || (!own && !like.goes && (eye.turns || !like.numbers.turns) && same(costs(engine, eye, like), like.power))) return "";
     const numbers = { ...like.numbers, ...others(eye), ...eye.turns ? {} : { turns: 0 } };
     const written = (type, value) => type === "float" ? float(value) : type in Answers ? `${type}::${Answers[type][value]}` : value;
-    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual }) => numbers[name] !== usual)
+    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual, row }) => !row && numbers[name] !== usual)
       .map(({ name, file, type, text }) => `// ${text}.\ninline constexpr ${type === "uint32_t" ? "int" : type} ${file} = ${written(type, numbers[name])};\n`);
-    const list = (name, all) => all.length ? `inline constexpr Listed ${name}[] = {${all.map(({ effect, share, closes_of }) =>
-      `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}};\n` : "";
+    const list = (all) => all.length ? `, {${all.map(({ effect, share, closes_of }) =>
+      `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}}` : "";
     return `#pragma once
 // ${line(eye.name) || file}: how this eye behaves, made in the editor of tools/eyes_web. It began as ${like.file}.h, and says all that is not as
 // in plain.h. README.md says how a character works.
@@ -563,9 +574,13 @@ namespace eyes::feel {
 inline constexpr Power Powers[] = {
 ${like.powers.map(() => `    {${like.power.map((value) => typeof value === "number" ? float(value) : value).join(", ")}},\n`).join("")}};
 
-${lines.join("")}
-// What its power shows, and what it does by itself.
-${list("Effects", like.effects)}${list("Gestures", like.gestures)}${like.never.length ? `
+${lines.join("")}${like.events.length ? `
+// What it does when something happens: ../engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+${like.events.map((row) => `    {On::${row.on}, Does::${row.does}${list(row.list)}},\n`).join("")}};
+// clang-format on
+` : ""}${like.never.length ? `
 // What it never does.
 inline constexpr std::string_view Never[] = {${like.never.map((word) => `"${word}"`).join(", ")}};
 ` : ""}

@@ -4,8 +4,8 @@ e85fd7cb583c230b pack.bin
 c1fc034e0dd6828f packs/left_out.h
 3439cb32afa6193f styles/orochimaru.h
 6a7a97ba8819d9e2 styles/sakura.h
-0c76c2f1e9291c29 characters/orochimaru.h
-11f18c839fcb431c characters/sakura.h
+50789ac6eafbedda characters/orochimaru.h
+ed634d0be93dea72 characters/sakura.h
 d61967daf4b11736 effects/strike.h
 a1734886b3dca34f effects/killing_intent.h
 27bf78ffa0f608a3 effects/single_blow.h
@@ -15,7 +15,8 @@ b1fffc4c62dc5242 effects/concern.h
 dc5575ad3aadd323 changes/new_pupil.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+ec59933563bee0eb engine/kinds/habits.h
+eefdb3cad086bebb engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

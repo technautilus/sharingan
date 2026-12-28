@@ -3,14 +3,15 @@
 92a7585501864458 packs/gaara/pack.h
 c1fc034e0dd6828f packs/left_out.h
 1a43c58f8a7b60c8 styles/gaara.h
-af9b5b59ca014cd9 characters/gaara.h
+3aa5b6a0c7a0ef4e characters/gaara.h
 d5fe0f4caa9ce2c1 effects/sand_coffin.h
 6f2dd096feaee35f effects/clench.h
 2d5cb1f51b875457 effects/moon_gaze.h
 dc5575ad3aadd323 changes/new_pupil.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+ec59933563bee0eb engine/kinds/habits.h
+eefdb3cad086bebb engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

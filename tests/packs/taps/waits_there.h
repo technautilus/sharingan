@@ -16,7 +16,11 @@ inline constexpr float TapWaitFrom = 0.5f;
 inline constexpr float TapWaitTo   = 0.5f;
 inline constexpr int BlinkBefore   = 4;
 inline constexpr int AsideBefore   = 0;
-inline constexpr Listed Effects[]  = {{"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"Glow"}}},
+};
+// clang-format on
 inline constexpr int GlanceOf      = 0;
 inline constexpr int AwayOf        = 0;
 inline constexpr int StareOf       = 0;

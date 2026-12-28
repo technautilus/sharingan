@@ -50,13 +50,17 @@ inline constexpr int OpenOf      = 35;
 inline constexpr int StillOf     = 30;
 
 // He fights with quick jumps, one for each blow. Then he blinks once and watches you again.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Turn", 3}, {"Glow"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Blink},
+};
+// clang-format on
 inline constexpr float FightFrom  = 0.10f;
 inline constexpr float LockFrom   = 0.07f;
 inline constexpr float LockTo     = 0.22f;
 inline constexpr float FightNear  = 0.60f;
 
-inline constexpr Listed Effects[] = {{"Turn", 3}, {"Glow"}};
 
 }  // namespace eyes::feel

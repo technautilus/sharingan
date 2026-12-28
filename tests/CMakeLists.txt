@@ -54,6 +54,8 @@ foreach(places both erased torn none empty old)
              COMMAND watch_partition_test "${packs}/uchiha/pack.bin" "${packs}/gaara/pack.bin" "${packs}/kimetsu/pack.bin"
                      ${places})
 endforeach()
+# What a character does at each event.
+add_small_test(eye_events_test)
 # The words of a pack: those of the watch as it comes, a pack with others, and one that has none.
 add_small_test(eye_words_test)
 foreach(words few none)

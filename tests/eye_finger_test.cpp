@@ -3,9 +3,9 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// What an eye does under a finger if its pattern does not turn: Turns and OnFinger of its character
-// (engine/kinds/answers.h). Built with the pack tests/packs/fingers. The wheel under the finger of an eye that turns
-// has its test in turntable_test. And that no change turns such an eye.
+// What an eye does under a finger if its pattern does not turn: Turns, and On::Finger and On::AfterFinger of
+// its character (engine/kinds/events.h). Built with the pack tests/packs/fingers. The wheel under the finger of an eye
+// that turns has its test in turntable_test. And that no change turns such an eye.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "eye_pictures.h"
 #include <cassert>

@@ -170,12 +170,13 @@ EYE_API const char* pack_powers();
 EYE_API const char* pack_order();
 // The character of one of them, by its place there: a text of an object of JavaScript with `file`, its name in
 // characters/, and `base`, that of the pack; `power`, what its power costs it, and `powers`, that of each kind;
-// `effects` and `gestures`, each a list of { effect, share, closes_of }; `never`; `numbers`, all its numbers by their
+// `effects` and `gestures`, each a list of { effect, share, closes_of }; `events`, the rows of its table that are not
+// those of nobody, each { on, does, list }; `never`; `numbers`, all its numbers by their
 // names; and what a pack must build that names the two: the effects `builds` and the changes `changes`. `goes` says
 // that it names a change of its own. `every` says that its file names no effects, and has all of its pack.
 EYE_API const char* character_told(int eye);
-// The table of these numbers: a text of an array of objects { number, name, file, type, unit, least, greatest, usual,
-// text }: `usual` is the number of nobody.
+// The table of these numbers: a text of an array of objects { number, name, file, type, unit, row, least, greatest,
+// usual, text }: `usual` is the number of nobody, and `row` says that a file has it in its table of the events.
 EYE_API const char* character_fields();
 // The same character for another module, in bytes: how many, and where they are, until it is asked for the next one.
 EYE_API int character_pack(int eye);

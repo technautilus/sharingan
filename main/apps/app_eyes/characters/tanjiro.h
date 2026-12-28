@@ -94,9 +94,15 @@ inline constexpr int BlinkAfterPower = 2;
 // that turn, in episodes 11 to 13. His jumps are short in his own eye; three numbers make them seen in a round one. At
 // the hardest he loses for half a second, with the white eye and the tiny pupil of the comic moments of his series, and
 // is back with a whole blink. Afterwards he looks at you for a moment without a light.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr Shake OnShakeHard = Shake::KnockedOut;
-inline constexpr After AfterShake  = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    // A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+    {On::Tap,             Does::Power, {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Glare},
+    {On::ShakeHard,       Does::KnockedOut},
+};
+// clang-format on
 inline constexpr Sign KnockOut     = Sign::Pinpoint;
 inline constexpr float KnockHeld   = 0.50f;
 inline constexpr float HardFrom    = 0.80f;
@@ -121,8 +127,5 @@ inline constexpr float GlareLight  = 0.0f;  // The iris is no lighter either whe
 
 // His eye has an above and a below, and he stands straight again soon.
 inline constexpr float UprightPace = 9.0f;
-
-// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 }  // namespace eyes::feel

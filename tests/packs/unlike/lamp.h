@@ -27,10 +27,14 @@ inline constexpr uint32_t GestureOf       = 40;
 inline constexpr uint32_t BlinkOf         = 0;
 inline constexpr uint32_t BlinkEnds       = 0;
 inline constexpr uint32_t BlinkBefore     = 0;
-inline constexpr Shake OnShake            = Shake::Disturbed;
-inline constexpr After AfterShake         = After::Power;
-inline constexpr Listed Effects[]         = {{"Nightfall"}};
-inline constexpr Listed Gestures[]        = {{"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Glow"}}},
+    {On::Tap,             Does::Power, {{"Nightfall"}}},
+    {On::ShakeLight,      Does::Disturbed},
+    {On::AfterShakeLight, Does::Power, {{"Nightfall"}}},
+};
+// clang-format on
 inline constexpr std::string_view Never[] = {"stares", "tires", "turns", "looks away"};
 
 }  // namespace eyes::feel

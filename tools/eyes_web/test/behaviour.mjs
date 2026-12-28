@@ -126,11 +126,11 @@ for (const character of [null, somebody]) {
 
   // The files for a pull request. The character is one of its own then, and says all of it.
   const like = Own.told(engines[home], somebody), text = Own.character(engine, eye, "made", like), pack = Own.pack(engine, eye, "made", like);
-  for (const line of ["OnShake = Shake::Fight;", "OnShakeHard = Shake::Dizzy;", "AfterShakeHard = After::Sleep;", "BlinkEvery = 3.0f;", "Droop = 0.2f;", `Listed Effects[] = {{"${tap.effect}"}};`])
+  for (const line of ["{On::ShakeLight, Does::Fight},", "{On::ShakeHard, Does::Dizzy},", "{On::AfterShakeHard, Does::Sleep},", "BlinkEvery = 3.0f;", "Droop = 0.2f;", `{On::Tap, Does::Power, {{"${tap.effect}"}}},`])
     need(text.includes(line), `characters/made.h does not say "${line}"`);
   need(pack.includes("#define EYES_CHARACTER made\n") && pack.includes(`#define EYES_EFFECTS ${[...new Set([tap.effect, ...like.gestures.map(({ effect }) => effect)])].join(", ")}\n`), `pack.h says ${pack.match(/#define EYES_(CHARACTER|EFFECTS).*/g)}`);
   const none = Own.character(engine, nobody, "made", null);
-  need(none.includes("It began as plain.h") && none.includes("GlanceOf = 50;") && !none.includes("Listed Effects"), "the character of nobody is not written");
+  need(none.includes("It began as plain.h") && none.includes("GlanceOf = 50;") && !none.includes("Does::Power"), "the character of nobody is not written");
 
   const saved = JSON.parse(Own.save(eye)), why = (behaves) => { try { Own.read(engine, JSON.stringify({ ...saved, behaves })); } catch (error) { return error.words?.[0]; } return ""; };
   for (const [wrong, key] of [[undefined, "noBehaves"], [[], "noBehaves"], [{ weak: "Fly" }, "noBehaves"], [{ weak: "toString" }, "noBehaves"], [{ numbers: 3 }, "noBehaves"], [{ tap: "nothing" }, "noPower"],

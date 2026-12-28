@@ -52,13 +52,17 @@ inline constexpr float StillMost    = 0.0f;
 inline constexpr float StillHold    = 1.0f;
 
 // He follows every blow, and is back on you when it ends. No glare.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Turn", 6}, {"Afterimage"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Blink},
+};
+// clang-format on
 inline constexpr float FightFrom  = 0.1f;
 inline constexpr float LockFrom   = 0.04f;
 inline constexpr float LockTo     = 0.12f;
 inline constexpr float FightNear  = 0.7f;
 
-inline constexpr Listed Effects[] = {{"Turn", 6}, {"Afterimage"}};
 
 }  // namespace eyes::feel

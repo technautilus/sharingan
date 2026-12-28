@@ -10,10 +10,14 @@
 namespace eyes::feel {
 
 inline constexpr bool Turns        = false;
-inline constexpr Finger OnFinger   = Finger::Push;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Finger,      Does::Push},
+    {On::AfterFinger, Does::Blink},
+};
+// clang-format on
 inline constexpr float FingerPace  = 40.0f;
 inline constexpr float FingerBack  = 20.0f;
 inline constexpr float FingerFar   = 1.0f;
-inline constexpr bool FingerBlinks = true;
 
 }  // namespace eyes::feel

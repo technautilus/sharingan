@@ -110,7 +110,6 @@ inline constexpr int BlinkAfterPower = 3;
 // What he does by himself now and then: he looks for what you hide.
 inline constexpr int GestureOf      = 9;      // Of a hundred next things so many are this one,
 inline constexpr float GestureEvery = 30.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"Discern"}};
 
 // His lids have no face: he rarely ever smiles, and nobody riles him up.
 inline constexpr float SmileMost = 0.0f;
@@ -130,9 +129,18 @@ inline constexpr float GlareTo    = 3.0f;
 inline constexpr float AlertTime  = 6.0f;  // And he stays awake.
 
 // What he does when it is shaken.
-inline constexpr Shake OnShake     = Shake::Fight;   // Weakly too: that is danger already.
-inline constexpr Shake OnShakeHard = Shake::AsWeak;  // Said here, or he would take it from Hinata, whose pack it is.
-inline constexpr After AfterShake  = After::Glare;   // He finds you, and the light stays on.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Discern"}}},
+    // What his power shows: mostly the light and the look at something that you do not see, and else the light alone.
+    {On::Tap,             Does::Power, {{"Omen", 2}, {"Glow"}}},
+    {On::Finger,          Does::Look},
+    {On::AfterFinger,     Does::Nothing},
+    {On::ShakeLight,      Does::Fight},    // Weakly too: that is danger already.
+    {On::AfterShakeLight, Does::Glare},    // He finds you, and the light stays on.
+    {On::ShakeHard,       Does::AsLight},  // Said here, or he would take it from Hinata, whose pack it is.
+};
+// clang-format on
 
 // The lids stay level in it.
 inline constexpr float FightSlant  = 0.0f;
@@ -141,13 +149,10 @@ inline constexpr float RestSlant   = 0.0f;
 
 // His look follows a finger exactly, and does not let it go.
 inline constexpr int Turns         = 0;
-inline constexpr Finger OnFinger   = Finger::Look;
 inline constexpr float FingerPace  = 30.0f;
 inline constexpr float FingerBack  = 10.0f;
 inline constexpr float FingerFar   = 1.0f;
 inline constexpr float FingerTight = 0.0f;
-inline constexpr int FingerBlinks  = 0;
-inline constexpr int FingerCasts   = 0;
 
 // Its light.
 inline constexpr float GlareGlow     = 0.85f;  // Bright.
@@ -161,9 +166,6 @@ inline constexpr float EmberOutFrom  = 1.2f;
 inline constexpr float EmberOutTo    = 1.8f;
 inline constexpr float EmberNarrow   = 0.45f;  // The lids narrow with it, up to this.
 inline constexpr float UprightPace   = 6.0f;
-
-// What his power shows: mostly the light and the look at something that you do not see, and else the light alone.
-inline constexpr Listed Effects[] = {{"Omen", 2}, {"Glow"}};
 
 // The light goes out, and his eye lights up in the dark: it wakes all at once.
 inline constexpr Named Changes[] = {{"Kindle"}};

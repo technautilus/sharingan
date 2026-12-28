@@ -132,13 +132,19 @@ inline constexpr float GlareFrom = 0.4f;   // hold the glare for so long,
 inline constexpr float GlareTo   = 1.6f;
 inline constexpr float AlertTime = 14.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Else:
-// engine/kinds/answers.h.
+// Whose pattern turns: a finger turns it like a wheel, and its power and a change may turn it. Any
+// other eye answers a finger: On::Finger.
 inline constexpr bool Turns = true;
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
+// What it does when something happens: engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+    // Which effects its power shows, each as often as the others.
+    {On::Tap,             Does::Power, {{"Twinkle"}, {"Glow"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Glare},
+};
+// clang-format on
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
@@ -152,8 +158,5 @@ inline constexpr float EmberHeldTo   = 2.6f;
 inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blink comes that ends it.
 inline constexpr float EmberOutTo    = 2.4f;
 inline constexpr float EmberNarrow   = 0.30f;  // Its lids narrow so far on the way to the glare, at most.
-
-// Which effects its power shows, each as often as the others.
-inline constexpr Listed Effects[] = {{"Twinkle"}, {"Glow"}};
 
 }  // namespace eyes::feel

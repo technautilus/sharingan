@@ -27,6 +27,7 @@
 #include <cstdint>
 #include <span>
 #include <string_view>
+#include <type_traits>
 #include <utility>
 
 #ifdef EYES_CHARACTERS
@@ -40,22 +41,41 @@
 
 // Where each number is written that is seen from a namespace: by this a character tells what a file says of its own.
 #define EYES_HABIT_PLACE(number, type, name, Name, own, unit, least, greatest, text) &Name,
-#define EYES_HABIT_PLACES \
-    (::eyes::characters::Written{&Powers, &Effects, &Gestures, &Changes, EYES_HABITS(EYES_HABIT_PLACE)})
+#define EYES_HABIT_PLACES                                         \
+    ::eyes::characters::Written                                   \
+    {                                                             \
+        &Powers, &Events, &Changes, EYES_HABITS(EYES_HABIT_PLACE) \
+    }
 
-// What the lists of names must keep, wherever a character writes one.
-#define EYES_LISTED_WELL                                                                           \
-    static_assert(sound_list(Effects),                                                             \
-                  "The list Effects of a character names an effect twice, or beside \"every\" or " \
-                  "\"none\", or has a share that is not 1 to 100");                                \
-    static_assert(sound_gestures(Gestures),                                                        \
-                  "The list Gestures of a character names an effect twice, or beside "             \
-                  "\"none\", or says \"every\" or closes_of, or a share that is not 1 to 100");    \
+// The numbers and lists that the table of the events gives (engine/kinds/events.h). No file writes them beside it.
+#define EYES_NOT_WRITTEN(Name) same_place(Name, ::eyes::characters::Name)
+#define EYES_ONLY_THE_TABLE                                                                              \
+    (EYES_NOT_WRITTEN(OnShake) && EYES_NOT_WRITTEN(OnShakeHard) && EYES_NOT_WRITTEN(AfterShake) &&       \
+     EYES_NOT_WRITTEN(AfterShakeHard) && EYES_NOT_WRITTEN(OnFinger) && EYES_NOT_WRITTEN(FingerBlinks) && \
+     EYES_NOT_WRITTEN(FingerCasts) && EYES_NOT_WRITTEN(Effects) && EYES_NOT_WRITTEN(Gestures))
+
+// What the table and the lists of names must keep, wherever a character writes one.
+#define EYES_LISTED_WELL                                                                                             \
+    static_assert(EYES_ONLY_THE_TABLE,                                                                               \
+                  "A character says OnShake, AfterShake, OnFinger, Effects, Gestures or another line that is now a " \
+                  "row of its table Events: python3 tools/eyes/to_events.py <file> rewrites it");                    \
+    static_assert(sound_events(Events),                                                                              \
+                  "The table Events of a character has an event twice, an answer that its event "                    \
+                  "cannot have, or effects beside an answer that shows none");                                       \
+    static_assert(one_list_each(To),                                                                                 \
+                  "Two rows of the table Events of a character have other gestures, or a power "                     \
+                  "that is not that of the tap: no eye can do that yet (README.md of the app)");                     \
+    static_assert(sound_list(To.effects()),                                                                          \
+                  "The effects of the tap of a character name one twice, or beside \"every\" or "                    \
+                  "\"none\", or have a share that is not 1 to 100");                                                 \
+    static_assert(sound_gestures(To.gestures()),                                                                     \
+                  "The gestures of a character name one twice, or beside \"none\", or say "                          \
+                  "\"every\" or closes_of, or have a share that is not 1 to 100");                                   \
     static_assert(sound_list(Changes), "The list Changes of a character names a change twice, or beside \"none\"")
 
 namespace eyes::characters {
 #define EYES_ONE(number, type, name, Name, own, unit, least, greatest, text) +1
-using Written = std::array<const void*, 4 EYES_HABITS(EYES_ONE)>;
+using Written = std::array<const void*, 3 EYES_HABITS(EYES_ONE)>;
 #undef EYES_ONE
 // Whether two files say the same of their own. Place by place: not every compiler compares two such tables as a whole
 // while it compiles.
@@ -65,6 +85,13 @@ constexpr bool same_places(const Written& one, const Written& other)
         if (one[i] != other[i]) return false;
     }
     return true;
+}
+// Whether a name means what it means in the engine: no file has written it.
+template <typename Said, typename Own>
+constexpr bool same_place(const Said& said, const Own& own)
+{
+    if constexpr (std::is_same_v<Said, Own>) return &said == &own;
+    return false;
 }
 // The lists of a character that the file of a pack has too, with the names: for the tools that write one.
 struct Lists {
@@ -85,15 +112,16 @@ namespace eyes::characters {
 namespace pack {
 // For a name that is asked with its namespace, as feel::GlanceOf is: what the file leaves out is the engine's.
 using namespace eyes::characters;
-inline constexpr Habits Whole   = EYES_HABITS_HERE;
+inline constexpr Answered To    = Nobody.with(Events);
+inline constexpr Habits Whole   = answering(EYES_HABITS_HERE, To);
 inline constexpr Written Places = EYES_HABIT_PLACES;
-inline constexpr Shares Share   = shares_in<Shares>(Effects, EYES_TEXT(EYES_EFFECTS));
-inline constexpr Shares Moves   = shares_in<Shares>(Gestures, EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Share   = shares_in<Shares>(To.effects(), EYES_TEXT(EYES_EFFECTS));
+inline constexpr Shares Moves   = shares_in<Shares>(To.gestures(), EYES_TEXT(EYES_EFFECTS));
 EYES_LISTED_WELL;
-inline constexpr std::string_view NotBuilt     = not_built(Effects, Gestures, EYES_TEXT(EYES_EFFECTS));
+inline constexpr std::string_view NotBuilt     = not_built(To.effects(), To.gestures(), EYES_TEXT(EYES_EFFECTS));
 inline constexpr ::eyes::Places Ways           = places_in<::eyes::Places>(Changes, EYES_TEXT(EYES_CHANGES));
 inline constexpr std::string_view WaysNotBuilt = not_built(Changes, EYES_TEXT(EYES_CHANGES));
-inline constexpr Lists Said                    = {Effects, Never, gestures_said(Gestures), changes_said(Changes)};
+inline constexpr Lists Said = {To.effects(), Never, gestures_said(To.gestures()), changes_said(Changes)};
 }  // namespace pack
 // The character at a place of the line EYES_CHARACTERS, from 1 on. slot.h says what it is for each place that the line
 // has.

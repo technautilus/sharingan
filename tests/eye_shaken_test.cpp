@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 // What an eye does while the watch is shaken, and when that is over, if its character says something else than a fight:
-// engine/kinds/answers.h. The fight has its test in eye_life_test. Built with the pack tests/packs/shaken.
+// engine/kinds/events.h. The fight has its test in eye_life_test. Built with the pack tests/packs/shaken.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "../main/apps/app_eyes/engine/model/life.h"
 #include "../main/apps/app_eyes/engine/model/shaking.h"

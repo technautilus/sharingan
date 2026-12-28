@@ -334,8 +334,8 @@ EYES_HABITS(EYES_ONE)
 // What it never does: words for the maker, and for the check that asks them of the eye (tests/eye_sheet.cpp). The
 // engine does not read them.
 inline constexpr std::string_view Never[] = {""};
-inline constexpr Listed Effects[] = {{NoEffect}};  // Of its power: listed.h. No number: it lies beside the value.
-inline constexpr Listed Gestures[] = {{NoEffect}};  // What it does by itself now and then, in the same way.
+inline constexpr struct Gone {} Effects, Gestures;  // Two lines of before the table: characters.h looks whether one is still written.
+inline constexpr Event Events[]   = {{On::Tap, Does::Look}};  // What follows what: events.h, which has the rest of it.
 inline constexpr Named Changes[]  = {{NoChange}};  // Into the next eye, in the same way.
 
 template <std::size_t count>
@@ -464,5 +464,122 @@ inline constexpr auto HabitFields = std::to_array<HabitField>({
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
 });
+
+// The answers of a character in its numbers, as the life and the file of a pack have them until both have the table
+// itself: OnShake and those after it. A file of characters/ does not write these numbers.
+constexpr Shake shake_of(Does does)
+{
+    switch (does) {
+        case Does::Gesture:
+            return Shake::Gesture;
+        case Does::Fight:
+            return Shake::Fight;
+        case Does::Unmoved:
+            return Shake::Unmoved;
+        case Does::Rocked:
+            return Shake::Rocked;
+        case Does::Shut:
+            return Shake::Shut;
+        case Does::Dizzy:
+            return Shake::Dizzy;
+        case Does::KnockedOut:
+            return Shake::KnockedOut;
+        case Does::AsLight:
+            return Shake::AsWeak;
+        default:
+            return Shake::Disturbed;
+    }
+}
+constexpr After after_of(Does does)
+{
+    switch (does) {
+        case Does::Gesture:
+            return After::Gesture;
+        case Does::Power:
+            return After::Power;
+        case Does::SlowBlink:
+            return After::SlowBlink;
+        case Does::Glare:
+            return After::Glare;
+        case Does::Gaze:
+            return After::Gaze;
+        case Does::Sleep:
+            return After::Sleep;
+        case Does::AsLight:
+            return After::AsWeak;
+        default:
+            return After::Blink;
+    }
+}
+constexpr Habits answering(Habits habits, const Answered& all)
+{
+    const Does finger       = all[On::Finger].does;
+    habits.on_shake         = shake_of(all[On::ShakeLight].does);
+    habits.on_shake_hard    = shake_of(all[On::ShakeHard].does);
+    habits.after_shake      = after_of(all[On::AfterShakeLight].does);
+    habits.after_shake_hard = after_of(all[On::AfterShakeHard].does);
+    habits.on_finger = finger == Does::Push ? Finger::Push : finger == Does::Nothing ? Finger::Nothing : Finger::Look;
+    habits.finger_blinks = all[On::AfterFinger].does == Does::Blink;
+    habits.finger_casts  = all[On::AfterFinger].does == Does::Power;
+    return habits;
+}
+
+// And back: the answer to an event that these numbers and the two lists of a character give.
+constexpr Does does_of(Shake shake)
+{
+    for (uint32_t i = 0; i < uint32_t(std::size(AnswerNames)); ++i)
+        if (possible(On::ShakeHard, Does(i)) && shake_of(Does(i)) == shake) return Does(i);
+    return Does::Disturbed;
+}
+constexpr Does does_of(After after)
+{
+    for (uint32_t i = 0; i < uint32_t(std::size(AnswerNames)); ++i)
+        if (possible(On::AfterShakeHard, Does(i)) && after_of(Does(i)) == after) return Does(i);
+    return Does::Blink;
+}
+constexpr Does answer_of(const Habits& habits, On on, bool has_effects, bool has_gestures)
+{
+    switch (on) {
+        case On::Rest:
+            return has_gestures ? Does::Gesture : Does::Nothing;
+        case On::Tap:
+            return has_effects ? Does::Power : Does::Look;
+        case On::Finger:
+            return habits.on_finger == Finger::Push      ? Does::Push
+                   : habits.on_finger == Finger::Nothing ? Does::Nothing
+                                                         : Does::Look;
+        case On::AfterFinger:
+            return habits.finger_casts ? Does::Power : habits.finger_blinks ? Does::Blink : Does::Nothing;
+        case On::ShakeLight:
+            return does_of(habits.on_shake);
+        case On::AfterShakeLight:
+            return does_of(habits.after_shake);
+        case On::ShakeHard:
+            return does_of(habits.on_shake_hard);
+        case On::AfterShakeHard:
+            return does_of(habits.after_shake_hard);
+    }
+    return Does::Nothing;
+}
+
+// What the life cannot do yet: another list of gestures for each event, and after shaking another power than the first
+// one of a tap. So the lists of the rows have to say the same.
+constexpr bool one_list_each(const Answered& all)
+{
+    const std::span<const Listed> effects = all.effects(), gestures = all.gestures();
+    for (const Event& row : all.to) {
+        const std::span<const Listed> list = row.list();
+        if (row.does == Does::Gesture && !list.empty()) {
+            if (list.size() != gestures.size()) return false;
+            for (std::size_t i = 0; i < list.size(); ++i)
+                if (list[i].effect != gestures[i].effect || list[i].share != gestures[i].share) return false;
+        }
+        if (row.does != Does::Power || row.on == On::Tap) continue;
+        const bool any = effects[0].effect == EveryEffect || effects[0].effect == NoEffect;
+        if (row.on == On::AfterFinger || any ? !list.empty() : list.size() != 1 || list[0].effect != effects[0].effect)
+            return false;
+    }
+    return true;
+}
 
 }  // namespace eyes

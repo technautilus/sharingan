@@ -59,8 +59,13 @@ inline constexpr float NarrowStrong = 0.8f;
 inline constexpr float NarrowLeast  = 0.75f;
 
 // He strikes back with far, hard jumps, and then glares: fast, bright and short.
-inline constexpr Shake OnShake    = Shake::Fight;
-inline constexpr After AfterShake = After::Glare;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Turn", 4}, {"Afterimage"}, {"Glow"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Glare},
+};
+// clang-format on
 inline constexpr float FightFrom  = 0.12f;
 inline constexpr float LockFrom   = 0.05f;
 inline constexpr float LockTo     = 0.18f;
@@ -73,6 +78,5 @@ inline constexpr float GlareGlow  = 0.8f;
 // When he glows by himself, his lids narrow.
 inline constexpr float EmberNarrow = 0.8f;
 
-inline constexpr Listed Effects[] = {{"Turn", 4}, {"Afterimage"}, {"Glow"}};
 
 }  // namespace eyes::feel

@@ -92,53 +92,7 @@ std::string written(bool flag)
 {
     return flag ? "true" : "false";
 }
-// A name of engine/kinds/answers.h.
-std::string written(Shake answer)
-{
-    switch (answer) {
-        case Shake::Disturbed:
-            return "Shake::Disturbed";
-        case Shake::Fight:
-            return "Shake::Fight";
-        case Shake::Unmoved:
-            return "Shake::Unmoved";
-        case Shake::Rocked:
-            return "Shake::Rocked";
-        case Shake::Shut:
-            return "Shake::Shut";
-        case Shake::AsWeak:
-            return "Shake::AsWeak";
-        case Shake::Dizzy:
-            return "Shake::Dizzy";
-        case Shake::KnockedOut:
-            return "Shake::KnockedOut";
-        case Shake::Gesture:
-            return "Shake::Gesture";
-    }
-    return "?";
-}
-std::string written(After end)
-{
-    switch (end) {
-        case After::Blink:
-            return "After::Blink";
-        case After::Glare:
-            return "After::Glare";
-        case After::SlowBlink:
-            return "After::SlowBlink";
-        case After::Gaze:
-            return "After::Gaze";
-        case After::Sleep:
-            return "After::Sleep";
-        case After::AsWeak:
-            return "After::AsWeak";
-        case After::Gesture:
-            return "After::Gesture";
-        case After::Power:
-            return "After::Power";
-    }
-    return "?";
-}
+// A name of engine/kinds/events.h. The other answers are rows of a table: row(), below.
 std::string written(Sign sign)
 {
     switch (sign) {
@@ -150,18 +104,6 @@ std::string written(Sign sign)
             return "Sign::Cross";
         case Sign::Pinpoint:
             return "Sign::Pinpoint";
-    }
-    return "?";
-}
-std::string written(Finger answer)
-{
-    switch (answer) {
-        case Finger::Look:
-            return "Finger::Look";
-        case Finger::Push:
-            return "Finger::Push";
-        case Finger::Nothing:
-            return "Finger::Nothing";
     }
     return "?";
 }
@@ -204,11 +146,57 @@ Said said(const Number& number, const char* type, const char* name, const char* 
                 written(Type(number)) == written(Type{})};
 }
 
+// Its answers: engine/kinds/events.h.
+std::string row(On on, const std::string& does, const std::string& effects = "")
+{
+    return "{On::" + std::string(EventNames[int(on)]) + ", Does::" + does +
+           (effects.empty() ? "" : ", {" + effects + "}") + "}";
+}
+// The row that says how it answers: one of its own, or of the pack, or that of nobody. `own` and `pack` are the tables
+// as they are seen from the namespace of a file, and are the same one if that has none.
+const Event& row_of(On on, std::span<const Event> own, std::span<const Event> pack)
+{
+    for (const std::span<const Event> rows : {own, pack}) {
+        if (rows.data() == characters::Events) break;
+        for (const Event& one : rows)
+            if (one.on == on) return one;
+    }
+    return Nobody[on];
+}
+// The numbers that the table gives are told as its rows, and FingerBlinks and FingerCasts are one of them.
+All with_rows(All all, std::span<const Event> own, std::span<const Event> pack)
+{
+    static constexpr std::pair<std::string_view, On> Given[] = {{"OnShake", On::ShakeLight},
+                                                                {"OnShakeHard", On::ShakeHard},
+                                                                {"AfterShake", On::AfterShakeLight},
+                                                                {"AfterShakeHard", On::AfterShakeHard},
+                                                                {"OnFinger", On::Finger},
+                                                                {"FingerBlinks", On::AfterFinger}};
+    std::erase_if(all, [](const Said& one) { return one.name == "FingerCasts"; });
+    for (Said& one : all)
+        for (const auto& [name, on] : Given) {
+            if (one.name != name) continue;
+            const Event& said = row_of(on, own, pack);
+            one.place         = &said;
+            one.line          = row(on, std::string(AnswerNames[int(said.does)]));
+            one.nothing       = on == On::AfterFinger && said.does == Does::Nothing;
+        }
+    return all;
+}
+
+// What a file writes for it: the name of a number, or the event of a row.
+std::string shown(const Said& one)
+{
+    return one.line.starts_with("{On::") ? one.line.substr(1, one.line.find(',') - 1) : one.name;
+}
+
 // The list of effects. The first is the signature of the eye, and the others always come in the same order: two files
 // that say the same say it in the same words.
-template <std::size_t count>
-Said said(const Listed (&list)[count])
+Said said_power(std::span<const Event> own, std::span<const Event> pack)
 {
+    const Event& tap                   = row_of(On::Tap, own, pack);
+    static constexpr Listed None[]     = {{NoEffect}};
+    const std::span<const Listed> list = tap.does == Does::Power ? tap.list() : std::span<const Listed>(None);
     std::vector<std::string> names, all;
     for (const Listed& one : list) {
         std::string text = "{.effect = \"" + std::string(one.effect) + "\"";
@@ -220,8 +208,8 @@ Said said(const Listed (&list)[count])
     std::sort(all.begin() + 1, all.end());
     std::string line;
     for (const std::string& one : all) line += (line.empty() ? "" : ", ") + one;
-    return {&list,
-            "inline constexpr Listed Effects[] = {" + line + "};",
+    return {&tap,
+            tap.does == Does::Power ? row(On::Tap, "Power", line) : row(On::Tap, "Look"),
             "What its power shows, and how often: \"every\" is every effect of the pack, each as often as the others",
             "Effects",
             false,
@@ -267,9 +255,10 @@ Said said_never(const Word (&list)[count])
     {                                                                                                        \
         {&Powers, "inline constexpr Power Powers[] = {...};",                                                \
          "What the power costs the lids, a line for each kind of eye: as in characters/uchiha.h", "Powers"}, \
-            ::sheet::said(Effects), ::sheet::said(Changes), ::sheet::said_never(Never),                      \
-            EYES_HABITS(EYES_HABIT_SAID)                                                                     \
+            ::sheet::said_power(Events, ::eyes::characters::pack::Events), ::sheet::said(Changes),           \
+            ::sheet::said_never(Never), EYES_HABITS(EYES_HABIT_SAID)                                         \
     }
+#define EYES_ANSWERS_SAID() ::sheet::with_rows(EYES_HABITS_SAID(), Events, ::eyes::characters::pack::Events)
 #define EYES_STYLES_SAID()                                                                       \
     ::sheet::All                                                                                 \
     {                                                                                            \
@@ -349,7 +338,7 @@ Said said_never(const Word (&list)[count])
     }
 
 namespace eyes::characters {
-EYES_SHEET_PLACES(EYES_HABITS_SAID)
+EYES_SHEET_PLACES(EYES_ANSWERS_SAID)
 }
 namespace eyes::styles {
 EYES_SHEET_PLACES(EYES_STYLES_SAID)
@@ -751,9 +740,13 @@ void show(int number)
                           (habits.ember_of == 0 ? "never"
                                                 : part(habits.ember_from) + " to " + part(habits.ember_to) + ", " +
                                                       part(habits.ember_every) + " s apart or more"));
-    const auto as_weak = [](const std::string& name) { return name.ends_with("::AsWeak") ? "the same" : name; };
-    line("shaken", "weakly " + written(habits.on_shake) + ", then " + written(habits.after_shake) + "; hard " +
-                       as_weak(written(habits.on_shake_hard)) + ", then " + as_weak(written(habits.after_shake_hard)));
+    const auto answer = [&](const char* name) {
+        const std::string row  = said_at(characters::Worn_by.of[number], name).line;
+        const std::string does = row.substr(row.find("Does::"), row.size() - 1 - row.find("Does::"));
+        return does == "Does::AsLight" ? "the same" : does;
+    };
+    line("shaken", "lightly " + answer("OnShake") + ", then " + answer("AfterShake") + "; hard " +
+                       answer("OnShakeHard") + ", then " + answer("AfterShakeHard"));
     line("finger", under_finger(eye, habits));
     line("turning", habits.turns == 0 ? "nothing turns its pattern" : "its power may turn its pattern");
     if (count > 1)
@@ -805,7 +798,7 @@ constexpr Idle Idles[] = {
     {[](const Habits& h) { return h.still_of == 0; }, [](Habits& h) { h.still_of = 0; }, "StillMost, StillHold"},
     {[](const Habits& h) { return h.open_of + h.still_of >= 100; }, [](Habits& h) { h.still_of = 100 - h.open_of; },
      "NarrowWeak, NarrowStrong, NarrowLeast"},
-    // What shaking brings: engine/kinds/answers.h.
+    // What shaking brings: engine/kinds/events.h.
     {[](const Habits& h) { return !answers_with(h, Shake::Fight); }, never_fights,
      "FightNear, FightReach, FightLids, FightBall, FightHome, FightSlant"},
     {[](const Habits& h) { return !answers_with(h, Shake::Dizzy) && !answers_with(h, Shake::Disturbed); }, never_fights,
@@ -968,7 +961,7 @@ void look_through(const Shelf& shelf, const Wearers& worn)
                 eyes.push_back(design_file(eye));
         if (eyes.empty()) continue;
         if (number.nothing) {
-            nothing.push_back(number.name);
+            nothing.push_back(shown(number));
             continue;
         }
         left_out.push_back(whose + ", for " + eyes_of(eyes) + ": " + number.line + "  // " + number.text + ".");
@@ -1029,7 +1022,7 @@ void answers_are_said()
         const auto numbers = Characters.numbers(place);
         std::vector<std::string> itself, lines, names;
         for (const auto& [number, who] : numbers) {
-            if (who == Shelf::Who::Itself && place_in(Shaking, number.name) >= 0) itself.push_back(number.name);
+            if (who == Shelf::Who::Itself && place_in(Shaking, number.name) >= 0) itself.push_back(shown(number));
             if (who == Shelf::Who::Pack && place_in(Answered, number.name) >= 0) {
                 // What is nobody's trait need not be told.
                 const All engine = characters::seen_by_engine();
@@ -1041,8 +1034,8 @@ void answers_are_said()
                 refused.push_back(
                     Characters.path(place) + ", for " + eyes_of(eyes) +
                     ": nobody has said what it does when the watch is shaken, so its look slips a little and it blinks "
-                    "once. Write what this eye does: inline constexpr Shake OnShake = Shake::Fight; or another name of "
-                    "engine/kinds/answers.h");
+                    "once. Write what this eye does into the table Events of its file: {On::ShakeLight, Does::Fight}, "
+                    "for example. All answers are in engine/kinds/events.h");
         }
         // In an eye that is hardly longer than its iris the look has no way to go. It is measured where the eye fights: one
         // that does something else when it is shaken hard fights only below that. A reach below 1 is a small fight on
@@ -1177,7 +1170,7 @@ void characters_differ()
         if (eyes.size() > 1)
             shared.push_back(
                 joined(eyes) + " have one signature, " + name +
-                ": the first name on their lists Effects. If one of them is known by something else, write "
+                ": the first effect of their row On::Tap. If one of them is known by something else, write "
                 "that first, and " +
                 name + " behind it.");
     for (int place = 0; place < Characters.count; ++place) {

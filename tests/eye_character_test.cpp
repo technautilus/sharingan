@@ -200,7 +200,7 @@ void asked()
     std::puts("a tap makes every kind of eye answer, with its power if it has an effect, and a key ends it at once");
 }
 
-// Shaking, for a character that answers with something else than a fight and its glare (engine/kinds/answers.h): every
+// Shaking, for a character that answers with something else than a fight and its glare (engine/kinds/events.h): every
 // pose can be drawn, it fights if it says so and not else, and soon after the end it looks at you as before.
 void answers()
 {
@@ -211,7 +211,9 @@ void answers()
         for (int i = 0; i < int(5.0f / Refresh); ++i) {
             life.update(Refresh, true, strength);
             assert(sound(life.pose()));
-            if (life.fighting()) assert(f::OnShake == Shake::Fight || f::OnShakeHard == Shake::Fight);
+            if (life.fighting())
+                assert(characters::pack::Whole.on_shake == Shake::Fight ||
+                       characters::pack::Whole.on_shake_hard == Shake::Fight);
         }
         int on             = 0;
         const int pictures = int((f::AfterTo + 20.0f) / Refresh);
@@ -295,21 +297,25 @@ void drawn()
 
 }  // namespace
 
-// A file that says how its eye fights says that it fights: OnShake. Without that line its eye is only disturbed, and
-// all that it says of the fight counts for nothing.
+// A file that says how its eye fights says that it fights: the row On::ShakeLight. Without it its eye is only
+// disturbed, and all that it says of the fight counts for nothing.
 void answer_is_said()
 {
     namespace engine  = characters;
     namespace file    = characters::pack;
+    const auto says   = [](On on) {
+        return std::any_of(std::begin(file::Events), std::end(file::Events),
+                             [=](const Event& row) { return row.on == on; });
+    };
     const bool fights = &file::FightFrom != &engine::FightFrom || &file::LockFrom != &engine::LockFrom ||
                         &file::LockTo != &engine::LockTo || &file::FightNear != &engine::FightNear ||
                         &file::FightReach != &engine::FightReach || &file::FightLids != &engine::FightLids ||
-                        &file::AfterShake != &engine::AfterShake || &file::OnShakeHard != &engine::OnShakeHard;
-    if (fights && &file::OnShake == &engine::OnShake) {
+                        says(On::AfterShakeLight) || says(On::ShakeHard);
+    if (fights && !says(On::ShakeLight)) {
         std::puts(
             "This character says something of a fight or of what follows it, and not what it does when the watch is "
-            "shaken. Write in its file: inline constexpr Shake OnShake = Shake::Fight; or another name of "
-            "engine/kinds/answers.h");
+            "shaken. Write in the table Events of its file: {On::ShakeLight, Does::Fight}, or another answer of "
+            "engine/kinds/events.h");
         std::exit(1);
     }
 }

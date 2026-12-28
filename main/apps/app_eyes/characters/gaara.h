@@ -23,7 +23,6 @@ inline constexpr int EmberOf  = 0;   // Not sooner than EmberEvery.
 // At night he sits awake and looks at the moon.
 inline constexpr int GestureOf      = 30;     // Of a hundred times, so often it does something small of its own,
 inline constexpr float GestureEvery = 45.0f;  // not sooner than so long after the last one.
-inline constexpr Listed Gestures[]  = {{"MoonGaze"}};
 
 // He never blinks: he does not sleep, and no blink opens the eye either. The times of a blink are those of a quick one.
 inline constexpr int BlinkOf       = 0;       // Of a hundred rests so many end in a blink,
@@ -121,7 +120,6 @@ inline constexpr int AsideBefore     = 0;
 inline constexpr int BlinkAfterPower = 0;
 
 // A finger does not turn the eye, and he does not look at it. The sand holds it off: the iris draws in a little.
-inline constexpr Finger OnFinger   = Finger::Nothing;
 inline constexpr float FingerTight = 0.10f;
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
@@ -142,10 +140,18 @@ inline constexpr float GlareFrom  = 0.0f;  // hold the glare for so long,
 inline constexpr float GlareTo    = 0.0f;
 inline constexpr float AlertTime  = 30.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
-inline constexpr After AfterShake  = After::Glare;
+// What it does when something happens: engine/kinds/events.h.
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"MoonGaze"}}},
+    // What his power shows: the sand, and seldom the beast in him, held back.
+    {On::Tap,             Does::Power, {{"SandCoffin", 5}, {"Clench"}}},
+    {On::Finger,          Does::Nothing},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Glare},
+    {On::ShakeHard,       Does::Fight},
+};
+// clang-format on
 
 // No light, neither in the glare after a fight nor by itself.
 inline constexpr float GlareGlow  = 0.0f;   // In the glare it glows so much.
@@ -159,8 +165,6 @@ inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.0f;  // Its lids narrow so far on the way to the glare, at most.
 
-// What his power shows: the sand, and seldom the beast in him, held back.
-inline constexpr Listed Effects[]         = {{"SandCoffin", 5}, {"Clench"}};
 inline constexpr std::string_view Never[] = {"Heartbeat", "Negative", "light", "tires", "looks away", "turns"};
 
 }  // namespace eyes::feel

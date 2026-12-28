@@ -5,8 +5,8 @@ c1fc034e0dd6828f packs/left_out.h
 fdef7460736ed728 styles/hawk.h
 6f01aa6ae406a326 styles/imu.h
 8821cef5cfc5abc9 styles/imu_shadow.h
-230391ab06b693b0 characters/hawk.h
-7b84e730017aa38d characters/imu.h
+1f6c4f0fb76dc374 characters/hawk.h
+502170f1ec304bec characters/imu.h
 c825742ff173608c effects/hawk_strike.h
 8c7e4a668c809a8f effects/loom.h
 a2a7ad41a3d5d7d0 effects/quarry.h
@@ -15,7 +15,8 @@ a2a7ad41a3d5d7d0 effects/quarry.h
 de3f39223cea517b changes/kindle.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+ec59933563bee0eb engine/kinds/habits.h
+eefdb3cad086bebb engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

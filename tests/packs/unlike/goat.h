@@ -12,10 +12,14 @@ namespace eyes::feel {
 inline constexpr float SideLockFrom       = 1.6f;
 inline constexpr float SideLockTo         = 4.5f;
 inline constexpr uint32_t GlanceOf        = 45;
-inline constexpr Shake OnShake            = Shake::Unmoved;
-inline constexpr Shake OnShakeHard        = Shake::Disturbed;
-inline constexpr After AfterShake         = After::SlowBlink;
-inline constexpr Listed Effects[]         = {{"Dusk"}, {"Nightfall"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap,             Does::Power, {{"Dusk"}, {"Nightfall"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::ShakeHard,       Does::Disturbed},
+};
+// clang-format on
 inline constexpr std::string_view Never[] = {"light", "stares", "tires", "turns"};
 
 }  // namespace eyes::feel

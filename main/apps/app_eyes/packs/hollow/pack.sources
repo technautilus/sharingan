@@ -4,8 +4,8 @@ be97ed8ee4b3faad packs/hollow/pack.h
 c1fc034e0dd6828f packs/left_out.h
 ae20f2ef4be203e3 styles/hollow_ichigo.h
 87c813a7ac2c1865 styles/grimmjow.h
-6d8cae67c65b17a0 characters/hollow_ichigo.h
-c99545445dd619c9 characters/grimmjow.h
+1395032744eec8db characters/hollow_ichigo.h
+88ba4fef04930b43 characters/grimmjow.h
 d3624640be1c8338 effects/laugh.h
 dbe4bfb0f3485cb4 effects/pounce.h
 4a511182658ea614 effects/snicker.h
@@ -13,7 +13,8 @@ dbe4bfb0f3485cb4 effects/pounce.h
 dc5575ad3aadd323 changes/new_pupil.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+ec59933563bee0eb engine/kinds/habits.h
+eefdb3cad086bebb engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

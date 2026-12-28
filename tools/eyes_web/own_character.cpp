@@ -79,6 +79,13 @@ constexpr InFile InFiles[] = {
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
 };
+// Whether a file says it in its table of the events, and not as a number.
+bool in_table(const HabitField& field)
+{
+    constexpr std::string_view Given[] = {"on_shake",  "on_shake_hard", "after_shake", "after_shake_hard",
+                                          "on_finger", "finger_blinks", "finger_casts"};
+    return std::any_of(std::begin(Given), std::end(Given), [&](std::string_view one) { return one == field.name; });
+}
 const InFile* in_file(const HabitField& field)
 {
     for (const InFile& one : InFiles)
@@ -175,10 +182,10 @@ void write_number(Habits& habits, int number, double value)
 
 std::string told_character(int eye)
 {
-    static constexpr Habits Nobody{};
+    static constexpr Habits Engine{};
     static constexpr characters::Lists Nothing{};
     const std::size_t place        = eye < 0 ? 0 : place_of(eye);
-    const Habits& its              = eye < 0 ? Nobody : characters::All[place];
+    const Habits& its              = eye < 0 ? Engine : characters::All[place];
     const characters::Lists& lists = eye < 0 ? Nothing : characters::AllLists[place];
     const auto list                = [](std::span<const Listed> all) {
         std::string text;
@@ -191,6 +198,23 @@ std::string told_character(int eye)
     std::string never, changes, powers, pack;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never += (never.empty() ? "" : ", ") + quoted(word);
+    // The rows of its table that are not those of nobody.
+    std::string events;
+    const std::vector<Listed> shows = by_name(lists.effects), moves = by_name(lists.gestures);
+    for (int i = 0; i < EventCount; ++i) {
+        const On on     = On(i);
+        const Does does = answer_of(its, on, !shows.empty(), !moves.empty());
+        if (does == Nobody[on].does) continue;
+        // Each list stands once, and beside the power after shaking its one effect.
+        const bool after                 = on == On::AfterShakeLight || on == On::AfterShakeHard;
+        const std::vector<Listed> of_row = on == On::Rest  ? moves
+                                           : on == On::Tap ? shows
+                                           : after && does == Does::Power && !shows.empty()
+                                               ? std::vector{Listed{shows[0].effect}}
+                                               : std::vector<Listed>{};
+        events += (events.empty() ? "" : ", ") + ("{\"on\": " + quoted(EventNames[i])) +
+                  ", \"does\": " + quoted(AnswerNames[int(does)]) + ", \"list\": " + list(of_row) + "}";
+    }
     const auto row = [](const Power& power) {
         return "[" + number(power.open) + ", " + number(power.strain) + ", " + number(power.pace) + ", " +
                (power.tires ? "true" : "false") + "]";
@@ -223,6 +247,7 @@ std::string told_character(int eye)
     return "{\"file\": " + quoted(eye < 0 ? "plain" : named) +
            ", \"base\": " + quoted(eye < 0 ? "plain" : EYES_TEXT(EYES_CHARACTER)) +
            ", \"power\": " + row(its.power(eye < 0 ? NoKind : baked_designs()[eye].kind)) + ", \"powers\": [" + powers +
+           "], \"events\": [" + events +
            "], \"effects\": " + list(lists.effects) + ", \"gestures\": " + list(lists.gestures) + ", \"never\": [" +
            never + "], \"numbers\": " + told_numbers(its) + ", \"builds\": [" + pack + "], \"changes\": [" + changes +
            "], \"goes\": " + (own ? "true" : "false") +
@@ -241,8 +266,9 @@ std::string character_fields()
         all += (all.empty() ? "{\"number\": " : ",\n{\"number\": ") + std::to_string(field.number) +
                ", \"name\": " + quoted(field.name) + ", \"file\": " + quoted(file->name) +
                ", \"type\": " + quoted(file->type) + ", \"unit\": " + quoted(Units[int(field.unit)]) +
-               ", \"least\": " + number(field.least) + ", \"greatest\": " + number(field.greatest) +
-               ", \"usual\": " + number(number_in(Nobody, field)) + ", \"text\": " + quoted(field.text) + "}";
+               ", \"row\": " + (in_table(field) ? "true" : "false") + ", \"least\": " + number(field.least) +
+               ", \"greatest\": " + number(field.greatest) + ", \"usual\": " + number(number_in(Nobody, field)) +
+               ", \"text\": " + quoted(field.text) + "}";
     }
     return "[" + all + "]";
 }

@@ -13,7 +13,11 @@ inline constexpr bool Turns          = false;
 inline constexpr int BlinkBefore     = 0;
 inline constexpr int AsideBefore     = 4;
 inline constexpr int BlinkAfterPower = 3;
-inline constexpr Listed Effects[]    = {{"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"Glow"}}},
+};
+// clang-format on
 // It rests on you for long, and does nothing else: so a blink that ends its power is not one of a rest.
 inline constexpr int GlanceOf   = 0;
 inline constexpr int AwayOf     = 0;

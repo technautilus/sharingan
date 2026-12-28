@@ -73,7 +73,7 @@ bool same(uint32_t a, uint32_t b)
 {
     return a == b;
 }
-// A name of engine/kinds/answers.h.
+// A name of engine/kinds/events.h.
 template <typename Name>
     requires std::is_enum_v<Name>
 bool same(Name a, Name b)

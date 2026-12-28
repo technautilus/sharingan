@@ -41,11 +41,18 @@ inline constexpr float CastHoldTo   = 0.16f;
 inline constexpr int OpenOf         = 0;  // The leap opens the lids: until then they are low.
 inline constexpr int StillOf        = 100;
 // Shaken weakly he does not move, and then his lids narrow: a warning. Shaken hard he fights.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::Fight;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Smirk"}}},
+    // What his power shows: he leaps.
+    {On::Tap,             Does::Power, {{"Pounce"}}},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::Glare},
+    {On::ShakeHard,       Does::Fight},
+    {On::AfterShakeHard,  Does::AsLight},
+};
+// clang-format on
 inline constexpr float HardFrom    = 0.40f;  // A hand of 1.5 g gets there in under two seconds, one of 1 g does not.
-inline constexpr After AfterShake  = After::Glare;
-inline constexpr After AfterShakeHard = After::AsWeak;
 inline constexpr float FightFrom   = 0.15f;
 inline constexpr float FightUntil  = 0.08f;
 inline constexpr float FightNear   = 0.0f;
@@ -71,13 +78,9 @@ inline constexpr int BlinkAfterPower = 1;
 inline constexpr float Droop   = 0.14f;  // From under lowered lids. After a leap or a fight they stay up for AlertTime.
 inline constexpr int GestureOf = 20;
 inline constexpr float GestureEvery = 22.0f;
-inline constexpr Listed Gestures[]  = {{"Smirk"}};
 inline constexpr float SmileMost    = 0.45f;
 inline constexpr float LaughMost    = 0.0f;  // He does not laugh with shut eyes: he watches you.
 inline constexpr float AngerMost    = 0.60f;
 inline constexpr float FightSlant   = 1.0f;
-
-// What his power shows: he leaps.
-inline constexpr Listed Effects[] = {{"Pounce"}};
 
 }  // namespace eyes::feel

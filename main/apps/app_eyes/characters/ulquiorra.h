@@ -125,7 +125,6 @@ inline constexpr int BlinkAfterPower = 0;
 // What he does by himself: he looks you over.
 inline constexpr int GestureOf      = 18;     // Of a hundred times,
 inline constexpr float GestureEvery = 24.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"Appraise"}};
 
 // The fight. How hard the watch is shaken is a number from 0 to 1.
 inline constexpr float FightFrom  = 0.15f;  // From here on he takes it for shaking,
@@ -139,11 +138,20 @@ inline constexpr float GlareFrom = 1.0f;  // hold the glare for so long,
 inline constexpr float GlareTo   = 1.8f;
 inline constexpr float AlertTime = 0.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+// What it does when something happens: engine/kinds/events.h.
 // Shaking does not move him, however hard it is. He looks at you, and when it is over he blinks once, slowly.
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Appraise"}}},
+    // What his power shows: his Cero, and nothing else.
+    {On::Tap,             Does::Power, {{"Cero"}}},
+    {On::Finger,          Does::Look},
+    {On::AfterFinger,     Does::Nothing},
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+    {On::ShakeHard,       Does::AsLight},
+};
+// clang-format on
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
 // never all that the power has.
@@ -159,18 +167,12 @@ inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
 
-// Whether its pattern turns, and what it does under a finger: engine/kinds/answers.h.
+// Whether its pattern turns, and how it goes with a finger that it answers.
 // The slit stands. The look goes with the finger, slowly and exactly, and is back on you as soon as it is gone.
 inline constexpr bool Turns        = false;
-inline constexpr Finger OnFinger   = Finger::Look;
 inline constexpr float FingerPace  = 6.0f;   // So fast it goes with the finger,
 inline constexpr float FingerBack  = 20.0f;  // and back.
 inline constexpr float FingerFar   = 1.0f;   // As far as he looks at most.
-inline constexpr float FingerTight = 0.0f;   // He shows nothing when it comes,
-inline constexpr bool FingerBlinks = false;  // and nothing when it goes.
-inline constexpr bool FingerCasts  = false;
-
-// What his power shows: his Cero, and nothing else.
-inline constexpr Listed Effects[] = {{"Cero"}};
+inline constexpr float FingerTight = 0.0f;   // He shows nothing when it comes, and nothing when it goes.
 
 }  // namespace eyes::feel

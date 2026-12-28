@@ -9,6 +9,10 @@
 
 namespace eyes::feel {
 
-inline constexpr Listed Effects[] = {{"Glow"}, {"Cero", 5}, {"Afterimage"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"Glow"}, {"Cero", 5}, {"Afterimage"}}},
+};
+// clang-format on
 
 }  // namespace eyes::feel

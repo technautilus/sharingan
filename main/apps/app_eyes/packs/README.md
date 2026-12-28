@@ -305,12 +305,16 @@ inline constexpr float HoldFrom = 4.0f;
 inline constexpr float HoldTo   = 9.0f;
 inline constexpr float TinyJump = 0.012f;
 
-inline constexpr Listed Effects[] = {{"Glow"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Tap, Does::Power, {{"Glow"}}},
+};
+// clang-format on
 
 }  // namespace eyes::feel
 ```
 
-Every number of a character can be written so, under the name that it has in [`engine/kinds/habits.h`](../engine/kinds/habits.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. `StareTight` is 0.1 at most: the stare draws the pattern together by that much, and an effect of the power has the rest of the 0.2 that can be drawn. What neither the file nor the character of the pack says is nobody's, as in [`characters/plain.h`](../characters/plain.h). The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
+Every number of a character can be written so, under the name that it has in [`engine/kinds/habits.h`](../engine/kinds/habits.h): how it blinks, looks, stares, fights and glows, what its power costs it (`Powers`, always with its four lines), and how fast an eye that stands upright swings back. `StareTight` is 0.1 at most: the stare draws the pattern together by that much, and an effect of the power has the rest of the 0.2 that can be drawn. What it does at a tap, under a finger and when it is shaken are rows of [its table](../README.md#what-it-does-when-something-happens). What neither the file nor the character of the pack says is nobody's, as in [`characters/plain.h`](../characters/plain.h). The numbers of the two together must still make sense, for example `FightUntil` below `FightFrom`: the test of the pack says which do not.
 
 A key that brings the next eye ends what the last one does, and the next one begins anew with its own numbers. An effect of the power goes on from the stare of its eye, and goes back at the pace of that eye.
 
@@ -346,11 +350,11 @@ After the sheets it says what it has found, one line each:
 
 | The line begins with | It means |
 | --- | --- |
-| `refused:` | The pack is not finished. An eye has no character or no style, because the pack names none and neither does the eye; nobody has said `OnShake` for an eye, a character names an effect or a change that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
+| `refused:` | The pack is not finished. An eye has no character or no style, because the pack names none and neither does the eye; nobody has said what an eye does when it is shaken, a character names an effect or a change that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
 | `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. A character for a single eye that says a part of what shaking does is told here what it has from the character of its pack, and a fight that is hardly seen is named too. |
-| `shared:` | Several eyes have one character, or have different ones with the same signature, which is the first name on the list `Effects`. If one of them is somebody else, it needs its own. |
+| `shared:` | Several eyes have one character, or have different ones with the same signature, which is the first effect of `On::Tap`. If one of them is somebody else, it needs its own. |
 
-The tests ask every pack for `OnShake`: `eye_sheet_pack_<name> shaken` says which character does not name it. Without that line an eye does not fight, whatever else its file says of a fight.
+The tests ask every pack for the row of `On::ShakeLight`: `eye_sheet_pack_<name> shaken` says which character does not have it. Without that row an eye does not fight, whatever else its file says of a fight.
 
 A character without a pack has a sheet too: build `eye_sheet` with `-DEYES_CHARACTER=<name>`, as [Make a character](../README.md#make-a-character) says, and name one eye.
 

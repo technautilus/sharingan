@@ -8,7 +8,11 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake    = Shake::Disturbed;
-inline constexpr After AfterShake = After::Blink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Disturbed},
+    {On::AfterShakeLight, Does::Blink},
+};
+// clang-format on
 
 }  // namespace eyes::feel

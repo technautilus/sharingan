@@ -51,8 +51,8 @@ SHARED = "CC-BY-SA-3.0"  # The licence of the drawings that CREDITS.md lists.
 RUN = "python3 tools/eyes/write_packs.py"
 # What a drawing, a style, a character, an effect or a change has where its own file says nothing. Everything else of the engine that
 # has a say in the bytes is a matter of who changes the engine: --check compares the bytes themselves.
-LEFT_OUT = ("engine/kinds/style.h", "engine/kinds/outline.h", "engine/kinds/habits.h", "engine/kinds/change.h",
-            "engine/play/track.h", "engine/model/feel.h", "engine/model/eye_design.h")
+LEFT_OUT = ("engine/kinds/style.h", "engine/kinds/outline.h", "engine/kinds/habits.h", "engine/kinds/events.h",
+            "engine/kinds/change.h", "engine/play/track.h", "engine/model/feel.h", "engine/model/eye_design.h")
 
 
 class Wrong(Exception):

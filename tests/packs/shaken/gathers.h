@@ -8,8 +8,12 @@
 
 namespace eyes::feel {
 
-inline constexpr Shake OnShake     = Shake::Unmoved;
-inline constexpr After AfterShake  = After::SlowBlink;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::ShakeLight,      Does::Unmoved},
+    {On::AfterShakeLight, Does::SlowBlink},
+};
+// clang-format on
 inline constexpr float BlowTight   = 0.08f;
 inline constexpr float BlowGathers = 0.25f;
 

@@ -6,10 +6,10 @@ c1fc034e0dd6828f packs/left_out.h
 13e12d2cc1c9bcf0 styles/kyuubi.h
 3734bbccb93a64ed styles/sennin.h
 7021ac9b88a102f7 styles/rikudo_sennin.h
-0c5fd5ab4eede829 characters/naruto.h
-3743d8f0566a2556 characters/kyuubi.h
-c99153e92f602c41 characters/sennin.h
-95c810d909c3ae9c characters/rikudo_sennin.h
+661cfa8cd30e441c characters/naruto.h
+bc0a4f66a006b029 characters/kyuubi.h
+290d5074a8f7ebe5 characters/sennin.h
+096a0b5448c83be8 characters/rikudo_sennin.h
 25e7a0ff91803e8d effects/grin.h
 8b12d40de32206a9 effects/chakra_surge.h
 c7256a9d2a9215c5 effects/outbreak.h
@@ -23,7 +23,8 @@ a417d9dfa879566f effects/notice.h
 dc5575ad3aadd323 changes/new_pupil.h
 67fe48f75fa3ebd9 engine/kinds/style.h
 24f46d5b6ba8a0c9 engine/kinds/outline.h
-70818c37cb215a00 engine/kinds/habits.h
+ec59933563bee0eb engine/kinds/habits.h
+eefdb3cad086bebb engine/kinds/events.h
 5f73ecdb8261729a engine/kinds/change.h
 56add14c533814aa engine/play/track.h
 00b7737f8611f74d engine/model/feel.h

@@ -123,7 +123,6 @@ inline constexpr int BlinkAfterPower = 1;
 // What he does by himself: he laughs with nobody near. He does it too when the shaking is over.
 inline constexpr int GestureOf      = 12;     // Of a hundred times,
 inline constexpr float GestureEvery = 16.0f;  // and not sooner than this after the last one.
-inline constexpr Listed Gestures[]  = {{"Snicker"}};
 
 // How far his lids go with a face: engine/play/track.h. He grins and laughs, and in a fight he rages.
 inline constexpr float SmileMost = 0.50f;  // Higher, and the lid is over his pupil.
@@ -143,13 +142,22 @@ inline constexpr float GlareFrom = 0.2f;   // hold the glare for so long,
 inline constexpr float GlareTo   = 0.7f;
 inline constexpr float AlertTime = 14.0f;  // So long after a fight the eye stays more awake: wider, and less patient.
 
-// What it does while the watch is shaken, and when that is over: engine/kinds/answers.h.
+// What it does when something happens: engine/kinds/events.h.
 // Shaken weakly he likes it, and laughs for as long as it lasts. Shaken hard he fights, and laughs when it is over.
-inline constexpr Shake OnShake        = Shake::Gesture;
-inline constexpr Shake OnShakeHard    = Shake::Fight;
+// clang-format off
+inline constexpr Event Events[] = {
+    {On::Rest,            Does::Gesture, {{"Snicker"}}},
+    // What his power shows: he laughs, and then he is there.
+    {On::Tap,             Does::Power, {{"Laugh"}}},
+    {On::Finger,          Does::Look},
+    {On::AfterFinger,     Does::Nothing},
+    {On::ShakeLight,      Does::Gesture},
+    {On::AfterShakeLight, Does::Blink},
+    {On::ShakeHard,       Does::Fight},
+    {On::AfterShakeHard,  Does::Gesture},
+};
+// clang-format on
 inline constexpr float HardFrom       = 0.60f;
-inline constexpr After AfterShake     = After::Blink;
-inline constexpr After AfterShakeHard = After::Gesture;
 inline constexpr float FightSlant  = 1.0f;
 
 // The eye glows by itself: in the glare after a fight, and now and then while it rests on you. Then the light is
@@ -165,19 +173,13 @@ inline constexpr float EmberOutFrom  = 1.5f;  // and so long after that the blin
 inline constexpr float EmberOutTo    = 2.3f;
 inline constexpr float EmberNarrow   = 0.35f;  // Its lids narrow so far on the way to the glare, at most.
 
-// Whether its pattern turns, and what it does under a finger: engine/kinds/answers.h.
+// Whether its pattern turns, and how it goes with a finger that it answers.
 // He shakes and does not spin. A finger does not lead him: the look is there before you expect it. That it runs ahead
 // of the finger and waits for it is not possible yet.
 inline constexpr bool Turns        = false;
-inline constexpr Finger OnFinger   = Finger::Look;
 inline constexpr float FingerPace  = 45.0f;  // So fast it goes with the finger,
 inline constexpr float FingerBack  = 30.0f;  // and back.
 inline constexpr float FingerFar   = 1.0f;   // As far as he looks at most.
 inline constexpr float FingerTight = 0.03f;  // His iris jumps together when it comes.
-inline constexpr bool FingerBlinks = false;
-inline constexpr bool FingerCasts  = false;
-
-// What his power shows: he laughs, and then he is there.
-inline constexpr Listed Effects[] = {{"Laugh"}};
 
 }  // namespace eyes::feel

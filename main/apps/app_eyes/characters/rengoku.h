@@ -93,10 +93,15 @@ inline constexpr int BlinkAfterPower = 2;
 // train he held five cars. Each blow is seen in his lids and in the ball. He is never knocked out: `AsWeak` says so,
 // because a line that this file leaves out is that of Tanjiro, whose character is that of the pack. So his lids say too
 // that they are not angry. When it is over he beams at you, with light in the look.
-inline constexpr Shake OnShake     = Shake::Fight;
-inline constexpr Shake OnShakeHard = Shake::AsWeak;
-inline constexpr After AfterShake  = After::Gesture;
-inline constexpr Listed Gestures[] = {{"Beam"}};
+// clang-format off
+inline constexpr Event Events[] = {
+    // A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
+    {On::Tap,             Does::Power, {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}}},
+    {On::ShakeLight,      Does::Fight},
+    {On::AfterShakeLight, Does::Gesture, {{"Beam"}}},
+    {On::ShakeHard,       Does::AsLight},
+};
+// clang-format on
 inline constexpr float SmileMost   = 0.7f;
 inline constexpr float AngerMost   = 0.0f;
 inline constexpr float FightSlant  = 0.0f;
@@ -128,8 +133,5 @@ inline constexpr float EmberOutTo    = 1.6f;
 inline constexpr float EmberNarrow   = 0.0f;
 
 // Nothing in his eye has an above and a below, so how fast it would stand upright again is not said here.
-
-// A tap shows the four effects that the eyes of the pack share. The effects of its own are not built yet.
-inline constexpr Listed Effects[] = {{"Afterimage"}, {"Glow"}, {"Heartbeat"}, {"Negative"}};
 
 }  // namespace eyes::feel

@@ -127,16 +127,23 @@ void characters_are_complete()
     for (const Power& power : Nobody.powers)
         need(power.open == 0.0f && power.strain == 0.0f && !power.tires && power.pace == Nobody.powers[0].pace,
              "the power costs nobody more than another");
-    need(sizeof(characters::Effects) == sizeof(Listed) && characters::Effects[0].effect == NoEffect,
-         "nobody has an effect");
+    need(eyes::Nobody.effects().size() == 1 && eyes::Nobody.effects()[0].effect == NoEffect, "nobody has an effect");
     if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain") {
         need(between(characters::All[0], Habits{}).empty(), "characters/plain.h is nobody's");
         need(characters::Share[0].share == Shares{}.share, "and has no effect");
     }
-    // The file of the watch as it comes says all of its numbers itself: it takes none from nobody.
-    if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "uchiha")
+    // The file of the watch as it comes says all of its numbers itself, and how it answers every event: it takes
+    // nothing from nobody. The numbers that its table gives stand in no file.
+    if (std::string_view(EYES_TEXT(EYES_CHARACTER)) == "uchiha") {
+        namespace engine                       = characters;
+        const std::array<const void*, 7> given = {&engine::OnShake,        &engine::OnShakeHard, &engine::AfterShake,
+                                                  &engine::AfterShakeHard, &engine::OnFinger,    &engine::FingerBlinks,
+                                                  &engine::FingerCasts};
         for (const void* place : characters::pack::Places)
-            need(!of_nobody(place), "characters/uchiha.h says every number of a character, and its effects");
+            need(!of_nobody(place) || std::find(given.begin(), given.end(), place) != given.end(),
+                 "characters/uchiha.h says every number of a character");
+        need(std::size(characters::pack::Events) == std::size_t(EventCount), "and answers every event");
+    }
 #ifdef EYES_BARE_OF_THE_TEST
     // The pack tests/packs/bare names its eyes and nothing else.
     need(std::string_view(EYES_TEXT(EYES_CHARACTER)) == "plain" && std::string_view(EYES_TEXT(EYES_STYLE)) == "plain",
