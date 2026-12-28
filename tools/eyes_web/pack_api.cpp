@@ -28,7 +28,7 @@ using pack::Wrong;
 
 std::vector<uint32_t> room;    // Of numbers of 32 bits: a file lies at a multiple of 4.
 std::vector<pack::Eye> table;  // Of a type that lies as the table must.
-pack::Pack<pack::Eye> opened;
+pack::Pack<pack::Eye> open_pack;
 std::span<const uint8_t> file;
 std::string answer;
 
@@ -132,16 +132,16 @@ uint8_t* file_room(int size)
 const char* file_open(int size)
 {
     file   = {reinterpret_cast<const uint8_t*>(room.data()), std::size_t(size)};
-    opened = {};
+    open_pack = {};
     std::size_t needs = 0;
     Fault fault = pack::check<pack::Eye>(file, &needs);
     if (!fault) {
         table.resize(needs / sizeof(pack::Eye) + 1);
-        fault = pack::read(file, std::as_writable_bytes(std::span(table)), opened);
+        fault = pack::read(file, std::as_writable_bytes(std::span(table)), open_pack);
     }
-    if (fault) return opened = {}, (answer = told(fault)).c_str();
+    if (fault) return open_pack = {}, (answer = told(fault)).c_str();
 
-    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects] = opened;
+    const auto& [about, sizes, words, outlines, eyes, looks, characters, effects, changes] = open_pack;
     // Without a look the eyes have that of the engine.
     static constexpr Style Own{};
     const std::span<const Style> all = looks.looks.empty() ? std::span(&Own, 1) : looks.looks;
@@ -180,7 +180,7 @@ void file_show()
 {
     auto visitor   = std::make_unique<own::Visitor>();
     visitor->bytes = {room.begin(), room.begin() + long(file.size() / 4)};
-    for (const pack::Eye& eye : opened.eyes.eyes) visitor->ids.emplace_back(eye.id);
+    for (const pack::Eye& eye : open_pack.eyes.eyes) visitor->ids.emplace_back(eye.id);
     const auto place = [&](std::size_t size) {
         visitor->room.resize(size / sizeof(pack::Eye) + 1);
         return reinterpret_cast<std::byte*>(visitor->room.data());
@@ -202,7 +202,7 @@ void file_hide()
 
 int file_again()
 {
-    const std::vector<uint8_t> again = pack::write(opened);
+    const std::vector<uint8_t> again = pack::write(open_pack);
     return std::equal(again.begin(), again.end(), file.begin(), file.end());
 }
 

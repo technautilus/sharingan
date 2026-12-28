@@ -23,7 +23,7 @@ import re
 import sys
 
 import numpy as np
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))  # The eyes import drawing.py and each other from here, however the tool was started.
@@ -108,6 +108,12 @@ def load(file, folder=PATTERNS):
     if type(eye.upright) is not int or not 0 <= eye.upright <= 12:
         raise Wrong("upright is in how many positions it stands as it should: a whole number up to 12, and 0 for an eye "
                     "that stays as the finger leaves it")
+    if eye.slit is not None:
+        if getattr(eye.slit, "geom_type", None) != "Polygon" or eye.slit.is_empty:
+            raise Wrong("slit is the shape that is its pupil, in one piece")
+        found = sum(times if is_slit(ring, eye.slit) else 0 for shape, times in eye.shapes for ring, _ in rings_of(shape))
+        if found != 1:
+            raise Wrong(f"slit must be one of its shapes, or a hole in one, that is there once: it is there {found} times")
     return eye
 
 
@@ -205,27 +211,37 @@ def reach(eye):
     return max((shape.hausdorff_distance(Point(MIDDLE)) for shape, _ in eye.shapes), default=0.0)
 
 
-def contours_of(shape, repeat):
+def rings_of(shape):
+    """Every outline of a shape, and whether it is that of a hole."""
     polygons = [shape] if shape.geom_type == "Polygon" else [g for g in shape.geoms if g.area > 1]
     for polygon in polygons:
-        for ring, hole in [(polygon.exterior, False)] + [(inner, True) for inner in polygon.interiors]:
-            points = (resample(ring) - 150) * SCALE
-            x, y = points[:, 0], points[:, 1]
-            if np.hypot(x, y).max() >= 270:
-                raise Wrong(f"a shape reaches {np.hypot(x, y).max() / SCALE:.0f} units from the middle: no more than "
-                            f"173 will do, and it should end at {FAST}, as the rim of the iris is at 150")
-            cross = x * np.roll(y, -1) - np.roll(x, -1) * y
-            area = cross.sum() / 2
-            middle = np.array([((x + np.roll(x, -1)) * cross).sum(), ((y + np.roll(y, -1)) * cross).sum()]) / (6 * area)
-            if area > 0:  # All run the same way.
-                points = points[::-1]
-            radius, angle = np.hypot(*middle), math.atan2(middle[1], middle[0])
-            if radius < 8:
-                radius, angle = 0.0, 0.0
-            c, s = math.cos(-angle), math.sin(-angle)
-            local = points @ np.array([[c, s], [-s, c]])
-            local[:, 0] -= radius
-            yield np.round(local * UNIT).astype(int), radius, angle, repeat, hole
+        yield from [(polygon.exterior, False)] + [(inner, True) for inner in polygon.interiors]
+
+
+def is_slit(ring, slit):
+    """Whether this outline is that of the pupil: a shape that was put together may have moved it by a hair."""
+    return slit is not None and Polygon(ring).symmetric_difference(slit).area < 0.02 * slit.area
+
+
+def contours_of(shape, repeat, slit=None):
+    for ring, hole in rings_of(shape):
+        points = (resample(ring) - 150) * SCALE
+        x, y = points[:, 0], points[:, 1]
+        if np.hypot(x, y).max() >= 270:
+            raise Wrong(f"a shape reaches {np.hypot(x, y).max() / SCALE:.0f} units from the middle: no more than "
+                        f"173 will do, and it should end at {FAST}, as the rim of the iris is at 150")
+        cross = x * np.roll(y, -1) - np.roll(x, -1) * y
+        area = cross.sum() / 2
+        middle = np.array([((x + np.roll(x, -1)) * cross).sum(), ((y + np.roll(y, -1)) * cross).sum()]) / (6 * area)
+        if area > 0:  # All run the same way.
+            points = points[::-1]
+        radius, angle = np.hypot(*middle), math.atan2(middle[1], middle[0])
+        if radius < 8:
+            radius, angle = 0.0, 0.0
+        c, s = math.cos(-angle), math.sin(-angle)
+        local = points @ np.array([[c, s], [-s, c]])
+        local[:, 0] -= radius
+        yield np.round(local * UNIT).astype(int), radius, angle, repeat, hole, is_slit(ring, slit)
 
 
 # ----------------------------------------------------- Writing -----------------------------------------------------
@@ -261,13 +277,14 @@ def bake(files, folder=PATTERNS):
             names.add(eye.name)
             contours = []
             for shape, repeat in eye.shapes:
-                for points, radius, angle, times, hole in contours_of(shape, repeat):
+                for points, radius, angle, times, hole, pupil in contours_of(shape, repeat, eye.slit):
                     key = points.tobytes()
                     if key not in known:
                         known[key] = f"{file}_P{len(contours)}"
                         values = ", ".join(str(v) for v in points.flatten())
                         lines.append(f"constexpr int16_t {known[key]}[] = {{{values}}};")
-                    contours.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}}}")
+                    contours.append(f"{{{known[key]}, {radius:.4f}f, {angle:.6f}f, {times}, {str(hole).lower()}"
+                                    f"{', true' if pupil else ''}}}")
         except Wrong as wrong:
             sys.exit(f"{(folder / file).relative_to(folder.parent)}.py: {wrong}")
         if contours:
