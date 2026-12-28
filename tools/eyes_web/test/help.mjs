@@ -77,6 +77,24 @@ await go("uchiha"), get("edit").click(), pictures(70);
   need(JSON.parse(style()).iris_size === size && !wrong() && corners() < before, `a larger iris: ${JSON.parse(style()).iris_size} of ${size}, the corner goes from ${before} to ${corners()}, "${wrong()}"`);
   need(/Left corner.*Right corner/.test(get("style-moved").textContent), `the page says "${get("style-moved").textContent}" and does not name the corners`);
 }
+// Round ends take the tips of the line away, and a tip takes the round ends away. Back on the way, both are as they were.
+{
+  const numbers = () => { const { round, tip_in, tip_out } = JSON.parse(style()); return [round, tip_in, tip_out].join(); };
+  const slide = (name, ...values) => {
+    const input = get("style").everything.find((one) => one.tag === "label" && one.children.some((part) => part.textContent === name)).querySelector("input");
+    return values.map((value) => { input.value = value, input.send("input"); return numbers(); }).concat((input.send("change"), pictures(5), numbers()));
+  };
+  give([["round", 0], ["tip_in", 0.2], ["tip_out", 0.3], ["tip_out_drop", 0]]);
+  need(!wrong(), `the tips are refused: ${wrong()}`);
+  const round = slide("Round", 0.5, 0, 0.5), tip = slide("Tip out", 0.4);
+  need(round.join(" ") === "0.5,0,0 0,0.2,0.3 0.5,0,0 0.5,0,0", `Round and the tips are ${round.join(" ")}`);
+  need(tip.at(-1) === "0,0,0.4" && !wrong(), `a tip at a round end gives ${tip.at(-1)}`);
+}
+// Two streaks of blood that come near to each other.
+give([["blood_left", 1], ["blood_right", 1.42]]);
+need(wrong() && !get("style-repair").hidden, "two streaks of blood on each other cannot be repaired");
+get("style-repair").click(), need(!wrong(), `after the repair: ${wrong()}`);
+give([["blood_left", -1.12]]);
 // Repair: a corner beyond the screen, lids over the iris, and an iris for which the pack has no room.
 for (const [what, numbers, button] of [["corners beyond the screen", [["inner", [-3.9, 0]], ["outer", [3.9, 0]]], en.repair], ["a lid over the iris", [["wide_upper", [0, -0.5, 1]]], en.repair],
                                        ["a lid at rest over the pupil", [["rest_upper", [0, 0.9, 1]]], en.repair], ["an iris too large for the pack", [["iris_size", 0.6]], en.makeFit]]) {

@@ -535,11 +535,11 @@ WORDS.zh = {
   },
   refusals: {
     "HaloReach is {a}. In this pack it can be {b} at most.":
-      "HaloReach 是 {a}，在这个眼睛包里最多是 {b}。",
+      "“光晕范围”是 {a}，在这个包里最多是 {b}。",
     "two streaks of blood stand too near to each other: they need {a} radii between them. Fewer BloodStreaks, thinner ones, or BloodLeft and BloodRight further apart.":
-      "有两条血靠得太近：它们之间要有 {a} 个虹膜半径。请减小 BloodStreaks，让血变细，或者把 BloodLeft 和 BloodRight 拉开。",
+      "有两条血靠得太近。减小“血的条数”，让血变细，或者把最左和最右的一条拉开。",
     "with Round the line has no tips: make TipIn, TipOut and TipOutDrop 0.":
-      "用了 Round，眼线就没有尖：请把 TipIn、TipOut 和 TipOutDrop 都设为 0。",
+      "眼角变圆以后，眼线就没有尖：“内侧线尖”、“外侧线尖”和“线尖下垂”都要是 0。",
     "a number of the style is outside its range: {name} (field {number}) is {value}, and may be {least} to {most}.":
       "“{name}”现在是 {value}，只能在 {least} 到 {most} 之间。",
     "the inner corner of Shape lies at the left of the middle, and the outer one at the right.":
