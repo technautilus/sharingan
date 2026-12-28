@@ -20,8 +20,9 @@ constexpr int Middle = ScreenSize / 2 * Lids::Sub;
 constexpr int Over   = 3 * Lids::Sub / 2;  // Shut, the lids lie this far over each other: no light is left between.
 
 // A cheek that begins to rise in a smile, in radii of the iris: its ends lie so much further down than those of the
-// whole smile, and so softly the lid goes over to it.
-constexpr float CheekRound = 0.45f, CheekSoft = 0.15f;
+// whole smile, and so softly the lid goes over to it. And it lifts no place of the lid further than by this for a whole
+// smile, and by a part of it for a part: a smile that begins has not moved anything yet, whatever the lid is like.
+constexpr float CheekRound = 0.45f, CheekSoft = 0.15f, CheekLifts = 3.0f;
 
 // An arc between the corners of the outline, ready to be asked for many columns.
 struct Curve {
@@ -148,30 +149,36 @@ void Lids::set(const Pose& pose, int from, int to)
     // cheek rises from below, which has the bend of the whole smile from the start, and pushes the middle of the lid
     // up. The ends of the lid follow late, and at the whole both are one arc.
     std::optional<Curve> cheek;
-    float round = 0.0f;  // So softly the lid goes over from the one to the other, in steps.
+    float round = 0.0f;  // So softly the lid goes over from the one to the other, in steps,
+    float lifts = 0.0f;  // and so far the bow may lift it.
     if (pose.smile > 0.0f) {
-        const float smile = std::min(pose.smile, 1.0f);
-        if (smile < 1.0f) {
+        const float smile = std::min(pose.smile, 1.0f), late = smile * smile * smile;
+        // The corners go to one height evenly. Where they sink besides, they do it with the ends of the lower lid, and
+        // the middle of the upper lid stays where it is: else it would come down with them, and shut a low eye.
+        const float sinks = 0.5f * (o.smile_corners.inner + o.smile_corners.outer), ahead = sinks * (late - smile);
+        const Outline smiles = o.moved(o.smile_corners, smile).moved({ahead, ahead}, 1.0f);
+        const Arc shuts      = o.shut.to(o.smile_shut, smile);
+        // Shut, the bow is gone: both lids are the arc of a shut eye then, between the corners of this smile.
+        if (smile < 1.0f && low.closed < 1.0f) {
             // It is rounder while it is low, and it comes ahead: a third of a smile is a bow that is seen.
-            const float left = 1.0f - smile * (4.0f - smile) * (1.0f / 3.0f);
+            const float left = 1.0f - smile * (4.0f - smile) * (1.0f / 3.0f), open = 1.0f - low.closed;
             Outline below    = o.moved(o.smile_corners, 1.0f);
             const float down = std::max(middle_of(o, lower) - middle_of(below, o.smile_lower), 0.0f) * left;
             const float ends = down + CheekRound * left;
             // The point that pulls the bow goes up by as much as its ends go down, in its middle.
             const Arc bow =
                 o.smile_lower.lower(down - CheekRound * left / o.smile_lower.pull + _style->lower_follow * pose.down);
-            below = below.moved({ends, ends}, 1.0f - low.closed);
-            cheek.emplace(below, bow.to(o.shut.to(o.smile_shut, smile), low.closed));
-            round = 4.0f * smile * (1.0f - smile) * (CheekSoft * (Radius * pattern_size()) * Sub);
+            // As the lids shut, it goes to the arc in which they meet, and its ends to the corners there.
+            const Outline::Corners meet{smiles.inner_y - below.inner_y, smiles.outer_y - below.outer_y};
+            below = below.moved({ends, ends}, open).moved(meet, low.closed);
+            cheek.emplace(below, bow.to(shuts, low.closed));
+            round = 4.0f * smile * (1.0f - smile) * open * (CheekSoft * (Radius * pattern_size()) * Sub);
+            lifts = smile * (CheekLifts * (Radius * pattern_size()) * Sub);
         }
-        const float late = smile * smile * smile;
-        lower            = lower.to(o.smile_lower, late);
-        o.shut = o.shut.to(o.smile_shut, smile);
-        // The corners go to one height evenly. Where they sink besides, they do it with the ends of the lower lid, and
-        // the middle of the upper lid stays where it is: else it would come down with them, and shut a low eye.
-        const float sinks = 0.5f * (o.smile_corners.inner + o.smile_corners.outer), ahead = sinks * (late - smile);
-        upper = upper.lower(-sinks * late / (1.0f + upper.pull));
-        o     = o.moved(o.smile_corners, smile).moved({ahead, ahead}, 1.0f);
+        lower  = lower.to(o.smile_lower, late);
+        upper  = upper.lower(-sinks * late / (1.0f + upper.pull));
+        o      = smiles;
+        o.shut = shuts;
     }
     upper = upper.lower(_style->lid_follow * pose.down).to(o.shut, up.closed);
     lower = lower.lower(_style->lower_follow * pose.down).to(o.shut, low.closed);
@@ -183,14 +190,14 @@ void Lids::set(const Pose& pose, int from, int to)
     // The outline counts in radii of the iris: an eye with a size of its own has all of it that many times as large.
     if constexpr (styles::Sized) {
         for (Curve* const line : {&upper_line, &lower_line, &shade_line}) line->grow(1.0f + pose.larger);
-        if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger;
+        if (cheek) cheek->grow(1.0f + pose.larger), round *= 1.0f + pose.larger, lifts *= 1.0f + pose.larger;
     }
     const int over = int(Over * up.closed * low.closed);
 
     const auto low_at = [&](float u) {
         const int lid = lower_line.at(u);
         if (!cheek) return lid;
-        const int bow    = cheek->at(u);
+        const int bow    = std::max(cheek->at(u), lid - int(lifts));
         const float near = std::max(round - std::abs(lid - bow), 0.0f);
         return std::min(lid, bow) - int(near * near / (4.0f * round));
     };
