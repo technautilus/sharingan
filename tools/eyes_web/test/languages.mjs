@@ -92,13 +92,18 @@ const sentences = ["tests/eye_style_rules.h", "tests/eye_style_ranges.h", "tools
     .filter((text) => /[a-z]{2}.* .*[a-z]{2}/.test(text)).map((text) => ({ file, text }));
 });
 need(sentences.length > 20, `there are only ${sentences.length} sentences in the rules of a style`);
-for (const language of languages) if (language !== "en") {
+for (const language of languages) {
   const { fields: ours, refusals } = WORDS[language], keys = Object.keys(refusals);
-  for (const { name } of fields) need(ours[name]?.length === 2, `${language}.js has no words for the number "${name}" of engine/kinds/style.h`);
+  if (language !== "en") for (const { name } of fields) need(ours[name]?.length === 2, `${language}.js has no words for the number "${name}" of engine/kinds/style.h`);
   for (const name in ours) need(fields.some((one) => one.name === name), `${language}.js: a style has no number "${name}"`);
   for (const { file, text } of sentences) need(keys.some((key) => key.includes(text)), `${language}.js has no refusal with the words "${text}" of ${file}`);
   for (const key of keys) need([...refusals[key].matchAll(/\{(\w+)\}/g)].every(([place]) => key.includes(place)), `${language}.js: "${refusals[key]}" has a place that the sentence has not`);
 }
+// No sentence of the page has a name out of the code: two words in one, or with a line between them.
+const inCode = /\b[A-Z]?[a-z]+[A-Z]\w*|\b[a-z]+_\w+/, texts = (one) => typeof one === "string" ? [one] : Object.values(one).flatMap(texts);
+for (const language of languages) for (const text of texts(WORDS[language]).filter((one) => !/StopWatch|GitHub/.test(one)))
+  need(!inCode.test(text.replace(/\{\w+\}/g, "")), `${language}.js: "${text}" has a name out of the code`);
+for (const { name, text } of fields) need(!inCode.test(WORDS.en.fields[name]?.[1] ?? text), `the page explains ${name} with a name out of the code: "${text}"`);
 
 // --------------------------------------------------- The visitors ------------------------------------------------------
 
