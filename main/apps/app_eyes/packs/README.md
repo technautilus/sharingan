@@ -5,7 +5,7 @@ A pack is all that a watch has: its eyes, the shape of the eye, how it behaves, 
 | Pack | What it is | Eyes | Measured on the watch |
 | --- | --- | --- | --- |
 | [`uchiha`](uchiha/README.md) | **Sharingan, the watch as it comes:** the eyes of the Uchiha and the Rinnegan. | 27 | Yes, in time |
-| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30, and Muzan at 30 always |
+| [`kimetsu`](kimetsu/README.md) | Four eyes of Demon Slayer, drawn after stills of the anime: Tanjiro, Nezuko, Rengoku and Muzan. | 4 | In time, with heavy scenes at 30, and Muzan always |
 | [`chainsaw`](chainsaw/README.md) | The eye of Makima in Chainsaw Man: rings of red in gold. | 1 | Not yet |
 | [`espada`](espada/README.md) | Bleach: Ulquiorra, as he comes and in his second release, each with its own lids and ball. | 2 | Yes, in time |
 | [`hollow`](hollow/README.md) | Bleach: the Hollow in Ichigo, with a black ball of the eye, and Grimmjow, each with its own lids and skin. | 2 | Yes, in time |
@@ -125,7 +125,6 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    | `EYES_KINDS` | The kinds of its eyes, from the least to the greatest: the words that a drawing may say as its `kind`. See [The words of a pack](#the-words-of-a-pack). | `low, middle, high, highest` |
    | `EYES_TAGS` | What an eye may carry besides: the words that a drawing may say in its `tags`. No more than 15. | None |
    | `EYES_ORDER` | The eyes, in the order of the right key: files of [`tools/eyes/patterns/`](../../../../tools/eyes/patterns/README.md), without `.py`. | The build stops: a pack has to name its eyes |
-   | `EYES_AT_30` | Which scenes have 30 pictures in a second and not 59: `Never`, `Heavy` or `Always`. See [Heavy scenes at 30](#heavy-scenes-at-30). | `Never` |
    | `EYES_MEASURED` | Up to four eyes in which the measuring firmware plays the scenes of the power, the heaviest to draw first. Only a pack with more than four eyes needs it. | The first and the last of `EYES_ORDER` |
    | `EYES_FIRST` | The eye that the app shows first when it is opened after the watch was switched on. | The first of `EYES_ORDER` |
 
@@ -332,44 +331,13 @@ A character without a pack has a sheet too: build `eye_sheet` with `-DEYES_CHARA
 
 `python3 tools/check.py sheets` builds and asks the sheets of all packs, and fails if one is refused. It also finds two packs that have the same character under two names. It is a part of the check of every pull request.
 
-## Heavy scenes at 30
+## How many pictures a second
 
-The panel shows 59 pictures in a second, and each may cost 16.8 ms. If a pack asks for more, some pictures come late, and the eye stutters. An even 30 looks better than that:
-
-```c++
-#define EYES_AT_30 Heavy
-```
-
-| The word | What has 30 pictures in a second | For which pack |
-| --- | --- | --- |
-| `Never`, or no line | Nothing | One that is in time |
-| `Heavy` | The power, a fight up to the end of its glare, and a light that the eye lights by itself: each as a whole, until its last light is gone. The calm eye keeps 59, also under a finger | One that is late only there, as most with a skin are |
-| `Always` | All that the eye does | One whose calm eye costs more than 16.8 ms already |
-
-- The movement is as fast as before: each picture goes on by two refreshes.
-- On the computer such scenes are even and whole up to 31 ms for a picture. A watch has shown pictures of up to 23.7 ms at this pace in time. More is not measured.
-- The first picture of a scene that nobody could foresee, a fight for example, still comes at the pace before it. A blink that is shut for a single refresh may fall between two pictures.
-- The word is for all eyes of a pack. The previews, the films and the living page always show 59.
-- A spin into another eye goes by its own cost, whatever the word is, but for `Always`: two pictures that are too heavy, and the rest of it runs at 30.
-
-First make the eye cheaper, and then use the word. It does not make a picture cheaper, and a glow at 59 is smoother.
-
-### An eye at an even 30
-
-Some eyes are late also when they are calm, and the others of their pack are not. Such an eye says it in its own style:
-
-```c++
-inline constexpr bool Even30 = true;  // In styles/<name>.h: 30 pictures a second in all that this eye does.
-```
-
-- It has this pace from its first picture to its last, whatever `EYES_AT_30` is, and never changes it. Its look, its blink and its answer to a finger are at 30 too. The other eyes keep their pace.
-- Between it and an eye at 59 the pace changes once: at the beginning of a change to it, and at the end of a change from it.
-- `muzan` has it, for the wide shade on his skin. In calm pictures that had 59 a second, a watch showed 58 one refresh late in five scenes. They took 17.2 to 18.4 ms, and a refresh takes 16.8. At the even 30 none was late, and each could have borne 4 ms more work or more.
-- The cost sheet names an eye that may need it: one with more painted pixels in a calm picture than any that a watch has drawn in time. Say it only when a watch has shown late pictures in calm scenes, or the eye is as heavy as `muzan`.
+A pack says nothing about this. The engine draws 59 pictures a second where the watch can, and settles at an even 30 for the rest of a scene where it cannot: [the pace](../../../../docs/ARCHITECTURE.md#the-pace). So a heavy eye works without a setting and without a run on the watch, only a little less smoothly. If you want it smoother, [make the eye cheaper](../../../../docs/PERFORMANCE.md#late-pictures). The previews, the films and the living page always show 59.
 
 ## Measured, or not
 
-The test cannot say whether the pictures of a pack are ready in time. A refresh of the panel is 16.8 ms, and the heaviest pictures of the watch as it comes cost about that much. A larger iris, more outlines or more light can be too much, and then the eye stutters.
+The test cannot say whether the pictures of a pack are ready in time. A refresh of the panel is 16.8 ms, and the heaviest pictures of the watch as it comes cost about that much. A larger iris, more outlines or more light can be too much, and then the scene runs at 30 pictures a second.
 
 - The cost sheet says what to expect: `eye_cost_pack_<name>` sets what the pack asks of the drawing, and of the fast memory, beside the watch as it comes. [What a part costs](../README.md#what-a-part-costs) says how to read it.
 - Only a watch can say it: [On the watch](../README.md#on-the-watch). Build the measuring firmware with the pack, `idf.py -B build/<name>_measure -DIDF_TARGET=esp32s3 -DEYES_PACK=<name> -DSTOPWATCH_EYES_PROFILE=ON build`, and read how many pictures were late, what the `ROOM` lines say, and what the line of the fast memory says.

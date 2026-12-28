@@ -115,7 +115,7 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_espada`, says aga
 | Fast memory of its tables | 137,850 bytes | 131,372 bytes | 5 % more |
 | Pixels of the skin | 154,522 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin. This pack needs no `EYES_AT_30`. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+The skin fills the round screen, so all of its rows are lit, and a blink sends more of it. The watch as it comes has no skin. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 

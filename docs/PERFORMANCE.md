@@ -2,13 +2,16 @@
 
 For anybody, person or AI agent, whose eye stutters, tears or costs too much. Find what you see in the first table, and go to the section behind it. The words are in the [glossary](ARCHITECTURE.md#glossary).
 
-**The rule.** A calm scene runs at 59 pictures a second: each may cost 16.8 ms. A heavy scene (the power, a glow, a fight) may run at an even 30 as a whole. No picture is ever torn, and no scene mixes the two paces. A design is not dropped because it is slow: it is made cheaper, or its heavy scenes run at 30.
+**The rule.** The engine draws 59 pictures a second where it can, and settles at an even 30 for the rest of a scene where it cannot: [the pace](ARCHITECTURE.md#the-pace). It finds that out by itself, and whoever makes an eye sets nothing for it. No picture is torn, and no scene goes to and fro between the two paces. A few late pictures where the pace changes are all right.
+
+So a heavy eye is no fault. This page is for whoever wants an eye to be smoother than that, and for work on the engine. The default stays at 59 in all that it does.
 
 ## What you see, and what to do first
 
 | What you see | What it most likely is | Do this first | Stop when |
 | --- | --- | --- | --- |
-| [Late pictures](#late-pictures): `late=` is not 0, or the eye stutters | The style: a skin, a line along the lids, a large iris. Then the glow on top of it | Read the `PARTS` line of that scene, and take the largest part first | `late=0`, and `bears` is 0.5 ms or more |
+| [Late pictures](#late-pictures): `late=` is not 0, or the eye stutters | More than one or two in a scene, or some at 30: a fault, or a picture of more than 31 ms. One or two where the pace goes down: nothing | Read the `PARTS` line of that scene, and take the largest part first | `late=` is no more than that |
+| [A scene at 30](#late-pictures): `slow=` is not 0, and you want it at 59 | The style: a skin, a line along the lids, a large iris. Then the glow on top of it | The same | `slow=0`, and `bears` is 0.5 ms or more |
 | [A tear](#a-tear): `TORN` in the log, or an edge across the picture | A row of pictures that each cost more than a refresh | The same as for late pictures | No `TORN` in a whole run |
 | [`eye_cost_test` fails](#the-cost-test-fails) | The default asks for more: a part got into the pack `uchiha`, or the engine draws more | Look at `git diff` for a change that you did not mean for the default | The test passes with `tests/cost_measured.txt` untouched, or a watch has measured the new default |
 | [`parts outside:` names a part](#too-little-fast-memory), or a build warns that little stays free | A new table, or a larger one | `python3 tools/fast_memory.py <folder of the build>`, and take back what you added last | `parts outside: none`, and 8 KB are free |
@@ -23,16 +26,16 @@ For anybody, person or AI agent, whose eye stutters, tears or costs too much. Fi
 grep -aE "^(POWER|PARTS|ROOM)" run.log
 ```
 
-`POWER` names the scene and says `late=`. `ROOM` says `bears=`: so much more work every picture could take before one is late. `bears=none` means that some were late.
+`POWER` names the scene and says `late=`. `ROOM` says `bears=`: so much more work every picture could take before one is late. `bears=none` means that some were late. `slow=` counts the pictures at 30.
 
 **2. See how much is too much.** Take the first number of `cost=` in the `ROOM` line. That is the heaviest picture.
 
 | Heaviest `cost` | What it means |
 | --- | --- |
 | up to 17 ms | In time, mostly with 1 ms or more to spare. Done |
-| 17 to 19 ms | In time or not, by how many come in a row. One cheaper part is mostly enough |
-| 19 to 22 ms | Many late pictures. Change the design (step 4), or run the scene at 30 |
-| more than 22 ms | Faster code alone will hardly do. Change the design and run the scene at 30 |
+| 17 to 19 ms | At 59 or at 30, by how many come in a row. One cheaper part is mostly enough for 59 |
+| 19 to 22 ms | The scene runs at 30. For 59 change the design (step 4) |
+| more than 22 ms | The scene runs at 30, and faster code alone will hardly change that |
 
 **3. Find the part.** Read the `PARTS` lines of the scene that say `with the power or a glow` (the skin has a line of its own), and hold them against this table. The numbers are ms for one picture.
 
@@ -61,15 +64,17 @@ All parts from `figure` on are sums of both cores. **1 ms less in one of them ma
 | Twice the outlines in one scene | Leave `Afterimage` out of `EYES_EFFECTS`: it draws the pattern twice | One heavy scene less |
 | `halo` | A shorter glow: `EmberOf = 0` in the character stops the glow by itself, `GlareGlow = 0` the one after a fight | Fewer heavy scenes. A glow that stays costs the same |
 
-What [the profile of the eye](DEVELOPMENT.md#the-character-of-an-eye) asks for stays. If that is what is dear, go to step 5.
+What [the profile of the eye](DEVELOPMENT.md#the-character-of-an-eye) asks for stays. If that is what is dear, leave the scene at 30 (step 5).
 
 Change one thing, and look at [the cost sheet](#without-a-watch) before you ask for a run.
 
-**5. Let the heavy scenes run at 30.** An even 30 looks better than 59 with gaps. A pack asks for it with one line in its `pack.h`: `#define EYES_AT_30 Heavy`. [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) says which scenes that are. Measured on 27 and 28 December 2026 with `kimetsu`: none of its heavy scenes was late. If one eye is late when it is calm too, its style says `Even30 = true`, and it has 30 in all that it does: [An eye at an even 30](../main/apps/app_eyes/packs/README.md#an-eye-at-an-even-30). Without either line the engine does it by itself in only one place: a spin into another eye that is too heavy (`Rhythm`, `engine/model/rhythm.h`). The log counts the pictures at this pace as `slow=`.
+**5. Or leave it at 30.** An even 30 looks better than 59 with gaps, and the engine sees to it. On a watch, pictures of up to 23.7 ms were in time at this pace on 27 and 28 December 2026. On the computer all are up to 31 ms.
+
+Until the end of December 2026 a pack had to ask for this itself, with a line `EYES_AT_30` or the number `Even30` of a style, and the file of a pack with `at_30`. All three are gone.
 
 **6. Only then the code.** See [What is still open](#what-is-still-open). Read [the traps](#traps) first.
 
-**A good result:** `late=0 torn=0` in every scene, and `bears` of 0.5 ms or more. That is the rule for the default, and a good aim for a pack.
+**A good result for the default:** `late=0 torn=0 slow=0` in every scene, and `bears` of 0.5 ms or more. **For any other pack** `torn=0` is enough, with one or two late pictures in a scene that goes down to 30.
 
 ## A tear
 
@@ -248,7 +253,7 @@ The times are from a watch and are sums of both cores, unless the line says othe
 | **The outlines** (pull request 11) | Default, 佐助 · 永恒 in a glow: `edges` 2.60 to 1.96, `lay` 3.21 to 2.35, `bears` 2.25 to 3.00 |
 | **The skin near an edge, and the line along the lids** (not on `main` yet) | `drawn`, 灶门炭治郎 in a glow: `skin` 4.62 to 3.46, `lids` 5.38 to 4.15, late pictures 10 to 2 |
 | **The loop of the shadow under the lid** (not on `main` yet) | Default, 佐助 · 永恒 in a glow: `lids` 2.90 to 2.38, `bears` 2.25 to 2.50 |
-| **The shade on the skin** (not on `main` yet) | It asked in every column of every strip where its edges are, also inside the eye, and worked out each pixel. Now it fills its area and asks only at the edges, and a strip of skin and paint is kept while the lids stand. A calm picture of 无惨: 13.5 to 4.1 ms (counted). On a watch, on 28 December 2026, the skin of 无惨 took 14.7 to 17.5 ms with the old way, 7.0 to 9.1 with the new one, and 3.1 to 3.7 without a shade. 386 of his pictures were late with the old way and 58 with the new one, so he has 30 pictures a second in all that he does: `Even30` in his style. The shade of 仙人 was in time at 59 |
+| **The shade on the skin** (not on `main` yet) | It asked in every column of every strip where its edges are, also inside the eye, and worked out each pixel. Now it fills its area and asks only at the edges, and a strip of skin and paint is kept while the lids stand. A calm picture of 无惨: 13.5 to 4.1 ms (counted). On a watch, on 28 December 2026, the skin of 无惨 took 14.7 to 17.5 ms with the old way, 7.0 to 9.1 with the new one, and 3.1 to 3.7 without a shade. 386 of his pictures were late with the old way and 58 with the new one, so he has 30 pictures a second. The shade of 仙人 was in time at 59 |
 
 ## What is still open
 
@@ -256,7 +261,6 @@ Ask in an issue before you begin one of these: somebody may be at it.
 
 | What | What it might bring | What speaks against it |
 | --- | --- | --- |
-| **The even 30** for heavy scenes | Ends lateness and tears in scenes up to about 30 ms a picture. Pictures up to 23.7 ms have been measured at this pace, heavier ones only simulated | Movement in those scenes is less smooth. `EYES_AT_30`, see [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30) |
 | **The light on a skin** | It asks for the edge of the eye through a small function that lies in the flash, about 800 times a picture. Counted, both cores, for 灶门祢豆子 in a glow: 3.6 to 2.3 ms | A repair is written, and no watch has measured it |
 | **Each core sorts the outlines of its own half** (branch `outlines/sort`, `d5ab7c2`) | Counted: 0.13 to 0.17 ms in a fight, 0.33 ms in the heaviest afterimage, nothing in a glow at rest | Finished and parked: too little for a run of its own |
 | **Keep the edges of an eye that rests** | Part of `edges`, which is about 2 ms in 佐助 · 永恒 | Needs fast memory, and brings nothing while the eye moves |
