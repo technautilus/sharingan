@@ -377,6 +377,10 @@ foreach(library eyes eyes_all_effects eyes_standing eyes_fingers eyes_gestures e
     add_executable(${name} gaze_preview.cpp)
     target_link_libraries(${name} PRIVATE ${library})
 endforeach()
+# And one with no eyes of its own: it is given the file of any pack, and shows what is in it. The builds that are given a
+# file are all the same, whatever pack they are named after.
+add_executable(gaze_preview_file gaze_preview.cpp)
+target_link_libraries(gaze_preview_file PRIVATE eyes_given_effects_${watch})
 
 # The tests that compare pictures: ctest --test-dir build/eyes_preview
 enable_testing()
@@ -817,6 +821,12 @@ foreach(pack ${given_packs})
                      -DOTHER=$<TARGET_FILE:own_effects_films_given_${pack}> "-DSAY_OTHER=${file_of_${pack}}"
                      -P "${repo}/tests/same_output.cmake")
 endforeach()
+# And what the guide says to do with a file (packs/README.md): the pictures of an eye from the file of its pack, with its
+# lids, a finger, shaking and keys, are those of the build of the pack.
+add_test(NAME gaze_preview_file_test
+         COMMAND ${CMAKE_COMMAND} -DONE=$<TARGET_FILE:gaze_preview_pack_espada> -DSAY=sums
+                 -DOTHER=$<TARGET_FILE:gaze_preview_file> "-DSAY_OTHER=${file_of_espada};sums"
+                 -P "${repo}/tests/same_output.cmake")
 # The same for the changes between its eyes.
 foreach(pack ${given_packs})
     set(library eyes_pack_${pack})
