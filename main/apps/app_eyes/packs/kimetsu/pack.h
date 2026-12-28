@@ -24,8 +24,4 @@
 // character names it, and by itself it is for eyes without a white.
 #define EYES_CHANGES Kindle, Dilate
 
-// The skin lights the whole screen, and the light of a power lies on all of it: the heavy scenes have 30 pictures a
-// second, one after two refreshes of the panel.
-#define EYES_AT_30 Heavy
-
 #define EYES_ORDER tanjiro, nezuko, rengoku, muzan

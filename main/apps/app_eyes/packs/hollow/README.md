@@ -114,7 +114,7 @@ This is what its cost sheet, `build/eyes_preview/eye_cost_pack_hollow`, says aga
 | Pixels of the skin | 169,452 | 0 | new |
 | Pixels of the line along the lids | 1,975 | 0 | new |
 
-The skin fills the round screen, so all of its rows are lit. The watch as it comes has no skin and no line along the lids. This pack has both and still needs no `EYES_AT_30`: it draws no outline and little colour. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+The skin fills the round screen, so all of its rows are lit. The watch as it comes has no skin and no line along the lids. This pack has both and was still in time at 59: it draws no outline and little colour. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## In the list of the README
 

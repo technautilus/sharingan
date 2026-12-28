@@ -150,7 +150,6 @@ These are four people and not one eye that awakens, and no eye of them turns. Wh
 | | |
 | --- | --- |
 | The shape of the eye | [`styles/tanjiro.h`](../../styles/tanjiro.h): the large, tall eye of the young characters. The lids touch the iris above and below, so no white is seen there, and the iris takes 54 % of the screen. [`nezuko`](../../styles/nezuko.h) changes the line and the skin. [`rengoku`](../../styles/rengoku.h) and [`muzan`](../../styles/muzan.h) have lids of their own too, and an iris of 44 %. |
-| Its pace | `EYES_AT_30 Heavy`: the power, a fight and a light have 30 pictures a second, because the skin lights the whole screen. The calm eye has 59. But for Muzan: his shade asks for more, so he has 30 in all that he does (`Even30` in [his style](../../styles/muzan.h)). |
 | Its character | One for each eye, as the [profiles](#profiles) say: [`tanjiro`](../../characters/tanjiro.h), which is also that of the pack, [`nezuko`](../../characters/nezuko.h), [`rengoku`](../../characters/rengoku.h) and [`muzan`](../../characters/muzan.h). |
 | What its power shows | `Afterimage, Glow, Heartbeat, Negative`. `Beam` is built too, but only as the gesture of Rengoku after a fight. Not the turn: these eyes have an above and a below, and would stand on their heads. |
 | How one eye turns into another | `Dilate`: the pupil opens as wide as the iris and closes on the next eye. To Muzan and away from him `Kindle`: the light goes out, and the other eye lights up. His character names it. |
@@ -183,11 +182,13 @@ Without a watch: `build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rg
 - **Tanjiro, Nezuko and Rengoku** have 30 in their powers and in part of their fights, and else 59. The heaviest picture took 21.33 ms, in the glow of Nezuko. The least room was left in her fight: every picture could have borne 1.50 ms more work.
 - 10,427 bytes of the fast memory were left, the largest piece 8,192 bytes, and no table lay outside it.
 
-**Why Muzan has an even 30.** On the same day, at commit 1d02d90f, his calm pictures were meant for 59 a second, and 58 of 2,294 came late. Without the shade none did, and the skin took 3.1 to 3.7 ms. As the shade was drawn first, 14 to 28 of a hundred of his pictures came late.
+These paces were still set by hand: now the engine finds them by itself ([the pace](../../../../../docs/ARCHITECTURE.md#the-pace)), and no run has been made with that yet.
+
+**Why Muzan had an even 30.** On the same day, at commit 1d02d90f, his calm pictures were meant for 59 a second, and 58 of 2,294 came late. Without the shade none did, and the skin took 3.1 to 3.7 ms. As the shade was drawn first, 14 to 28 of a hundred of his pictures came late.
 
 **Before the fold and the shade,** on 27 December 2026 at commit a2364776, nothing was late or torn either. The heaviest picture took 20.41 ms, in the glow of Nezuko, and every picture could have borne 2.75 ms more work or more.
 
-Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes have 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
+Its cost sheet, `build/eyes_preview/eye_cost_pack_kimetsu`, says what is heavy. The skin lights the whole screen, 170,580 pixels, 92 % more than the heaviest measured picture of the watch as it comes. The line has up to 29,228 pixels, and the fold and the shade up to 32,106, with Muzan. The most work is in Rengoku's light: 109,714 pixels are filled with colour, 19 % more than in that picture. That is why the heavy scenes had 30 pictures a second. The tables take 10,226 bytes more of the fast memory than those of the watch as it comes. [Measured, or not](../README.md#measured-or-not) says what a run on the watch is.
 
 ## Where the designs come from
 

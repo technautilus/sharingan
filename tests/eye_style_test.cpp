@@ -125,6 +125,7 @@ void lids_take()
     std::vector<uint16_t> strip(8 * ScreenSize), lit;
     uint32_t dice = 1;
     long shadow = 0, edges = 0;
+    bool shades = false;  // A style may have no shadow under its lids.
     std::vector<const Style*> seen;
     for (const EyeDesign& design : designs()) {
         auto lids = std::make_unique<Lids>();
@@ -132,6 +133,7 @@ void lids_take()
         const Style& style = lids->style();
         if (std::find(seen.begin(), seen.end(), &style) != seen.end()) continue;
         seen.push_back(&style);
+        shades         = shades || (style.shadow_deep > 0.0f && style.shadow_light < 1.0f);
         const int tone = int(32.0f * style.shadow_light + 0.5f);
         for (int pose = 0; pose < 24; ++pose) {
             lids->set({.upper = (pose % 6) / 5.0f, .lower = (pose % 4) / 3.0f, .glare = pose / 12 * 0.7f,
@@ -173,7 +175,8 @@ void lids_take()
             }
         }
     }
-    need(shadow > 10000 && edges > 1000, "the lids of this style throw a shadow, and have edges");
+    need(edges > 1000, "the lids of this style have edges");
+    need(shadow > 10000 || !shades, "the lids of this style throw a shadow");
 }
 
 // Every kind of eye lives in this style for a while, is shaken and uses its power: nothing is drawn outside the
@@ -224,7 +227,14 @@ void bleeding()
     Picture picture;
     Panel panel;
     uint32_t now = 0;
-    long most = 0, room = 0;  // The most pixels of blood in a picture, and the night below the lids in that one.
+    // The most pixels of blood in a picture, and the night below the lids in that one: only in the columns in which the
+    // blood runs down (engine/view/tears.h, Runs, in radii of the iris). Lids that lie at the rim of the screen, or
+    // beyond it, leave it no room there.
+    long most = 0, room = 0;
+    const auto runs = [](int x) {
+        const float at = (x + 0.5f - Radius) / IrisRadius;
+        return std::fabs(at + 1.12f) <= 0.13f || std::fabs(at - 1.42f) <= 0.17f;
+    };
     bool asked = false;
     for (int i = 0; i < 1500; ++i) {
         if (i >= 500 && !asked) asked = screen->cast(screen->life().effects().named("blood"));
@@ -246,7 +256,7 @@ void bleeding()
                 for (const int beside : {-1, 0, 1})
                     edge = std::max(edge, posed.lids->outer(std::clamp(x + beside, 0, ScreenSize - 1)).lower);
             for (int y = std::max(edge / Sub + soft + 1, 0); y < ScreenSize; ++y) {
-                night += std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius;
+                night += runs(x) && std::hypot(x + 0.5f - Radius, y + 0.5f - Radius) <= Radius;
                 const int c = __builtin_bswap16(picture[y * ScreenSize + x]);
                 if (c == 0) continue;
                 // With a skin around the eye the blood runs over that, and all else is skin.
@@ -263,10 +273,9 @@ void bleeding()
         }
         if (red > most) most = red, room = night;
     }
-    std::printf("an eye bleeds in it: %ld pixels of blood at most\n", most);
-    // An eye that fills the screen leaves little night for the blood to run through.
-    need(most > std::min(5000L, room / 10), "there is a good deal of blood: at most " + std::to_string(most) +
-                                                " pixels, in a night of " + std::to_string(room) + " below the lids");
+    std::printf("an eye bleeds in it: %ld pixels of blood at most, where %ld have room\n", most, room);
+    need(most >= std::min(5000L, room / 2), "there is a good deal of blood: at most " + std::to_string(most) +
+                                                " pixels, where " + std::to_string(room) + " have room below the lids");
     assert(asked && panel.seams == 0 && !screen->life().casting());
 }
 
@@ -354,7 +363,11 @@ void faces()
     const float bows = bow();
     lids->set(rest);
     const float hung = bow();
+    // A lid that rests below the screen has no row there: what it bends by at rest is not known, and nothing to compare
+    // with.
+    const bool known = at_rest.lower < ScreenSize;
     for (const float smile : {0.33f, 0.5f, 0.67f, 0.85f}) {
+        if (!known) break;
         with(rest.upper, smile, 0.0f);
         need(bow() > bows - 0.35f * (bows - hung),
              "the lower lid is a bow in " + said(smile) + " of a smile, as in a whole one: it bends up by " +
@@ -418,8 +431,11 @@ void faces()
     // A style that is made with mirrored() has its inner corner at the right.
     const float inner = o.worried_corners.inner > o.worried_corners.outer ? -1.0f : 1.0f;
     with(rest.upper, 0.0f, 1.0f);
-    need(inner * (lean() - level) < 0.0f,
-         "the upper lid of an angry eye goes down towards the inner corner: by " + said(lean() - level) + " pixels.");
+    need(inner * (lean() - level) < 0.0f, "the upper lid of an angry eye goes down towards the inner corner: by " +
+                                              said(lean() - level) +
+                                              " pixels. The arc is made from the lid at rest. If that does not suit "
+                                              "this eye, give it one: angry_upper in "
+                                              "engine/kinds/outline.h.");
     need(rows(*lids, middle).upper < Radius, "an angry eye sees with its pupil: now the lid is " +
                                                  said((rows(*lids, middle).upper - Radius) / IrisRadius) +
                                                  " radii below the middle.");
@@ -476,11 +492,48 @@ void faces()
         (at_rest.lower - smiles.lower) / open, level, inner * (worried - angry));
 }
 
+// Between the iris and the white lies the line of the style, and without a line nothing: no pixel there is darker than
+// both of them, at rest, looking aside and glowing.
+void rim()
+{
+    int with = 0, without = 0;
+    for (int i = 0; i < int(designs().size()); ++i) {
+        const Style& style = styles::of(designs()[i]);
+        if (!designs()[i].white || !style.whole_eye) continue;
+        PosedEye eye(designs()[i]);
+        eye.bare         = true;
+        EyeDesign design = designs()[i];  // The same eye, light from the middle to the rim.
+        design.inner = design.middle = design.outer = {240, 240, 240};
+        design.contours = {}, design.rings = {}, design.stops = {};
+        design.pupil = design.core_in = design.core_out = 0.0f;
+        eye.figure.put(design, 0.0f);
+        eye.iris->show(design);
+        const float radius = styles::iris_radius(style);
+        for (const Pose& pose : {Pose{.white = 1.0f}, Pose{.look = {0.4f, 0.0f}, .white = 1.0f}, Pose{.white = 1.0f, .glow = 0.8f}}) {
+            Picture picture;
+            eye.draw(pose, picture);
+            // From the white at the left of the iris to its middle.
+            const uint16_t* const row = &picture[ScreenSize / 2 * ScreenSize];
+            const int from = int(Radius - 1.15f * radius), to = ScreenSize / 2;
+            const int white = brightness(row[from]), iris = brightness(row[to]);
+            int darkest = white;
+            for (int x = from; x < to; ++x) darkest = std::min(darkest, brightness(row[x]));
+            const bool dark = darkest < std::min(iris, white) * 9 / 10;
+            need(dark == (style.rim_line > 0.0f),
+                 std::string(designs()[i].name) + (dark ? ": the style has no line, and something dark lies between the iris and the white"
+                                                        : ": the line around the iris is not seen"));
+        }
+        ++(style.rim_line > 0.0f ? with : without);
+    }
+    std::printf("%d irises have the line of their style, and %d meet the white without one\n", with, without);
+}
+
 }  // namespace
 
 int main()
 {
     shape();
+    rim();
     faces();
     aside();
     round_screen();

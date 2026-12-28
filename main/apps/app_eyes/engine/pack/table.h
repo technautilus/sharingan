@@ -60,14 +60,14 @@ public:
     {
         return _pack.characters.characters;
     }
-    // Its own effects, and its word for the heavy scenes: At30, or NoWordAt30 if the file has no record of effects.
+    // Its own effects, and whether the file has that record: one without it has those of the engine that shows it.
     std::span<const OwnEffect> effects() const
     {
         return _pack.effects.effects;
     }
-    uint8_t at_30() const
+    bool has_effects() const
     {
-        return _pack.effects.at_30;
+        return _pack.effects.given;
     }
     // Its own changes, and which one is for all. Nothing if the file has no such record.
     const OwnChanges& changes() const

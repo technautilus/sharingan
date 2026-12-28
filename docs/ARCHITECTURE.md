@@ -169,9 +169,14 @@ The panel begins a new pass every 16.82 ms: a **refresh**. That is 59 times a se
 
 **A picture may take longer than a refresh and still be in time.** Its work begins a little before its refresh, which leaves a reserve. A picture that takes slightly too long only delays the start of the next one. A row of them uses up the reserve. For this reason the measurement gives not only whether a picture was late, but also how much more work the pictures could bear: see [How speed is measured](#how-speed-is-measured).
 
-**A change that is too heavy.** If two pictures in a row take more than 7/6 of a refresh while one eye spins into another, the rest of that spin gets a new picture in every *second* refresh. An even, slower rhythm looks smoother than an uneven one.
+**A scene that is too heavy.** <a name="the-pace"></a>The engine finds the pace by itself. It draws 59 pictures a second. When a row of pictures takes a third of a refresh more than it has, all together, the rest of the scene gets a new picture in every *second* refresh: 30 a second. An even, slower rhythm looks smoother than an uneven one, and the reserve is not used up yet at that moment. The rule is the same for everything that an eye does:
 
-**A scene that is too heavy.** A pack can ask for the same pace for all its heavy scenes: `EYES_AT_30`, see [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30). A single eye can ask for it in all that it does, with `Even30` in its style: then the pace changes only at the beginning or the end of a change into another eye. The default asks for neither.
+- **A scene** lasts from the moment in which something begins (a finger, a power, a fight, a light, a change of eyes) until the eye is calm again. The pace goes down once in it at most, and never up before its end.
+- **A calm eye** that is too heavy has 30 until the next scene is over. Then it tries 59 again.
+- **One single picture** that is held up changes nothing, however long it takes.
+- **The movement** is as fast as before: each picture goes on by two refreshes. A press is still answered in the next picture.
+
+Nobody who makes an eye sets or measures anything for this. It is a few lines in `Rhythm::next()`, `engine/model/rhythm.h`, and `EyeScreen::scene()` says whether something goes on.
 
 <a name="how-a-pack-plugs-into-this"></a>
 
@@ -230,7 +235,7 @@ The engine includes only itself, standard C++ and `choice.h`. Two files are seam
 
 `Life` (`engine/model/life.h`) has a list of at most 20 steps: wait, jump, shut the lids, open them, begin an effect, and so on. When the list is done, `plan()` writes a new one. The engine has its own dice (`engine/model/dice.h`): the same seed gives the same life on a watch, on a computer and in a browser. All tests that compare pictures rely on this.
 
-It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/answers.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink.
+It has four moods. *Calm:* rest, glance, lose interest, stare, glow a little. *Fight:* while the watch is shaken, one jump after another. *Won:* after a fight a **glare** with narrowed lids. An eye that does not fight answers in another way: its character names the answer, and `engine/kinds/answers.h` lists them. *Power:* after a tap, or now and then by itself, a **stare** and then an effect. After a key or while a finger turns it, the eye is a flat pattern without lids until its first blink. An eye that never blinks is whole again as soon as the pattern is there and turns slowly.
 
 `held()` in `engine/model/pose.h` keeps the numbers within what the drawing can follow, for example `near` from -0.5 to 0.5. The stare and two effects together may ask for more than each of them alone.
 
@@ -289,7 +294,7 @@ The **lid line** (`LidLine`) lies along the outside of the opening. The **skin**
 
 On the skin lies what a style paints there (`Paint`): a **shade** around the lid line and a **fold** above the upper lid. Both are made from the outer edges of the line, so they follow it. Paint only takes light away: a pixel keeps a part of each of its colours, so the light of a halo stays visible on it. `Skin` says in which rows of each piece of the lid line there is nothing but skin. There `Paint` fills the area, and it asks pixel by pixel only where an edge runs. Its tables and its code are not in the fast memory.
 
-All of these cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. A pack can let such scenes run at 30 pictures a second: [Heavy scenes at 30](../main/apps/app_eyes/packs/README.md#heavy-scenes-at-30).
+All of these cost nothing in a watch whose styles have none: the code is not built. A skin takes less time than it did, but the heaviest pictures with one are still late. Such scenes run at 30 pictures a second by themselves: [the pace](#the-pace).
 
 ## Fast memory
 
@@ -344,7 +349,7 @@ State of December 2026. `git log` has the current state.
 
 | | What |
 | --- | --- |
-| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack, with their styles, characters, effects and changes. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. An even 30 pictures a second for the heavy scenes of a pack. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
+| **Done** | Effects as descriptions. Packs as files of names. Engine and content apart, with a test at the border. The cost sheet, and the room in the measuring run. Styles and characters as values, also for single eyes. Patterns that stand upright. The lid line. The skin, as a first version. Limits for effects and for the pose. Kinds and tags: a pack has its own words for its eyes. Eyes from bytes: the watch reads its eyes from the file of the pack, with their styles, characters, effects and changes. A smaller iris for single eyes. An iris that is a tall oval. Effects for single eyes, by a list in the character. Effects that move the lids and the look. What a pack does not say is nobody's, and no longer the Uchiha's. A character says how it answers to shaking, whether its pattern turns, and what it does under a finger. Changes that do not turn a pattern. Gestures: an eye nods or twitches by itself. An answer of its own to a tap, and a point where the look rests. The engine finds the pace of each scene by itself, 59 or an even 30 pictures a second. The [living page](https://yunho7687.github.io/irisling/) with its editor, in English, Chinese and Japanese. |
 | **In work** | Shapes in other colours than black, highlights on the iris. **Traits of its own:** the faces of the lids in the calm life of an eye, beyond an effect, a gesture and shaking ([issue 9](https://github.com/yunho7687/irisling/issues/9)). |
 | **To come** | The controls in the file of the pack too. The end of the compiled way ([issue 162](https://github.com/yunho7687/irisling/issues/162)). Then **a pack without a new build**: a watch loads the file of another pack. The partition `packs` in `partitions.csv` is for it. The watch already looks there, and nothing writes it yet. A page that puts such a pack on a watch from the browser. |
 

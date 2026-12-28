@@ -696,8 +696,7 @@ void effects_of_the_power()
     const auto text  = [](const std::string& said) { return Bytes(said.begin(), said.end()); };
 
     const Tried whole(sound());
-    need(whole.pack.effects.at_30 == 0 && whole.pack.effects.effects.size() == 6,
-         "the pack has its effects and its rhythm");
+    need(whole.pack.effects.given && whole.pack.effects.effects.size() == 6, "the pack has its effects");
     const EffectSaid& its = whole.pack.effects.effects[turn];
     need(std::string_view(its.name) == "Turn" && std::string_view(its.joins) == "RingPush",
          "they are called as the lists call them");
@@ -707,16 +706,14 @@ void effects_of_the_power()
 
     // What is left out is what a description leaves out, and a file without the record says nothing of either.
     File file(sound());
-    file.at(8).drop(1);
-    need(Tried(file.bytes()).pack.effects.at_30 == 1, "who does not say it has the heavy scenes at 30");
     file.at(8).drop(2);
     const Tried none(file.bytes());
-    need(!none.fault && none.pack.effects.effects.empty(), "a pack may have no effect: " + said(none.fault));
+    need(!none.fault && none.pack.effects.given && none.pack.effects.effects.empty(),
+         "a pack may have no effect: " + said(none.fault));
     file = File(sound());
     file.records.erase(file.records.end() - 2);
     const Tried before(file.bytes());
-    need(!before.fault && before.pack.effects.at_30 == NoWordAt30,
-         "a pack need not have the record: " + said(before.fault));
+    need(!before.fault && !before.pack.effects.given, "a pack need not have the record: " + said(before.fault));
     File old(write(before.pack));
     need(old.records.size() == 8 && old.head[16] == 0, "and is written without it, and asks for no words");
     file = File(sound());
@@ -729,7 +726,6 @@ void effects_of_the_power()
          "the tags of an effect are bits: " + said(tagged.fault));
 
     // What a single number says.
-    refused("a rhythm that is none", [](File& f) { f.at(8).at(1).data[0] = 3; }, Wrong::Range, 8, "at_30");
     refused("an effect without a name", [&](File& f) { of(f, glow).drop(1); }, Wrong::Missing, 8, "name");
     refused("an effect with an empty name", [&](File& f) { of(f, glow).at(1).data.clear(); }, Wrong::Range, 8, "name");
     refused("a name of 41 letters", [&](File& f) { of(f, glow).at(1).data = Bytes(41, 'a'); }, Wrong::Range, 8, "name");

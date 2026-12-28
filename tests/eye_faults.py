@@ -61,7 +61,6 @@ SKINNED = ("EYES_STYLE=../../../../tests/eye_skinned", ["eye_skin_test"])
 ALL_SKIN = ("EYES_STYLE=../../../../tests/eye_all_skin", ["eye_skin_test"])
 TWO_LINED_SKINS = ("EYES_PACK=../../../../tests/packs/drawn", ["eye_skin_test"])
 PAINT, PAINT_H = "engine/view/paint.cpp", "engine/view/paint.h"
-EVEN_30 = ("EYES_PACK=../../../../tests/packs/even_30", ["eye_even_30_test"])
 PAINTED = ("EYES_PACK=../../../../tests/packs/painted", ["eye_paint_test"])
 TWO_SKINS = ("EYES_PACK=../../../../tests/packs/two_skins", ["eye_skin_test"])
 TWO_LINES = ("EYES_PACK=../../../../tests/packs/two_lines", ["eye_lid_line_test"])
@@ -127,6 +126,13 @@ FAULTS = {
     "no time to spare for a picture that falls further behind": (RHYTHM, "LastChance = 600", "LastChance = 100"),
     "nobody asks how far the last picture fell behind": (RHYTHM, "now + LastChance + _behind", "now + LastChance"),
     "no signal of the panel for 36 minutes": (RHYTHM, "if (since > UINT32_MAX - Refresh)", "if (int32_t(since) < 0)"),
+    "a scene that is too much work keeps 59": (RHYTHM, "if (_over >= TooMuch) _refreshes = 2;", ""),
+    "one picture that is held up is reason enough for 30": (RHYTHM, "std::min(over, Most)", "over"),
+    "the pace goes down when a picture is late, and not before": (RHYTHM, "TooMuch = 2 * Most", "TooMuch = 4 * Most"),
+    "the pace goes up in the middle of a scene": (RHYTHM, "if (_scene && !scene) calm();", "if (_over == 0) calm();"),
+    "the pace stays at 30 when the scene is over": (RHYTHM, "if (_scene && !scene) calm();", ""),
+    "a calm eye that is too much work goes to and fro": (RHYTHM, "if (_scene && !scene) calm();", "if (!scene) calm();"),
+    "a screen that was dark goes on at 30": (RHYTHM, "        _in_step = false;\n        calm();", "        _in_step = false;"),
     "a picture that is ready early goes out a refresh too soon": (RHYTHM, "        if (const int early = between(_shown, _meant); early > 0) _shown += early * Refresh;\n", ""),
     "a key changes the eye of a dark screen": (INPUT, "if (result.pressed && raw.dark) _waking = true;", ""),
     "the second key of a pair counts on a screen that the first one has woken": (INPUT, "if (!_left.down && !_right.down) _waking = false;", "_waking = false;"),
@@ -205,7 +211,7 @@ FAULTS = {
     "the halo makes a white darker": (FEEL, "HaloTint    = 0.25f", "HaloTint    = 1.00f"),
     "rings far from the iris are as light as those in its halo": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = _shine *"),
     "rings in the halo are no lighter": (IRIS, "const float shine = (1.0f + (_shine - 1.0f) * way * way) *", "const float shine = 1.0f *"),
-    "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::RimEnd;"),
+    "the halo on a white is not asked for": (RASTER, "const float plain_from = std::min(iris.evenFrom(), TablesEnd);", "const float plain_from = Iris::rim_end(pattern_size());"),
     "the rim is asked from where the halo begins": (RASTER, "            rim_from = std::min(rim_from, to);\n", "            rim_from = from;\n"),
     "a key leaves the glow": (LIFE, "pose.split *= part, pose.glow *= part;", "pose.split *= part;"),
     "the glare and the glow add up": (SCREEN_H, "pose.bright * (1.0f - pose.glow)", "pose.bright"),
@@ -406,11 +412,6 @@ FAULTS = {
     "the edge of the shade is soft the wrong way round": (PAINT, "edge.below ? edge.across : -edge.across;\n    int way", "edge.below ? -edge.across : edge.across;\n    int way", PAINTED),
     "the edge of the shade lies a row too high": (PAINT, "edge.start + way / (2 * Piece)", "edge.start - Sub + way / (2 * Piece)", PAINTED),
     "there is a light seam between the shade and the line": (PAINT, "soft(edge.across), below, true}", "soft(edge.across), below, false}", PAINTED),
-    "an eye with an even 30 has it only in its heavy scenes": (SCREEN_H, "if (even(_index) || (_from_even && _figure->changing())) return true;", "", EVEN_30),
-    "the pace goes up when a change from an eye with an even 30 begins": (SCREEN_H, "even(_index) || (_from_even && _figure->changing())", "even(_index)", EVEN_30),
-    "the pace stays at 30 when a change from an eye with an even 30 is over": (SCREEN_H, "(_from_even && _figure->changing())", "_from_even", EVEN_30),
-    "the pace goes down only when a change to an eye with an even 30 is over": (SCREEN_H, "if (even(_index) ||", "if ((even(_index) && !_figure->changing()) ||", EVEN_30),
-    "a second key in a change lets the pace go up": (SCREEN, "_from_even = even(_index) || (_from_even && _figure->changing());", "_from_even = even(_index);", EVEN_30),
     "blood on the skin has a dark edge": (TEARS, "sum(Tones[part], dimmed(*pixel, uint32_t(Lids::Sub - part) >> 1))", "Tones[part]", SKINNED),
     "every picture is said to be due at once": (RHYTHM, "return _in_step && int32_t(_shown + _refreshes * Refresh - _lead - now) < int32_t(within);", "return _in_step;"),
     "an upright eye goes home like a spring that was held": (TURNTABLE, "feel::UprightEase > 0.0f ? std::min(_swung / feel::UprightEase, 1.0f) : 1.0f", "1.0f"),
@@ -576,7 +577,6 @@ SIX_EYES_PART = measured("six_eyes", "three_tomoe*:cold itachi:eye_heavy_lids iz
 SKINS_MEASURED = measured("two_skins", "sasuke_eternal*:round itachi:eye_skinned sasuke:eye_all_skin")
 STYLES_REST = measured("three_styles", "nagato:eye_bright_ball madara:cold madara_eternal:uchiha", 12, 27)
 SKINS_REST = measured("two_skins", "sasuke_eternal*:round nagato:round", 6, 27)
-AT_30 = ["-DEYES_AT_30=Heavy"]
 # With all changes that ask for a word, and with the words of the build in an order that makes no sense.
 SCRAMBLED = ["-DEYES_CHANGES=Ripples,Tomoe,Awakening,Eternal,Kamui,Snap,Rings", "-DEYES_KINDS=rinnegan, tomoe, eternal, mangekyo",
              "-DEYES_TAGS=kamui, bleeds"]
@@ -588,6 +588,8 @@ OWN_TABLES = {"-DEYES_PACK=../../../../tests/packs/standing": "tests/packs/stand
               "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp"}
 # The pack of tests/CMakeLists.txt that is broken in every way.
 BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
+# An iris that meets its white without a line.
+NO_LINE = ["-DEYES_STYLE=plain"]
 ELSEWHERE = {
     "an eye that never glows by itself glows in place of a stare": ((LIFE, "_habits->ember_of > 0 && dice < glows", "dice < glows"), "eye_character_test", NEVER_STARES),
     "an eye that never stares does so while it is awake after a fight": ((LIFE, "_habits->stare_of > 0 && dice < stares", "dice < stares"), "eye_character_test", NEVER_STARES),
@@ -597,6 +599,8 @@ ELSEWHERE = {
     "the shaking cuts off the power of an eye that is not moved": ((LIFE, " && !(waits && casting()) && !acts(_gesture, my)) plan();", " && !acts(_gesture, my)) plan();"), SHAKEN_TEST, SHAKEN),
     "a gesture is a use of the power": ((LIFE, "_casting || (_effects.busy() && !gesturing())", "_casting || _effects.busy()"), GESTURE_TEST, GESTURES),
     "the power begins an effect that a gesture still shows": ((LIFE, "        my.on = false;\n        return std::max(hold, _effects.left());", "        my.on = false;\n        return hold;"), GESTURE_TEST, GESTURES),
+    "an eye that makes a gesture does not see hard shaking": ((LIFE, "if (gentle && my.hard && now == Shake::Gesture) breaks(_gesture, my);", ""), GESTURE_TEST, GESTURES),
+    "hard shaking breaks off each gesture of its answer": ((LIFE, "if (gentle && my.hard &&", "if (my.hard &&"), GESTURE_TEST, GESTURES),
     "the gesture of an answer is cut when the shaking begins or ends": ((LIFE, " && !acts(_gesture, my)) plan();", ") plan();"), GESTURE_TEST, GESTURES),
     "the gestures of an answer come without a pause": ((LIFE, "first ? 0.0f : between(feel::AgainFrom, feel::AgainTo)", "0.0f"), GESTURE_TEST, GESTURES),
     "gestures come one after the other": ((LIFE, "!my.on && my.since >= _habits->gesture_every;", "!my.on;"), GESTURE_TEST, GESTURES),
@@ -624,6 +628,10 @@ ELSEWHERE = {
     "the clock of the blinks starts anew with each": ((LIFE, "my.since -= _habits->blink_every;", "my.since = 0.0f;"), BLINKS_TEST, BLINKS),
     "a blink on the beat comes into the power": ((LIFE, "if (!casting() && !_fight && _blink == 0.0f) my.time = 0.0f;", "my.time = 0.0f;"), BLINKS_TEST, BLINKS),
     "an eye that blinks like a clock blinks after a rest too": ((LIFE, "_habits->blink_every == 0.0f && (of >= 100", "(of >= 100"), BLINKS_TEST, BLINKS),
+    "a blink opens an eye that never blinks": ((LIFE, "if (characters::Unblinking && !_awake && characters::never_blinks(*_habits)) {", "if (false) {"), BLINKS_TEST, BLINKS),
+    "an eye that never blinks is only a pattern under a finger": ((SCREEN, "idle() || lives_on()", "idle()"), BLINKS_TEST, BLINKS),
+    "an eye that never blinks keeps its lids in a fast spin": ((SCREEN_H, " && std::fabs(_wheel.speed()) < feel::SeenWhole", ""), BLINKS_TEST, BLINKS),
+    "a finger turns every eye whole": ((SCREEN_H, "characters::Unblinking && characters::never_blinks(_life.habits()) && ", ""), BLINKS_TEST, BLINKS),
     "every rest ends in a blink": ((LIFE, "if (!blinks(_habits->blink_of)) break;", ""), BLINKS_TEST, BLINKS),
     "every glare ends in a blink": ((LIFE, "_alert = _habits->alert_time + 4.0f;\n        if (blinks(_habits->blink_ends)) blink();", "_alert = _habits->alert_time + 4.0f;\n        blink();"), BLINKS_TEST, BLINKS),
     "every stare ends in a blink": ((LIFE, "add(Act::Wait, between(0.6f, 1.0f));\n            if (blinks(_habits->blink_ends)) blink();", "add(Act::Wait, between(0.6f, 1.0f));\n            blink();"), BLINKS_TEST, BLINKS),
@@ -673,14 +681,14 @@ ELSEWHERE = {
     "the answer to the shaking comes when a finger has gone": ((LIFE, "answer = std::exchange(_wish, Effects::None);", "answer = _wish;"), SHAKEN_TEST, SHAKEN),
     "the lids do not spring open": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "false && my.hard"), SHAKEN_TEST, SHAKEN),
     "the lids spring open again and again": ((LIFE, "my.sprung = _seen = true;", "_seen = true;"), SHAKEN_TEST, SHAKEN),
-    "the lids spring open in the first shaking only": ((LIFE, "if (!was) my.sprung = false, my.drawn", "if (!was) my.drawn"), SHAKEN_TEST, SHAKEN),
+    "the lids spring open in the first shaking only": ((LIFE, "if (!was) my.sprung = my.breaks = false, my.drawn", "if (!was) my.breaks = false, my.drawn"), SHAKEN_TEST, SHAKEN),
     "the lids spring open when it is shaken weakly": ((LIFE, "_habits->spring_open > 0.0f && my.hard", "_habits->spring_open > 0.0f"), SHAKEN_TEST, SHAKEN),
     "a weak blow draws the pattern in": ((LIFE, "_habits->blow_tight != 0.0f && my.hard", "_habits->blow_tight != 0.0f"), SHAKEN_TEST, SHAKEN),
     "nothing of a blow stays": ((LIFE, "my.drawn + blow * _habits->blow_gathers", "0.0f"), SHAKEN_TEST, SHAKEN),
     "the pattern stays drawn in when the shaking is over": ((LIFE, "if (_habits->blow_tight != 0.0f) add(Act::See, 0.0f);", ""), SHAKEN_TEST, SHAKEN),
     "what the blows have gathered hides the next one": ((LIFE, "TightBounds.greatest - std::fabs(blow);", "TightBounds.greatest;"), SHAKEN_TEST, SHAKEN),
-    "an answer follows the strength of each stroke": ((LIFE, "my.hard = (was && my.hard) || my.worn >=", "my.hard = _shaken >="), SHAKEN_TEST, SHAKEN),
-    "a hard shaking that becomes weak is a weak one": ((LIFE, "(was && my.hard) || my.worn", "my.worn"), SHAKEN_TEST, SHAKEN),
+    "an answer follows the strength of each stroke": ((LIFE, "my.hard           = !gentle || my.worn >=", "my.hard           = _shaken >="), SHAKEN_TEST, SHAKEN),
+    "a hard shaking that becomes weak is a weak one": ((LIFE, "= !gentle || my.worn", "= my.worn"), SHAKEN_TEST, SHAKEN),
     "a shut eye opens as soon as the shaking ends": ((LIFE, "add(Act::Held, feel::ShutOn, {1.0f, 0.0f});", ""), SHAKEN_TEST, SHAKEN),
     "a tap is taken behind lids that the shaking has shut": ((LIFE, " || hides(_answering)", ""), SHAKEN_TEST, SHAKEN),
     "an eye that was rocked does not sleep": ((LIFE, "blink_for(feel::SleepIn, between(_habits->after_from, _habits->after_to), feel::SleepOut);", "blink();"), SHAKEN_TEST, SHAKEN),
@@ -780,6 +788,8 @@ ELSEWHERE = {
     "an eye without a pupil has no rest while one would move": ((FIGURE_H, "return shape.from.share > 0.0f || shape.to.share > 0.0f;", "return true || shape.bare;"), "eye_pupils_test", PUPILS),
     "an eye without a pupil shows an effect that nobody sees": ((PLAYED, " && (!OnlyWidens || play::has_pupil(eye));", ";"), "eye_pupils_test", PUPILS),
     "two effects turn a pupil inside out": ((POSE, "pose.pupil = PupilBounds.hold(pose.pupil);", ""), "eye_pupils_test", PUPILS),
+    "an iris without a line ends black before its white": ((IRIS, "if (s >= RimStep && meets && _line", "if (false && _line"), "eye_style_test", NO_LINE),
+    "the white begins a pixel too late where no line is": ((IRIS, "if (!_ringed && has_no_line(*_style)) part = 1.0f;", ""), "eye_style_test", NO_LINE),
     "a smile of an effect does not reach the lids": ((LIFE, "const float smile  = _lean.smile +", "const float smile  = 0.0f +"), "eye_faces_test", FACES),
     "every eye smiles all of the way": ((LIFE, "(_habits->smile_most + (", "(1.0f + ("), "eye_faces_test", FACES),
     "an eye with shut lids smiles as far as with open ones": ((LIFE, "(_habits->laugh_most - _habits->smile_most) * laughs", "0.0f"), "eye_faces_test", FACES),
@@ -820,11 +830,11 @@ ELSEWHERE = {
     "a pattern is split further than the bound": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{0.0f, 1.1f}"), "eye_bounds_test", BEYOND),
     "a pattern is split less than not at all": ((POSE, "SplitBounds{0.0f, 1.0f}", "SplitBounds{-0.1f, 1.0f}"), "eye_bounds_test", BEYOND),
     "the screen draws the pose as the life gives it": ((SCREEN, "held(_life.pose())", "_life.pose()"), "eye_bounds_test", BEYOND),
-    "a scene at 30 goes by what its pictures cost": ((RHYTHM, "at_30 || (_fast", "(_fast"), "eye_rhythm_test", []),
-    "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_at_30_test", AT_30),
-    "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_at_30_test", AT_30),
-    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f || lit(_gesture)) return true;", "_won || lit(_gesture)) return true;"), "eye_at_30_test", AT_30),
-    "only the power is heavy": ((SCREEN_H, "return _life.heavy();", "return _life.casting();"), "eye_at_30_test", AT_30),
+    "between a fight and its glare the pace goes up": ((LIFE, "return step.act == Act::Glow;", "return false;"), "eye_pace_test", []),
+    "the pace goes up while the last jump of a fight is on its way": ((LIFE, "_asked || _fight || _won || _glow", "_asked || _fight || _glow"), "eye_pace_test", []),
+    "the pace goes up before the light is out": ((LIFE, "_won || _glow.value > 0.0f || lit(_gesture)) return true;", "_won || lit(_gesture)) return true;"), "eye_pace_test", []),
+    "nothing but what is heavy is a scene": ((SCREEN_H, "return !idle() || _life.heavy();", "return _life.heavy();"), "eye_pace_test", []),
+    "an eye that lights up or fights is as good as calm": ((SCREEN_H, "return !idle() || _life.heavy();", "return !idle();"), "eye_pace_test", []),
     "an effect keeps the numbers of the build when a pack is taken": ((EFFECTS, "if constexpr (requires { Kind::Words; }) Kind::take_words(lists);", ""), "eye_taken_test", SCRAMBLED),
     "a change keeps the numbers of the build when a pack is taken": ((CHANGES, "_numbers[i] = asked_in(lists, Words[i]);", ";"), "eye_taken_test", SCRAMBLED),
     "nobody is told the words of the pack that is taken": ((TAKE_WORDS, "    taken::lists = lists;\n", ""), "eye_taken_test", SCRAMBLED),
@@ -878,6 +888,12 @@ ELSEWHERE.update({name: ((RASTER, old, new), "eye_outlines_test", []) for name, 
     ("a row under a shape counts from its own first pixel", "std::max({start - laid.after, laid.first", "std::max({start, laid.first"),
     ("a row under a shape is a block behind", "if ((in_at - inside.from) / Seen::Block != block) run.on();", ""),
     ("two copies are as dark as one is", "(_copies == 2 ? 1 : 0)", "0"),
+    ("a pattern that is seen twice has only the room of a blur", "if (!sort(_copies * _count, room)) {", "if (!sort(_copies * _count, MostTwice)) {"),
+    ("two copies without room are not tried with half of their edges", "            thin();\n", ""),
+    ("half of the edges are left out, but not those between two points", "points[k] = points[k + 1];", "points[k] = points[k ^ 2];"),
+    ("a second image that is left out is told once and not again", "_alone = parted && !twice;", "_alone = false;"),
+    ("a second image is left out and nobody is told", "_single = _drawn, _alone = true;", "_single = _drawn;"),
+    ("a pattern without any room is left out and nobody is told", "_full = !sort(_count, room);", "sort(_count, room), _full = false;"),
 )})
 # The tables in the fast memory: a build with the largest ones that a pack can have, and the watch as it comes.
 MEMORY, SCREEN_H = "engine/view/fast_memory.h", "engine/view/eye_screen.h"
@@ -924,8 +940,8 @@ ELSEWHERE.update({name: ((file, old, new), test, BROKEN_PACK) for name, file, ol
     ("nobody counts that a slow eye waits longer", LONGEST, "time.per == Per::Pace ? length / eye_pace : length", "length", "effects/longest_test"),
     ("two effects of a file have one name", PACK_CHECK, "if (of_name(name_of(all[i])) != all.begin() + long(i))", "if (false)", "pack_broken_test"),
     ("two effects of a file wait for each other", PACK_CHECK, "if ((on && on[0] != 0) || closes_of(*other) > 0)", "if (closes_of(*other) > 0)", "pack_broken_test"),
+    ("nobody sees that a file has effects of its own", PACK_CHECK, "_has_effects |= kind == EffectsKind;", "", "pack_broken_test"),
     ("a file has effects and does not say which words they need", PACK_CHECK, "if (number(_at, 4) == 0)", "if (false)", "pack_broken_test"),
-    ("who does not say it has its heavy scenes at 59", PACK_FIELDS, '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 1.0f,', '{1, "at_30", Type::U8, 1, Held::Same, Unit::None, 0.0f,', "pack_broken_test"),
     ("an effect of a file forgets which eyes it is for", PACK_FIELDS, "own.tags         = tags;", "", "eye_bytes_test"),
     ("the head of every pack asks for the newest words", PACK_WRITER, "effects ? vocabulary : 0", "effects ? play::Vocabulary : 0", "eye_bytes_test"),
     ("an effect of a file forgets with which one it goes", PACK_FIELDS, "own.effect.joins = joins[0] ? joins : nullptr;", "", "eye_bytes_test"),
@@ -968,7 +984,6 @@ ELSEWHERE.update({name: ((file, old, new), "own_effects_test", OWN_FILE) for nam
     ("the end of a row is not asked whether its numbers have room", RASTER, "part_of(End, 0.0f, bend(end))", "1.0f"),
     ("a small ball turns as far as any", BALL, "_sine              = std::min(_sine, quick_root(std::max(1.0f - narrow * narrow, 0.0f)));", ""),
     ("the effects of a file are seen in the order in which they were planned", OWN, "std::sort(_order.begin(), _order.end(),", "std::sort(_order.begin(), _order.begin(),"),
-    ("the build says which scenes of a file are slow", SCREEN_H, "const At30 which = play::own_effects().at_30;", "const At30 which = At30::EYES_AT_30;"),
     ("an effect of a file takes no light from the iris", EFFECTS, "bool Dims = characters::Live || ", "bool Dims = "),
     ("an effect of a file does not move the pupil", EFFECTS, "bool Widens = characters::Live || ", "bool Widens = "),
     ("the effects of the last file stay", TAKE_WORDS, ": play::OwnEffects{};", ": play::taken::own;"),

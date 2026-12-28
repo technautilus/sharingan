@@ -11,9 +11,10 @@ const Editor = (() => {
   const MostStops = 24;
   let pose = "rest", posedOld = false;  // The lids that are shown and dragged, and whether their picture is an old one.
   let refused = "";     // What the build would say against the style of the eye as it is.
+  let skinWas = null;   // The skin that was taken off, until another eye is here: its numbers, as restyle() takes them.
 
   function follow(own) {
-    if (own !== eye) stop = shape = ring = 0, shelfFor = "";
+    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null, skinWas = null;
     eye = own;
     write(get("edit"), own ? "edit" : visitor ? "changeEye" : "makeOwn");
     // An eye of a file is saved with that file, and has shapes that no other file knows.
@@ -32,8 +33,9 @@ const Editor = (() => {
 
   // Something of the eye is another now.
   function change() {
-    changed = true;
+    changed = posedOld = true;
     eye.pack = pack;
+    complain("");  // It was about the eye before.
     kept();
     Cost.ask();
   }
@@ -46,15 +48,18 @@ const Editor = (() => {
 
   // Before every picture. A change waits until the one before it has its shapes: so a slider that moves on and on is
   // seen all the way, and not only at its end.
-  function frame() {
+  function frame(seconds) {
     if (changed && eye && engine._eye_formed()) tell();
+    if (played && engine._eye_formed()) play(seconds);
     if (posedOld && editing) drawPosed();
   }
   function tell() {
     changed = false;
+    if (played?.there) played = null;
     engine._eye_go(place(shown), 1);
     sayFinger();  // Its pattern may turn now, or no longer.
     sync();
+    if (editing) drawStands(), drawChanges();  // It may go with another one now.
     const picture = shown.button.querySelector("canvas");
     picturize(get("eyes"), picture, () => drawItem(shown.own ? shown : items[0]));
   }
@@ -63,7 +68,7 @@ const Editor = (() => {
 
   let sliders = [];
   const sync = () => sliders.forEach((one) => one());  // The engine may have set something back.
-  // With `whenDone` the living eye is told when the slider is let go, and not all the way.
+  // With `whenDone` the living eye is told when the slider is let go, and not all the way: by change(), or by this function.
   function slider(parent, name, [least, most, step], read, set, spell, whenDone = false) {
     const [label, called, input, out] = ["label", "span", "input", "output"].map((kind) => document.createElement(kind));
     label.className = "slider";
@@ -75,7 +80,7 @@ const Editor = (() => {
       if (whenDone) input.value = read();  // It may have been refused.
       else change();
     });
-    if (whenDone) input.addEventListener("change", change);
+    if (whenDone) input.addEventListener("change", whenDone === true ? change : whenDone);
     label.append(called, input, out);
     parent.append(label);
     sliders.push(show);
@@ -127,6 +132,13 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
+    drawStands();
+    drawAround();
+    drawCharacter();
+    drawChanges();
+  }
+  // Its character says whether its pattern may turn at all.
+  function drawStands() {
     get("may-turn").hidden = !engine._eye_could_turn();
     const stands = () => { get("stands-still").hidden = !(get("upright").hidden = !engine._eye_could_turn() || !eye.turns); };
     stands();
@@ -135,7 +147,6 @@ const Editor = (() => {
            (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));
     get("turns").checked = eye.turns;
     get("turns").onchange = (event) => { eye.turns = event.target.checked; stands(), change(); };
-    drawAround();
   }
 
   function drawColours() {
@@ -412,7 +423,11 @@ const Editor = (() => {
       }
       const to = group(name);
       const skin = (value) => [[Skin.colour, value], ...Skin.ends.map((end) => [end, SkinTo])];
-      tick(to, "skinToRim", has, (on) => restyle(on ? skin("#c89878") : [[Skin.colour, "#000000"], ...Skin.ends.map((end) => [end, 0])]));
+      tick(to, "skinToRim", has, (on) => {
+        if (on) return restyle(skinWas ?? skin("#c89878"));
+        skinWas = [Skin.colour, ...Skin.ends].map((name) => [name, now(name)]);
+        return restyle([[Skin.colour, "#000000"], ...Skin.ends.map((end) => [end, 0])]);
+      });
       if (!has) continue;
       colour(to, its.find((field) => field.name === Skin.colour), skin);
       const slow = document.createElement("p");
@@ -443,8 +458,13 @@ const Editor = (() => {
       return [...[0, 1].map((i) => Own.round(((2 + 2 * pull) * to[i] - a[i] - b[i]) / (2 * pull), 3)), pull];
     };
     const points = [];
+    // A point can lie beyond the round picture, as that of a lid which is wide open. It is shown and held at the edge then.
+    const seen = ([x, y]) => {
+      const far = Math.hypot(x, y) * iris() / 0.48;
+      return far > 1 ? [x / far, y / far] : [x, y];
+    };
     const put = () => points.forEach(({ handle, at }) => {
-      const [x, y] = at();
+      const [x, y] = seen(at());
       handle.style.left = `${(0.5 + x * iris()) * 100}%`, handle.style.top = `${(0.5 + y * iris()) * 100}%`;
     });
     const point = (field, kind, at, set) => {
@@ -461,7 +481,7 @@ const Editor = (() => {
       handle.addEventListener("pointerdown", (event) => {
         handle.setPointerCapture(event.pointerId);
         about(field);
-        held = { x: event.clientX, y: event.clientY, at: at(), moved: false };
+        held = { x: event.clientX, y: event.clientY, at: seen(at()), moved: false };
       });
       handle.addEventListener("pointermove", (event) => {
         if (!held || !event.buttons) return;
@@ -477,7 +497,7 @@ const Editor = (() => {
         const way = { ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02] }[event.key];
         if (!way) return;
         event.stopPropagation(), event.preventDefault();
-        move(at().map((value, i) => value + way[i])), change();
+        move(seen(at()).map((value, i) => value + way[i])), change();
       });
     };
     for (const field of fields.filter(({ type }) => type === "point"))
@@ -486,6 +506,143 @@ const Editor = (() => {
       point(arc, arc.name.endsWith("lower") ? "below" : "above", () => middle(now(arc.name)), (to) => pulled(to, now(arc.name)[2]));
     put();
     sliders.push(put);
+  }
+
+  // -------------------------------------------------- Its character ------------------------------------------------
+
+  // Every eye of every pack, and nobody. Who they are is said on the pages of the packs.
+  const nameOfCharacter = ({ pack, eye }) => `${pack}/${eye}`;
+  function drawCharacter() {
+    const list = get("character"), now = eye.character, inFile = eye.place !== undefined;
+    list.hidden = inFile;
+    if (!list.children.length) {
+      const offer = (parent, value, words) => {
+        const one = document.createElement("option");
+        one.value = value, write(one, words), parent.append(one);
+      };
+      offer(list, "", "characterNone");
+      for (const name of PACKS) {
+        const group = document.createElement("optgroup");
+        write(group, () => packName(name), "label");
+        for (const file in NAMES[name].eyes) offer(group, nameOfCharacter({ pack: name, eye: file }), () => eyeName(file));
+        list.append(group);
+      }
+    }
+    list.value = now ? nameOfCharacter(now) : "";
+    write(get("character-text"), inFile ? "characterInFile" : now ? "characterText" : "characterNoneText");
+    const told = !inFile && now && NAMES[now.pack]?.told[now.eye];
+    get("character-told").hidden = !told;
+    if (told) for (const line in told) write(get(`told-${line}`), () => inLanguage(told[line]));
+  }
+  get("character").addEventListener("change", async ({ target: { value } }) => {
+    const own = eye, [name, file] = value.split("/");
+    if (name) await load(name);
+    if (eye !== own) return;
+    eye.character = name ? { pack: name, eye: file } : null;
+    drawCharacter(), sayLike(), change();
+  });
+
+  // ---------------------------------------------- How it comes and goes --------------------------------------------
+
+  let played = null;  // The change is shown: { to, side, there, rest }, an eye beside this one and whether it is there.
+  const RestSeconds = 0.4;  // So long the other eye is seen.
+
+  // The eyes beside it: the next one first. A watch with one eye has it beside itself.
+  const beside = () => {
+    const at = items.indexOf(shown), { length } = items;
+    return [[1, items[(at + 1) % length]], [-1, items[(at + length - 1) % length]]]
+      .filter(([, item], i, [[, first]]) => !i || item !== first).map(([side, item]) => ({ side, item }));
+  };
+  // Where the engine has such an eye, for a question about it. One that was made here gets a place that nobody sees.
+  function asideOf(item) {
+    if (!item.own) return item.place;
+    meet(item.own);
+    Own.give(engine, item.own);
+    engine._own_order(items.indexOf(item));
+    return engine._own_aside();
+  }
+  const metWith = (item) => JSON.parse(engine.UTF8ToString(engine._change_met(engine._eye_current(), asideOf(item))));
+  const placeOf = (name) => Own.changes(engine).findIndex((one) => one.name === name);
+
+  // One was chosen, or a number of it is another now.
+  function changeChange() {
+    eye.pack = pack;
+    kept();
+    Cost.ask();
+    if (placed.get(engine._eye_current()) !== eye) changed = false, engine._eye_go(place(shown), 1);  // It was not made yet.
+    else Own.give(engine, eye), engine._own_change_now();
+    drawNotes();
+    const sides = beside(), mine = sides.find(({ item }) => metWith(item).whose === 1) ?? sides[0];
+    played = { to: mine.item, side: mine.side, there: false, rest: 0 };
+  }
+  // There, a moment of the other eye, and back.
+  function play(seconds) {
+    if (!played.there) return engine._eye_go(place(played.to), played.side), played.there = true;
+    if ((played.rest += seconds) < RestSeconds) return;
+    engine._eye_go(place(shown), -played.side), played = null;
+  }
+
+  // What a click on the first button gives: a quiet change, or in the file of a visitor what the file says of this eye.
+  const usual = () => eye.place === undefined ? "quiet" : "asInFile";
+  function drawChanges() {
+    if (eye.change && placeOf(eye.change.like) < 0) eye.change = null;
+    const row = get("changes"), sides = beside();
+    row.replaceChildren();
+    const offer = (words, name) => {
+      const one = button(row, "", () => { eye.change = name ? { like: name } : null; changeChange(), drawChanges(); });
+      write(one, words);
+      if (name) write(one, () => changeText(name), "title");
+      one.setAttribute("aria-pressed", (eye.change?.like ?? "") === name);
+    };
+    offer(usual(), "");
+    const all = Own.changes(engine).map(({ name }) => name), can = new Set();
+    for (const { item } of sides) {
+      const other = asideOf(item);
+      all.forEach((name, i) => { if (engine._change_can(i, engine._eye_current(), other)) can.add(name); });
+    }
+    for (const name of all) if (can.has(name) || name === eye.change?.like) offer(() => changeName(name), name);
+    write(get("change-text"), eye.change ? () => changeText(eye.change?.like) : eye.place === undefined ? "quietText" : () => {
+      const names = engine.UTF8ToString(engine._change_names(eye.place));
+      return names ? word("fileNames", { names: names.split(" ").map(changeName).join(word("between")) }) : word("fileNamesNone");
+    });
+    write(get("change-wrong"), () => "");
+    drawNumbers(), drawNotes();
+  }
+
+  function drawNumbers() {
+    const parent = get("change");
+    sliders = sliders.filter((one) => one.of !== parent), parent.replaceChildren();
+    if (!eye.change) return;
+    const now = (number) => Own.moves(engine, eye)[number];
+    // `turned` is for a number that is larger where there is less of it on the slider.
+    const number = (name, which, [least, most, step], spell, turned = false) => {
+      const side = (value) => turned ? least + most - value : value;
+      const label = slider(parent, name, [least, most, step], () => side(now(which)), (value) => {
+        const says = Own.move(engine, eye, which, side(value));
+        write(get("change-wrong"), says || (() => ""));
+      }, spell, () => { changeChange(); if (which === "turn" && now("turn") > 0 !== swings) drawNumbers(); });
+      sliders.at(-1).of = parent;
+      return label;
+    };
+    const turns = engine._eye_could_turn() && eye.turns, swings = now("turn") > 0;
+    let seconds = 0;
+    number("pace", "pace", [1, 25, 0.5], () => word("seconds", { n: (seconds = eye?.change ? Own.lasts(engine, eye) : seconds).toFixed(1) }), true);
+    if (turns) number("changeTurn", "turn", [0, 720, 5], (value) => `${Math.round(value)}°`);
+    if (turns && swings) number("changeBounce", "bounce", [0, 0.45, 0.01], percent);
+    number("changeFlare", "flare", [0, 1, 0.05], percent);
+    number("changeDark", "dark", [0, 1, 0.05], percent);
+  }
+
+  // With whom it is another change than the one that was chosen.
+  function drawNotes() {
+    get("change-notes").replaceChildren(...items.length < 2 || placed.get(engine._eye_current()) !== eye ? [] : beside().flatMap(({ item }) => {
+      const { name, whose } = metWith(item), called = () => name ? changeName(name) : word("quiet");
+      const key = whose === 2 ? "changeTheirs" : eye.change && whose !== 1 ? "changeNot" : "";
+      if (!key) return [];
+      const note = document.createElement("p");
+      write(note, () => word(key, { eye: nameOf(item), change: called() }));
+      return [note];
+    }));
   }
 
   // --------------------------------------------------- Its files --------------------------------------------------
@@ -524,11 +681,12 @@ const Editor = (() => {
     write(get("file-wrong"), bad || (() => ""));
     texts.replaceChildren();
     if (bad) return;
-    if (Own.powers(engine, engine._eye_current()).length < 2)
-      write(get("file-wrong"), "onePower");
-    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file);
+    const from = eye.character && ready[eye.character.pack], like = from ? Own.told(from, eye.character) : null;
+    if (!like) write(get("file-wrong"), "characterMissing");
+    else if (like.every && Own.powers(engine, engine._eye_current()).length < 2) write(get("file-wrong"), "onePower");
+    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file, like);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
-                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current(), Cost.heavy())],
+                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, like)],
                                 ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : [],
                                 ...character ? [[`main/apps/app_eyes/characters/${file}.h`, character]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
@@ -544,7 +702,7 @@ const Editor = (() => {
   get("edit").addEventListener("click", () => {
     if (!shown) return;
     if (!eye && visitor) return editing = true, changeInFile();
-    if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack });
+    if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack, character: { pack, eye: shown.file } });
     editing = true;
     layout();
   });
@@ -557,6 +715,8 @@ const Editor = (() => {
   get("save").addEventListener("click", () => {
     eye.pack = pack;  // As it is seen now.
     download(`${Own.fileName(eye)}.eye.json`, Own.save(eye), "application/json");
+    const reason = Own.wrong(engine, eye);
+    complain(reason && ["savedWrong", { reason: [reason] }]);
   });
   get("load").addEventListener("click", () => get("file").click());
   get("file").addEventListener("change", async (event) => {
@@ -567,8 +727,9 @@ const Editor = (() => {
       if (file.size > 100000) throw Own.trouble("notSaved");
       // It is read by the pack in which it was made, and shown there: the rest of its style is that of this pack.
       const text = await file.text(), home = PACKS.includes(Own.packOf(text)) ? Own.packOf(text) : pack, its = await load(home);
-      const own = Own.read(its, text), words = Own.wrong(its, own);
-      if (words) throw Own.trouble(words);
+      const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
+      const { character } = own, from = character && PACKS.includes(character.pack) ? await load(character.pack) : null;
+      if (character && !(from && Own.told(from, character))) throw Own.trouble("noCharacter");
       if (home !== pack) await open(home);
       complain(""), begin(own);
     } catch (error) { complain(error.words ?? (() => error.message)); }
@@ -598,7 +759,6 @@ const Editor = (() => {
   });
 
   // The files are on the screen, and one of them says something else now.
-  const retell = () => { if (get("files").open) drawTexts(); };
 
-  return { follow, frame, retell };
+  return { follow, frame };
 })();

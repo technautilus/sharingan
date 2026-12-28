@@ -13,6 +13,7 @@
 // which a pack is compiled. Both print the same lines. They are kept in tests/pictures/, one file for each pack, and
 // tests/pictures.py compares them and writes them. One bit in one pixel makes another sum.
 #include "eye_pictures.h"
+#include <array>
 #include <cinttypes>
 #include <cstring>
 #ifdef EYES_FILE_BY_NAME
@@ -43,14 +44,18 @@ struct Sum {
         for (std::size_t i = 0; i < count; ++i) value = (value ^ from[i]) * 1099511628211ull;
     }
 };
+// Every number of a pose, but for how tall and how large the eye is: only some builds have those two, and the pictures
+// show them.
 void add(Sum& sum, const Pose& pose)
 {
-    for (const float number :
-         {pose.look.x,   pose.look.y,       pose.upper, pose.lower,         pose.glare,       pose.follow,
-          pose.white,    float(pose.press), pose.near,  pose.tight,         pose.split,       pose.turn,
-          pose.glow,     pose.smile,        pose.slant, pose.negative.from, pose.negative.to, pose.blood.from,
-          pose.blood.to, pose.bright,       pose.dim,   pose.dark,          pose.pupil})
-        sum.add(&number, sizeof number);
+    const std::array numbers{pose.look.x,      pose.look.y,     pose.upper,   pose.lower,        pose.glare,
+                             pose.bright,      pose.follow,     pose.white,   float(pose.press), pose.near,
+                             pose.tight,       pose.split,      pose.turn,    pose.glow,         pose.smile,
+                             pose.slant,       pose.dim,        pose.dark,    pose.pupil,        pose.negative.from,
+                             pose.negative.to, pose.blood.from, pose.blood.to};
+    static_assert(sizeof(Pose) == (numbers.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
+                  "a new number of the pose is missing in this list");
+    sum.add(numbers.data(), sizeof numbers);
 }
 
 void add(Sum& sum, const Picture& picture)
@@ -122,17 +127,14 @@ void powers(int eye)
         for (int i = 0; i < 200; ++i) shown.next();  // It opens.
         need(screen.idle() && screen.cast(which), "an eye that rests takes a wish");
         Sum all;
-        int slow  = 0;
         bool seen = false;
         for (int i = 0; i < 240; ++i) {
-            slow += screen.at30();
             seen = seen || !screen.life().effects()[which].over();
             shown.next(i % 12 == 0 ? &picture : nullptr);
             if (i % 12 == 0) add(all, picture);
         }
         need(seen, "the wish is seen in the pictures");
-        std::printf("%s, %s: pictures %016" PRIx64 ", %d at 30\n", designs()[eye].name, named(effects, which).c_str(),
-                    all.value, slow);
+        std::printf("%s, %s: pictures %016" PRIx64 "\n", designs()[eye].name, named(effects, which).c_str(), all.value);
     }
 }
 
@@ -175,10 +177,8 @@ void keys(int eye)
     EyeScreen& screen = *shown.screen;
     Picture picture;
     Sum all;
-    int slow       = 0;
     const auto run = [&](int many) {
         for (int i = 0; i < many; ++i) {
-            slow += screen.at30();
             shown.next(i % 4 == 0 ? &picture : nullptr);
             if (i % 4 == 0) add(all, picture);
         }
@@ -190,7 +190,7 @@ void keys(int eye)
     screen.step(1), run(5);
     screen.step(-1), run(130);
     need(screen.figure().resting(), "every change is over after two seconds");
-    std::printf("%s, keys: pictures %016" PRIx64 ", %d at 30\n", designs()[eye].name, all.value, slow);
+    std::printf("%s, keys: pictures %016" PRIx64 "\n", designs()[eye].name, all.value);
 }
 
 }  // namespace

@@ -214,10 +214,12 @@ void keys()
             need(&next.habits() == &young, "the life has the character of its eye from the picture of the key on");
             // Now and then a second key comes right after it, and the first one that way again.
             if (at % 3 == 0) next.update(Refresh, false), next.be(designs()[third]), next.be(designs()[to]);
-            // The old pose fades, and nothing in it grows. What it did is over, whether the watch rests or not.
-            Pose last = before;
+            // The old pose fades, and nothing in it grows. What it did is over, whether the watch rests or not. One
+            // that never blinks is there again as soon as the watch rests.
+            const bool rests = at % 2 == 0 && !characters::never_blinks(young);
+            Pose last        = before;
             for (int picture = 0; !next.quiet(); ++picture) {
-                next.update(Refresh, at % 2 == 0);
+                next.update(Refresh, rests);
                 const Pose pose = next.pose();
                 need(pose.upper <= last.upper + 1e-6f && pose.lower <= last.lower + 1e-6f && pose.white <= last.white + 1e-6f &&
                          pose.glare <= last.glare + 1e-6f && fades(pose.near, last.near) && pose.glow <= last.glow + 1e-6f &&
@@ -228,7 +230,7 @@ void keys()
             }
             need(!next.casting() && &next.habits() == &young, "the next eye begins anew, with its own character");
             // Its first blink is a plain one: it takes just as long as its own numbers say.
-            if (at % 25 != 0 && before.press == 0.0f) continue;
+            if ((at % 25 != 0 && before.press == 0.0f) || characters::never_blinks(young)) continue;
             next.update(Refresh, false);
             while (next.pose().press == 0.0f) next.update(Refresh, true);
             int pictures = 0;
@@ -249,8 +251,10 @@ void keys()
     const bool hard = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
         return (one.on_shake_hard == Shake::AsWeak ? one.on_shake : one.on_shake_hard) == Shake::Fight;
     });
-    const bool glarer = std::any_of(characters::All.begin(), characters::All.end(),
-                                     [](const Habits& one) { return one.after_shake == After::Glare; });
+    // What comes after hard shaking counts here too: an eye may glare only after a weak one.
+    const bool glarer = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
+        return (one.after_shake_hard == After::AsWeak ? one.after_shake : one.after_shake_hard) == After::Glare;
+    });
     need(blinks >= 40 && (fights >= (hard ? least : 1) || !fighter) && (glares >= 20 || !glarer) && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
              std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " +
@@ -315,9 +319,10 @@ void effects_take_the_stare()
         const float dice = effects::clench.tracks[0].keys[0].to.of.from;
         need(most > 0.9f * dice && most <= 1.0f, "and as far as the dice say");
     }
-    // The only eye of a pack may have a character of its own, and then none has that of the pack.
-    need(int(seen.size()) == 1 + characters::Beside || designs().size() == 1,
-         "every character of the pack has an eye that this test can look at");
+    // Every eye of a pack may have a character of its own, and then none has that of the pack.
+    const bool nobody = !seen.count(&characters::All[0]);
+    need(int(seen.size()) == 1 + characters::Beside - nobody && (!nobody || characters::Beside > 0),
+         "every character of a single eye has an eye that this test can look at");
 }
 
 }  // namespace

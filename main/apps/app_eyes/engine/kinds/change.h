@@ -174,11 +174,22 @@ inline bool contains(const EyeDesign& eye, const EyeDesign& own)
                });
 }
 
+// Whether an eye stands before another one in the list of the eyes. Whoever changes eyes while they are shown has them
+// in other places than their list says, and answers this itself.
+#ifdef EYES_ORDER_GIVEN
+bool stands_before(const EyeDesign& eye, const EyeDesign& other);
+#else
+inline bool stands_before(const EyeDesign& eye, const EyeDesign& other)
+{
+    return &eye < &other;
+}
+#endif
+
 // The way from one eye to another by their kinds: forward to a higher kind of eye, and between two of the same kind
 // to the one that stands later in the list of the eyes.
 inline Way upward(const EyeDesign& from, const EyeDesign& to)
 {
-    return to.kind < from.kind || (to.kind == from.kind && &to < &from) ? Way::Backward : Way::Forward;
+    return to.kind < from.kind || (to.kind == from.kind && stands_before(to, from)) ? Way::Backward : Way::Forward;
 }
 
 }  // namespace eyes

@@ -39,8 +39,8 @@ namespace {
 constexpr float Pi = 3.14159265f;
 // The pictures of the test that steps: the eye is open after about 75 of them. The watch is shaken from one picture
 // to another, which is a fight as soon as the eye is open, and a glare and a blink follow it; then a tap asks for
-// the power, which is a stare. A key comes in every picture of a blink, which is short, and in every seventh of the
-// rest: the test is to stay a short one.
+// the power, which is a stare. A key comes in every picture of a blink, which is short, in the first pictures of a
+// fight, which is short if an eye opens slowly, and in every seventh of the rest: the test is to stay a short one.
 constexpr int KeysApart = 7;
 constexpr int KeysFight = 45, KeysWon = 130, KeysTap = 350, KeysLong = 500;
 constexpr int FilmLong  = 330;  // Pictures of the film of an eye.
@@ -276,9 +276,11 @@ void each_eye_has_its_style()
         if (line == 0.0f) need(lit(rim) >= 8, name + " has no black line around its iris: its style has none");
     }
     // A build that is given its styles while it runs has other ones than those of its pack: they are as many as it is
-    // given.
+    // given. A pack whose eyes all have a style of their own has one that nobody wears.
+    const auto& worn  = styles::Worn_by.of;
+    const bool nobody = styles::Beside > 0 && std::count(worn.begin(), worn.begin() + designs().size(), 0) == 0;
     const auto whole =
-        std::count_if(styles::All.begin(), styles::All.end(), [](const Style& one) { return one.whole_eye; });
+        std::count_if(styles::All.begin() + nobody, styles::All.end(), [](const Style& one) { return one.whole_eye; });
     need(styles::Live ? !seen.empty() : int(seen.size()) == int(whole),
          "every style of the pack that shows the whole eye has an eye that this test can look at");
 }
@@ -310,19 +312,23 @@ void lids_are_never_of_the_other_eye()
         if (picture == KeysWon) shown.screen.shake(0.0f);
         shown.next(picture >= KeysTap && picture < KeysTap + Tap);
     };
-    // In which pictures an eye blinks, if no key comes. And of the eyes here, how many fight and how many glare: these are traits.
+    // In which pictures an eye blinks, if no key comes. And of the eyes here, how many fight, glare and stare: these
+    // are traits.
     std::vector<std::vector<bool>> blinking(count);
-    int eyes = 0, fighters = 0, glarers = 0;
+    std::vector<int> fight(count, KeysLong);  // The picture in which the fight of an eye begins.
+    int eyes = 0, fighters = 0, glarers = 0, starers = 0;
     for (const Key& key : keys) {
         if (!blinking[key.from].empty()) continue;
         Shown shown(key.from);
-        bool fought = false, glared = false;
+        bool fought = false, glared = false, stared = false;
         for (int picture = 0; picture < KeysLong; ++picture) {
             blinking[key.from].push_back(shown.screen.life().pose().press > 0.0f);
             live(shown, picture);
+            if (!fought && shown.screen.life().fighting()) fight[key.from] = picture + 1;
             fought |= shown.screen.life().fighting(), glared |= shown.screen.life().pose().glare > 0.5f;
+            stared |= shown.screen.life().pose().near != 0.0f || shown.screen.life().pose().tight != 0.0f;
         }
-        ++eyes, fighters += fought, glarers += glared;
+        ++eyes, fighters += fought, glarers += glared, starers += stared;
     }
     int with_lids = 0, blinks = 0, glares = 0, stares = 0, fights = 0, pressed = 0, runs = 0;
     // The pairs of eyes take turns.
@@ -330,7 +336,9 @@ void lids_are_never_of_the_other_eye()
         const Key key = keys[at % keys.size()];
         bool blink    = false;
         for (int near = std::max(at - 2, 0); near <= std::min(at + 2, KeysLong - 1); ++near) blink = blink || blinking[key.from][near];
-        if (!blink && at % KeysApart != 0) continue;
+        // As many pictures as there are pairs: each pair has its turn in one of them.
+        const bool begins = at >= fight[key.from] && at < fight[key.from] + int(keys.size());
+        if (!blink && !begins && at % KeysApart != 0) continue;
         const int to     = ((key.from + key.by) % count + count) % count;
         const Style &old = style_of(key.from), &young = style_of(to);
         Shown shown(key.from);
@@ -380,10 +388,15 @@ void lids_are_never_of_the_other_eye()
     const bool blink = std::any_of(blinking.begin(), blinking.end(), [](const std::vector<bool>& one) {
         return std::find(one.begin(), one.end(), true) != one.end();
     });
-    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && glares >= (glarers == eyes ? 12 : std::min(glarers, 1)) && stares >= 10 &&
-             fights >= (fighters == eyes ? 5 : std::min(fighters, 1)),
+    // Of what every eye here does, a good number; of what is the trait of some of them, one.
+    const auto enough = [&](int keys_in, int with_it, int many) {
+        return keys_in >= (with_it == eyes ? many : std::min(with_it, 1));
+    };
+    need(with_lids > runs / 2 && (blinks >= 6 || !blink) && enough(glares, glarers, 12) && enough(stares, starers, 5) &&
+             enough(fights, fighters, 5),
          "the keys of this test come in a fight, a glare, a blink and a stare: " + std::to_string(fights) + " " +
-             std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " + std::to_string(runs));
+             std::to_string(glares) + " " + std::to_string(blinks) + " " + std::to_string(stares) + " of " +
+             std::to_string(runs));
 #ifdef EYES_STYLES_OF_THE_TEST
     need(pressed >= 1, "a key of this test comes in a blink, between two eyes whose balls a shut lid presses differently");
 #endif

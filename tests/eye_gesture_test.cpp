@@ -233,6 +233,34 @@ void it_answers_with_one()
     }
 }
 
+// Shaking that gets hard is seen at once, also by an eye that has the same answer to any shaking: the gesture that it
+// makes goes, and the answer begins anew. Weak shaking lets it end.
+void hard_shaking_breaks_one_off()
+{
+    constexpr float Weak = 0.3f, Hard = 1.0f;
+    for (uint32_t seed = 1; seed <= 20; ++seed) {
+        for (const bool shaken : {false, true}) {
+            Watched weak(eye_of("sarada"), seed * 2654435761u);
+            const float into = 0.08f * float(seed);
+            shaken ? weak.to_a_gesture_while(Weak, into) : weak.to_a_gesture(into);
+            Watched hard = weak;
+            while (weak.life.gesturing()) weak.step(true, Weak);
+            const int whole = weak.lasted.back();
+            need(whole > 200, "weak shaking lets it end");
+            // It takes a moment until the shaking counts as hard, and a fifth of a second until the lid is up.
+            const int made = hard.made[Nod];
+            float gone     = 0.0f;
+            while (hard.life.gesturing()) hard.step(true, Hard), gone += Refresh;
+            need(gone < 1.3f && hard.lasted.back() < whole, "hard shaking breaks it off: " + std::to_string(gone));
+            for (gone = 0.0f; hard.made[Nod] == made; gone += Refresh) hard.step(true, Hard);
+            need(gone < 2.0f, "and the answer begins: " + std::to_string(gone));
+            // It is broken off once, and not each one again.
+            while (hard.made[Nod] < made + 3) hard.step(true, Hard);
+            need(hard.lasted[hard.lasted.size() - 2] == whole, "the gestures of the answer are whole");
+        }
+    }
+}
+
 // Only a gesture that glows is work: Life::heavy().
 void a_light_is_heavy()
 {
@@ -268,6 +296,7 @@ int main()
     a_tap_ends_it();
     all_else_ends_it();
     it_answers_with_one();
+    hard_shaking_breaks_one_off();
     a_light_is_heavy();
     std::puts("ok");
 }

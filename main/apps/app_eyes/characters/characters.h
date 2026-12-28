@@ -347,6 +347,20 @@ constexpr bool one_beats()
 }
 inline constexpr bool Beats = Live || one_beats();
 
+// Whether this one never blinks: not by itself, and not around its power. Then no blink opens it either.
+constexpr bool never_blinks(const Habits& habits)
+{
+    return habits.blink_of == 0 && habits.blink_ends == 0 && habits.blink_every == 0.0f && habits.blink_before == 0 &&
+           habits.blink_after_power == 0;
+}
+constexpr bool one_never_blinks()
+{
+    for (const Habits& habits : All)
+        if (never_blinks(habits)) return true;
+    return false;
+}
+inline constexpr bool Unblinking = Live || one_never_blinks();
+
 // Whether some eye of the build looks to the place of a tap. If not, the build does not even keep where that was.
 constexpr bool one_looks_there()
 {

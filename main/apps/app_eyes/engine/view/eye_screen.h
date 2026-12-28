@@ -28,12 +28,6 @@
 
 namespace eyes {
 
-namespace styles {
-// Whether any eye of the build has an even 30 pictures a second in all that it does (Style::even_30).
-inline constexpr bool Evened =
-    Live || std::any_of(All.begin(), All.end(), [](const Style& style) { return style.even_30; });
-}  // namespace styles
-
 /**
  * @brief The whole screen: which eye it shows, how it moves and lights up, and what it does by itself.
  */
@@ -149,6 +143,13 @@ public:
     {
         return still() && !_leaving && _light >= 1.0f;
     }
+    // An eye that never blinks has none to come back with. So it goes on living while a finger turns its pattern,
+    // unless that turns so fast that only the flat pattern can be drawn as a blur.
+    bool lives_on() const
+    {
+        return characters::Unblinking && characters::never_blinks(_life.habits()) && !_figure->changing() &&
+               !_leaving && _light >= 1.0f && std::fabs(_wheel.speed()) < feel::SeenWhole;
+    }
     const Life& life() const
     {
         return _life;
@@ -157,32 +158,12 @@ public:
     {
         return _index;
     }
-    // The next frame belongs to the fast part of a change, which is the most work. An eye that only turns is less.
-    bool fastPart() const
+    // Something goes on, from its first frame to its last: a change, a hand that turns the eye, its power, a fight, its
+    // own light, its opening or its end. What a calm eye does by itself, a look or a blink, is none. The rhythm has one
+    // pace for each scene.
+    bool scene() const
     {
-        return _fast && _figure->changing();
-    }
-    // The next frame has two refreshes of the panel, because the pack asks for it, EYES_AT_30, or the style of the eye,
-    // Even30. An eye of such a style always has this pace. A change to it has the pace from its beginning on, and one
-    // from it up to its end: so the pace changes once, and never in the middle.
-    bool at30() const
-    {
-#ifdef EYES_CHARACTERS_LIVE
-        const At30 which = play::own_effects().at_30;  // The word of the file.
-        if (which == At30::Always) return true;
-#else
-        constexpr At30 Which = At30::EYES_AT_30;
-        if constexpr (Which == At30::Always) return true;
-#endif
-        if constexpr (styles::Evened) {
-            if (even(_index) || (_from_even && _figure->changing())) return true;
-        }
-#ifdef EYES_CHARACTERS_LIVE
-        return which == At30::Heavy && _life.heavy();
-#else
-        if constexpr (Which == At30::Heavy) return _life.heavy();
-        return false;
-#endif
+        return !idle() || _life.heavy();
     }
     // All that should lie in the fast memory, each with its name. The other memories are much slower, and a picture
     // with a part in one of them may not be ready in time.
@@ -227,6 +208,10 @@ public:
     {
         return _raster.links();
     }
+    int lacking() const
+    {
+        return _raster.lacking();
+    }
     bool closed() const
     {
         return _leaving && _light <= 0.0f;
@@ -269,20 +254,6 @@ private:
 #else
     static constexpr bool _figure_in_fast = FigureInFast;
 #endif
-    struct Nothing {
-        constexpr Nothing& operator=(bool)
-        {
-            return *this;
-        }
-        constexpr operator bool() const
-        {
-            return false;
-        }
-    };
-    static bool even(int index)
-    {
-        return styles::of(designs()[index]).even_30;
-    }
 
     int _index;
     // The most used first, in case the fast memory runs out.
@@ -292,10 +263,6 @@ private:
     Turntable _wheel;
     bool _started = false;
     bool _leaving = false;
-    bool _fast    = false;
-    // The change that is going on began at an eye with an even 30, or took over from one that did. A build without such
-    // an eye has nothing of it.
-    [[no_unique_address]] std::conditional_t<styles::Evened, bool, Nothing> _from_even{};
     float _light  = 0.0f;
     float _pull   = 0.0f;  // Of a fast change: the part by which the shapes draw together,
     float _flare  = 0.0f;  // and by which the iris lights up.

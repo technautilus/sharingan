@@ -521,7 +521,8 @@ The counts of the cost sheet are not times. A change that makes the drawing work
 - Build it with `-DSTOPWATCH_EYES_PROFILE=ON`. A run takes up to 300 seconds and prints over the serial port.
 - A pack of the tests builds in the same way: `-DEYES_PACK=../../../../tests/packs/two_skins`. The build writes the file of such a pack by itself.
 - The eyes have the styles, the characters, the effects and the changes of the file of their pack. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which these are compiled: use it to see what the file costs. By the count of the cycles a picture takes 0.1 to 0.2 ms longer from the file. The watch makes the tables of the drawing in the size of the iris that the file says: read its line `fast memory left`, too. If it is no measuring firmware, it shows the pack that lies in the partition `packs`, before the one that it was built with: [Two places on the watch](../main/apps/app_eyes/engine/pack/FORMAT.md#two-places-on-the-watch). The measuring firmware was run with the default pack and with `byakugan`, last on 28 December 2026 at 4b04d215, with the styles, characters, effects and changes of their files: no picture was torn or late. Nobody looked at the screen in these runs. The pack in the partition has not been tried on a watch yet.
-- **Required result:** no picture late, none torn, `parts outside: none`, and in the `ROOM` line of each scene of the default `bears` of 0.5 ms or more.
+- **The pace is not a matter of the run.** The engine finds 59 or 30 pictures a second for each scene by itself ([the pace](ARCHITECTURE.md#the-pace)), so no pack needs a run to set something. The run is for changes of the engine and for the default.
+- **Required result of the default:** no picture late, none torn, none at 30 (`slow=0`), `parts outside: none`, and in the `ROOM` line of each scene `bears` of 0.5 ms or more. Another pack must have none torn, and may have one or two late where the pace goes down.
 - Keep the log of the run before, and compare scene by scene. The [dice](#lessons) change the numbers from run to run.
 
 If you have no watch, say so in the pull request. Packs that have not been measured say "not measured" on their page.
@@ -581,6 +582,8 @@ If pictures are late or torn, begin with [When a picture takes too long](PERFORM
 `git show <id>` shows the commit with the details of each.
 
 **Two throws of the dice in one expression** (`672fddd`, `a6080bf`). The side and the distance of a glance were two throws in one list of arguments. C++ does not say which comes first: Clang threw the side first, GCC on Linux the distance, and the eye behaved differently there. *One throw for each statement.*
+
+**A pace that people had to set.** A pack said which of its scenes had 30 pictures a second, a style said it for one eye, a file for its effects, and a spin found it out by itself. That was four ways to one question, and each new eye needed a run on the watch to answer it. The answer was in the pictures all the time: a row of them that takes too long. *What the engine can see for itself is no setting.*
 
 **An empty base class** (`6aeb9c2`, `fb82055`). The parts that wear a style inherited from a class that was empty in a build with one style. This was expected to cost nothing. But the compiler of the watch then chose other registers and other places on the stack in three functions. The pictures were the same, the measured code was not. *Now one line puts the members into the class itself, and the objects are byte for byte the old ones. Compare the objects instead of assuming.*
 

@@ -10,31 +10,19 @@
 namespace eyes {
 
 /**
- * @brief Which scenes of a pack have a picture in every second refresh, 30 in a second, whatever they cost. A pack says
- * it in its line EYES_AT_30. An even slower rhythm looks better than the full one with gaps in it. The file of a pack
- * says these by their numbers, so they stay.
- */
-enum class At30 : uint8_t {
-    Never = 0,  // A picture in every refresh.
-    Heavy =
-        1,  // The heavy scenes, each as a whole: the power, a fight up to the end of its glare, the eye's own light.
-    Always = 2,  // All that the eye does. For a pack whose calm eye is too much work for one refresh already.
-};
-
-/**
  * @brief When each picture is drawn, and in which refresh of the panel it is sent. Times are in microseconds, from a
  * clock that starts again at 0 after 71 minutes.
  *
- * The movement goes on by whole refreshes: one for each picture. Two pictures in a row with too much work show that the
- * fast part of this change needs the slower rhythm of two, which it keeps to its end.
+ * The movement goes on by whole refreshes: one for each picture, 59 in a second. A scene that is too much work for that
+ * has two for each, an even 30, from there to its end. Nobody says which scenes those are: their pictures show it.
  */
 class Rhythm {
 public:
     static constexpr uint32_t Refresh = 16822;  // From one refresh of the panel to the next.
-    // Pictures that take a little longer than a refresh are late only now and then: one in six at this limit. The
-    // slowest changes, to and from the heaviest eye, are just below it for a few pictures. Above it the slower
-    // rhythm looks better.
-    static constexpr uint32_t TooMuch = Refresh * 7 / 6;
+    // A picture may cost more than its refresh: the next one begins later, and is late only when a row of them has used
+    // up the time that a first strip has. So a row that is over by this much together changes the pace before that. One
+    // picture counts for half of it at most: something that holds a single one up is no reason.
+    static constexpr int32_t Most = Refresh / 6, TooMuch = 2 * Most;
     static constexpr int MaxSteps     = 3;  // Refreshes that the movement goes on at once.
     // So late in a refresh the first strip waits for the next one: the reading line is about to come back to it. A
     // picture that is slower than the line in some places needs that much more time before it. The last picture tells
@@ -49,17 +37,21 @@ public:
     void stop()
     {
         _in_step = false;
+        calm();
     }
 
-    // After a picture: the time to begin with the next one, which may belong to the fast part of a change. The work
-    // before the first strip takes a while: that strip is ready when its refresh begins. At 30 the picture has two
-    // refreshes, whatever the last one cost.
-    uint32_t next(uint32_t now, bool fast, bool at_30 = false)
+    // After a picture: the time to begin with the next one. The work before the first strip takes a while: that strip
+    // is ready when its refresh begins. This is the one place that decides the pace. A scene is all from the moment in
+    // which something begins, a finger, a power, a fight or a change, until the eye is calm again. Once it has 30
+    // pictures in a second it keeps them until then. A calm eye that is too much work has them until the next scene is
+    // over.
+    uint32_t next(uint32_t now, bool scene)
     {
-        const uint32_t cost = now - _woke - _waited;
-        _too_much           = _fast && cost > TooMuch ? _too_much + 1 : 0;
-        _fast               = fast;
-        _refreshes          = at_30 || (_fast && (_too_much >= 2 || _refreshes == 2)) ? 2 : 1;
+        const int32_t over = int32_t(now - _woke - _waited) - int32_t(Refresh);
+        _over              = std::max(_over + std::min(over, Most), int32_t(0));
+        if (_over >= TooMuch) _refreshes = 2;
+        if (_scene && !scene) calm();
+        _scene = scene;
         return _shown + _refreshes * Refresh - _lead;
     }
 
@@ -138,10 +130,17 @@ public:
     }
 
 private:
+    void calm()
+    {
+        _refreshes = 1;
+        _over      = 0;
+        _scene     = false;
+    }
+
     bool _in_step    = false;
     int _refreshes   = 1;
-    int _too_much    = 0;      // Pictures in a row of the fast part of a change that were.
-    bool _fast       = false;  // The last picture belonged to such a part.
+    int32_t _over    = 0;      // So much more than their time the last pictures took together.
+    bool _scene      = false;  // The last picture belonged to one.
     uint32_t _shown  = 0;      // When the refresh began in which the last picture was sent,
     uint32_t _meant  = 0;      // and the one that its movement was calculated for.
     uint32_t _woke   = 0;      // The work for it began, with the keys and the finger,

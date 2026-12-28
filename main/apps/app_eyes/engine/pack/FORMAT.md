@@ -67,7 +67,7 @@ The records follow the head, one after the other. Their kinds go up, and there i
 | 5 | eyes | yes | The eyes in the order of the watch, and which one is first. | here |
 | 6 | looks | yes | The shape around the iris, the lids, the white, the halo: a list, that of the pack first, then those that single eyes have. | here. The numbers of the fields of a look: [`style.h`](../kinds/style.h) |
 | 7 | characters | yes | How the eye behaves: a list in the same way. | here. The numbers of the fields of a character: [`habits.h`](../kinds/habits.h) |
-| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick, and which scenes have 30 pictures in a second. | here. What a description means: [`track.h`](../play/track.h) |
+| 8 | effects | yes | The descriptions of the power, in the order in which the dice pick. | here. What a description means: [`track.h`](../play/track.h) |
 | 9 | changes | yes | How one eye turns into another, and which change every two eyes get when nothing says another one. Not yet: the rules which two eyes get which change. | here. What the numbers do: [`change.h`](../kinds/change.h) |
 | 10 | habits | yes | What the eye does by itself. | not yet |
 | 11 | controls | yes | What a key, a tap, a turn and a shake do. | not yet |
@@ -264,6 +264,9 @@ A look has the fields of [`style.h`](../kinds/style.h), with the numbers and the
 register of them, as this page is for all else: whoever needs a new number for a look takes it there. Every number is what
 the value of the engine has: `rim_line` is in parts of the radius of the screen, not in pixels as a file of `styles/` says it.
 
+The number 74, `even_30`, is *gone*: it was 1 for an eye that had 30 pictures a second in all that it does. A reader skips it, no
+writer writes it, and nothing else gets the number.
+
 | In `style.h` | In the file |
 |---|---|
 | a number (`float`) | f32 |
@@ -347,7 +350,7 @@ writer leaves out none.
 
 | Field | Name | Type | What |
 |---|---|---|---|
-| 1 | at_30 | u8 | Which scenes have 30 pictures in a second, and not 59: 0 none, 1 the heavy ones (the power, a fight, light of its own), 2 all. 1 is the default: nothing in a file says what an effect costs, so one that is too much for a refresh of the panel is not torn. |
+| 1 | at_30 | *gone* | It said which scenes have 30 pictures in a second. A reader skips it, and no writer writes it: the engine finds the pace of each scene by itself. |
 | 2 | effects | list | The effects, in the order in which the dice pick. |
 
 An effect is a description as [`track.h`](../play/track.h) has it, with the same members: there it says what each of them
@@ -425,13 +428,13 @@ effect and the reason, if
 - two effects have one name, or one is called `every` or `none`;
 - an effect goes with one that the pack does not have, that goes with another itself, or that closes the power.
 
-It is not refused for what it costs the watch: a reader cannot know that. That is what `at_30` is for, and
-`tools/eyes/write_packs.py` writes there what the pack says in its line `EYES_AT_30`. Nor for an effect that no eye can show.
+It is not refused for what it costs the watch: a reader cannot know that. The engine draws such a scene at 30 pictures a second
+by itself ([the pace](../../../../../docs/ARCHITECTURE.md#the-pace)). Nor is it refused for an effect that no eye can show.
 
 A pack without this record has the effects of the engine that shows it.
 
 An engine that takes the effects of a file plays five of them at once, each with its own player. More than the power, its
-ending, a gesture and what still fades of the last ones do not come together. It also takes the word `at_30` of the file. The
+ending, a gesture and what still fades of the last ones do not come together. The
 order of the effects is that in which their values are added to a pose.
 
 ### changes (9)
@@ -528,10 +531,10 @@ was built with.
 - **The compiled way is still there.** A build with `-DSTOPWATCH_EYES_COMPILED=ON`, or with a style or a character of its
   own, checks the looks and the characters of the file and shows those that were compiled with it. It does not play the
   effects and the changes of a file either, and it takes only a file with as many eyes as its pack has. The living page
-  does not play the changes of a file yet.
+  plays all of a file.
 - **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
   list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
   `common`.
-- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
-  eyes by it: `effects/blood.h` and `changes/kamui.h`.
+- **The names.** Nothing looks up an eye by its name. An effect or a change that is for some eyes only asks for a kind
+  or a tag: `effects/blood.h` for the tag `bleeds`, and `changes/kamui.h` for the tag `kamui`.
 - **The seed of the life** is not in the file: it belongs to the device.

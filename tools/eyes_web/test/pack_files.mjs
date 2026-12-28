@@ -129,7 +129,6 @@ let strange = 0;
 for (const pack of PACKS) {
   const file = PackFile.read(engines[pack], good[pack]), powers = lineOf(pack, "EYES_EFFECTS").split(/, */);
   need(file.effects === powers.length, `${pack}/pack.bin has ${file.effects} effects, and its pack ${powers.length}`);
-  need(["Never", "Heavy", "Always"][file.at_30] === (lineOf(pack, "EYES_AT_30") ?? "Never"), `${pack}/pack.bin says ${file.at_30} of the heavy scenes`);
   const alike = PACKS.filter((other) => changesOf(other) === changesOf(pack) && lineOf(other, "EYES_EFFECTS") !== lineOf(pack, "EYES_EFFECTS"));
   if (!alike.length) continue;
   const other = alike[(alike.findIndex((name) => name > pack) + alike.length) % alike.length], engine = engines[other], built = played(engine);
@@ -155,7 +154,7 @@ need(PACKS.length < 12 || strange >= 5, `only ${strange} files are seen in a pac
   const old = new Uint8Array([...good[pack].subarray(0, at), ...good[pack].subarray(after)]), head = new DataView(old.buffer);
   head.setUint32(16, 0, true), head.setUint32(20, head.getUint32(20, true) - 1, true);  // No words of a description, and a record less.
   const said = PackFile.read(engine, seal(old));
-  need(!said.fault && said.effects === null && said.at_30 === null, `${pack}/pack.bin without its effects says ${JSON.stringify(said.fault ?? [said.effects, said.at_30])}`);
+  need(!said.fault && said.effects === null, `${pack}/pack.bin without its effects says ${JSON.stringify(said.fault ?? said.effects)}`);
   need(shownAs(engine, old) === built, `an older file has other powers than ${pack}`);
   engine._file_hide();
 }
@@ -248,7 +247,9 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
 
 {
   const pack = PACKS[0], engine = engines[pack], Own = global.Own;
-  const eyes = Own.shelf(engine).map((file, i) => ({ ...Own.from(engine, file, "写".repeat(i % 3 * 20) + "👁\u0000 \"<b>", -1), pack }));
+  const character = { pack, eye: engine.UTF8ToString(engine._pack_order()).split(/, */)[0] }, like = Own.told(engine, character);
+  Own.take(engine, character, Own.packed(engine, character));
+  const eyes = Own.shelf(engine).map((file, i) => ({ ...Own.from(engine, file, "写".repeat(i % 3 * 20) + "👁\u0000 \"<b>", -1), pack, character }));
   const wide = Own.table(engine).fields.find(({ name }) => name === "shadow_light");
   Own.restyle(engine, eyes[1], [[wide.name, 0.5]]), Own.restyle(engine, eyes[4], [[wide.name, 0.5]]), Own.restyle(engine, eyes[5], [[wide.name, 0.6]]);
   const about = { title: "<img src=x onerror=alert(1)>", author: "a\u0000b", licence: "MIT OR Apache-2.0", noName: "none" };
@@ -256,7 +257,7 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
   need(!file.fault, `the page writes a file that is refused: ${JSON.stringify(file.fault)}`);
   if (!file.fault) {
     need(engine._file_again() && JSON.stringify(PackFile.read(engine, bytes)) === JSON.stringify(file), "the file is not what the page has said of it");
-    need(file.effects === lineOf(pack, "EYES_EFFECTS").split(",").length && file.at_30 === 1, `the file has ${file.effects} effects, and says ${file.at_30} of the heavy scenes`);
+    need(file.effects === new Set([...like.effects, ...like.gestures].map(({ effect }) => effect)).size, `the file has ${file.effects} effects`);
     need(file.title === about.title && file.author === "a b", "the title and the author are not in the file");
     need(file.licence === `(MIT OR Apache-2.0) AND ${CREDITS.licence}`, `the licence has become "${file.licence}"`);
     need(file.first === 3 && file.eyes.length === eyes.length && new Set(file.eyes.map(({ id }) => id)).size === eyes.length, "the eyes are not all there");
@@ -266,7 +267,7 @@ need(sound > 40 * PACKS.length, `only ${sound} files that were changed are sound
       for (const line of CREDITS.drawings[drawing]) need(file.credits.split("\n").some((one) => one.includes(id) && one.endsWith(line)), `the credits do not say that ${id} is ${line}`);
     }
   }
-  const mixed = PackFile.write(engine, eyes.map((eye, i) => ({ ...eye, turns: i % 2 === 0 })), about, 3, CREDITS).file, own = engine._pack_turns();
+  const mixed = PackFile.write(engine, eyes.map((eye, i) => ({ ...eye, turns: i % 2 === 0 })), about, 3, CREDITS).file, own = like.numbers.turns;
   need(!mixed.fault && mixed.characters === 1 + own && mixed.eyes.every(({ character }, i) => character === (i % 2) * own), "of the eyes that may not turn, each has the one character that says so");
   const plain = { ...eyes[0], shapes: [] };
   need(PackFile.write(engine, [plain], {}, 0, CREDITS).file.licence === "", "the page sets a licence that nobody asked for");
@@ -321,8 +322,7 @@ for (const pack of PACKS) {
     if (said.fault) continue;
     PackFile.read(engine, bytes), engine._file_show();
     if (other !== place) need(lives(engine, other, long) === next, `${pack}: with another ${file.eyes[place].id} the eye after it is another one, too`);
-    // Nobody has measured an eye that was made here: so its file asks for the even 30 at least.
-    need(said.effects === file.effects && said.at_30 === Math.max(file.at_30, 1), `${pack}: with another ${file.eyes[place].id} the file has ${said.effects} effects and says ${said.at_30} of the heavy scenes`);
+    need(said.effects === file.effects, `${pack}: with another ${file.eyes[place].id} the file has ${said.effects} effects`);
     const all = ({ eyes }) => JSON.stringify(eyes.map((one, i) => i === place ? { id: one.id, character: one.character } : one));
     need(all(said) === all(file) && said.eyes[place].name === eye.name && said.looks === file.looks + 1 && said.eyes[place].look === file.looks &&
          said.characters === file.characters && said.first === file.first && said.kinds === file.kinds && said.tags === file.tags && said.iris === file.iris,
@@ -361,6 +361,92 @@ for (const pack of PACKS) {
   engine._file_hide(), Own.forget(engine);
   need(!Own.shelf(engine).some((name) => name.startsWith("file/")), `${pack}: the shelf keeps the eyes of a file`);
 }
+
+// ------------------------------------------------- Its own change ------------------------------------------------
+
+// From an eye into another one and back, as every second picture of it: each has to be the same in a file that was saved. It goes
+// there and back once before that: at first it has opened out of the eye beside it, which is another one in a file.
+const goes = (engine, from, to) => {
+  const all = [], show = (count, kept) => {
+    for (let i = 0; i < count; ++i) {
+      engine._eye_draw(0.017);
+      if (kept && i % 2 === 0) all.push(createHash("sha256").update(engine.HEAPU8.subarray(engine._eye_picture(), engine._eye_picture() + 2 * engine._eye_size() ** 2)).digest("hex"));
+    }
+  };
+  engine._eye_open(from, 7), show(200), engine._eye_go(to, 1), show(110), engine._eye_go(from, -1), show(110);
+  engine._eye_go(to, 1), show(110, true), engine._eye_go(from, -1), show(110, true);
+  return all.join();
+};
+const met = (engine, one, other) => JSON.parse(engine.UTF8ToString(engine._change_met(one, other)));
+const named = (engine, eye) => engine.UTF8ToString(engine._change_names(eye));
+const fits = (engine, name, one, other) => !!engine._change_can(global.Own.changes(engine).findIndex((change) => change.name === name), one, other);
+const alone = [];
+for (const pack of PACKS) {
+  const engine = engines[pack], Own = global.Own, file = PackFile.read(engine, good[pack]), last = file.eyes.length - 1;
+  need(file.changes === changesOf(pack).split(/, */).length, `${pack}/pack.bin has ${file.changes} changes`);
+  if (!last) continue;
+  engine._file_show(), Own.forget(engine);
+  // Kindle can go between any two eyes. The last eye is not the lesser one of its kind: so the other one may name another.
+  const eye = { ...Own.from(engine, `file/${file.eyes[last].id}`, file.eyes[last].name, last), place: last, change: { like: "Kindle", pace: 9, dark: 0.7, flare: 0.3 } };
+  Own.give(engine, eye);
+  const at = engine._own_place(), other = file.eyes.findIndex((_, i) => i < last && met(engine, at, i).name === "Kindle");
+  if (other < 0) alone.push(pack);
+  const to = Math.max(other, 0), seen = goes(engine, at, to), before = goes(engine, last, to), says = met(engine, at, to);
+  need(says.name !== "Kindle" || seen !== before, `${pack}: with a change of its own ${file.eyes[last].id} goes as before`);
+  const { file: said, bytes } = PackFile.change(engine, file, new Map([[last, eye]]), {}, CREDITS);
+  const more = changesOf(pack).split(/, */).includes("Kindle") ? "Kindle 2" : "Kindle";
+  need(!said.fault && said.changes === file.changes + 1 && said.characters === file.characters + 1, `${pack}: with a change of its own the file says ${JSON.stringify(said.fault ?? [said.changes, said.characters])}`);
+  if (said.fault) continue;
+  PackFile.read(engine, bytes), engine._file_show(), Own.forget(engine);
+  need(named(engine, last) === more && JSON.stringify(met(engine, last, to)) === JSON.stringify({ ...says, name: says.whose === 1 ? more : says.name }), `${pack}: in the file ${file.eyes[last].id} names "${named(engine, last)}"`);
+  need(goes(engine, last, to) === seen, `${pack}: the change of ${file.eyes[last].id} is saved otherwise than it was seen`);
+  // Changed once more, but not in this, it keeps it; and the same change is not written twice.
+  const again = { ...eye, change: null, pupil: 0.3 }, twice = { ...eye, place: to };
+  const kept = PackFile.change(engine, said, new Map([[last, again]]), {}, CREDITS), shared = PackFile.change(engine, said, new Map([[to, twice]]), {}, CREDITS);
+  need(kept.file.changes === said.changes && kept.file.eyes[last].character === said.eyes[last].character, `${pack}: a changed eye loses the change that its file names`);
+  need(shared.file.changes === said.changes, `${pack}: the same change is written twice`);
+  engine._file_hide(), Own.forget(engine);
+}
+need(alone.length < PACKS.length / 2, `in ${alone} the last eye gets its own change with nobody`);
+{
+  // Eyes that were made here: a file has each change once, under a name that no other one has. An eye that says nothing
+  // has a quiet one, and nothing of the pack that it was made in.
+  const pack = PACKS[0], engine = engines[pack], Own = global.Own, names = Array.from({ length: 5 }, (_, i) => engine.UTF8ToString(engine._eye_name(i)));
+  const changes = [null, { like: "Kindle" }, { like: "Kindle", dark: 0.5 }, { like: "Kindle", dark: 0.5 }, { like: "Bloom" }];
+  const eyes = names.map((name, i) => ({ ...Own.from(engine, name, name, i), change: changes[i] }));
+  const { file, bytes } = PackFile.write(engine, eyes, {}, 0, CREDITS);
+  need(!file.fault && file.changes === 3 && file.characters === 4, `five eyes with three changes give a file with ${JSON.stringify(file.fault ?? [file.changes, file.characters])}`);
+  const made = [[0, 1], [1, 4], [3, 4]].map((pair) => {
+    const [one, other] = pair.map((i) => (Own.give(engine, eyes[i]), engine._own_order(i), engine._own_place()));
+    return [goes(engine, one, other), met(engine, one, other)];
+  });
+  need(made[0][1].name === "Kindle" && made[0][1].whose === 2 && made[1][1].name === "Kindle" && made[1][1].whose === 1, `of two eyes ${JSON.stringify(made.map(([, says]) => says))} decide`);
+  PackFile.read(engine, bytes), engine._file_show();
+  need(eyes.map((_, i) => named(engine, i)).join() === ",Kindle,Kindle 2,Kindle 2,Bloom", `the eyes of the file name ${eyes.map((_, i) => named(engine, i))}`);
+  [[0, 1], [1, 4], [3, 4]].forEach(([one, other], i) => need(goes(engine, one, other) === made[i][0], `the change between eyes ${one} and ${other} is saved otherwise than it was seen`));
+  const quiet = PackFile.write(engine, eyes.map((eye) => ({ ...eye, change: null })), {}, 0, CREDITS);
+  need(quiet.file.changes === null, `eyes that say nothing have ${quiet.file.changes} changes in their file`);
+  PackFile.read(engine, quiet.bytes), engine._file_show();
+  need(met(engine, 0, 4).name === "" && met(engine, 0, 4).whose === 0, "eyes that say nothing get a change of the pack");
+  engine._file_hide(), Own.forget(engine);
+  need(met(engine, 0, 1).name !== "", "after a file the pack does not have its own changes");
+  // Sixteen are the most that a file has.
+  const many = (count) => PackFile.write(engine, Array.from({ length: count }, (_, i) => ({ ...eyes[0], change: { like: "Kindle", pace: 5 + i / 4 } })), {}, 0, CREDITS).file.fault;
+  need(!many(16) && PackFile.why(many(17))[0] === "manyChanges", `17 changes are not refused as too many: ${JSON.stringify(many(17))}`);
+}
+if (PACKS.includes("uchiha")) {
+  // What two eyes cannot have is not offered: a pattern that others join needs an eye that has them, and rings need a turn.
+  const engine = engines.uchiha, at = (name) => Array.from({ length: engine._eye_count() }, (_, i) => engine.UTF8ToString(engine._eye_name(i))).indexOf(name);
+  const pairs = Array.from({ length: engine._eye_count() }, (_, i) => fits(engine, "Eternal", i, (i + 1) % engine._eye_count()));
+  need(pairs.some(Boolean) && !pairs.every(Boolean), "every two eyes, or none, can join");
+  need(fits(engine, "Rings", at("itachi"), at("shisui")), "Itachi and Shisui cannot spin into rings");
+  const Own = global.Own, character = { pack: "uchiha", eye: "itachi" }, own = (turns) => (Own.give(engine, { ...Own.from(engine, "itachi", "", at("itachi")), character, turns }), engine._own_place());
+  Own.take(engine, character, Own.packed(engine, character));
+  const stands = own(false);
+  need(fits(engine, "Rings", own(true), at("shisui")), "a copy of Itachi cannot spin into rings");
+  need(!fits(engine, "Rings", stands, at("shisui")) && fits(engine, "Dilate", stands, at("shisui")), "an eye that does not turn can spin into rings, or cannot open its pupil");
+}
+
 // The first eye of a file with the first character: that is the one that placeOf() finds.
 const first = PackFile.read(engines[PACKS[0]], good[PACKS[0]]).eyes.findIndex(({ character }) => character === 0);
 // A changed eye keeps the character that the file gives it, and not that of the pack: it has one of its own here.
@@ -521,7 +607,7 @@ for (const language of languages) {
   say(its.first), need(all === 1 || verdict() === fill(words.eyesCounted, { verdict: words.notHeavierYet, done: 1, all }), `${language}: one eye gives "${verdict()}"`);
   const last = (its.first + 1) % all;
   need(get("visitor-lines").textContent.includes(fill(words.packFrom, { pack: ask("packName")(ask("pack")) })), `${language}: the page does not say what is from the file`);
-  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(its.at_30 ? words.eyesAt30 : words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
+  if (all > 1) say(last, { part: 0.5, beyond: ["more"] }), need(verdict().includes(fill(words.eyesHeavier, { eyes: names[last] })) && get("visitor-verdict").className === "heavy", `${language}: a heavy eye gives "${verdict()}"`);
   const before = jobs();
   const title = get("visitor-title").textContent, at = () => ask("[pack, !!visitor, items.length].join()"), there = at();
   // Another file is refused, and this one stays. Then to the pack, back to the file, and away with it.
@@ -567,6 +653,7 @@ for (const language of languages) {
   get("visitor-save").click();
   need(get("saving").open && get("save-all").parentElement.hidden && get("save-title").value === its.title && get("save-author").value === its.author, `${language}: the texts of the file are not offered`);
   get("save-file").click();
+  await settle(() => saved || get("save-wrong").textContent);
   const now = saved && PackFile.read(engines[other], saved.bytes);
   need(saved?.name === "strange.bin" && now.eyes[which].name === "<b>New" && now.eyes[which].id === its.eyes[which].id && now.title === its.title, `${language}: the file is saved as ${saved?.name} with ${now?.eyes?.[which].name}: "${get("save-wrong").textContent}"`);
   // Undone it is the file that was opened.
@@ -580,6 +667,7 @@ for (const language of languages) {
   pictures(70), get("edit").click(), pictures(70), get("save-pack").click();
   need(get("saving").open && get("save-all").parentElement.hidden, `${language}: one eye is offered as many`);
   get("save-title").value = "Mine", get("save-file").click();
+  await settle(() => saved || get("save-wrong").textContent);
   need(saved?.name === "mine.bin", `${language}: the file is called ${saved?.name}, and the page says "${get("save-wrong").textContent}"`);
   if (saved) {
     await open(saved.bytes);

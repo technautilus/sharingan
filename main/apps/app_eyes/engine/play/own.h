@@ -5,7 +5,6 @@
  */
 #pragma once
 #include "../kinds/listed.h"
-#include "../model/rhythm.h"
 #include "moved.h"
 #include "played.h"
 #include <algorithm>
@@ -22,11 +21,10 @@
 
 namespace eyes::play {
 
-// Those of the file that is shown, and its word for the heavy scenes. A file from before there were effects in it has
+// Those of the file that is shown. A file from before there were effects in it has
 // none to give, and then the build shows its own.
 struct OwnEffects {
     std::span<const OwnEffect> effects;
-    At30 at_30 = At30::EYES_AT_30;
     bool given = false;
 
     // The place of the one with this name, or -1.
