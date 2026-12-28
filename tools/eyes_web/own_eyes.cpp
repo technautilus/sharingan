@@ -537,18 +537,24 @@ std::string changes_of(int eye)
     return all;
 }
 
-float shape(int eye, int number, int times, float out, float turn)
+float shape(int eye, int number, int times, float out, float turn, bool pupil)
 {
     const auto contours = piece(eye, number);
     int used            = 0;
     for (const Contour& contour : making.contours) used += contour.repeat;
     times = contours.empty() ? 0 : std::min(times, (MostOutlines - used) / int(contours.size()));
     if (times < 1) return 0.0f;
+    // A piece that is the pupil is one outline, or has it as its only hole.
+    const auto opens = [&](std::size_t i) {
+        return pupil && times == 1 && contours.size() <= 2 && i + 1 == contours.size();
+    };
     if (out == 0.0f && turn == 0.0f) {
         // The same outline as that of the eye it comes from: by that the engine knows eyes that belong together.
-        for (Contour contour : contours) {
-            contour.repeat = uint8_t(times);
-            contour.ink    = 0;  // The editor has no inks yet: every shape of an own eye is black.
+        for (std::size_t i = 0; i < contours.size(); ++i) {
+            Contour contour = contours[i];
+            contour.repeat  = uint8_t(times);
+            contour.pupil   = opens(i);
+            contour.ink     = 0;  // The editor has no inks yet: every shape of an own eye is black.
             making.contours.push_back(contour);
         }
         return 0.0f;
@@ -576,6 +582,7 @@ float shape(int eye, int number, int times, float out, float turn)
         contour.points  = making.points.back().data();
         contour.repeat  = uint8_t(times);
         contour.hole    = contours[i].hole;
+        contour.pupil   = opens(i);
         making.contours.push_back(contour);
     }
     return out;

@@ -428,6 +428,11 @@ need(alone.length < PACKS.length / 2, `in ${alone} the last eye gets its own cha
   need(quiet.file.changes === null, `eyes that say nothing have ${quiet.file.changes} changes in their file`);
   PackFile.read(engine, quiet.bytes), engine._file_show();
   need(met(engine, 0, 4).name === "" && met(engine, 0, 4).whose === 0, "eyes that say nothing get a change of the pack");
+  // The shape that is the pupil is it in the file too, and in a copy of an eye of the file.
+  const slit = { ...eyes[0], shapes: [{ ...Own.from(engine, "orochimaru", "").shapes[0], pupil: true }] };
+  const pupils = PackFile.read(engine, PackFile.write(engine, [slit, eyes[1]], {}, 0, CREDITS).bytes);
+  engine._file_show(), Own.forget(engine);
+  need(pupils.eyes.map(({ id }) => Own.from(engine, `file/${id}`, "").shapes.some(({ pupil }) => pupil)).join() === "true,false", "the file of a pack does not say which shape is the pupil");
   engine._file_hide(), Own.forget(engine);
   need(met(engine, 0, 1).name !== "", "after a file the pack does not have its own changes");
   // Sixteen are the most that a file has.

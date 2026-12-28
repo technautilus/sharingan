@@ -94,7 +94,9 @@ EYE_API const char* own_tag(int tag);
 // none, `white` is 0 for an eye without one, and `tags` has a bit for each tag.
 EYE_API void own_begin(int kind, int white, int tags, float pupil, float core_in, float core_out);
 EYE_API void own_colour(float at, int red, int green, int blue);
-EYE_API float own_shape(int drawing, int piece, int times, float out, float turn);
+// With `pupil` a shape that goes around once is the pupil that an effect narrows and opens: the shape, or its only
+// hole.
+EYE_API float own_shape(int drawing, int piece, int times, float out, float turn, int pupil);
 EYE_API void own_ring(float radius, float width, float strength);
 // In how many positions it stands upright. 0: it is free.
 EYE_API void own_stand(int upright);
@@ -138,8 +140,8 @@ EYE_API int own_aside();
 EYE_API const uint8_t* own_still();
 // The same eye with its lids as they lie on one of their arcs, by the number of that field.
 EYE_API const uint8_t* own_posed(int arc);
-// The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes around,
-// whether it is a hole, and its points.
+// The outlines of an eye as numbers, for the test: how many, and for each its radius, its angle, how often it goes
+// around, whether it is a hole, whether it is the pupil, and its points.
 EYE_API const float* own_outlines(int eye);
 // The number of own_stand(), as an eye has it.
 EYE_API int own_stands(int eye);
