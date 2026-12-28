@@ -9,7 +9,7 @@
 //     own_changes_films_given_kimetsu main/apps/app_eyes/packs/kimetsu/pack.bin
 //
 // The first is the build of a pack. The second is a build that has all changes in another order, and is given the file:
-// as on a watch with STOPWATCH_EYES_FROM_FILE. Both print which change every two eyes have, and a line for the pictures
+// as on the watch. Both print which change every two eyes have, and a line for the pictures
 // of each eye: the key to the next one, the key back, and one key in the middle of another. The tests own_changes_*
 // compare the lines.
 #include "eye_pictures.h"

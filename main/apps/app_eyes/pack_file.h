@@ -12,10 +12,10 @@
 // The file of the pack of a build, packs/<name>/pack.bin: how a front end takes its eyes. The watch does it when the
 // app is opened, and the programs on the computer when they first ask for an eye (tools/eyes_pack/here.cpp).
 //
-// The style and the character of a pack are still compiled there, and know its eyes by their places: so the file must
-// have as many eyes as the pack of the build. What the effects and the changes of the build ask for is looked up in the
-// words of the file, whatever they are. The page with the living eye has its styles and its characters from the file,
-// and takes any.
+// The watch and the page with the living eye have the styles and the characters from the file, and take any file. In
+// the programs on the computer, and in a watch with STOPWATCH_EYES_COMPILED, these are compiled and know the eyes by
+// their places: so there the file must have as many eyes as the pack of the build. What the effects and the changes of
+// the build ask for is looked up in the words of the file, whatever they are.
 
 namespace eyes {
 

@@ -9,7 +9,7 @@
 //     own_effects_films_given_kimetsu main/apps/app_eyes/packs/kimetsu/pack.bin
 //
 // The first is the build of a pack. The second is a build whose pack names no effect: all that its eyes show and how
-// they behave comes from the file that it is given, as on a watch with STOPWATCH_EYES_FROM_FILE. Both print a line for
+// they behave comes from the file that it is given, as on the watch. Both print a line for
 // the life of each eye, with the effects that it has begun, and one for the pictures of each effect that the eye can
 // show. The tests own_effects_* compare the lines: a file shows the same on every watch.
 #include "eye_pictures.h"

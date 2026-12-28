@@ -499,11 +499,11 @@ never shown on others.
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
 file lies in a place from its first byte on, with nothing before it.
 
-A watch that is built with `-DSTOPWATCH_EYES_FROM_FILE=ON` looks there when the app is opened for the first time:
+The watch looks there when the app is opened for the first time. A build with `-DSTOPWATCH_EYES_COMPILED=ON` does not.
 
 1. The file in the first place is shown, if it is sound.
 2. Else the file in the second place, if that is sound.
-3. Else the file that was compiled into the firmware.
+3. Else the file that the build has put into the firmware.
 
 - A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
 - The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
@@ -522,17 +522,13 @@ was built with.
 
 ## What is open
 
-- **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
-  styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
-  and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. Two runs on a
-  watch, with the default pack and three of its eyes (28 December 2026, the last at ecb86917), had no picture torn or late. Another
-  pack, and an iris of another size, have not been measured in this way.
-- **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
-  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`, which takes `at_30` too. The watch of today shows the effects that it was
-  built with. The run named above played the effects of the file, too.
-- **Only a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON` plays the changes of a file.** The watch of today and the living page
-  check them, and show those that they were built with. This has not run on a watch yet.
+- **What has run on a watch.** The measuring firmware, with the default pack and three of its eyes, on 28 December 2026,
+  the last at ecb86917: the looks, the characters and the effects of the file, and no picture torn or late. The changes
+  of a file, an iris of another size and a file in the partition have not run on a watch yet.
+- **The compiled way is still there.** A build with `-DSTOPWATCH_EYES_COMPILED=ON`, or with a style or a character of its
+  own, checks the looks and the characters of the file and shows those that were compiled with it. It does not play the
+  effects and the changes of a file either, and it takes only a file with as many eyes as its pack has. The living page
+  does not play the changes of a file yet.
 - **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
   list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
   `common`.
