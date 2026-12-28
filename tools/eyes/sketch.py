@@ -42,13 +42,17 @@ def sketch(eye):
     for radius, width, strength in eye.rings:
         lines.append(f'<circle cx="{x}" cy="{y}" r="{radius:.2f}" fill="none" stroke="black" '
                      f'stroke-width="{width:.2f}" stroke-opacity="{strength:.2f}" clip-path="url(#rim)"/>')
-    for shape, repeat in eye.shapes:
+    paints = [(shape, repeat, "black", 1) for shape, repeat in eye.shapes]
+    for ink in eye.inks:
+        paints += [(shape, repeat, "rgb(%d,%d,%d)" % tuple(ink.colour), ink.strength) for shape, repeat in ink.shapes]
+    for shape, repeat, paint, strength in paints:
         d = outline(shape)
+        fill = "" if paint == "black" else f'fill="{paint}" '
         # The shape as it is given, and paler where the watch repeats it. Within the rim it is filled; its line
         # alone shows what lies beyond.
         for k in range(repeat):
             turn = f'transform="rotate({360 * k / repeat:.3f} {x} {y})"'
-            lines.append(f'<g {turn}><path d="{d}" fill-rule="evenodd" fill-opacity="{0.5 if k else 1}" '
+            lines.append(f'<g {turn}><path d="{d}" {fill}fill-rule="evenodd" fill-opacity="{(0.5 if k else 1) * strength:g}" '
                          f'clip-path="url(#rim)"/><path d="{d}" fill="none" stroke="#555" stroke-width="0.6" '
                          'stroke-dasharray="3 2"/></g>')
     if eye.pupil > 0:
