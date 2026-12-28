@@ -85,10 +85,10 @@ Who the four eyes are, and how each should behave, in the form of [the page of t
 | A tap | The call that wakes her: the lids fly open all the way. Afterwards she is tired, and they sink. |
 | A finger | The iris gives way and drifts back slowly, as somebody half asleep who is nudged. Mine. |
 | Shaking | Weakly: it rocks her to sleep. She is carried in a box on her brother's back [3], and to her it is every day. Hard: she fights, with quick jumps from side to side, and sleeps afterwards. |
-| Effects | Her fire. Waking alone, without fire. |
+| Effects | Her fire. Waking alone, without fire. **Not so yet:** her pupil does not become a slit when she is awake, though "she is able to squeeze her pupils down to narrow slits". [5] The engine [can do it](../../README.md#the-pupil), and neither her drawing nor her effects say it. |
 | Never | `Afterimage`, `Negative`, `Heartbeat`. No light by itself: her fire comes when she is called or fights. No stare. |
 | Not known | The colour of her flames: here it is that of her iris. How she blinks. A scene in which she is dizzy. |
-| Not possible yet | Lids that rest half lowered, and a nod. A pupil that becomes a slit when she is awake: "she is able to squeeze her pupils down to narrow slits". [5] Flames. |
+| Not possible yet | Lids that rest half lowered, and a nod. Flames. |
 
 **Sources.** [1] [Nezuko Kamado](https://en.wikipedia.org/wiki/Nezuko_Kamado), Wikipedia. [2] [List of characters](https://en.wikipedia.org/wiki/List_of_Demon_Slayer:_Kimetsu_no_Yaiba_characters), Wikipedia. [3] [鬼滅の刃](https://ja.wikipedia.org/wiki/%E9%AC%BC%E6%BB%85%E3%81%AE%E5%88%83), Japanese Wikipedia, on 竈門禰豆子. [4] [Season 1](https://en.wikipedia.org/wiki/Demon_Slayer:_Kimetsu_no_Yaiba_season_1), Wikipedia: episode 19. [5] [Otakumode](https://otakumode.com/otapedia/anime/kimetsu_no_yaiba_demon_slayer/nezuko_kamado).
 

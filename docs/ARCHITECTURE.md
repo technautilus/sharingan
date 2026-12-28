@@ -247,6 +247,7 @@ Most **effects** are values that rise and return. So an effect is a **descriptio
 | `Near` | -0.5 to 0.3 | The whole ball comes nearer |
 | `Tight` | -0.2 to 0.2 | The pattern draws together, the rim stays |
 | `Turn` | 12.6 radians to each side | The pattern turns |
+| `Pupil` | -1 to 1 | The pupil gets narrower, or opens to a circle |
 
 **Why the compiler checks the limits.** `sound()` in `engine/play/track.h` checks a description while the firmware is compiled: whether it ends, stays in the limits, and fits its time. If not, the build stops with a message. A faulty effect does not reach a watch.
 

@@ -201,7 +201,7 @@ For example Orochimaru and Mihawk.
 | Shaken: keeps its eye on you, and the lids spring open when it is hard | `OnShake` `Shake::Unmoved`, `SpringOpen` 0.6 to 0.9 | `orochimaru` |
 | Answers hard shaking with its power, when it is over | `AfterShakeHard` `After::Power` | `hawk` |
 | Enjoys it, with narrowed lids | `SmileMost` 0.2 to 0.4, `Gestures` with `Relish` | `orochimaru` |
-| A slit that narrows and opens | *Not possible yet* | |
+| A slit that narrows and opens | `slit=` in the drawing, and an effect with `Pupil`: [The pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil) | None yet |
 
 **Rather not:** restless looks, two blinks in a row, `Heartbeat`.
 
@@ -397,7 +397,7 @@ An effect or a change stands for something: a power, a feeling, a kind of eye. N
 | The light goes out, and the next eye lights up in the dark | the change `Kindle` | An eye without a white that is light itself: the Jogan | An eye with a white |
 | A glare with a light in it after shaking, and a glow by itself | `GlareGlow`, `GlareLight` and `EmberOf` in the character | The Uchiha | Eyes whose power is no light: leave them out |
 
-A slit that narrows, the trait of a snake, a cat and a fox, does not exist yet. What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
+A slit that narrows, the trait of a snake, a cat and a fox, is possible, and no effect on the shelf does it yet: [The pupil that narrows and opens](../main/apps/app_eyes/README.md#the-pupil). What each effect does exactly is on [the page of the effects](../main/apps/app_eyes/effects/README.md), and what a change does on [that of the changes](../main/apps/app_eyes/changes/README.md). What a part costs in time is in [the guide](../main/apps/app_eyes/README.md#what-a-part-costs).
 
 ### From a source to a number
 
