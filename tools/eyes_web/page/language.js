@@ -90,6 +90,9 @@ const fieldText = ({ name, text }) => WORDS[Language.now].fields[name]?.[1] ?? t
 // A change by its name in the code: its name on a button, and what is seen. One of a file may be called anything.
 const changeName = (name) => WORDS[Language.now].changes[name]?.[0] ?? name;
 const changeText = (name) => WORDS[Language.now].changes[name]?.[1] ?? "";
+// A power by the name of its class: its name in a list, and what is seen.
+const powerName = (name) => WORDS[Language.now].powers[name]?.[0] ?? name;
+const powerText = (name) => WORDS[Language.now].powers[name]?.[1] ?? "";
 const countName = (name) => WORDS[Language.now].counts[name] ?? name;
 // An eye by its drawing: a name is the same in every pack that has the eye. A drawing that no pack has is among the words.
 const eyeName = (file) =>

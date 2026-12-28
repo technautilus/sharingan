@@ -1,0 +1,36 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+5d60e000df49c58d pack.bin
+9835f46796cc16e6 packs/byakugan/pack.h
+c1fc034e0dd6828f packs/left_out.h
+a6594979e47f23b5 styles/byakugan.h
+a3f97a1c569f59fd styles/byakugan_active.h
+ed292a49a3292e4d styles/tenseigan.h
+16254df2ddc1c2d9 styles/jogan.h
+af19649a13852064 characters/hinata.h
+551899d23606fe4e characters/neji.h
+28e2c057b27bc665 characters/toneri.h
+543dcf85861efb5b characters/boruto.h
+51bb7acde97fb284 effects/soft_beats.h
+ee44c2c209bea897 effects/farsight.h
+57316c588af5665d effects/tide.h
+444278461175a358 effects/omen.h
+ac76f088a81af96f effects/glow.h
+5811c1dd123ae51c effects/shy_smile.h
+2bc73159c7cbe46f effects/verdict.h
+b0386ced9eb7f5ee effects/pang.h
+8876a993a34854e9 effects/discern.h
+de3f39223cea517b changes/kindle.h
+6b1e9f566ffd7687 changes/surface.h
+1edb10097559bbb5 changes/bloom.h
+67fe48f75fa3ebd9 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+70818c37cb215a00 engine/kinds/habits.h
+5f73ecdb8261729a engine/kinds/change.h
+56add14c533814aa engine/play/track.h
+00b7737f8611f74d engine/model/feel.h
+4fe047dda8d59e99 engine/model/eye_design.h
+1c4ac39cb74487eb the drawing of byakugan
+f6f06369690cd1a9 the drawing of byakugan_active
+ccc160360005dc7e the drawing of tenseigan
+17730fc2117ef3dc the drawing of jogan
+a4d5d877ff44b299 its title, its author and its credits

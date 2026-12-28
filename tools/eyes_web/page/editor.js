@@ -14,8 +14,10 @@ const Editor = (() => {
   let skinWas = null;   // The skin that was taken off, until another eye is here: its numbers, as restyle() takes them.
 
   function follow(own) {
-    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null, skinWas = null;
+    if (own !== eye) stop = shape = ring = 0, shelfFor = "", played = null, skinWas = null, before = [], after = [], behaviour.forget();
     eye = own;
+    was = own ? JSON.stringify(own) : "";
+    drawSteps();
     write(get("edit"), own ? "edit" : visitor ? "changeEye" : "makeOwn");
     // An eye of a file is saved with that file, and has shapes that no other file knows.
     for (const id of ["save", "load", "request"]) get(id).hidden = !!visitor;
@@ -41,10 +43,41 @@ const Editor = (() => {
   }
   let waiting = 0;
   function kept() {
+    record();
     if (visitor) return Visitor.touch();
     clearTimeout(waiting);
     waiting = setTimeout(keep, 300);
   }
+
+  // Every state of the eye before the one that is seen, and those that were taken back. What a hand does in one go, as
+  // moving a slider, is one step.
+  let before = [], after = [], was = "", last = 0;
+  const Go = 600, MostSteps = 200;  // Milliseconds.
+  function record() {
+    const now = JSON.stringify(eye), time = performance.now();
+    if (now === was) return;
+    if (time - last > Go || !before.length) before.push(was), before.splice(0, before.length - MostSteps);
+    was = now, last = time, after = [];
+    drawSteps();
+  }
+  function step(from, to) {
+    if (!from.length) return;
+    to.push(was), was = from.pop(), last = 0;
+    for (const name of Object.keys(eye)) delete eye[name];
+    Object.assign(eye, JSON.parse(was));
+    shelfFor = "", played = null, skinWas = null;
+    draw(), rewrite(get("name")), rewrite(shown.button), sayLike(), change(), drawSteps();
+  }
+  const drawSteps = () => { get("step-back").disabled = !before.length, get("step-on").disabled = !after.length; };
+  get("step-back").addEventListener("click", () => step(before, after));
+  get("step-on").addEventListener("click", () => step(after, before));
+  window.addEventListener("keydown", (event) => {
+    if (!editing || !(event.ctrlKey || event.metaKey) || event.altKey || event.key.toLowerCase() !== "z") return;
+    if (event.target.closest?.("dialog, input:not([type=range]):not([type=checkbox]):not([type=color])")) return;
+    event.preventDefault();
+    if (event.shiftKey) step(after, before);
+    else step(before, after);
+  });
 
   // Before every picture. A change waits until the one before it has its shapes: so a slider that moves on and on is
   // seen all the way, and not only at its end.
@@ -52,6 +85,8 @@ const Editor = (() => {
     if (changed && eye && engine._eye_formed()) tell();
     if (played && engine._eye_formed()) play(seconds);
     if (posedOld && editing) drawPosed();
+    if (editing && !changed && !played) behaviour.frame(seconds);
+    else behaviour.wait();
   }
   function tell() {
     changed = false;
@@ -59,7 +94,7 @@ const Editor = (() => {
     engine._eye_go(place(shown), 1);
     sayFinger();  // Its pattern may turn now, or no longer.
     sync();
-    if (editing) drawChanges();  // It may go with another one now.
+    if (editing) drawStands(), drawChanges(), behaviour.sayTap();  // It may go with another one now.
     const picture = shown.button.querySelector("canvas");
     picturize(get("eyes"), picture, () => drawItem(shown.own ? shown : items[0]));
   }
@@ -132,6 +167,14 @@ const Editor = (() => {
     get("pupil").replaceChildren();
     slider(get("pupil"), "size", [0, 0.6, 0.005], () => eye.pupil, (value) => { eye.pupil = value; }, percent);
     drawRings();
+    drawStands();
+    drawAround();
+    drawCharacter();
+    behaviour.draw();
+    drawChanges();
+  }
+  // Its character says whether its pattern may turn at all.
+  function drawStands() {
     get("may-turn").hidden = !engine._eye_could_turn();
     const stands = () => { get("stands-still").hidden = !(get("upright").hidden = !engine._eye_could_turn() || !eye.turns); };
     stands();
@@ -140,8 +183,6 @@ const Editor = (() => {
            (value) => word(value === 0 ? "uprightFree" : value === 1 ? "uprightOne" : "uprightWays", { n: value }));
     get("turns").checked = eye.turns;
     get("turns").onchange = (event) => { eye.turns = event.target.checked; stands(), change(); };
-    drawAround();
-    drawChanges();
   }
 
   function drawColours() {
@@ -219,9 +260,16 @@ const Editor = (() => {
         chip.replaceChildren();
         picture(row, chip, now);
       };
-      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => { now.times = value; }), String);
+      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => {
+        now.times = value;
+        // One that goes around more than once is no pupil.
+        if (value > 1) delete now.pupil;
+        if (get("opens").hidden !== !Own.canOpen(engine, now)) opens(get("opens"), now);
+      }), String);
       slider(controls, "furtherOut", [-1, 1, 0.01], () => now.out, set((value) => { now.out = value; }), signed);
       slider(controls, "angle", [-180, 180, 1], () => now.turn, set((value) => { now.turn = value; }), (value) => `${value}°`);
+      const part = document.createElement("div");
+      part.id = "opens", controls.append(part), opens(part, now);
       const line = document.createElement("div");
       line.className = "line";
       const swap = button(line, "", () => { shelfFor = shelfFor === "swap" ? "" : "swap"; draw(); });
@@ -231,6 +279,21 @@ const Editor = (() => {
       controls.append(line);
     }
     drawShelf();
+  }
+
+  // The tick that says which of its shapes is the pupil. It is there for a shape that can be it, and one at most is.
+  function opens(part, now) {
+    const label = document.createElement("label"), tick = document.createElement("input");
+    const says = document.createElement("span"), note = document.createElement("p");
+    part.hidden = !Own.canOpen(engine, now), label.className = "tick", note.className = "quiet";
+    tick.type = "checkbox", tick.checked = !!now.pupil, note.hidden = !now.pupil;
+    write(says, Own.outlines(engine, now) > 1 ? "holeIsPupil" : "isPupil"), write(note, "pupilMoves");
+    tick.onchange = () => {
+      for (const one of eye.shapes) delete one.pupil;
+      if (tick.checked) now.pupil = true;
+      note.hidden = !now.pupil, change();
+    };
+    label.append(tick, " ", says), part.replaceChildren(label, note);
   }
 
   // Every black piece of every drawing of the repository, and of the file that is open, each once.
@@ -249,7 +312,7 @@ const Editor = (() => {
       });
     });
   }
-  function take(one) {
+  function take({ pupil, ...one }) {
     const room = Own.room(engine, eye, shelfFor === "swap" ? eye.shapes[shape] : undefined);
     const times = Math.min(one.times, Math.floor(room / Own.outlines(engine, one)));
     if (times < 1) return complain(["noRoom", { most: engine._own_most() }]);
@@ -503,6 +566,42 @@ const Editor = (() => {
     sliders.push(put);
   }
 
+  // -------------------------------------------------- Its character ------------------------------------------------
+
+  // Every eye of every pack, and nobody. Who they are is said on the pages of the packs.
+  const nameOfCharacter = ({ pack, eye }) => `${pack}/${eye}`;
+  function drawCharacter() {
+    const list = get("character"), now = eye.character, inFile = eye.place !== undefined;
+    list.hidden = inFile;
+    if (!list.children.length) {
+      const offer = (parent, value, words) => {
+        const one = document.createElement("option");
+        one.value = value, write(one, words), parent.append(one);
+      };
+      offer(list, "", "characterNone");
+      for (const name of PACKS) {
+        const group = document.createElement("optgroup");
+        write(group, () => packName(name), "label");
+        for (const file in NAMES[name].eyes) offer(group, nameOfCharacter({ pack: name, eye: file }), () => eyeName(file));
+        list.append(group);
+      }
+    }
+    list.value = now ? nameOfCharacter(now) : "";
+    write(get("character-text"), inFile ? "characterInFile" : now ? "characterText" : "characterNoneText");
+    const told = !inFile && now && NAMES[now.pack]?.told[now.eye];
+    get("character-told").hidden = !told;
+    if (told) for (const line in told) write(get(`told-${line}`), () => inLanguage(told[line]));
+  }
+  get("character").addEventListener("change", async ({ target: { value } }) => {
+    const own = eye, [name, file] = value.split("/");
+    if (name) await load(name);
+    if (eye !== own) return;
+    eye.character = name ? { pack: name, eye: file } : null, eye.behaves = {};
+    drawCharacter(), behaviour.draw(), sayLike(), change();
+  });
+
+  const behaviour = makeBehaviour({ slider, change, eye: () => eye });
+
   // ---------------------------------------------- How it comes and goes --------------------------------------------
 
   let played = null;  // The change is shown: { to, side, there, rest }, an eye beside this one and whether it is there.
@@ -517,6 +616,7 @@ const Editor = (() => {
   // Where the engine has such an eye, for a question about it. One that was made here gets a place that nobody sees.
   function asideOf(item) {
     if (!item.own) return item.place;
+    meet(item.own);
     Own.give(engine, item.own);
     engine._own_order(items.indexOf(item));
     return engine._own_aside();
@@ -641,11 +741,12 @@ const Editor = (() => {
     write(get("file-wrong"), bad || (() => ""));
     texts.replaceChildren();
     if (bad) return;
-    if (Own.powers(engine, engine._eye_current()).length < 2)
-      write(get("file-wrong"), "onePower");
-    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file);
+    const from = eye.character && ready[eye.character.pack], like = from ? Own.told(from, eye.character) : null;
+    if (!like && !Object.keys(eye.behaves).length) write(get("file-wrong"), "characterMissing");
+    else if (like?.every && !eye.behaves.tap && Own.powers(engine, engine._eye_current()).length < 2) write(get("file-wrong"), "onePower");
+    const style = Own.style(engine, eye, file), character = Own.character(engine, eye, file, like);
     for (const [path, text] of [[`tools/eyes/patterns/${file}.py`, Own.pattern(engine, eye, file)],
-                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, engine._eye_current())],
+                                [`main/apps/app_eyes/packs/${file}/pack.h`, Own.pack(engine, eye, file, like)],
                                 ...style ? [[`main/apps/app_eyes/styles/${file}.h`, style]] : [],
                                 ...character ? [[`main/apps/app_eyes/characters/${file}.h`, character]] : []]) {
       const line = document.createElement("div"), name = document.createElement("code"), show = document.createElement("pre");
@@ -661,7 +762,7 @@ const Editor = (() => {
   get("edit").addEventListener("click", () => {
     if (!shown) return;
     if (!eye && visitor) return editing = true, changeInFile();
-    if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack });
+    if (!eye) return begin({ ...Own.from(engine, shown.file, word("myEye", { eye: eyeName(shown.file) }), shown.place), pack, character: { pack, eye: shown.file } });
     editing = true;
     layout();
   });
@@ -687,6 +788,10 @@ const Editor = (() => {
       // It is read by the pack in which it was made, and shown there: the rest of its style is that of this pack.
       const text = await file.text(), home = PACKS.includes(Own.packOf(text)) ? Own.packOf(text) : pack, its = await load(home);
       const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
+      const { character } = own, from = character && PACKS.includes(character.pack) ? await load(character.pack) : null;
+      if (character && !(from && Own.told(from, character))) throw Own.trouble("noCharacter");
+      const { tap } = own.behaves, has = tap?.pack && PACKS.includes(tap.pack) ? await load(tap.pack) : null;
+      if (tap?.pack && !(has && Own.packed(has, tap))) throw Own.trouble("noPower");
       if (home !== pack) await open(home);
       complain(""), begin(own);
     } catch (error) { complain(error.words ?? (() => error.message)); }

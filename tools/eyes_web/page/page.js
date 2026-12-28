@@ -14,6 +14,7 @@ const HardMs = 1500;       // it grows from
 const ShortMs = 300;       // here on.
 const ShakeMs = 1200;      // A click alone shakes the watch this long, and
 const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns. From
+const OnceMs = 2600;       // Hard shaking that the editor shows takes this long.
 const FightMs = 900;       // then on it is shaken for this long, and not again: the eye finds you and glares.
 
 let engine = null;   // The module of the pack that is shown.
@@ -31,8 +32,8 @@ function script(name) {
     document.head.append(tag);
   });
 }
-const engines = {};
-const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => make());
+const engines = {}, ready = {};  // `ready` has those that are here.
+const load = (name) => engines[name] ??= script(`pack_${name}`).then((make) => make()).then((its) => ready[name] = its);
 
 function button(parent, title, use) {
   const made = document.createElement("button");
@@ -80,8 +81,44 @@ function remember() {
 const nameOf = (item) => item.inFile ? nameInFile({ id: item.inFile.id, name: item.own ? item.own.name || item.inFile.id : item.inFile.name }) : (item.own ? item.own.name || word("noName") : eyeName(item.file));
 const isOwn = (item, eye) => item.own === eye;
 
+// An eye that was made here has the character of an eye of some pack. The engine that is shown takes it from the module of
+// that pack. Returns false if that one is not here yet: the eye is nobody until it comes, and then it is shown anew.
+function meet(own) {
+  if (visitor) return true;
+  const all = Own.guestsOf(own), left = all.filter((one) => !Own.met(engine, one));
+  if (!left.length) return true;
+  if (left.some(({ pack }) => !ready[pack])) {
+    Promise.all(left.map(({ pack }) => load(pack))).then(() => {
+      if (shown?.own !== own || visitor || !left.every((one) => Own.guestsOf(own).includes(one))) return;
+      engine._eye_go(place(shown), 1), show(shown);
+    }, console.error);
+    return false;
+  }
+  const taken = (one) => {
+    const bytes = Own.met(engine, one) || Own.packed(ready[one.pack], one);
+    return bytes === true || !bytes || Own.take(engine, one, bytes);  // A pack may not have such an eye any more.
+  };
+  if (!left.every(taken)) forgetAll(), all.forEach(taken);
+  return all.every((one) => Own.met(engine, one));
+}
+// The engine has room for the powers of a few characters. When it is full it forgets them all, and the eye on the screen
+// begins anew.
+function forgetAll() {
+  engine._file_hide(), Own.forget(engine), placed.clear();
+  if (shown) engine._eye_open(place(shown), crypto.getRandomValues(new Uint32Array(1))[0]);
+}
+// All of these at once, for a file with all of them. Returns false if there is no room.
+async function meetAll(eyes) {
+  const its = eyes.flatMap(Own.guestsOf), now = engine;
+  await Promise.all(its.map(({ pack }) => load(pack)));
+  if (now !== engine) return false;
+  const all = () => its.every((one) => Own.met(engine, one) || Own.take(engine, one, Own.packed(ready[one.pack], one)));
+  return all() || (forgetAll(), all());
+}
+
 function place(item) {
   if (!item.own) return item.place;
+  meet(item.own);
   Own.give(engine, item.own);
   engine._own_order(items.indexOf(item));
   const at = engine._own_place();
@@ -112,6 +149,10 @@ async function open(name, wanted, file = null) {
   shown = null;
   list();
   const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
+  if (item.own && !file) {
+    await Promise.all(Own.guestsOf(item.own).map(({ pack }) => load(pack))).catch(console.error);
+    if (pack !== name || visitor !== file) return;
+  }
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
   show(item);
 }
@@ -174,7 +215,16 @@ function step(eyes) {
 
 // What a finger does to an eye, as eye_on_finger() counts it.
 const OnFinger = ["dragDoes", "dragLooks", "dragPushes", "dragNothing"];
-const sayFinger = () => write(get("drag-does"), OnFinger[engine._eye_on_finger()]);
+// Whose character an eye has that was made here.
+function sayLike() {
+  const { own } = shown;
+  get("like").hidden = !!visitor || !own;
+  if (own) write(get("like"), own.character ? () => word("likeWhom", { eye: eyeName(own.character.eye) }) : "likeNobody");
+}
+function sayFinger() {
+  write(get("drag-does"), OnFinger[engine._eye_on_finger()]);
+  write(get("tap-does"), Own.powers(engine, engine._eye_current()).length ? "tapDoes" : "tapLooks");
+}
 function show(item) {
   shown = item;
   sayFinger();
@@ -184,6 +234,7 @@ function show(item) {
   const told = !visitor && NAMES[pack]?.told[item.file];
   get("who").hidden = !told;
   if (told) for (const line in told) write(get(`who-${line}`), () => inLanguage(told[line]));
+  sayLike();
   for (const one of items) one.button.setAttribute("aria-pressed", one === item);
   // Only the row moves. scrollIntoView() would move the page as well, and hide its top.
   const row = get("eyes"), left = item.button.offsetLeft - row.offsetLeft;
@@ -248,7 +299,7 @@ function touch(now) {
 }
 
 // from: the click, fight: the first of the fight after it. force: of the hand, in g. shown: how full the buttons are.
-const shake = { from: 0, held: false, on: false, fight: 0, force: 0, shown: 0 };
+const shake = { from: 0, once: 0, held: false, on: false, fight: 0, force: 0, shown: 0 };
 function hold(held) {
   if (held && !shake.held) shake.from = performance.now(), shake.fight = 0, shake.force = Weak;
   shake.held = held;
@@ -263,11 +314,17 @@ for (const end of ["pointerup", "pointercancel", "blur"]) window.addEventListene
 get("shake").addEventListener("click", (event) => {
   if (event.detail === 0) hold(true), hold(false);  // By the Enter key, or by a program that reads the page aloud.
 });
+// A hand that shakes it once, weakly or hard, until it has answered.
+function shakeOnce(hard) {
+  hold(true), hold(false);
+  shake.once = hard ? performance.now() + OnceMs : 0;
+}
 function shaking(now) {
-  const time = now - shake.from;
+  const time = now - shake.from, hard = now < shake.once;
   if (engine._eye_fights()) shake.fight ||= now;
   const more = shake.fight ? now - shake.fight < FightMs : time < ShakeMostMs;
-  const on = shake.held || (shake.from > 0 && (time < ShakeMs || more));
+  const on = shake.held || hard || (shake.from > 0 && (time < ShakeMs || more));
+  if (hard) shake.force = Hard;
   if (shake.held) shake.force = Weak + (Hard - Weak) * Math.min(Math.max((time - ShortMs) / (HardMs - ShortMs), 0), 1);
   engine._eye_shake(on ? shake.force : 0);
   if (on !== shake.on) get("watch").classList.toggle("shaken", shake.on = on);

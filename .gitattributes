@@ -2,3 +2,5 @@
 web/esptool-js/bundle.js linguist-vendored linguist-generated -text
 # The eyes of a pack as bytes, written by tools/eyes/write_packs.py. A merge never joins two of them: write them again.
 pack.bin binary linguist-generated
+# And what they are made from. Two sides of a merge that touch different sources are joined as any text.
+pack.sources text eol=lf linguist-generated

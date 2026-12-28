@@ -17,6 +17,12 @@
 //   build/eyes_preview/gaze_preview poses  out.rgb itachi
 //   build/eyes_preview/gaze_preview count  itachi [minutes [seed]]
 //   build/eyes_preview/gaze_preview work
+//   build/eyes_preview/gaze_preview sums   [itachi]    a sum of every picture of some scenes: two builds show the same
+//
+// gaze_preview_file has no eyes of its own. It is given the file of a pack before all else, and shows what is in it.
+// Its eyes are named by their place in the file, or by the name that the file gives them:
+//
+//   build/eyes_preview/gaze_preview_file main/apps/app_eyes/packs/kimetsu/pack.bin film out.rgb 1 20
 //
 // An eye is named by its file in tools/eyes/patterns/, as here, or by the name that the file gives it. Next to each
 // film lies out.rgb.txt with a line for each of its pictures, and tools/eyes_preview/sheet.py puts pictures of films on
@@ -25,14 +31,32 @@
 #include "../../tests/eye_pictures.h"
 #include "../../tests/eye_poses.h"
 #include <chrono>
+#include <cinttypes>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <memory>
 #include <numbers>
 #include <string>
+#ifdef EYES_OF_A_FILE
+#include "../../main/apps/app_eyes/pack_file.h"
+#include <cstring>
+#include <fstream>
+#include <iterator>
+#endif
 
 using namespace eyes;
+
+#ifdef EYES_OF_A_FILE
+namespace {
+std::vector<uint32_t> bytes_of_file;  // At a multiple of 4, as a file has to lie.
+std::size_t size_of_file = 0;
+}  // namespace
+std::span<const uint8_t> eyes::pack_bytes()
+{
+    return {reinterpret_cast<const uint8_t*>(bytes_of_file.data()), size_of_file};
+}
+#endif
 
 namespace {
 
@@ -409,10 +433,61 @@ void work()
     }
 }
 
+// A line for each scene of an eye, or of every eye: how many pictures it has, and a sum of all their pixels. Two
+// programs that print the same lines show the same: the build of a pack, and gaze_preview_file with its file.
+void sums(const std::string& name)
+{
+    constexpr int Long = 600, From = 200;  // Pictures: of a scene, and before something happens in it.
+    enum Scene { Rest, Tap, Finger, Weak, Hard, Right, Left, Scenes };
+    const char* const names[Scenes] = {"rest",         "tap",        "finger",   "weak shaking",
+                                       "hard shaking", "keys right", "keys left"};
+    const int only                  = name.empty() ? -1 : eye_named(name);
+    Picture picture;
+    for (int eye = 0; eye < int(designs().size()); ++eye) {
+        if (only >= 0 && eye != only) continue;
+        for (int scene = 0; scene < Scenes; ++scene) {
+            const auto screen = std::make_unique<EyeScreen>(eye);
+            uint64_t sum      = 14695981039346656037ull;
+            for (int i = 0; i < Long; ++i) {
+                const int since = i - From;
+                const bool taps = scene == Tap && since >= 0 && since % 300 < 4;
+                const bool rubs = scene == Finger && since >= 0 && since < 120;
+                const int x = rubs ? 80 + since * 5 / 2 : 330, y = rubs ? 233 + since / 2 : 200;
+                const bool shaken = (scene == Weak || scene == Hard) && since >= 0 && since < 200;
+                screen->shake(!shaken ? 0.0f : scene == Weak ? 0.2f : 1.0f);
+                if ((scene == Right || scene == Left) && i % 200 == 199) screen->step(scene == Right ? 1 : -1);
+                screen->touch(taps || rubs, x, y, uint32_t(1000 + i * 17));
+                draw(*screen, picture);
+                for (const uint16_t pixel : picture) sum = (sum ^ pixel) * 1099511628211ull;
+            }
+            std::printf("%d %s, %s: %d pictures, %016" PRIx64 "\n", eye + 1, designs()[eye].name, names[scene], Long,
+                        sum);
+        }
+    }
+}
+
+#ifdef EYES_OF_A_FILE
+// The first word is the name of the file. All behind it is as in every other build.
+void read_file(const char* path)
+{
+    std::ifstream file(path, std::ios::binary);
+    const std::vector<char> bytes{std::istreambuf_iterator<char>(file), {}};
+    if (bytes.empty()) std::printf("cannot read %s\n", path), std::exit(1);
+    bytes_of_file.resize((bytes.size() + 3) / 4);
+    std::memcpy(bytes_of_file.data(), bytes.data(), bytes.size());
+    size_of_file = bytes.size();
+}
+#endif
+
 }  // namespace
 
 int main(int argc, char** argv)
 {
+#ifdef EYES_OF_A_FILE
+    if (argc < 3) return std::printf("gaze_preview_file pack.bin, and then what every gaze_preview is asked\n"), 1;
+    read_file(argv[1]);
+    --argc, ++argv;
+#endif
     const std::string what = argc > 1 ? argv[1] : "";
     const auto number      = [&](int at, float otherwise) { return argc > at ? float(std::atof(argv[at])) : otherwise; };
     if (what == "film" && argc >= 5) {
@@ -433,6 +508,8 @@ int main(int argc, char** argv)
         poses(argv[2], argv[3]);
     } else if (what == "work") {
         work();
+    } else if (what == "sums") {
+        sums(argc > 2 ? argv[2] : "");
     } else {
         std::printf(
             "gaze_preview film out.rgb eye seconds [shrink [seed [shake_from shake_to [how_hard [key_at [taps]]]]]]\n"
@@ -441,7 +518,7 @@ int main(int argc, char** argv)
             "gaze_preview finger out.rgb eye [shrink]\n"
             "gaze_preview slide out.rgb eye [shrink]\n"
             "gaze_preview poses out.rgb eye\n"
-            "gaze_preview count eye [minutes [seed]]\ngaze_preview work\n");
+            "gaze_preview count eye [minutes [seed]]\ngaze_preview work\ngaze_preview sums [eye]\n");
         return 1;
     }
 }

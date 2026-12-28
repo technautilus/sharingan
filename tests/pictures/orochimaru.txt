@@ -1,0 +1,21 @@
+# What the eyes of this pack show, as sums. tests/pictures.py writes this file and says what it is for.
+大蛇丸: life 8158cb3cb4577deb, 101 uses of the power, 32202 heavy: Strike KillingIntent Relish
+大蛇丸, Strike: pictures 4f5b6566180c5c53
+大蛇丸, KillingIntent: pictures 51ee15e74b442789
+大蛇丸, SingleBlow: pictures c068adcf4fc78bdd
+大蛇丸, Heartbeat: pictures 1ef93f10304e544e
+大蛇丸, Relish: pictures aad713a3bc587ec4
+大蛇丸, Concern: pictures 3c57e73b984c9077
+大蛇丸, touched and shaken: pictures 0a89d87fcd800666
+大蛇丸, into the others: NewPupil</0/0
+大蛇丸, keys: pictures 9f2ea45d47a96df5
+春野樱: life 2f3cb574fe010661, 101 uses of the power, 20987 heavy: SingleBlow Heartbeat Concern
+春野樱, Strike: pictures ba64ea7a167cc0bf
+春野樱, KillingIntent: pictures 2deace23c1c1a1a8
+春野樱, SingleBlow: pictures a0be922a0ead10db
+春野樱, Heartbeat: pictures 22748ff268f2ebab
+春野樱, Relish: pictures b35864c8619aad76
+春野樱, Concern: pictures e86f35fef72b79a6
+春野樱, touched and shaken: pictures aa344b992cb979da
+春野樱, into the others: NewPupil/0/0
+春野樱, keys: pictures 56b901cdf7fa0f61

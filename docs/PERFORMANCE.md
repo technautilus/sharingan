@@ -103,7 +103,7 @@ Never write `tests/cost_measured.txt` to make the test pass. For a pack or a sty
 The tables that the drawing reads must lie in the fast memory of the chip. What finds no room goes to a slower one. Everything still works, but late, and only one line in the log of the watch says so:
 
 ```text
-fast memory left: 28463, largest piece 16384, parts outside: none
+fast memory left: 13547, largest piece 8704, parts outside: none
 ```
 
 **You need no watch to see it.** Every build of the firmware counts what it takes, and says so in one line if less than 8 KB stay free:
@@ -121,40 +121,40 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 **What to do, in this order:**
 
 1. **Compare like with like.** The measuring firmware keeps a log of 17 KB in the fast memory, and so leaves about 10 KB less than the normal one. The numbers below are from the measuring firmware.
-2. **Take out what you added last,** and count again. In a pack these are dear:
+2. **Look at the size of the iris.** It is the only thing in a pack that counts here. The watch plays a file, and a file may ask for anything: so every watch has the tables and the code of the skin and of the line along the lids, whether its pack has them or not.
 
    | What | Bytes of the fast memory |
    | --- | --- |
-   | A skin, for one eye or for all: a table of its own (3,076) and its code (4,625) | 7,700 |
-   | A line along the lids, for one eye or for all: its part of the table `lids` (2,048) and its code (1,781) | 3,800 |
    | A larger iris: `outlines`, `places` and `shades`. `byakugan` with 0.58 against the default with 0.42 | 8,960 |
-   | One more eye, effect, change or character | None, or a few bytes |
+   | The skin and the line along the lids: their tables (5,124) and their code (6,410) | 11,534, in every watch |
+   | One more eye, style, effect, change or character | None, or a few bytes |
 
 3. **Make the iris a little smaller.** The size that counts is the `IrisSize` of the style of the pack: a smaller one for a single eye gives nothing back. The bytes go in steps: the chip rounds each table up to one of sixteen sizes between two powers of two. `outlines` of 47,328 bytes takes 49,156. So a slightly smaller iris can give back 2 KB, or nothing.
 4. **Look at the log of the watch, if you have one.** `parts outside:` must say `none`. If it names a part, that part is the cause of your late pictures. The count does not know the largest piece: a table can find no place although enough is left in all.
 
-**What every pack of the repository leaves** in the measuring firmware, counted on 28 December 2026. A watch has measured the default, `byakugan`, `hollow`, `espada` and `kimetsu`, and said the same to 8 bytes:
+**What every pack of the repository leaves** in the measuring firmware, counted on 28 December 2026 with the file of each pack. A watch ran the default and `byakugan` at 4b04d215, and said the same as the count of that commit to the byte:
 
 | Pack | Left, by count |
 | --- | --- |
-| The default | 28,463 |
-| `example` | 27,847 |
-| `byakugan`, with the figure in the slow memory | 27,831 |
-| `nova` | 22,599 |
-| `gaara` | 22,211 |
-| `hollow` | 18,947 |
-| `grandline` | 16,835 |
-| `naruto` | 15,675 |
-| `chainsaw`, `espada`, `orochimaru` | 15,043 |
-| `kimetsu` | 10,427 |
+| `nova`, `kimetsu`, with the figure in the slow memory | 28,135 each |
+| `byakugan`, with the figure in the slow memory | 25,063 |
+| `gaara` | 21,475 |
+| `hollow` | 18,211 |
+| `grandline` | 16,099 |
+| The default | 13,539 |
+| `example`, `naruto` | 12,899 each |
+| `chainsaw`, `espada`, `orochimaru` | 12,259 each |
+
+The normal firmware of the default leaves 24,763 bytes.
 
 **In the engine,** in this order:
 
 1. `make_fast()` is for what a loop reads for every pixel or edge. Everything else takes `make_slow()`, and never a plain `new` for a large table: [Fast memory](ARCHITECTURE.md#fast-memory) says why.
 2. Code with `FAST_CODE` takes the same memory as a table, byte for byte. Code that only some packs need stays in the flash first. It gets `FAST_CODE` when a watch has shown that it is needed.
-3. A new table in the fast memory gets a line in `EyeScreen::TableSizes` and one at the end of `app_eyes.cpp`. Without them the count does not know it, and `eye_tables_test` fails.
-4. The figure (20 KB) goes first. It is read once for each outline of a picture and never for a pixel, so a build whose tables would take more than `EyeScreen::MostTaken` keeps it in the slow memory by itself. Of all packs only `byakugan` does. On a watch its pictures took 0.12 to 0.14 ms more to prepare than before it did, with all else that had changed in between.
-5. If the figure is not enough: `_soft` and `_lifted` in `Iris` (4 KB) are read only while colours are made anew, and are the next to try.
+3. A new table in the fast memory gets a line in `EyeScreen::tables_at` and one at the end of `pack_bytes.cpp`. Without them the count does not know it, and `eye_tables_test` fails.
+4. The figure (20 KB) goes first. It is read once for each outline of a picture and never for a pixel, so a build whose tables would take more than `EyeScreen::MostTaken` keeps it in the slow memory by itself. Of the packs `byakugan`, `kimetsu` and `nova` do. On a watch its pictures took 0.12 to 0.14 ms more to prepare than before it did, with all else that had changed in between.
+5. **The stack of the other core** is 5 KB of the same memory. The way down to `EyeFigure::polar()` takes the most of it: a fast turn, with the 2 KB in which `EyeRaster::turnOutlines()` keeps the points of one outline. A large local array in a function of the drawing takes from it without a word. The line `STACK of the other core` of a measuring run says what was left: it must not fall below 1 KB.
+6. If the figure is not enough: `_soft` and `_lifted` in `Iris` (4 KB) are read only while colours are made anew, and are the next to try.
 
 ## One step less, and no reason
 

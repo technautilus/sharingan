@@ -143,6 +143,13 @@ public:
     {
         return still() && !_leaving && _light >= 1.0f;
     }
+    // An eye that never blinks has none to come back with. So it goes on living while a finger turns its pattern,
+    // unless that turns so fast that only the flat pattern can be drawn as a blur.
+    bool lives_on() const
+    {
+        return characters::Unblinking && characters::never_blinks(_life.habits()) && !_figure->changing() &&
+               !_leaving && _light >= 1.0f && std::fabs(_wheel.speed()) < feel::SeenWhole;
+    }
     const Life& life() const
     {
         return _life;
@@ -205,6 +212,10 @@ public:
     int links() const
     {
         return _raster.links();
+    }
+    int lacking() const
+    {
+        return _raster.lacking();
     }
     bool closed() const
     {

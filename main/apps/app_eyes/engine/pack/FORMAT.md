@@ -531,15 +531,15 @@ never shown on others.
 The partition `packs` (`partitions.csv`) has two places of 512 KB each: from `0xe10000` and from `0xe90000` in the flash. A
 file lies in a place from its first byte on, with nothing before it.
 
-A watch that is built with `-DSTOPWATCH_EYES_FROM_FILE=ON` looks there when the app is opened for the first time:
+The watch looks there when the app is opened for the first time.
 
 1. The file in the first place is shown, if it is sound.
 2. Else the file in the second place, if that is sound.
-3. Else the file that was compiled into the firmware.
+3. Else the file that the build has put into the firmware.
 
 - A place that does not begin with the mark of a file is empty. A file that is refused is named in the log, with the reason.
 - The file may be that of any pack, with any number of eyes and any size of the iris. It must have `looks` and
-  `characters`: else its eyes would wear those of the pack in the firmware.
+  `characters`: else its eyes would wear what the engine has for nobody.
 - Its effects and its changes come from the file too. See below.
 - The file is read where it lies, as long as the watch is on. So who writes a new one must restart the watch after that.
 
@@ -554,20 +554,16 @@ was built with.
 
 ## What is open
 
-- **On the watch looks and characters are read, and not yet worn.** The watch of today checks them, and still shows the
-  styles and the characters that were compiled with it. So a file with as many eyes and with other looks is not refused,
-  and its eyes are shown in the looks of the build. Only a build with `-DSTOPWATCH_EYES_FROM_FILE=ON` wears those of the
-  file, and makes its tables for the size of the iris that the file says. Two runs on a
-  watch, with the default pack and three of its eyes (28 December 2026, the last at ecb86917), had no picture torn or late. Another
-  pack, and an iris of another size, have not been measured in this way.
-- **The watch of today does not play the effects of a file.** Every engine checks them. The living page plays them, and so
-  does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The watch of today shows the effects that it was
-  built with. The run named above played the effects of the file, too.
-- **The watch of today does not play the changes of a file.** It checks them, and shows those that it was built with. The
-  living page plays them, and so does a watch with `-DSTOPWATCH_EYES_FROM_FILE=ON`. The second has not run on a watch yet.
-- **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
-  list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
-  `common`.
-- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
-  eyes by it: `effects/blood.h` and `changes/kamui.h`.
+- **What has run on a watch.** The measuring firmware, last on 28 December 2026 at 4b04d215, with the default pack and
+  with `byakugan`, which has a larger iris: the looks, the characters, the effects and the changes of the file, and no
+  picture torn or late. A file in the partition has not run on a watch yet.
+- **The compiled way is still there on the computer.** The previews and most tests are built for one pack. They check the
+  looks and the characters of the file and show those that were compiled with them. They do not play the effects and the
+  changes of a file either, and take only a file with as many eyes as their pack has. The living page and the watch play
+  all of a file.
+- **The rules of the changes.** They are still compiled, and the watch has those of every change in `changes/`. The words
+  that they ask for are looked up in the file, so a file may list any words. A change by a name that the build does not
+  have goes only to eyes that name it, and to all if it is `common`.
+- **The names.** Nothing looks up an eye by its name. An effect or a change that is for some eyes only asks for a kind
+  or a tag: `effects/blood.h` for the tag `bleeds`, and `changes/kamui.h` for the tag `kamui`.
 - **The seed of the life** is not in the file: it belongs to the device.

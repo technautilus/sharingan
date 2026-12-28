@@ -1,0 +1,19 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+2a6cf22e5f936ecf pack.bin
+92a7585501864458 packs/gaara/pack.h
+c1fc034e0dd6828f packs/left_out.h
+1a43c58f8a7b60c8 styles/gaara.h
+af9b5b59ca014cd9 characters/gaara.h
+d5fe0f4caa9ce2c1 effects/sand_coffin.h
+6f2dd096feaee35f effects/clench.h
+2d5cb1f51b875457 effects/moon_gaze.h
+dc5575ad3aadd323 changes/new_pupil.h
+67fe48f75fa3ebd9 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+70818c37cb215a00 engine/kinds/habits.h
+5f73ecdb8261729a engine/kinds/change.h
+56add14c533814aa engine/play/track.h
+00b7737f8611f74d engine/model/feel.h
+4fe047dda8d59e99 engine/model/eye_design.h
+95d2e74cbdf2e5dc the drawing of gaara
+d8b34aa13dabd744 its title, its author and its credits

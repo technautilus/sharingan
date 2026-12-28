@@ -655,14 +655,16 @@ void EyeFigure::outline(int index, float back, float scale, Point* points) const
     const bool moved   = now.push > 0.0f || now.slide > 0.0f;
     const int16_t* a   = shape.from.points.data();
     const int16_t* b   = shape.to.points.data();
-    PupilPoints pupil;
-    const auto drawn = [&](int k) {
+    // It keeps the two pointers as they are here: the loop goes on with them.
+    const auto drawn = [&, a, b](int k) {
         return PupilPoint{radius + mix(a[2 * k], b[2 * k], part), mix(a[2 * k + 1], b[2 * k + 1], part)};
     };
-    const bool other = opened(*this, shape.from, shape.to, part, drawn, pupil);
+    const auto pupil = opening(*this, shape.from, shape.to, part, drawn);
     for (int k = 0; k < PointsEach; ++k, a += 2, b += 2) {
-        float x = other ? pupil[k].x : radius + mix(a[0], b[0], part);
-        float y = other ? pupil[k].y : mix(a[1], b[1], part);
+        const PupilPoint at =
+            pupil.moves ? pupil.at(k, drawn) : PupilPoint{radius + mix(a[0], b[0], part), mix(a[1], b[1], part)};
+        float x = at.x;
+        float y = at.y;
         if (moved) {
             // Pushed away from the middle of the eye, the nearer to the rim the flatter. Nothing goes beyond it.
             const float square  = x * x + y * y;
@@ -699,9 +701,8 @@ int EyeFigure::polar(int index, float scale, Polar* points) const
         const int16_t* b = &shape.to.points[2 * k];
         return Place{radius + mix(a[0], b[0], part), mix(a[1], b[1], part)};
     };
-    PupilPoints pupil;
-    const bool other = opened(*this, shape.from, shape.to, part, drawn, pupil);
-    const auto place = [&](int k) { return other ? pupil[k] : drawn(k); };
+    const auto pupil   = opening(*this, shape.from, shape.to, part, drawn);
+    const auto place   = [&](int k) { return pupil.moves ? pupil.at(k, drawn) : drawn(k); };
     const auto convert = [&](const Place& at) {
         const float square = at.x * at.x + at.y * at.y;
         if (square < 1.0f) return Polar{int16_t(int(turned) & (FullTurn - 1)), int16_t(push * scale)};

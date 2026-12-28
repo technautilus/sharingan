@@ -44,7 +44,7 @@ magick -delay 2 -size 233x233 -depth 8 rgb:build/out.rgb build/out.gif    # with
 
 In the usual build, without a choice, every style has a preview of its own: `gaze_preview_style_cold`. So several can be compared. [The guide of the app](../README.md#make-a-style) says how to make a style of your own.
 
-The file of a pack has the numbers of its styles too. After a change in a style that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` that it writes: a test says when one is out of date.
+The file of a pack has the numbers of its styles too. After a change in a style that a pack names, run `python3 tools/eyes/write_packs.py`, and commit the `pack.bin` and the `pack.sources` that it writes: a build stops at a file that is out of date.
 
 ## For single eyes
 

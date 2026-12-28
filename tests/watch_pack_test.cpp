@@ -3,17 +3,21 @@
  *
  * SPDX-License-Identifier: MIT
  */
-// How the watch takes the eyes of its pack (app_eyes/watch_pack.cpp). With a file that it cannot show the app is told so
-// each time it is opened, and closes: nothing is lost by that, however often it is, and nothing stops the watch. The app
-// itself does not run here: AppEyes::onOpen() asks before it makes anything.
+// How the watch takes the eyes of its pack (app_eyes/watch_pack.cpp). With a file that it cannot show the app is told
+// so each time it is opened, and closes: nothing is lost by that, however often it is, and nothing stops the watch. The
+// app itself does not run here: AppEyes::onOpen() asks before it makes anything. The argument is the file of a pack.
 #undef NDEBUG  // The checks stay in, whatever the build is.
 #include "apps/app_eyes/pack_file.h"
 #include "apps/app_eyes/watch_pack.h"
-#include "tools/eyes_pack/compiled.h"
+#include "apps/app_eyes/engine/pack/writer.h"
 #include <cassert>
 #include <cstdio>
+#include <cstring>
 #include <esp_heap_caps.h>
+#include <fstream>
+#include <iterator>
 #include <mooncake_log.h>
+#include <vector>
 
 namespace {
 
@@ -34,12 +38,20 @@ std::span<const uint8_t> pack_bytes()
 }
 }  // namespace eyes
 
-int main()
+int main(int count, char** arguments)
 {
     using namespace eyes;
-    const pack::Compiled compiled({.title = "one"});
-    const std::vector<uint8_t> good = pack::write(compiled.pack);
-    assert(designs().empty() && first_eye() == 0);
+    assert(count == 2);
+    std::ifstream file(arguments[1], std::ios::binary);
+    const std::vector<uint8_t> good{std::istreambuf_iterator<char>(file), {}};
+    assert(!good.empty() && designs().empty() && first_eye() == 0);
+    // What is in it, to be changed.
+    std::vector<uint32_t> numbers(good.size() / 4);
+    std::memcpy(numbers.data(), good.data(), good.size());
+    std::vector<pack::Eye> room(400);
+    pack::Pack<pack::Eye> meant;
+    assert(!pack::read({reinterpret_cast<const uint8_t*>(numbers.data()), good.size()},
+                       std::as_writable_bytes(std::span(room)), meant));
 
     const auto refused = [&](const std::vector<uint8_t>& bytes, const char* why) {
         put(bytes);
@@ -55,72 +67,62 @@ int main()
     std::vector<uint8_t> bad = good;
     bad[bad.size() / 2] ^= 1;
     refused(bad, "the checksum is another one");
-    pack::Pack<pack::Eye> other = compiled.pack;
-    other.eyes.eyes = other.eyes.eyes.first(1);
-    refused(pack::write(other), "another pack");
-#ifdef EYES_STYLES_LIVE
-    // A file with other styles and characters is shown with these: the eyes wear what the file says, and not the build.
-    // So it is with an iris of another size: the tables of the drawing are made for the one that the file has.
-    std::vector<Style> looks(compiled.pack.looks.looks.begin(), compiled.pack.looks.looks.end());
-    for (Style& one : looks) one.iris_size = 0.5f;
-    looks[0].upper_rest += 0.05f;
-    assert(pattern_size() == styles::All[0].iris_size && pattern_size() != 0.5f);
-    std::vector<pack::Character> characters(compiled.characters);
-    for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
-    const Listed glow[]   = {{"Glow", 3}};
-    characters[0].effects  = glow;
-    characters[0].gestures = glow;
-    const Named own[]      = {{"Kindle"}, {"Rings"}};  // Neither the build nor the file has the first one.
-    characters[0].changes  = own;
-    other = compiled.pack, other.looks.looks = looks, other.characters.characters = characters;
-    other.sizes                        = pack::sizes_of(other);
-    const std::vector<uint8_t> dressed = pack::write(other);
-#else
-    const std::vector<uint8_t>& dressed = good;
-#endif
     chip_heap_full = true;
     refused(good, "there is no room for it");
     chip_heap_full = false;
 
+    // A file with other styles and characters is shown with these: this engine has none but those that are nobody's. So
+    // it is with an iris of another size: the tables of the drawing are made for the one that the file has.
+    std::vector<Style> looks(meant.looks.looks.begin(), meant.looks.looks.end());
+    for (Style& one : looks) one.iris_size = 0.5f;
+    looks[0].upper_rest += 0.05f;
+    assert(pattern_size() == styles::All[0].iris_size && pattern_size() != 0.5f);
+    std::vector<pack::Character> characters(meant.characters.characters.begin(), meant.characters.characters.end());
+    for (pack::Character& one : characters) one.habits.lid_shut += 0.05f;
+    const Listed glow[]    = {{"Glow", 3}};
+    characters[0].effects  = glow;
+    characters[0].gestures = glow;
+    // The file has the first one, and the engine too: that of the file is meant. Only the engine has the second one,
+    // and nobody the third.
+    const Named own[]           = {{"Rings"}, {"Kindle"}, {"Nowhere"}};
+    characters[0].changes  = own;
+    pack::Pack<pack::Eye> other = meant;
+    other.looks.looks = looks, other.characters.characters = characters;
+    other.sizes = pack::sizes_of(other);
+
     // The eyes come once, and stay.
-    put(dressed);
-    assert(open_pack() && int(designs().size()) == names_in(Order) && first_eye() == FirstEye && chip_rooms == 1);
+    put(pack::write(other));
+    assert(open_pack() && designs().size() == meant.eyes.eyes.size() && first_eye() == meant.eyes.first &&
+           chip_rooms == 1);
     const EyeDesign* const first = designs().data();
     assert(open_pack() && designs().data() == first && chip_rooms == 1);
-    for (std::size_t i = 0; i < designs().size(); ++i)
-        assert(std::string_view(designs()[i].name) == compiled.eyes[i].design.name);
-#ifdef EYES_STYLES_LIVE
     assert(pattern_size() == 0.5f && &styles::of_pack() == &styles::of(*first));
-    for (const EyeDesign& eye : designs()) {
-        assert(&styles::of(eye) == &styles::of(*first) && styles::of(eye).upper_rest == looks[0].upper_rest);
-        assert(&characters::of(eye) != &characters::built(eye) &&
-               characters::of(eye).lid_shut == characters::built(eye).lid_shut + 0.05f);
-        // Only the character of the pack has got another list. Those of single eyes have the list that they had.
-        // They mean the effects of the file now, and not those of the build with the same names.
-        const Shares& shares = characters::shares_of(eye);
-        const auto share_of  = [](const Shares& shares, int place) { return shares.share[std::size_t(place)]; };
-        const int first      = Effects::Built;
-        if (&characters::built(eye) != &characters::All[0]) {
-            assert(&shares != &characters::built_shares(eye));
-            for (int i = 0; i < first; ++i) {
-                assert(share_of(shares, i) == 0 && share_of(characters::moves_of(eye), i) == 0);
-                assert(share_of(shares, first + i) == share_of(characters::built_shares(eye), i));
-                assert(share_of(characters::moves_of(eye), first + i) == share_of(characters::built_moves(eye), i));
-            }
-            assert(characters::ways_of(eye).at == characters::built_ways(eye).at);
-            continue;
-        }
-        // The file and the build both have it: that of the file is meant.
-        assert(given_changes().place("Rings") >= 0 && given_changes().place("Kindle") < 0);
+    assert(Effects::Built == 0 && play::own_effects().effects.size() == meant.effects.effects.size());
+    assert(given_changes().place("Rings") >= 0 && given_changes().place("Kindle") < 0);
+    int with_own = 0;
+    for (std::size_t i = 0; i < designs().size(); ++i) {
+        const EyeDesign& eye      = designs()[i];
+        const pack::Eye& its      = meant.eyes.eyes[i];
+        const pack::Character& is = characters[its.character];
+        assert(std::string_view(eye.name) == its.design.name);
+        assert(styles::of(eye).upper_rest == looks[its.look].upper_rest &&
+               characters::of(eye).lid_shut == is.habits.lid_shut);
+        assert(characters::shares_of(eye).share == play::shares_given(is.effects).share);
+        if (its.character > 0) continue;
+        // The names on its lists are those of the file.
+        const int at = play::own_effects().place("Glow");
+        assert(at >= 0);
+        for (int k = 0; k < Effects::Count; ++k)
+            assert(characters::shares_of(eye).share[std::size_t(k)] == (k == at ? 3 : 0) &&
+                   characters::moves_of(eye).share[std::size_t(k)] == (k == at ? 3 : 0));
         assert(characters::ways_of(eye).at[0] == changes::Roster::Count + given_changes().place("Rings") &&
-               characters::ways_of(eye).at[1] == Places::None);
-        const int at = place_in(EYES_TEXT(EYES_EFFECTS), "Glow");
-        for (int i = 0; i < Effects::Count; ++i)
-            assert(share_of(shares, i) == (i == first + at ? 3 : 0) &&
-                   share_of(characters::moves_of(eye), i) == (i == first + at ? 3 : 0));
+               characters::ways_of(eye).at[1] == place_in(EYES_TEXT(EYES_CHANGES), "Kindle") &&
+               characters::ways_of(eye).at[2] == Places::None);
+        ++with_own;
     }
+    assert(with_own > 0);
+    // An eye that is not of the file has what is nobody's.
     const EyeDesign stranger = *first;
     assert(&styles::of(stranger) == &styles::All[0] && &characters::of(stranger) == &characters::All[0]);
-#endif
     std::printf("%zu eyes are there\n", designs().size());
 }

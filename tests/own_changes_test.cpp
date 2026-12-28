@@ -5,7 +5,7 @@
  */
 // The changes that a file brings, in a build that takes them (engine/kinds/own_change.h, changes/changes.h): the watch
 // as it comes, with its six changes, is given others. That a file shows the same as the build of its pack is asked by
-// the tests own_changes_*, which compare films. Here is what those cannot see:
+// the tests pictures_*, which compare sums of films. Here is what those cannot see:
 //
 //   - Which change a name is, if the file and the build both have one.
 //   - A file that says nothing of changes, or names none for all, has a quiet one, and never those of the build.
@@ -177,7 +177,7 @@ void not_every_two_can_have_it()
     names = nullptr;
 }
 
-// An eye that is played as the watch plays it: each picture goes on by the refreshes that it has.
+// An eye that is played as the watch plays it.
 struct Played {
     std::unique_ptr<EyeScreen> screen;
     uint32_t now = 1000;
@@ -192,7 +192,7 @@ struct Played {
         screen->touch(finger, across, 300, now);
         passed += Refresh;
         if (seen)
-            draw(*screen, *seen);
+            draw(*screen, *seen, Refresh);
         else
             screen->update(Refresh);
     }

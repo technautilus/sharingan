@@ -431,7 +431,8 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
     const float length = std::fabs(arc);
     EYES_FROM_SIZE float sharp = 0.010f / pattern_size();  // A shorter blur cannot be seen: 2 pixels at the rim.
     _drawn             = figure.version();
-    const bool twice           = split != 0.0f && length < sharp && _drawn != _single;
+    const bool parted          = split != 0.0f && length < sharp;
+    const bool twice           = parted && _drawn != _single;
     const bool resting = figure.resting() && scale == 1.0f && !twice;
     const bool tabled  = _turning;  // The table of the last frame is still there.
     // The table is only for the flat round pattern. A key or a finger makes the eye that again within a few
@@ -465,6 +466,7 @@ void EyeRaster::begin(const EyeFigure& figure, float scale, float arc, float spl
             }
         }
     }
+    _alone = parted && !twice;
     if (!_fresh) return;
 
     scale *= pattern_size();
@@ -653,13 +655,21 @@ void EyeRaster::end()
         if (_even) flatten();
         return;
     }
-    // An eye with so many edges is drawn once, a little behind: twice would take longer than a refresh.
     PartClock clock;
-    if (_copies > 1 && !sort(_copies * _count, MostTwice)) {
+    const int room = links_at(pattern_size());
+    if (_split != 0.0f) {
+        // Seen twice, as somebody has asked for it: as long as there is room. A pattern with too many edges for that is
+        // seen twice with half of them, and one that has too many even then stays whole, from the next frame on.
+        if (!sort(_copies * _count, room)) {
+            thin();
+            if (!sort(_copies * _count, room)) _copies = 1, _single = _drawn, _alone = true;
+        }
+    } else if (_copies > 1 && !sort(_copies * _count, MostTwice)) {
+        // Of a blur nobody misses the second copy: an eye with so many edges is drawn once, a little behind.
         _copies = 1;
-        if (_split != 0.0f) _single = _drawn;  // Nor split, from the next frame on: it stays whole and in its place.
     }
-    if (_copies == 1) sort(_count, links_at(pattern_size()));
+    _full = _copies == 1 && !sort(_count, room);
+    if (_full) thin(), _full = !sort(_count, room);
     clock.to(_times[0].sort);
 }
 
@@ -677,6 +687,15 @@ void EyeRaster::flatten()
         if (cover < Black) pixels = block_of(shades.data(), cover);
         std::copy(pixels.begin(), pixels.end(), shades.begin());
     }
+}
+
+// Leaves out every second edge: each point with an even number goes to where the next one is, and an edge without a
+// height is none.
+void EyeRaster::thin()
+{
+    static_assert(PointsEach % 2 == 0);
+    EyeFigure::Point* const points = _work->outlines.points.data();
+    for (int k = 0; k < _copies * _count * PointsEach; k += 2) points[k] = points[k + 1];
 }
 
 // Puts every edge into the bands it crosses. False, and nothing to draw, if there are more than so many.

@@ -25,7 +25,7 @@ inline constexpr int GestureOf      = 30;     // Of a hundred times, so often it
 inline constexpr float GestureEvery = 45.0f;  // not sooner than so long after the last one.
 inline constexpr Listed Gestures[]  = {{"MoonGaze"}};
 
-// He never blinks: he does not sleep. The one blink that is left opens the eye, and these numbers say how fast it is.
+// He never blinks: he does not sleep, and no blink opens the eye either. The times of a blink are those of a quick one.
 inline constexpr int BlinkOf       = 0;       // Of a hundred rests so many end in a blink,
 inline constexpr int BlinkEnds     = 0;       // and of a hundred stares and glares.
 inline constexpr float LidShut     = 0.034f;  // Seconds in which the lids shut,

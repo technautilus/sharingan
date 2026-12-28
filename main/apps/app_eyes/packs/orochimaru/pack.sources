@@ -1,0 +1,25 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+e85fd7cb583c230b pack.bin
+9c622b82ab7979fa packs/orochimaru/pack.h
+c1fc034e0dd6828f packs/left_out.h
+3439cb32afa6193f styles/orochimaru.h
+6a7a97ba8819d9e2 styles/sakura.h
+0c76c2f1e9291c29 characters/orochimaru.h
+11f18c839fcb431c characters/sakura.h
+d61967daf4b11736 effects/strike.h
+a1734886b3dca34f effects/killing_intent.h
+27bf78ffa0f608a3 effects/single_blow.h
+c83d21023c037337 effects/heartbeat.h
+e2bca7d89035a819 effects/relish.h
+b1fffc4c62dc5242 effects/concern.h
+dc5575ad3aadd323 changes/new_pupil.h
+67fe48f75fa3ebd9 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+70818c37cb215a00 engine/kinds/habits.h
+5f73ecdb8261729a engine/kinds/change.h
+56add14c533814aa engine/play/track.h
+00b7737f8611f74d engine/model/feel.h
+4fe047dda8d59e99 engine/model/eye_design.h
+013c4e0060d09355 the drawing of orochimaru
+c8fffa6c736087e3 the drawing of sakura
+2ac4cf3b6bd099a2 its title, its author and its credits

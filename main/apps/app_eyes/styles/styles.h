@@ -119,8 +119,8 @@ inline constexpr int Beside = EYES_SLOTS;  // Styles that the pack names beside 
 // A build that is given styles while it runs, as the page with the living eye is (tools/eyes_web): whoever gives them
 // says which one an eye has. This is asked for every eye, those of the pack too, and built() below says what the build
 // would have said. The same eye gets the same style at the same place, for as long as it is the same: by the place a
-// part knows whether it has to make its tables anew. A watch is built so only with STOPWATCH_EYES_FROM_FILE: then its
-// eyes wear what the file of the pack says (watch_pack.cpp).
+// part knows whether it has to make its tables anew. Every watch is built so, too: its eyes wear what the file of the
+// pack says (watch_pack.cpp).
 const Style& given(const EyeDesign& eye);
 // And which one is that of the pack: the pattern has its size. It may be another one when no EyeScreen is there, whose
 // tables are made for that size (engine/model/sized.h).

@@ -14,6 +14,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <memory>
 #include <numbers>
 #include <type_traits>
 #include <utility>
@@ -130,6 +131,11 @@ public:
             // It was only a moment: the rest goes on when all is back.
             end(seconds);
             if (_ending) return;
+        }
+        // No blink opens an eye that never blinks: it is there at once, and its lids come into sight from wide open.
+        if (characters::Unblinking && !_awake && characters::never_blinks(*_habits)) {
+            _awake = _seen = true;
+            aim(Lid::Calm, _habits->settle_pace);
         }
         _shaken = std::clamp(shaken, 0.0f, 1.0f);
         if (_shaken >= _habits->fight_from) come(_alone);
@@ -398,6 +404,7 @@ private:
         bool begun = false;
         bool nods  = false;  // The lids have sunk with a nod, and come up a little.
         bool over  = false;  // The shaking is over, and the end of the answer has not been shown.
+        bool breaks = false;  // It has got hard in the middle of a gesture: that one goes, and the answer begins anew.
         bool sprung = false;  // The lids have sprung open in this shaking.
         float drawn = 0.0f;   // The blows have drawn the pattern in by this part, and it has stayed so.
         Shake now  = Shake::Disturbed;
@@ -476,17 +483,39 @@ private:
     }
     // All is as before the first blink. Only the dice roll on, and it is the same eye, which may be asked for its
     // power.
+    // The new life is made in the place of the old one, and not beside it: it holds the players of all effects, which
+    // were 10 KB with a large pack, and that is the whole stack of the main task of a watch.
     void anew()
     {
-        Life fresh(_dice.state());
-        fresh._eye = _eye, fresh._asked = _asked, fresh._wish = _wish, fresh._shown = _shown;
-        fresh._tapped = _tapped;
+        // What stays.
+        struct Kept {
+            const Style& looks;
+            const Habits& does;
+            const Style& style() const
+            {
+                return looks;
+            }
+            const Habits& habits() const
+            {
+                return does;
+            }
+        };
+        const Kept worn{style(), habits()};
+        const uint32_t dice = _dice.state();
+        const auto eye      = _eye;
+        const bool asked    = _asked;
+        const auto wish = _wish, shown = _shown;
+        const auto tapped = _tapped;
+
+        std::destroy_at(this);
+        std::construct_at(this, dice);
+        _eye = eye, _asked = asked, _wish = wish, _shown = shown;
+        _tapped = tapped;
         if constexpr (characters::Strikes) {
-            if (!_asked) fresh._wish = Effects::None;  // The answer to the shaking is not for another rest.
+            if (!_asked) _wish = Effects::None;  // The answer to the shaking is not for another rest.
         }
-        fresh.wear(*this);
-        fresh.behave_as(*this);
-        *this = fresh;
+        wear(worn);
+        behave_as(worn);
     }
 
     static float slants(const Level&)
@@ -595,8 +624,9 @@ private:
         my.on          = _shaken >= (was ? _habits->fight_until : _habits->fight_from) ||
                          (characters::Signs && was && my.begun && my.now == Shake::Dizzy && my.worn > feel::DazeOut);
         if (my.on) {
-            my.hard = (was && my.hard) || my.worn >= _habits->hard_from;
-            if (!was) my.sprung = false, my.drawn = 0.0f;
+            const bool gentle = !was || !my.hard;
+            my.hard           = !gentle || my.worn >= _habits->hard_from;
+            if (!was) my.sprung = my.breaks = false, my.drawn = 0.0f;
             const Shake hard = _habits->on_shake_hard;
             const Shake now  = my.hard && hard != Shake::AsWeak && hard != Shake::KnockedOut ? hard : _habits->on_shake;
             if (!was || now != my.now) {
@@ -607,6 +637,7 @@ private:
                 if (!my.due) return fight();
                 _fight = _won = false;
             }
+            if (gentle && my.hard && now == Shake::Gesture) breaks(_gesture, my);
         } else if (was) {
             // A fight ends after the jump that is on its way. An answer that had no time to begin has no end either.
             if (_fight)
@@ -633,14 +664,23 @@ private:
         if (my.due && _count > 0 && !blinks && !moves && !(waits && casting()) && !acts(_gesture, my)) plan();
     }
     // An eye whose answer is a gesture ends the one that it makes: it does not break off a laugh, neither to begin
-    // with one nor because nobody shakes it any more.
+    // with one nor because nobody shakes it any more. Only shaking that gets hard breaks one off: that is seen at once.
+    static void breaks(Calm&, Answering&)
+    {
+    }
+    void breaks(Gesturing& my, Answering& answer)
+    {
+        if (!my.on) return;
+        _effects.stop();
+        answer.due = answer.breaks = true;
+    }
     bool acts(const Calm&, const Answering&) const
     {
         return false;
     }
     bool acts(const Gesturing& my, const Answering& answer) const
     {
-        return answer.now == Shake::Gesture && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
+        return answer.now == Shake::Gesture && !answer.breaks && my.on && _at > 0 && _steps[_at - 1].act == Act::Show;
     }
     static bool begun(const Fights&)
     {
@@ -806,8 +846,8 @@ private:
                 return true;
             }
         }
-        const bool first = !my.begun;
-        my.due = false, my.begun = true;
+        const bool first = !my.begun || my.breaks;
+        my.due = my.breaks = false, my.begun = true;
         if (_habits->spring_open > 0.0f && my.hard && !my.sprung && _awake && my.now != Shake::Shut &&
             my.now != Shake::Dizzy) {
             my.sprung = _seen = true;

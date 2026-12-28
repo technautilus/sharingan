@@ -187,7 +187,7 @@ inline constexpr int Beside = EYES_CHARACTER_SLOTS;  // Characters that the pack
 // A build that is given characters while it runs: whoever gives them says which one an eye has. This is asked for every
 // eye, those of the pack too, and built() below says what the build would have said. The same eye gets the same
 // character at the same place, for as long as it is the same: by the place the life knows whether the next eye has
-// another one. A watch is built so only with STOPWATCH_EYES_FROM_FILE (watch_pack.cpp).
+// another one. Every watch is built so, too (watch_pack.cpp).
 const Habits& given(const EyeDesign& eye);
 const Shares& given_shares(const EyeDesign& eye);  // And what it shows of its power,
 const Shares& given_moves(const EyeDesign& eye);   // what it does by itself,
@@ -357,6 +357,20 @@ constexpr bool one_beats()
     return false;
 }
 inline constexpr bool Beats = Live || one_beats();
+
+// Whether this one never blinks: not by itself, and not around its power. Then no blink opens it either.
+constexpr bool never_blinks(const Habits& habits)
+{
+    return habits.blink_of == 0 && habits.blink_ends == 0 && habits.blink_every == 0.0f && habits.blink_before == 0 &&
+           habits.blink_after_power == 0;
+}
+constexpr bool one_never_blinks()
+{
+    for (const Habits& habits : All)
+        if (never_blinks(habits)) return true;
+    return false;
+}
+inline constexpr bool Unblinking = Live || one_never_blinks();
 
 // Whether some eye of the build looks to the place of a tap. If not, the build does not even keep where that was.
 constexpr bool one_looks_there()

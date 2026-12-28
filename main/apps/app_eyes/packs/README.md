@@ -30,7 +30,7 @@ The build says in one line what it builds: `Irisling: the pack kimetsu`. A name 
 
 A build folder keeps what it was given until it is given something else. So with a folder for each pack your usual folder stays the watch as it comes, and a later `idf.py -B build/kimetsu build` is the pack again. `-DEYES_PACK=uchiha` goes back to the watch as it comes in any folder.
 
-Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). They work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
+Two more options take one thing in place of what the pack says: `-DEYES_STYLE=<name>` for a file of [`styles/`](../styles/README.md), and `-DEYES_CHARACTER=<name>` for a file of [`characters/`](../characters/README.md). The file of the pack does not have what you name, so the build writes a file of its own into its folder, with a C++ compiler of your computer. The options work with a pack and without one, and `-DEYES_STYLE=` with nothing behind it takes the option back:
 
 ```bash
 idf.py -B build/sleepy -DIDF_TARGET=esp32s3 -DEYES_CHARACTER=sleepy build
@@ -50,6 +50,19 @@ build/eyes_preview/eye_cost_pack_kimetsu                                        
 ```
 
 The top of [`gaze_preview.cpp`](../../../../tools/eyes_preview/gaze_preview.cpp) says what else the preview can film: a tap, a key, a finger, shaking (as strong in every picture, or as uneven as a hand: `1.5g`), one effect alone, the way from one eye to others.
+
+<a name="read-a-file-back"></a>
+**What is in a `pack.bin`?** `gaze_preview_file` has no eyes of its own. It takes the file of any pack, reads it as a watch does, and then does what every `gaze_preview` does. So you can look at a file without the sources that it was made from:
+
+```bash
+cmake --build build/eyes_preview --target gaze_preview_file gaze_preview_pack_kimetsu
+build/eyes_preview/gaze_preview_file main/apps/app_eyes/packs/kimetsu/pack.bin film build/out.rgb 1 20    # its first eye, alive for 20 seconds
+build/eyes_preview/gaze_preview_file main/apps/app_eyes/packs/kimetsu/pack.bin sums > build/file.txt      # a sum of every picture of seven scenes
+build/eyes_preview/gaze_preview_pack_kimetsu sums > build/pack.txt                                        # the same from the build of the pack
+cmp build/file.txt build/pack.txt                                                                         # says nothing: the file shows what the pack shows
+```
+
+An eye is named by its place in the file, or by the name that the file gives it: a file does not know how the drawings are called. The scenes are rest, a tap, a finger, weak and hard shaking, and the keys to both sides, 600 pictures each. `sums` with an eye behind it does one eye only. If the file is broken, or of another version, the program says why it does not take it.
 
 The three options of the watch work here too. With one of them the whole build is that choice, and it leaves out the tests that are written for the watch as it comes:
 
@@ -134,10 +147,18 @@ An example, with sources that were opened on 27 December 2026. It says how Makim
    python3 tools/eyes/write_packs.py <name>
    ```
 
-   That is `pack.bin`: the eyes of the pack as bytes, with their styles, their characters, their effects, the title and the words under "Made by". The builds read the eyes from it. Write it again whenever `pack.h`, a style, a character or an effect that it names, or these lines change: a test says when it is out of date.
+   That is `pack.bin`: the pack as bytes, with its eyes, their styles, their characters, their effects, their changes, the title and the words under "Made by". The watch plays this file. Beside it the tool writes `pack.sources`, which says what the file was made from: commit both. Write them again whenever `pack.h`, a style, a character, an effect or a change that it names, or these lines change. Else the build stops and says what to run.
+
+   Then keep what your eyes show:
+
+   ```bash
+   python3 tests/pictures.py <name>
+   ```
+
+   That writes `tests/pictures/<name>.txt`, sums of the pictures of your pack. Commit it. From then on a test says if a change of the engine makes one of your eyes look or behave in another way. Write it again when you change your eyes.
 5. Build it on the computer, as above, and run its tests: `ctest --test-dir build/eyes_preview -R _<name> --output-on-failure`. No line has to be written anywhere for that: a new folder is found by itself.
 6. Look at it: film every eye of it, and read its cost sheet. [Cover the pattern](../../../../docs/DEVELOPMENT.md#the-character-of-an-eye): could one still tell who it is?
-7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs.
+7. Write the rest of `README.md`: the profiles, what is seen, a preview, the build command, whether it was measured on the watch, and the table "In the list of the README", as [the page of `example`](example/README.md#in-the-list-of-the-readme) has it. This table says in English, Chinese and Japanese what the series is called (its first line), what the pack is called (the line *The pack*), and what each eye is called. The READMEs and the [living page](https://yunho7687.github.io/irisling/) show these names. The Chinese and the Japanese names may be left out: the English one is shown then. Give the pack a line in the table above, and run `python3 tools/readme_media/make_media.py list`: that puts its eyes into the list of the READMEs. It needs numpy and Pillow. The environment of the drawing tools has the first, and gets the second with `build/eyes_tool/bin/pip install pillow`; then start the tool with `build/eyes_tool/bin/python`.
 
 Every eye that is drawn is in the table of the eyes already, and `pack.bin` has those that the pack names: the others take no room in a watch. So a pack of eyes that exist needs no drawing tool. An eye of your own is drawn first: [Add an eye](../README.md#add-an-eye).
 
@@ -176,6 +197,8 @@ The eyes of a pack need not all look alike around their patterns. `EYES_STYLE` i
 ```
 
 Here `sarada` has the lids, the white and the look of `uchiha`, `madara` and `obito_kakashi` have what `dark` says, and every other eye of the pack is `cold`. The first name in a bracket is a file of [`styles/`](../styles/README.md), and the others are eyes of `EYES_ORDER`.
+
+If every eye of the pack stands in this list, nobody wears the style of the pack, and the pack needs none: leave `EYES_STYLE` out. What a file of the list leaves out is then nobody's (`styles/plain.h`).
 
 Such a file may be a whole style, as `uchiha` is. Or it says only what it changes, and all else is as in the style of the pack. [`styles/dark.h`](../styles/dark.h) is the one to copy: two lines, a ball that is dark around the iris, and no line around the iris.
 
@@ -266,6 +289,8 @@ Here `sarada` rests on you and hardly moves, `madara` and `obito_kakashi` do not
 
 Two eyes of the pack [`example`](example/README.md), side by side from the same second on: the left one has the restless character of the pack, and the right one is `still`.
 
+As with the styles, a pack whose eyes all stand in this list needs no `EYES_CHARACTER`.
+
 Such a file may be a whole character, as `veteran` is. Or it says only what it changes, and all else is as in the character of the pack. [`characters/still.h`](../characters/still.h) is the one to copy: an eye that hardly moves, in five numbers and a list of one effect.
 
 ```c++
@@ -321,7 +346,7 @@ After the sheets it says what it has found, one line each:
 
 | The line begins with | It means |
 | --- | --- |
-| `refused:` | The pack is not finished. It names no character or no style, nobody has said `OnShake` for an eye, a character names an effect or a change that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
+| `refused:` | The pack is not finished. An eye has no character or no style, because the pack names none and neither does the eye; nobody has said `OnShake` for an eye, a character names an effect or a change that the pack does not build, an eye does what its character says it [never does](../README.md#what-it-never-does), or two characters are the same in every number and have the same effects. |
 | `left out:` | Nobody has said this number, or this list of effects, so the eye has the engine's. The line has the C++ that says it: copy it into the file, and change the value if the eye is another one. A number that counts for nothing in this character is not named: how long a stare lasts, for an eye that never stares. A character for a single eye that says a part of what shaking does is told here what it has from the character of its pack, and a fight that is hardly seen is named too. |
 | `shared:` | Several eyes have one character, or have different ones with the same signature, which is the first name on the list `Effects`. If one of them is somebody else, it needs its own. |
 

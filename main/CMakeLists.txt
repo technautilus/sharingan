@@ -41,17 +41,25 @@ if(STOPWATCH_EYES_SOAK)
     target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_PROFILE=1
                                STOPWATCH_EYES_SOAK=${STOPWATCH_EYES_SOAK})
 endif()
-option(STOPWATCH_EYES_FROM_FILE "The eyes have the styles, the characters and the effects of the file of their pack, not those that were compiled" OFF)
-if(STOPWATCH_EYES_FROM_FILE)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE EYES_STYLES_LIVE EYES_CHARACTERS_LIVE)
+
+option(STOPWATCH_EYES_OPENS "The normal firmware, whose launcher opens the eyes by itself after a start (app_eyes/by_itself.h)" OFF)
+if(STOPWATCH_EYES_OPENS)
+    if(STOPWATCH_EYES_PROFILE OR STOPWATCH_EYES_SOAK)
+        message(FATAL_ERROR "STOPWATCH_EYES_OPENS is for the normal firmware: the measuring one and the long tests open "
+                            "the eyes themselves. The build folder keeps an option until it is given as OFF.")
+    endif()
+    target_compile_definitions(${COMPONENT_LIB} PRIVATE STOPWATCH_EYES_OPENS=1)
 endif()
 
 # What the eye of this watch is: -DEYES_PACK=<name>, or one style or character alone. See apps/app_eyes/choice.cmake.
+# These only choose the file that it plays. The engine is that for the file of any pack: another pack compiles nothing of
+# it again.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/choice.cmake")
 eyes_choice(eyes_chosen eyes_built)
+eyes_of_any_file(eyes_engine)
+target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_engine})
 message(STATUS "${eyes_built}")
 if(eyes_chosen)
-    target_compile_definitions(${COMPONENT_LIB} PRIVATE ${eyes_chosen})
     # The build folder remembers a choice: so every build of it says what it builds.
     add_custom_target(eyes_built ALL COMMAND ${CMAKE_COMMAND} -E true COMMENT "${eyes_built}" VERBATIM)
 endif()
@@ -59,9 +67,14 @@ set(eyes_pack uchiha)
 if(EYES_PACK)
     set(eyes_pack "${EYES_PACK}")
 endif()
-eyes_pack_file(eyes_file "${eyes_pack}")
-eyes_pack_source("${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp" "${eyes_file}")
-target_sources(${COMPONENT_LIB} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp")
+idf_build_get_property(EYES_PYTHON PYTHON)
+eyes_pack_file(eyes_file "${eyes_pack}" "${EYES_STYLE}" "${EYES_CHARACTER}")
+set(eyes_bytes "${CMAKE_CURRENT_BINARY_DIR}/eyes_of_the_pack.cpp")
+eyes_pack_source("${eyes_bytes}" "${eyes_file}")
+# Two files alone know the pack: one has its bytes in it, and one its names, for the measuring firmware.
+set_source_files_properties("apps/app_eyes/pack_bytes.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "EYES_BYTES=\"${eyes_bytes}\"" OBJECT_DEPENDS "${eyes_bytes}")
+set_source_files_properties("apps/app_eyes/pack_says.cpp" PROPERTIES COMPILE_DEFINITIONS "${eyes_chosen}")
 # And which of its eyes the measuring firmware measures. See apps/app_eyes/profile.cmake.
 include("${CMAKE_CURRENT_LIST_DIR}/apps/app_eyes/profile.cmake")
 eyes_part(eyes_part_given eyes_part_says)
@@ -85,6 +98,14 @@ target_compile_options(${COMPONENT_LIB} PRIVATE
     # A field that an initializer leaves out is zero, and the configurations of the drivers rely on that.
     -Wno-missing-field-initializers
 )
+# A function whose values are too large for the stack stops the build: else only a watch finds it, and restarts (issue
+# 190). It may take a third of the stack of the main task, and the eyes, which draw on a task with half of that stack
+# too, a quarter: half of the stack of that one.
+math(EXPR largest_frame "${CONFIG_ESP_MAIN_TASK_STACK_SIZE} / 3")
+math(EXPR largest_frame_of_the_eyes "${CONFIG_ESP_MAIN_TASK_STACK_SIZE} / 4")
+target_compile_options(${COMPONENT_LIB} PRIVATE -Werror=frame-larger-than=${largest_frame})
+file(GLOB_RECURSE eyes_sources "apps/app_eyes/*.cpp")
+set_property(SOURCE ${eyes_sources} APPEND PROPERTY COMPILE_OPTIONS -Werror=frame-larger-than=${largest_frame_of_the_eyes})
 
 # The firmware is built for debugging. The screen of the eye needs full speed for a smooth picture.
 file(GLOB_RECURSE fast_sources "apps/app_eyes/engine/view/*.cpp")

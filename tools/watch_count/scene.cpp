@@ -8,6 +8,7 @@
 // sim_..., are done by the machine.
 #include "../../main/apps/app_eyes/engine/model/night.h"
 #include "../../main/apps/app_eyes/engine/view/eye_screen.h"
+#include "../../main/apps/app_eyes/pack_file.h"
 #include <cstdlib>
 
 using namespace eyes;
@@ -37,53 +38,84 @@ void* malloc(size_t bytes)
 void free(void*)
 {
 }
+// Only what is wrong with a file is written with it, and nobody reads that here.
+int snprintf(char*, size_t, const char*, ...)
+{
+    return 0;
+}
 }
 
-// A firmware with STOPWATCH_EYES_FROM_FILE asks for what the eyes wear while it runs. Here it gets what its pack says,
-// from the slow memory, where the compiler does not know it: so it does the work that it does with the numbers of a
-// file.
-template <typename One, std::size_t count>
-const One& from_memory(const std::array<One, count>& all, const One& one)
+// The library has a check in it that no sound file comes to.
+void std::__throw_out_of_range_fmt(const char*, ...)
 {
-    static One* place = nullptr;
-    if (!place) {
-        place = static_cast<One*>(malloc(sizeof all));
-        for (std::size_t i = 0; i < count; ++i) place[i] = all[i];
-    }
-    return place[&one - all.data()];
+    __builtin_trap();
 }
-#ifdef EYES_STYLES_LIVE
+
+// The eyes and all that they wear and do are those of the file that is in the firmware, as watch_pack.cpp has them: its
+// table lies in the slow memory.
+namespace {
+pack::Table table;
+struct Lists {
+    std::array<Shares, pack::MostCharacters> shares, moves;
+    std::array<Places, pack::MostCharacters> ways;
+};
+Lists* lists = nullptr;
+
+bool open_pack()
+{
+    char why[4];
+    const auto room = [](std::size_t size) { return static_cast<std::byte*>(malloc(size)); };
+    if (!pack::take(pack_bytes(), room, table, why, sizeof why)) return false;
+    lists = new (malloc(sizeof(Lists))) Lists;
+    for (std::size_t i = 0; i < table.characters().size(); ++i) {
+        lists->shares[i] = play::shares_given(table.characters()[i].effects);
+        lists->moves[i]  = play::shares_given(table.characters()[i].gestures);
+        lists->ways[i]   = places_given(table.characters()[i].changes);
+    }
+    return true;
+}
+std::size_t place_in_table(const EyeDesign& eye)
+{
+    return std::size_t(table.character(eye) - table.characters().data());
+}
+}  // namespace
+
+std::span<const EyeDesign> eyes::designs()
+{
+    return table.eyes();
+}
 const Style& styles::given(const EyeDesign& eye)
 {
-    return from_memory(All, built(eye));
+    return *table.look(eye);
 }
 const Style& styles::given_pack()
 {
-    return from_memory(All, All[0]);
+    return table.looks()[0];
 }
-#endif
-#ifdef EYES_CHARACTERS_LIVE
 const Habits& characters::given(const EyeDesign& eye)
 {
-    return from_memory(All, built(eye));
+    return table.character(eye)->habits;
 }
 const Shares& characters::given_shares(const EyeDesign& eye)
 {
-    return built_shares(eye);
+    return lists->shares[place_in_table(eye)];
 }
 const Shares& characters::given_moves(const EyeDesign& eye)
 {
-    return built_moves(eye);
+    return lists->moves[place_in_table(eye)];
 }
 const Places& characters::given_ways(const EyeDesign& eye)
 {
-    return built_ways(eye);
+    return lists->ways[place_in_table(eye)];
 }
-#endif
 
 int main()
 {
-    const int eye = sim_given(0), power = sim_given(1), pictures = sim_given(2), from = sim_given(3);
+    const int eye = sim_given(0), pictures = sim_given(1), from = sim_given(2);
+    if (!open_pack()) return 1;
+    // POWER is the name of an effect, or empty for a fight: count.py.
+    const int power = play::own_effects().place(POWER);
+    if (POWER[0] != 0 && power < 0) return 2;
     EyeScreen& screen      = *new EyeScreen(eye);
     uint16_t* const pixels = static_cast<uint16_t*>(sim_room(ScreenSize * EyeRaster::StripRows * 2, 0));
     Night<EyeRaster::Strips> night;
@@ -92,7 +124,7 @@ int main()
         now += 17;
         if (picture == 90) {
             if (power >= 0)
-                screen.cast(int8_t(power));
+                screen.cast(int8_t(Effects::Built + power));
             else
                 screen.shake(0.8f);
         }

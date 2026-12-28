@@ -105,6 +105,12 @@ public:
     {
         return _turning ? 0 : _copies;
     }
+    // Outlines that this frame should have and has not, as the bands have no room for their edges: those of the second
+    // image of a split pattern, or all.
+    int lacking() const
+    {
+        return _alone || (_full && !_turning) ? _count : 0;
+    }
     // And where the time went since the last call. Not while a half is at work.
     PartTimes takeTimes()
     {
@@ -197,7 +203,7 @@ private:
     static constexpr int Bands     = Strips * Halves;
     static constexpr int MaxCopies = 2;
     static constexpr int MaxCurves = EyeFigure::MaxShapes * MaxCopies;
-    static constexpr int MostTwice = 3200;  // Edges in bands, with two copies of each shape.
+    static constexpr int MostTwice = 3200;  // Edges in bands, with two copies of each shape for a blur.
     static_assert(MostTwice <= links_at(SmallestSize));
     static constexpr int Words     = (ScreenSize + 2 + 31) / 32;
 
@@ -339,6 +345,8 @@ private:
     float _split      = 0.0f;  // The shapes are seen twice, this far apart.
     uint32_t _drawn   = 0;     // The version of the figure in this frame,
     uint32_t _single  = ~0u;   // and the one that has too many edges to be seen twice.
+    bool _alone       = false;  // It should be, and is not.
+    bool _full        = false;  // There are too many edges to draw it at all.
     bool _store       = false;  // The rings of the shapes that stay are kept,
     bool _stored      = false;  // and they are ready.
     bool _joined      = false;  // Other shapes come on top of them.
@@ -357,6 +365,7 @@ private:
     enum class Which : uint8_t { All, Staying, Others };
     void turnOutlines(int half, const EyeFigure& figure, const std::array<bool, Classes>& mine, Which which);
     bool sort(int curves, int most);
+    void thin();
     void fill(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     void fillSeen(int top, int rows, int left, int width, const Iris& iris, uint16_t* pixels) const;
     static void fillBlocks(uint16_t* pixel, int blocks, Seen::Run& along, const uint16_t* base0, const uint16_t* base1);
