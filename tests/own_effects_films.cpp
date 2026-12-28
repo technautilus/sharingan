@@ -13,6 +13,7 @@
 // the life of each eye, with the effects that it has begun, and one for the pictures of each effect that the eye can
 // show. The tests own_effects_* compare the lines: a file shows the same on every watch.
 #include "eye_pictures.h"
+#include <array>
 #include <cinttypes>
 #include <cstring>
 #ifdef EYES_FILE_BY_NAME
@@ -43,12 +44,18 @@ struct Sum {
         for (std::size_t i = 0; i < count; ++i) value = (value ^ from[i]) * 1099511628211ull;
     }
 };
+// Every number of a pose, but for how tall and how large the eye is: only some builds have those two, and the pictures
+// show them.
 void add(Sum& sum, const Pose& pose)
 {
-    for (const float number : {pose.look.x, pose.look.y, pose.upper, pose.lower, pose.glare, pose.follow, pose.white,
-                               float(pose.press), pose.near, pose.tight, pose.split, pose.turn, pose.glow, pose.smile,
-                               pose.slant, pose.negative.from, pose.negative.to, pose.blood.from, pose.blood.to})
-        sum.add(&number, sizeof number);
+    const std::array numbers{pose.look.x,     pose.look.y,  pose.upper, pose.lower,         pose.glare,
+                             pose.bright,     pose.follow,  pose.white, float(pose.press),  pose.near,
+                             pose.tight,      pose.split,   pose.turn,  pose.glow,          pose.smile,
+                             pose.slant,      pose.dim,     pose.dark,  pose.negative.from, pose.negative.to,
+                             pose.blood.from, pose.blood.to};
+    static_assert(sizeof(Pose) == (numbers.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
+                  "a new number of the pose is missing in this list");
+    sum.add(numbers.data(), sizeof numbers);
 }
 
 // An effect has here the name that the lists of the characters have for it.
