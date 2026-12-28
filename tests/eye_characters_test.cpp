@@ -247,8 +247,10 @@ void keys()
     const bool hard = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
         return (one.on_shake_hard == Shake::AsWeak ? one.on_shake : one.on_shake_hard) == Shake::Fight;
     });
-    const bool glarer = std::any_of(characters::All.begin(), characters::All.end(),
-                                     [](const Habits& one) { return one.after_shake == After::Glare; });
+    // What comes after hard shaking counts here too: an eye may glare only after a weak one.
+    const bool glarer = std::any_of(characters::All.begin(), characters::All.end(), [](const Habits& one) {
+        return (one.after_shake_hard == After::AsWeak ? one.after_shake : one.after_shake_hard) == After::Glare;
+    });
     need(blinks >= 40 && (fights >= (hard ? least : 1) || !fighter) && (glares >= 20 || !glarer) && powers >= 20 && lidded > runs / 2,
          "the keys of this test come in a blink, a fight, a glare and the power: " + std::to_string(blinks) + " " +
              std::to_string(fights) + " " + std::to_string(glares) + " " + std::to_string(powers) + " of " +
@@ -313,9 +315,10 @@ void effects_take_the_stare()
         const float dice = effects::clench.tracks[0].keys[0].to.of.from;
         need(most > 0.9f * dice && most <= 1.0f, "and as far as the dice say");
     }
-    // The only eye of a pack may have a character of its own, and then none has that of the pack.
-    need(int(seen.size()) == 1 + characters::Beside || designs().size() == 1,
-         "every character of the pack has an eye that this test can look at");
+    // Every eye of a pack may have a character of its own, and then none has that of the pack.
+    const bool nobody = !seen.count(&characters::All[0]);
+    need(int(seen.size()) == 1 + characters::Beside - nobody && (!nobody || characters::Beside > 0),
+         "every character of a single eye has an eye that this test can look at");
 }
 
 }  // namespace

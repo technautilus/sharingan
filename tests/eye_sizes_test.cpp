@@ -70,6 +70,13 @@ Rgb colour(uint16_t swapped)
     return {uint8_t((c >> 11) << 3), uint8_t((c >> 5 & 63) << 2), uint8_t((c & 31) << 3)};
 }
 
+// How light a pixel is, whatever its colour: a ball may be brown, and an iris blue.
+int light(uint16_t swapped)
+{
+    const Rgb pixel = colour(swapped);
+    return std::max({pixel.r, pixel.g, pixel.b});
+}
+
 void a_pack_may_ask()
 {
     using styles::size_of;
@@ -206,8 +213,9 @@ void the_ball_has_its_size()
 
 void the_pattern_alone_is_the_packs()
 {
+    // Every eye of a pack may have a style of its own. Then nobody has that of the pack, to be compared with.
     const int packs = eye_with(styles::All[0]);
-    need(packs >= 0, "an eye of the build has the style of the pack");
+    if (packs < 0) return;
     Picture own, other;
     for (const Sized& one : sized_styles()) {
         // The same eye twice: in its style, and in that of the pack.
@@ -239,7 +247,8 @@ struct Measured {
     float line_from = 0.0f, line_to = 0.0f;  // and its first and its last column, from the middle: the ends of its tips.
     int shade    = 0;       // Pixels of the shadow of the upper lid on the white, in a column beside the iris.
     float skin   = 0.0f;    // Pixels from the middle of the screen to where the skin ends above it.
-    int rim      = 0;       // Pixels of the black line around the iris, beside it.
+    int rim      = 0;       // Pixels of the black line around the iris, beside it,
+    bool rimmed  = false;   // and whether one can be seen on the ball of this eye.
     float streak[2][2]{};   // The columns of the two streaks of blood, from the middle: from one, and to another.
 };
 
@@ -286,10 +295,10 @@ Measured measure(int eye)
         const int column = int(Middle + 1.06f * radius);
         const int top = posed.lids->at(column).upper / Sub, bottom = posed.lids->at(column).lower / Sub;
         int white = 0;
-        for (int y = top; y < bottom; ++y) white = std::max<int>(white, colour(picture[y * ScreenSize + column]).b);
+        for (int y = top; y < bottom; ++y) white = std::max(white, light(picture[y * ScreenSize + column]));
         for (int y = top; y < bottom; ++y) {
-            const int blue = colour(picture[y * ScreenSize + column]).b;
-            is.shade += blue * 10 > white * 4 && blue * 10 < white * 9;
+            const int here = light(picture[y * ScreenSize + column]);
+            is.shade += here * 10 > white * 4 && here * 10 < white * 9;
         }
     }
     if constexpr (styles::Skinned) {
@@ -314,31 +323,44 @@ Measured measure(int eye)
             break;
         }
     }
-    // The black line around the iris, in the row through the middle, without the lids: from the white inwards.
+    // The black line around the iris, in the row through the middle, without the lids: from the white inwards. The iris
+    // is a light one without shapes here, so that the line is told from any iris. What is darker than half of the
+    // white, which may be a dark ball, is the line. On a black ball nobody sees one.
+    EyeDesign design = designs()[eye];
+    design.inner = design.middle = design.outer = {240, 240, 240};
+    design.contours = {}, design.rings = {}, design.stops = {};
+    design.pupil = design.core_in = design.core_out = 0.0f;
+    posed.figure.put(design, 0.0f);
+    posed.iris->show(design);
     posed.bare = true;
     posed.draw(rest, picture);
     const uint16_t* const row = &picture[int(Middle) * ScreenSize];
+    const int ball            = std::max({style.white.r, style.white.g, style.white.b});
     int x = int(Middle + radius + 12.0f);
-    need(colour(row[x]).b > style.white.b * 3 / 5,
-         std::string("beside the iris of ") + design_file(eye) + " lies its white");
-    while (x > int(Middle) && colour(row[x]).b > 40) --x;  // The white, and the pixel that its edge runs through.
-    for (; x > int(Middle) && colour(row[x]).r < 64; --x) ++is.rim;
+    need(light(row[x]) * 5 >= ball * 3, std::string("beside the iris of ") + design_file(eye) + " lies its white");
+    if (ball < 16) return is;
+    while (x > int(Middle) && light(row[x]) * 2 > ball) --x;  // The white, and the pixel that its edge runs through.
+    for (; x > int(Middle) && light(row[x]) * 2 <= ball; --x) ++is.rim;
+    is.rimmed = true;
     return is;
 }
 
 void the_whole_eye_has_its_size()
 {
-    const int packs = eye_with(styles::All[0]);
-    if (packs < 0) return;
+    // Where no eye with a white has the style of the pack, there is nothing to compare the others with. What they are
+    // by themselves is asked of them all the same.
+    const int packs      = eye_with(styles::All[0]);
     const Style& pack   = styles::All[0];
-    const Measured whole = measure(packs);
+    const Measured whole = packs < 0 ? Measured{} : measure(packs);
     const float pattern = Radius * feel::Size;
     // What the test measures holds for the eye of the pack's style, whose size is that of the pattern.
-    need(std::fabs(whole.seen - 60.5f) < 0.6f, "a whole eye of the size of the pattern is seen as the pattern is drawn");
+    need(packs < 0 || std::fabs(whole.seen - 60.5f) < 0.6f,
+         "a whole eye of the size of the pattern is seen as the pattern is drawn");
     if (std::getenv("EYES_SAY") != nullptr)
         std::printf("pattern: line %d from %.1f to %.1f, shade %d, rim %d, skin %.1f\n", whole.line, whole.line_from, whole.line_to, whole.shade, whole.rim, whole.skin);
-    need(std::fabs(whole.rim - pack.rim_line * Radius) <= 1.0f || pack.rim_line == 0.0f,
-         "the black line around the iris is as wide as the style of the pack says: " + std::to_string(whole.rim) + " pixels");
+    need(std::fabs(whole.rim - pack.rim_line * Radius) <= 1.0f || pack.rim_line == 0.0f || !whole.rimmed,
+         "the black line around the iris is as wide as the style of the pack says: " + std::to_string(whole.rim) +
+             " pixels");
     for (const Sized& one : sized_styles()) {
         const Style& style   = *one.style;
         const std::string of = std::string(" of ") + design_file(one.eye);
@@ -350,8 +372,8 @@ void the_whole_eye_has_its_size()
              "the ball" + of + " is drawn at the size of its style: EyeScreen::place() tells its pose by which part it is "
              "larger than the pattern, and Eyeball::set() draws it so");
         // The lids of the two styles are the same outline: then they are the same lids, that many times as large.
-        if (std::memcmp(&style.shape, &pack.shape, sizeof(Outline)) == 0 && style.upper_rest == pack.upper_rest &&
-            style.lower_rest == pack.lower_rest) {
+        if (packs >= 0 && std::memcmp(&style.shape, &pack.shape, sizeof(Outline)) == 0 &&
+            style.upper_rest == pack.upper_rest && style.lower_rest == pack.lower_rest) {
             need(std::fabs(is.inner - times * whole.inner) < 1.6f && std::fabs(is.outer - times * whole.outer) < 1.6f &&
                      std::fabs(is.upper - times * whole.upper) < 0.6f && std::fabs(is.lower - times * whole.lower) < 0.6f,
                  "the lids" + of + " count in radii of its own iris: Lids::set() makes them as many times as large as the ball is");
@@ -376,7 +398,7 @@ void the_whole_eye_has_its_size()
                  "the skin" + of + " ends so many radii of its own iris from the middle as its style says: at " +
                      std::to_string(is.skin) + " pixels, and it should be " + std::to_string(end));
         }
-        if (style.rim_line > 0.0f)
+        if (style.rim_line > 0.0f && is.rimmed)
             need(std::fabs(is.rim - style.rim_line * Radius) <= 1.0f,
                  "the black line around the iris" + of + " is as wide on the screen as its style says, " +
                      std::to_string(style.rim_line * Radius) + " pixels: it is " + std::to_string(is.rim));
