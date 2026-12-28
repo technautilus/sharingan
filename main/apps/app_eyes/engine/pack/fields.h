@@ -284,6 +284,12 @@ inline constexpr auto InkFields = std::to_array<Field>({
      "The colour of its shapes"},
     {2, "strength", Type::F32, 1, Held::Same, Unit::Part, 1.0f, 0.0f, 1.0f, offsetof(Ink, strength),
      "How much of what lies below they cover: 1 is all of it"},
+    {3, "lit_colour", Type::U8, 3, Held::Same, Unit::Colour, 255.0f, 0.0f, 255.0f, offsetof(Ink, lit),
+     "Their colour when an effect has lit them"},
+    {4, "lit_strength", Type::F32, 1, Held::Same, Unit::Part, 1.0f, 0.0f, 1.0f, offsetof(Ink, lit_strength),
+     "How much they cover then"},
+    {5, "wave", Type::F32, 1, Held::Same, Unit::Part, 0.0f, 0.0f, 1.0f, offsetof(Ink, wave),
+     "0: they light up together. Above it, one after the other"},
 });
 
 // Whether all of a contour lies within Farthest of the middle of the eye.

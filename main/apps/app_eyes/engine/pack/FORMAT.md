@@ -44,7 +44,7 @@ platform); that a pack is in time on a device; new vocabulary without a new engi
 | 6 | u16 | Minor version: 0. A reader accepts a higher one and skips what it does not know. |
 | 8 | u32 | Length of the whole file in bytes, the head included. A multiple of 4. |
 | 12 | u32 | CRC-32 (the one of zlib) of all bytes from 24 to the end. |
-| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, 1 for one with it, and 2 if an effect moves the pupil: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
+| 16 | u32 | The lowest vocabulary that the pack needs. 0 for a pack without the record `effects`, 1 for one with it, 2 if an effect moves the pupil, and 3 if one lights up an ink: the words of [`track.h`](../play/track.h). A reader refuses more than it has. |
 | 20 | u32 | The number of records. |
 
 ## A record
@@ -252,6 +252,9 @@ only from the shapes of its own ink:
 |---|---|---|---|---|
 | 1 | colour | u8 × 3 | | The colour of its shapes. |
 | 2 | strength | f32 | parts of one | How much of what lies below they cover. 1, the default, lets nothing through. |
+| 3 | lit_colour | u8 × 3 | | Their colour when an effect has lit them. White is the default. |
+| 4 | lit_strength | f32 | parts of one | How much they cover then. 1 is the default. |
+| 5 | wave | f32 | parts of one | 0, the default: they light up together. Above it, the repeats of a contour light up one after the other, clockwise from the first. At 1 the last one begins when the others are lit. |
 
 A ring. Each is at least one length of an eye further out than the one before:
 
