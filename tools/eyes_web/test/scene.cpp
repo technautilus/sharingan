@@ -42,6 +42,9 @@ int main()
             own_behave(int(value[0]), int(value[1]));
         } else if (call == "own_style") {
             own_style(int(value[0]), float(value[1]), float(value[2]), float(value[3]));
+        } else if (call == "own_change") {
+            own_change(int(value[0]), float(value[1]), float(value[2]), float(value[3]), float(value[4]),
+                       float(value[5]));
         } else if (call == "own_place") {
             own_place();
         } else if (call == "eye_draw") {

@@ -83,6 +83,7 @@ const isOwn = (item, eye) => item.own === eye;
 function place(item) {
   if (!item.own) return item.place;
   Own.give(engine, item.own);
+  engine._own_order(items.indexOf(item));
   const at = engine._own_place();
   placed.set(at, item.own);
   return at;
@@ -332,7 +333,7 @@ function frame(now) {
   last = now;
   touch(now);
   shaking(now);
-  Editor.frame();
+  Editor.frame(seconds);
   engine._eye_draw(seconds);
   showShaking(seconds);
   const at = engine._eye_rgba();

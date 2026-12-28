@@ -34,6 +34,7 @@ EYE_API int cost_begin(int eye)
     plays.clear();
     own::only_pack(eye < own::pack_size());
     const int eyes = int(designs().size());
+    own::meet(eye, eye);
     for (const int way : {-1, 1})
         plays.push_back({Scene::Kind::Change, way < 0 ? eye : (eye - 1 + eyes) % eyes, way, {}, {}});
     plays.push_back({Scene::Kind::Fight, eye, 0, {}, {}});
