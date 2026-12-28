@@ -192,7 +192,12 @@ void quick_keys()
         EyeFigure figure;
         figure.put(all[0], 0.0f);
         for (int key = 1; key < 40; ++key) {
-            figure.show(all[key % all.size()], key % 3 ? 1 : -1, changes::Rings::How);
+            const EyeDesign& next = all[key % all.size()];
+            const int black       = figure.count() - inked(figure);
+            figure.show(next, key % 3 ? 1 : -1, changes::Rings::How);
+            int more = 0;
+            for (const Contour& contour : next.contours) more += contour.ink == 0 ? contour.repeat : 0;
+            need(figure.count() - inked(figure) <= black + more, "the shapes of an ink that has no room do not get black");
             need(figure.inks() <= EyeFigure::MaxInks && figure.count() <= EyeFigure::MaxShapes,
                  "there is room for all of them");
             for (int i = 0; i < every; ++i) figure.update(Refresh), inked(figure);
@@ -231,6 +236,16 @@ void with_the_app()
         need(now.r >= last - 1, "it comes with the light of the app");
         last = now.r;
     }
+    // The lids stay open while the app ends: what gets dark is the light alone.
+    screen->leave();
+    int steps = 0;
+    for (; !screen->closed() && steps < 100; ++steps) {
+        screen->update(Refresh);
+        const Light now = middle();
+        need(now.r <= last, "it goes with the light of the app");
+        last = now.r;
+    }
+    need(steps > 3 && last == 0, "and it is dark when the app has ended");
 }
 
 }  // namespace
