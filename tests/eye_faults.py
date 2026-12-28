@@ -710,7 +710,7 @@ ELSEWHERE = {
     "the black line around an iris under heavy lids is that of the pack": ((IRIS, "lined(distance(s), _style->rim_line)", "lined(distance(s), styles::All[0].rim_line)"), "eye_styles_test", SIX_EYES),
     "a dark ball in a light skin has the white of the pack": ((IRIS, "design.middle : white();", "design.middle : styles::All[0].white;"), "eye_styles_test", SIX_EYES),
     "the styles of a pack are not looked at when its eyes are measured": ((PROFILE, "if (count > MostEyes) _eye_count = one_of_each(ProfilePart::First, count, _eyes);", ";"), "eye_profile_test", SKINS_MEASURED),
-    "an eye of the watch as it comes is not measured before others of its style": ((PROFILE, "eye >= first && eye < first + count) add(eye);", "false) add(eye);"), "eye_profile_test", STYLES_REST),
+    "an eye of the watch as it comes is not measured before others of its style": ((PROFILE, "eye >= first && eye < first + count)", "false)"), "eye_profile_test", STYLES_REST),
     "two eyes of one style are measured": ((PROFILE, "if (!std::exchange(has[style_of(eye)], true)) eyes", "eyes"), "eye_profile_test", SKINS_MEASURED),
     "of each style the first eye is measured, and not the heaviest": ((PROFILE, "heaviest < 0 || outlines > most", "heaviest < 0"), "eye_profile_test", SIX_EYES),
     "of two eyes that are as heavy the last is measured": ((PROFILE, "outlines > most", "outlines >= most"), "eye_profile_test", SIX_EYES),

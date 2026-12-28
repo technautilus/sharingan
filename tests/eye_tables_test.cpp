@@ -10,13 +10,15 @@
 //   cmake --build build/eyes_preview --target eye_tables_test && build/eyes_preview/eye_tables_test
 #undef NDEBUG
 #include "apps/app_eyes/engine/view/eye_screen.h"
-#include "apps/app_eyes/pack_file.h"
-#include "apps/app_eyes/pack_sizes.h"
 #include <cassert>
 #include <cstdio>
 #include <memory>
 #include <string_view>
 #include <vector>
+#ifdef EYES_OF_A_FILE
+#include "apps/app_eyes/pack_file.h"
+#include "apps/app_eyes/pack_sizes.h"
+#endif
 
 using namespace eyes;
 
@@ -48,8 +50,10 @@ int main()
     // Every table that is asked for is one that the build says it has, under the name that the log has for it, and the
     // other way round.
     const auto Sizes = EyeScreen::tables_at(pattern_size());
+#ifdef EYES_OF_A_FILE
     // A firmware works them out when it is built, from the bytes of its file (app_eyes/pack_bytes.cpp).
-    assert(Sizes == EyeScreen::tables_at(pack::iris_said(pack_bytes())));
+    assert(pack::iris_said(pack_bytes()) == pattern_size());
+#endif
     const bool figure_in_fast = Sizes[EyeScreen::FigureTable] > 0;
     std::size_t said = 0, taken = 0;
     for (const std::size_t size : Sizes) said += size > 0, taken += size > 0 ? fast_taken(size) : 0;

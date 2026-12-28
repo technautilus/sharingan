@@ -55,7 +55,7 @@ std::byte* make_room(std::size_t size)
     return static_cast<std::byte*>(room);
 }
 
-// Takes the eyes of a file, and all that they wear and do. If it cannot, `why` says why, and all is as it was.
+// Takes the eyes of a file, and all that they wear and do. If it cannot, `why` says why, and there is no eye.
 bool take(std::span<const uint8_t> bytes, std::byte*& room, char* why, std::size_t size)
 {
     room = nullptr;

@@ -13,8 +13,10 @@
 // the sizes of these in the map file of the build. Nobody uses them, so the linker leaves them out, and the watch has
 // nothing of them. One byte stands for a table that this pack does not have there.
 namespace {
-constexpr auto TableSizes = eyes::EyeScreen::tables_at(eyes::pack::iris_said(eyes::PackBytes));
-}
+constexpr float Iris = eyes::pack::iris_said(eyes::PackBytes);
+static_assert(Iris > 0.0f, "The file of the pack does not say how large its iris is");
+constexpr auto TableSizes = eyes::EyeScreen::tables_at(Iris);
+}  // namespace
 #define EYES_FAST_TABLE(name, table) \
     char eyes_fast_table_##name[TableSizes[eyes::EyeScreen::table] > 0 ? TableSizes[eyes::EyeScreen::table] : 1]
 EYES_FAST_TABLE(iris, IrisTable);

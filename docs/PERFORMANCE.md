@@ -127,20 +127,20 @@ python3 tools/fast_memory.py build/kimetsu build        # the folders of two bui
 3. **Make the iris a little smaller.** The size that counts is the `IrisSize` of the style of the pack: a smaller one for a single eye gives nothing back. The bytes go in steps: the chip rounds each table up to one of sixteen sizes between two powers of two. `outlines` of 47,328 bytes takes 49,156. So a slightly smaller iris can give back 2 KB, or nothing.
 4. **Look at the log of the watch, if you have one.** `parts outside:` must say `none`. If it names a part, that part is the cause of your late pictures. The count does not know the largest piece: a table can find no place although enough is left in all.
 
-**What every pack of the repository leaves** in the measuring firmware, counted on 28 December 2026 with the file of each pack. A watch has run the default and `byakugan` in this way, and said the same to the byte:
+**What every pack of the repository leaves** in the measuring firmware, counted on 28 December 2026 with the file of each pack. A watch ran the default and `byakugan` at 4b04d215, when each left 16 and 24 bytes more than now, and said the same as the count to the byte:
 
 | Pack | Left, by count |
 | --- | --- |
-| `nova`, `kimetsu`, with the figure in the slow memory | 28,167 and 28,159 |
-| `byakugan`, with the figure in the slow memory | 25,079 |
-| `gaara` | 21,507 |
-| `hollow` | 18,243 |
-| `grandline` | 16,131 |
-| The default | 13,547 |
-| `example`, `naruto` | 12,931 and 12,915 |
-| `chainsaw`, `espada`, `orochimaru` | 12,283 |
+| `nova`, `kimetsu`, with the figure in the slow memory | 28,127 each |
+| `byakugan`, with the figure in the slow memory | 25,055 |
+| `gaara` | 21,467 |
+| `hollow` | 18,203 |
+| `grandline` | 16,091 |
+| The default | 13,531 |
+| `example`, `naruto` | 12,891 each |
+| `chainsaw`, `espada`, `orochimaru` | 12,251 each |
 
-The normal firmware of the default leaves 24,779 bytes.
+The normal firmware of the default leaves 24,771 bytes.
 
 **In the engine,** in this order:
 
