@@ -26,7 +26,7 @@ None of these is required. A pack may consist of two lines that choose other eye
 
 **How.** In the editor of the [living page](https://yunho7687.github.io/irisling/): choose an eye, press *Copy and edit*, change it, and take the files from *For a pull request*. The editor offers the shapes that are drawn already. A new shape is drawn by hand: the path of an SVG file, in a small Python file. [Add an eye](../main/apps/app_eyes/README.md#add-an-eye) has the steps. [Drawing an eye that people know](../main/apps/app_eyes/ART.md) describes how to match an eye of a series.
 
-**Not yet:** a colour of a shape is made in the drawing ([Shapes in a colour](../main/apps/app_eyes/README.md#shapes-in-a-colour)), not in the editor. A highlight that stays in place while the pattern turns, and a shape that lights up with an effect, are in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
+**Not yet:** a colour of a shape and a highlight are made in the drawing ([Shapes in a colour](../main/apps/app_eyes/README.md#shapes-in-a-colour), [Lights](../main/apps/app_eyes/README.md#lights)), not in the editor. A shape that lights up with an effect is in work. An iris that is taller than wide is a number of [the shape of the eye](#the-shape-of-the-eye).
 
 ## Which way the pattern stands
 
