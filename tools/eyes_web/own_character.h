@@ -19,6 +19,8 @@ std::vector<uint8_t> packed_character(int eye);
 std::string told_character(int eye);
 // The table of the numbers of a character, in the same way.
 std::string character_fields();
+// And the events, with the answers that each may have.
+std::string character_events();
 
 // A character that was taken: a guest in this module.
 struct Guest {

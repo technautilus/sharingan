@@ -359,20 +359,22 @@ WORDS.en = {
       "Before it uses its power, a blink and a look aside together must be at most 4 of 4 times.",
     "AfterFrom is AfterTo at most":
       "After shaking, the shortest time must not be longer than the longest one.",
-    "OnShake names an answer: AsWeak is only for OnShakeHard":
-      "The answer to weak shaking must not be \"as for weak shaking\".",
-    "AfterShake names an end: AsWeak is only for AfterShakeHard":
-      "What the eye does after weak shaking must not be \"as for weak shaking\".",
     "lids that slant below 0 are worried, and WorryMost says how far this eye worries: it is 0":
       "The lids slant as in a worried eye, but the eye has 0 for how worried it can look.",
     "lids that slant above 0 are angry, and AngerMost says how angry this eye gets: it is 0":
       "The lids slant as in an angry eye, but the eye has 0 for how angry it can look.",
     "RestSmile is a part of SmileMost, which says how far this eye smiles: it is 0":
       "The eye smiles at rest, but has 0 for how far it can smile.",
-    "OnShake names an answer: KnockedOut is only for OnShakeHard":
-      "Only hard shaking may knock the eye out.",
-    "KnockOut names a sign":
+    "an event has an answer that it cannot have":
+      "An event has an answer that this event cannot have.",
+    "an eye that is knocked out needs a sign: KnockOut names none":
       "An eye that hard shaking knocks out needs a sign that it shows then.",
+    "each event is there once, in the order of their numbers":
+      "In the list of what an eye does, each event must stand once, and in the right order.",
+    "only a power and gestures have a list of effects":
+      "Only a power and gestures have a list of effects.",
+    "a gesture is an effect by its name, and not \"every\", and closes nothing":
+      "A gesture must be named by its effect. \"every\" is not allowed, and a gesture cannot end a power.",
     "the shapes of an eye have more edges than an iris of this size has room for":
       "The shapes of an eye are too many or too jagged for the size of its iris.",
     "an effect is over after 30 seconds at most, also for the slowest eye of the pack":

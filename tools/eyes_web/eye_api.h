@@ -159,9 +159,13 @@ EYE_API const char* pack_order();
 // names; and what a pack must build that names the two: the effects `builds` and the changes `changes`. `goes` says
 // that it names a change of its own. `every` says that its file names no effects, and has all of its pack.
 EYE_API const char* character_told(int eye);
-// The table of these numbers: a text of an array of objects { number, name, file, type, unit, row, least, greatest,
-// usual, text }: `usual` is the number of nobody, and `row` says that a file has it in its table of the events.
+// The table of these numbers: a text of an array of objects { number, name, file, type, unit, least, greatest,
+// usual, text }: `usual` is the number of nobody.
 EYE_API const char* character_fields();
+// What can happen to an eye, and how it may answer: a text of an array of objects { on, nobody, answers } in the order
+// of the events. `nobody` is the answer of an eye without a character, and each of `answers` is { does, needs }: it
+// needs "nothing", "effects" or a "sign". The names are those of engine/kinds/events.h, and they stay the same.
+EYE_API const char* character_events();
 // The same character for another module, in bytes: how many, and where they are, until it is asked for the next one.
 EYE_API int character_pack(int eye);
 EYE_API const uint8_t* character_bytes();

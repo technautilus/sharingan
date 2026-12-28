@@ -39,6 +39,17 @@ std::vector<Listed> by_name(std::span<const Listed> list)
         if (one.effect != NoEffect && place_in(EYES_TEXT(EYES_EFFECTS), one.effect) >= 0) all.push_back(one);
     return all;
 }
+// The rows of its table with such lists.
+struct ByName {
+    std::array<Row, EventCount> rows;
+    std::array<std::vector<Listed>, EventCount> lists;
+
+    explicit ByName(const std::array<Row, EventCount>& table) : rows(table)
+    {
+        for (std::size_t i = 0; i < rows.size(); ++i) lists[i] = by_name(rows[i].effects), rows[i].effects = lists[i];
+    }
+    ByName(const ByName&) = delete;  // The rows point into it.
+};
 bool on(std::span<const Listed> list, std::string_view effect)
 {
     return std::any_of(list.begin(), list.end(), [&](const Listed& one) { return one.effect == effect; });
@@ -77,13 +88,6 @@ constexpr InFile InFiles[] = {
     EYES_HABITS(EYES_ONE)
 #undef EYES_ONE
 };
-// Whether a file says it in its table of the events, and not as a number.
-bool in_table(const HabitField& field)
-{
-    constexpr std::string_view Given[] = {"on_shake",  "on_shake_hard", "after_shake", "after_shake_hard",
-                                          "on_finger", "finger_blinks", "finger_casts"};
-    return std::any_of(std::begin(Given), std::end(Given), [&](std::string_view one) { return one == field.name; });
-}
 const InFile* in_file(const HabitField& field)
 {
     for (const InFile& one : InFiles)
@@ -104,16 +108,18 @@ std::vector<uint8_t> packed_character(int eye)
 {
     const std::size_t place         = place_of(eye);
     const characters::Lists& lists  = characters::AllLists[place];
-    const std::vector<Listed> shown = by_name(lists.effects), moves = by_name(lists.gestures);
+    const ByName events(lists.events);
     std::vector<pack::Character::Word> never;
     for (const std::string_view word : lists.never)
         if (!word.empty()) never.push_back({word});
-    const std::vector<pack::Character> all{{characters::All[place], shown, never, moves, {}}};
+    const std::vector<pack::Character> all{{.habits = characters::All[place], .never = never, .events = events.rows}};
 
     // Only what is on its lists. An effect that goes with one that it does not have goes with none.
     const pack::EffectsOfBuild build;
     std::vector<pack::EffectSaid> effects;
-    const auto has = [&](std::string_view name) { return on(shown, name) || on(moves, name); };
+    const auto has = [&](std::string_view name) {
+        return std::any_of(events.lists.begin(), events.lists.end(), [&](const auto& list) { return on(list, name); });
+    };
     for (const pack::EffectSaid& one : build.said) {
         if (!has(one.name)) continue;
         effects.push_back(one);
@@ -160,20 +166,16 @@ std::string told_character(int eye)
     }
     // The rows of its table that are not those of nobody.
     std::string events;
-    const std::vector<Listed> shows = by_name(lists.effects), moves = by_name(lists.gestures);
-    for (int i = 0; i < EventCount; ++i) {
-        const On on     = On(i);
-        const Does does = answer_of(its, on, !shows.empty(), !moves.empty());
-        if (does == Nobody[on].does) continue;
-        // Each list stands once, and beside the power after shaking its one effect.
-        const bool after                 = on == On::AfterShakeLight || on == On::AfterShakeHard;
-        const std::vector<Listed> of_row = on == On::Rest  ? moves
-                                           : on == On::Tap ? shows
-                                           : after && does == Does::Power && !shows.empty()
-                                               ? std::vector{Listed{shows[0].effect}}
-                                               : std::vector<Listed>{};
-        events += (events.empty() ? "" : ", ") + ("{\"on\": " + quoted(EventNames[i])) +
-                  ", \"does\": " + quoted(AnswerNames[int(does)]) + ", \"list\": " + list(of_row) + "}";
+    const ByName table(lists.events);
+    for (const Row& its : table.rows) {
+        if (its.does == Nobody[its.on].does) continue;
+        // A list that is that of the first row with this answer is left out, as in a file. Beside a power it is said.
+        const auto first =
+            std::find_if(table.rows.begin(), table.rows.end(), [&](const Row& one) { return one.does == its.does; });
+        const bool said = &*first == &its || (its.does == Does::Power && its.on != On::AfterFinger);
+        events += (events.empty() ? "" : ", ") + ("{\"on\": " + quoted(EventNames[int(its.on)])) +
+                  ", \"does\": " + quoted(AnswerNames[int(its.does)]) +
+                  ", \"list\": " + list(said ? its.effects : std::span<const Listed>{}) + "}";
     }
     const auto row = [](const Power& power) {
         return "[" + number(power.open) + ", " + number(power.strain) + ", " + number(power.pace) + ", " +
@@ -222,9 +224,24 @@ std::string character_fields()
         all += (all.empty() ? "{\"number\": " : ",\n{\"number\": ") + std::to_string(field.number) +
                ", \"name\": " + quoted(field.name) + ", \"file\": " + quoted(file->name) +
                ", \"type\": " + quoted(file->type) + ", \"unit\": " + quoted(Units[int(field.unit)]) +
-               ", \"row\": " + (in_table(field) ? "true" : "false") + ", \"least\": " + number(field.least) +
-               ", \"greatest\": " + number(field.greatest) + ", \"usual\": " + number(number_in(Nobody, field)) +
-               ", \"text\": " + quoted(field.text) + "}";
+               ", \"least\": " + number(field.least) + ", \"greatest\": " + number(field.greatest) +
+               ", \"usual\": " + number(number_in(Nobody, field)) + ", \"text\": " + quoted(field.text) + "}";
+    }
+    return "[" + all + "]";
+}
+
+std::string character_events()
+{
+    constexpr const char* Needs[] = {"nothing", "effects", "sign"};
+    std::string all;
+    for (int i = 0; i < EventCount; ++i) {
+        std::string answers;
+        for (const Possible& one : EveryAnswer)
+            if (possible(On(i), one.does))
+                answers += (answers.empty() ? "" : ", ") + ("{\"does\": " + quoted(AnswerNames[int(one.does)])) +
+                           ", \"needs\": " + quoted(Needs[int(one.takes)]) + "}";
+        all += (all.empty() ? "{\"on\": " : ",\n{\"on\": ") + quoted(EventNames[i]) +
+               ", \"nobody\": " + quoted(AnswerNames[int(Nobody[On(i)].does)]) + ", \"answers\": [" + answers + "]}";
     }
     return "[" + all + "]";
 }

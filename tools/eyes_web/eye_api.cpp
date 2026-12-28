@@ -181,7 +181,9 @@ float eye_shaken()
 int eye_on_finger()
 {
     const Habits& habits = characters::of(designs()[screen->current()]);
-    return habits.turns ? 0 : 1 + int(habits.on_finger);
+    if (habits.turns) return 0;
+    const Does does = habits[On::Finger];
+    return does == Does::Look ? 1 : does == Does::Push ? 2 : 3;
 }
 int eye_could_turn()
 {
@@ -498,6 +500,11 @@ const char* character_told(int eye)
 const char* character_fields()
 {
     static const std::string text = own::character_fields();
+    return text.c_str();
+}
+const char* character_events()
+{
+    static const std::string text = own::character_events();
     return text.c_str();
 }
 

@@ -183,8 +183,11 @@ public:
                 for (const pack::EffectSaid& one : effects)
                     if (listed.effect == one.name && !(tags_of(one) & NoTag)) to.push_back(listed);
         };
-        std::vector<Listed>&shown = _lists.emplace_back(), &moves = _lists.emplace_back();
-        kept(its.effects, shown), kept(its.gestures, moves);
+        std::vector<Row>& rows = _rows.emplace_back(its.events.begin(), its.events.end());
+        for (Row& row : rows) {
+            std::vector<Listed>& list = _lists.emplace_back();
+            kept(row.effects, list), row.effects = list;
+        }
         for (const pack::EffectSaid& one : effects) {
             const std::string_view name = one.name;
             const auto there            = [&](const pack::EffectSaid& other) { return name == other.name; };
@@ -192,13 +195,14 @@ public:
             all.push_back(one);
             all.back().tags = tags_of(one);
         }
-        its.effects = shown, its.gestures = moves;
+        its.events = rows;
         return its;
     }
 
 private:
     std::string_view _tags;
     std::deque<std::vector<Listed>> _lists;
+    std::deque<std::vector<Row>> _rows;
 };
 
 // The file that is shown, as the writer wants it. It reads the bytes that the visitor has.

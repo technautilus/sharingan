@@ -414,7 +414,7 @@ ${shape}${fields.filter((field) => !inOutline(field)).map(line_of).join("")}
     if (!like || (!like.goes && (eye.turns || !like.numbers.turns) && same(costs(engine, eye, like), like.power))) return "";
     const numbers = { ...like.numbers, ...eye.turns ? {} : { turns: 0 } };
     const written = (type, value) => type === "float" ? float(value) : type in Answers ? `${type}::${Answers[type][value]}` : value;
-    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual, row }) => !row && numbers[name] !== usual)
+    const lines = JSON.parse(engine.UTF8ToString(engine._character_fields())).filter(({ name, usual }) => numbers[name] !== usual)
       .map(({ name, file, type, text }) => `// ${text}.\ninline constexpr ${type === "uint32_t" ? "int" : type} ${file} = ${written(type, numbers[name])};\n`);
     const list = (all) => all.length ? `, {${all.map(({ effect, share, closes_of }) =>
       `{${[`"${effect}"`, ...share !== 1 || closes_of ? [share] : [], ...closes_of ? [closes_of] : []].join(", ")}}`).join(", ")}}` : "";
