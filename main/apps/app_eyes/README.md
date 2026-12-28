@@ -526,7 +526,7 @@ EYE = Eye(
 - **The light:** an ink does not breathe and does not glow with the iris. When an effect takes the light of the iris, that of the inks goes too.
 - **From one eye to the next** the inks of the old eye fade out while those of the new one fade in, and turn with the pattern. A shape with an ink does not turn into another one, as black shapes do.
 - **Only on the iris:** what a shape has beyond the rim is not drawn, whatever its colour.
-- **In a fast turn** an eye with inks is drawn by its outlines, also before its white is there. An eye without inks is a blur then.
+- **In a fast turn** an eye with inks is drawn by its outlines, also before its white is there. An eye without inks is a blur then. After the fastest flicks the shapes of an eye with inks are seen as two pictures over each other, a little apart.
 - **What it costs:** as much as a black shape with the same outline. All shapes of an eye together have room for 36, each counted as often as it is repeated.
 
 For an eye that is put together from what is there, [`plain_shapes.py`](../../../tools/eyes/patterns/plain_shapes.py) has a square, a dot, a bar and a highlight. The editor of the living page has them on its shelf, but draws every shape black still.
