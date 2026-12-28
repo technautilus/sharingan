@@ -522,9 +522,9 @@ was built with.
 
 ## What is open
 
-- **What has run on a watch.** The measuring firmware, with the default pack and three of its eyes, on 28 December 2026,
-  the last at ecb86917: the looks, the characters and the effects of the file, and no picture torn or late. The changes
-  of a file, an iris of another size and a file in the partition have not run on a watch yet.
+- **What has run on a watch.** The measuring firmware, last on 28 December 2026 at 4b04d215, with the default pack and
+  with `byakugan`, which has a larger iris: the looks, the characters, the effects and the changes of the file, and no
+  picture torn or late. A file in the partition has not run on a watch yet.
 - **The compiled way is still there.** A build with `-DSTOPWATCH_EYES_COMPILED=ON`, or with a style or a character of its
   own, checks the looks and the characters of the file and shows those that were compiled with it. It does not play the
   effects and the changes of a file either, and it takes only a file with as many eyes as its pack has. The living page
