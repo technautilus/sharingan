@@ -26,8 +26,8 @@ namespace {
 
 pack::Table table;
 
-// A build with STOPWATCH_EYES_FROM_FILE: the styles, the characters, the effects and the changes are
-// those of the file, too.
+// The styles, the characters, the effects and the changes are those of the file, too. Not so in a build with
+// STOPWATCH_EYES_COMPILED.
 #ifdef EYES_CHARACTERS_LIVE
 // The lists of its characters, as numbers of this build: their effects, asked for once in a use of the power, their
 // gestures, asked for when one is due, and the changes that they name for themselves, asked for at a key. They are 5

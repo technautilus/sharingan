@@ -1,0 +1,19 @@
+# What pack.bin is made from. tools/eyes/write_packs.py writes both, and every build compares.
+cddffc925aa9f2e5 pack.bin
+5c9b38ed33d649df packs/chainsaw/pack.h
+c1fc034e0dd6828f packs/left_out.h
+7de1b284cf6a9de7 styles/makima.h
+76ee27140ba5ad1a characters/makima.h
+ac76f088a81af96f effects/glow.h
+c83d21023c037337 effects/heartbeat.h
+52d8266367677814 effects/negative.h
+1edb10097559bbb5 changes/bloom.h
+8543cf8d669c1004 engine/kinds/style.h
+24f46d5b6ba8a0c9 engine/kinds/outline.h
+963244d7ac61b3f6 engine/kinds/habits.h
+5f73ecdb8261729a engine/kinds/change.h
+277dfb4606a0ee96 engine/play/track.h
+ebf74de3a3d39ef2 engine/model/feel.h
+6efe543964ddea1b engine/model/eye_design.h
+8f2a8d80f2a73bb3 the drawing of makima
+551de256bbe0472f its title, its author and its credits

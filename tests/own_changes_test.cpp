@@ -177,7 +177,7 @@ void not_every_two_can_have_it()
     names = nullptr;
 }
 
-// An eye that is played as the watch plays it: each picture goes on by the refreshes that it has.
+// An eye that is played as the watch plays it.
 struct Played {
     std::unique_ptr<EyeScreen> screen;
     uint32_t now = 1000;
@@ -192,7 +192,7 @@ struct Played {
         screen->touch(finger, across, 300, now);
         passed += Refresh;
         if (seen)
-            draw(*screen, *seen);
+            draw(*screen, *seen, Refresh);
         else
             screen->update(Refresh);
     }

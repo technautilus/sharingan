@@ -32,15 +32,25 @@ inline void need(bool kept, const std::string& what)
     std::exit(1);
 }
 
-// The number of the eye with this name, or of the one that is drawn in this file of tools/eyes/patterns/: it must be
-// there.
+// What an eye is called at the command line: the name of its file in tools/eyes/patterns/. The file of a pack does not
+// have those, so in a build that is given one it is the place of the eye, from 1 on.
+inline std::string word_of(int eye)
+{
+#ifdef EYES_FILE_BY_NAME
+    return std::to_string(eye + 1);
+#else
+    return design_file(eye);
+#endif
+}
+
+// The number of the eye with this name, or with this word: it must be there.
 inline int eye_named(std::string_view name)
 {
     const int count = int(designs().size());
     for (int i = 0; i < count; ++i)
-        if (name == designs()[i].name || name == design_file(i)) return i;
+        if (name == designs()[i].name || name == word_of(i)) return i;
     std::printf("no eye with the name %.*s. The eyes are:", int(name.size()), name.data());
-    for (int i = 0; i < count; ++i) std::printf(" %s", design_file(i));
+    for (int i = 0; i < count; ++i) std::printf(" %s (%s)", word_of(i).c_str(), designs()[i].name);
     std::printf("\n");
     std::exit(1);
 }

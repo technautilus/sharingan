@@ -39,7 +39,7 @@ void free(void*)
 }
 }
 
-// A firmware with STOPWATCH_EYES_FROM_FILE asks for what the eyes wear while it runs. Here it gets what its pack says,
+// A firmware that plays its file asks for what the eyes wear while it runs. Here it gets what its pack says,
 // from the slow memory, where the compiler does not know it: so it does the work that it does with the numbers of a
 // file.
 template <typename One, std::size_t count>

@@ -29,10 +29,10 @@ First decide which one yours is. One that mixes both should be split: the engine
 | | A pack | The engine |
 | --- | --- | --- |
 | What it is | A new pack, or a change to one: drawings, a `pack.h`, styles, characters, effects and changes, the page of the pack | Something new that a pack may say: a field of an eye, a number of a style or a character, a part of the drawing, a block of the player of effects |
-| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` of your pack, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
+| It touches | `main/apps/app_eyes/packs/<name>/`, a file of your own on a shelf (`styles/`, `characters/`, `effects/`, `changes/`), `tools/eyes/patterns/<name>.py`, their tests and guides, and what tools write: `packs/eye_designs.cpp`, the `pack.bin` and `pack.sources` of your pack, and the list of eyes in the READMEs | `main/apps/app_eyes/engine/`, its tests, the guide |
 | It never touches | `main/apps/app_eyes/engine/`, and `packs/uchiha/`, which is the watch that everybody gets | `packs/uchiha/`, and any name of an eye or a series in `engine/` |
-| What proves it | The [profile](#understand-the-character-first) of each eye, its tests, its page, its cost sheet, a picture or a GIF | The films of the default are the same picture for picture, the objects of its firmware are compared, deliberate faults are found, and a maintainer makes a measuring run on a watch |
-| The rule | It uses what the engine has | A pack that does not use the new thing pays nothing and stays the same |
+| What proves it | The [profile](#understand-the-character-first) of each eye, its tests, its page, its cost sheet, a picture or a GIF | The films of the default are the same picture for picture, what it costs every watch is counted, deliberate faults are found, and a maintainer makes a measuring run on a watch |
+| The rule | It uses what the engine has | A pack that does not use the new thing stays the same, picture for picture, and the pull request says what the new thing costs every watch |
 
 **How they meet.** If the engine cannot draw what your eye needs, do not bend the pack and do not slip a change into `engine/`. Write under *What is missing* on the page of the pack what the engine lacks, and open an issue with the still that shows it. That wish becomes an engine pull request, by you or by somebody else. [CONTRIBUTING.md](CONTRIBUTING.md#two-kinds-of-pull-request) has a real example of each.
 
@@ -107,7 +107,7 @@ Paths in this table are below `main/apps/app_eyes/`. The app has three places, a
 | | `characters/` | How an eye behaves. Numbers only | Code |
 | | `effects/` | What shows the power of an eye | Names of eyes |
 | | `changes/` | How one eye turns into the next | Names of eyes |
-| | `packs/` | One folder for each pack, with its eyes as bytes in `pack.bin`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table or in a `pack.bin` |
+| | `packs/` | One folder for each pack, with the pack as bytes in `pack.bin`, what these were made from in `pack.sources`, and `packs/eye_designs.cpp`, the table of all eyes | Edits by hand in that table, in a `pack.bin` or in a `pack.sources` |
 | **Front end** | `app_eyes.cpp`, `app_eyes.h`, `partner.h`, `take_words.h` | The app on the watch: keys, finger, shaking, the two cores, the way to the panel | Anything the computer could test in the engine |
 | | `profile.h`, `soak.h` | The measuring firmware and the long tests. Only built when asked for | |
 | **Door** | `choice.h`, `choice.cmake` | What the pack of a build names comes into the engine here, and nowhere else | |
@@ -142,6 +142,7 @@ build/eyes_preview/eye_pack_test_kimetsu                                        
 build/eyes_preview/eye_cost_pack_kimetsu                                         # its cost sheet, beside the default
 build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 5        # five seconds of an eye, as a film
 python3 tools/eyes_preview/sheet.py build/out.png --every 0.25 build/out.rgb     # pictures of the film on one PNG: look at it
+build/eyes_preview/gaze_preview_file main/apps/app_eyes/packs/kimetsu/pack.bin film build/out.rgb 1 5    # the same from a pack.bin alone; its target is gaze_preview_file
 ```
 
 Every part and every pack has targets with its own name; [the guide has the table](main/apps/app_eyes/README.md#tests-and-previews). `ctest --test-dir build/eyes_preview -R _<name>` runs all tests with that name, and calls each one that you have not built *Not Run*, which counts as failed: name them behind `--target` first. Without `--target` everything is built, which takes minutes.
@@ -149,10 +150,17 @@ Every part and every pack has targets with its own name; [the guide has the tabl
 **The drawing tools** need an environment of their own:
 
 ```bash
-python3.12 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
+python3 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
 build/eyes_tool/bin/python tools/eyes/sketch.py example build/example.svg    # one drawing on its sheet
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py                           # writes packs/eye_designs.cpp from all drawings, and pack.bin of the packs
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py --check                   # or only says whether it is up to date
+```
+
+**The file of a pack.** The watch plays `pack.bin`. If it is older than what it is made from, every build stops and names the command:
+
+```bash
+python3 tools/eyes/write_packs.py            # writes pack.bin and pack.sources of all packs; or name one
+python3 tools/eyes/write_packs.py --check    # only says whether they are up to date
 ```
 
 **The firmware**, in a shell in which ESP-IDF v5.5.5 is active. Building is safe; flashing is not yours to decide, see below.
@@ -167,7 +175,7 @@ python3 tools/watch_count/count.py build/measure sasuke_eternal Glow            
 python3 tools/fast_memory.py build/kimetsu build                                 # what a pack takes of the fast memory, beside the default
 ```
 
-If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
+If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STORAGE_URL` and build again. `-DSTOPWATCH_EYES_COMPILED=ON` builds the older way, in which the numbers of the pack are compiled and not read from its file; it will be removed. The measuring firmware also takes `-DEYES_PACK=<name>`, and `-DSTOPWATCH_EYES_PROFILE_FROM=<n>` and `-DSTOPWATCH_EYES_PROFILE_TO=<m>` for some eyes of a large pack. `-DSTOPWATCH_EYES_SOAK=1` to `6` builds a long test. All of them print over the serial port of a watch, so they prove nothing until a person flashes them.
 
 **When a command fails**, look for its message in [When something goes wrong](docs/DEVELOPMENT.md#when-something-goes-wrong) before you change anything: what it most likely is, and what to do.
 
@@ -176,15 +184,15 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 **Before all others: an eye is a character.** Its traits come from its own story, and not from another eye. [Understand the character first](#understand-the-character-first) says what is done before a file is written.
 
 1. **The default stays as it is**, unless the pull request says that it changes it. The same pictures, and for a change that should cost nothing the same machine code. *Everybody gets the default, and it is the only one that was measured with nothing late.* Do not touch `main/apps/app_eyes/packs/uchiha/pack.h`.
-2. **What a pack does not use costs it nothing.** A new number has a default that means "as before". *Else every new idea makes every watch slower.*
-3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
+2. **What a pack does not use changes nothing in its pictures, and what it costs is said.** A new number has a default that means "as before". The watch plays a file that may ask for anything, so every watch has the code of a new thing in the drawing: the pull request says what that costs every watch, in cycles and in bytes of the fast memory. *Else every new idea makes every watch slower, and nobody notices.*
+3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. A file for single eyes takes what it leaves out from the style or the character of its pack. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
 4. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
-5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` or a `pack.bin` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
+5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp`, a `pack.bin` or a `pack.sources` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`: a build stops if you forget it. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
 6. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file names the fields by these numbers, and the words of a description by theirs.*
 7. **One throw of the dice for each statement.** Never two in one expression or one list of arguments. *C++ leaves their order open: the same eye lived another life on Linux than on a Mac.*
 8. **Same dice, same pictures.** No clock, no `rand()`, no state of the hardware in the engine. *The tests compare pictures bit for bit.*
 9. **In the loops of `engine/view/`: no division of floats, no `std::memcpy` or `std::memset`, no allocation.** Divide before the loop; use `__builtin_memcpy`. *The chip divides in software, and the SDK makes a call of every memcpy. No test on a computer shows either. `python3 tools/check.py firmware` finds the calls in what lies around the eye (lids, line, skin, halo, blood, negative).*
-10. **Fast memory is nearly used up:** 28 KB are left with the default while it is measured, the largest piece 16 KB, and 10 KB with some packs. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
+10. **Fast memory is nearly used up:** 13 KB are left with the default while it is measured, the largest piece 8 KB, and 12 KB with some packs. The stack of the other core is part of it: no large local array in the drawing. The build warns if less than 8 KB stay free, and `tools/fast_memory.py` says what takes them. A table that the inner loops read asks for it with `make_fast()`; all else uses `make_slow()`; never a plain `new` for a large one. *In the wrong memory a picture comes late, and nothing says so but one line in the log.*
 11. **A test for each new thing, and in the engine a fault that it finds.** Add the fault to `tests/eye_faults.py`. A part on a shelf needs only its test. *A test that cannot fail proves nothing.*
 12. **Never write `tests/cost_measured.txt` to make a test pass.** *It holds what a watch has drawn in time.*
 13. **Name every source and licence:** `main/apps/app_eyes/CREDITS.md` for shapes, `THIRD_PARTY.md` for all else. Stills of a series are never committed.

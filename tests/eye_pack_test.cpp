@@ -219,7 +219,8 @@ void keys()
 }
 
 // Every eye lives for a while, is shaken and is asked for its power. The panel shows each picture as it is, nothing
-// lies outside the round screen, the open eye is never all dark, and the power ends.
+// lies outside the round screen, the open eye is never all dark, and the power ends. An eye without a white is nothing
+// but its iris: an effect that takes the light of that puts it out, and then its light must come back.
 void living()
 {
     const int count = int(designs().size());
@@ -228,7 +229,11 @@ void living()
         Picture picture;
         Panel panel;
         uint32_t now = 0;
-        for (int i = 0; i < 560; ++i) {
+        const auto out = [&] {
+            const Pose pose = screen->life().pose();
+            return !designs()[eye].white && std::max(pose.dim, pose.dark) > 0.8f;
+        };
+        for (int i = 0; i < 560 || (out() && i < 1200); ++i) {
             const bool finger = i >= 330 && i < 334;  // A tap.
             screen->shake(i >= 180 && i < 260 ? 0.8f : 0.0f);
             screen->touch(finger, 233, 300, now += 17);
@@ -238,9 +243,10 @@ void living()
             const int light = lit(picture);
             // The first blink shuts the round pattern: the eye is open once its white is there.
             const Pose pose = screen->life().pose();
-            if (i > 60 && pose.white > 0.0f && pose.upper < 0.9f)
+            if (i > 60 && pose.white > 0.0f && pose.upper < 0.9f && !out())
                 need(light > 1000, std::string("the open eye ") + design_file(eye) + " is dark.");
         }
+        need(!out(), std::string("the light of the eye ") + design_file(eye) + " comes back after its power.");
         need(panel.seams == 0, std::string("a strip of the eye ") + design_file(eye) + " changed where the panel was only sent it again.");
     }
     std::printf("%d %s: each lives, fights and uses its power\n", count, count == 1 ? "eye" : "eyes");
