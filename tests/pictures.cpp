@@ -45,7 +45,7 @@ struct Sum {
     }
 };
 // Every number of a pose, but for how tall and how large the eye is: only some builds have those two, and the pictures
-// show them.
+// show them. The inks count where one is lit: so an eye that has none keeps the sum that it had before there were any.
 void add(Sum& sum, const Pose& pose)
 {
     const std::array numbers{pose.look.x,      pose.look.y,     pose.upper,   pose.lower,        pose.glare,
@@ -53,9 +53,12 @@ void add(Sum& sum, const Pose& pose)
                              pose.tight,       pose.split,      pose.turn,    pose.glow,         pose.smile,
                              pose.slant,       pose.dim,        pose.dark,    pose.pupil,        pose.negative.from,
                              pose.negative.to, pose.blood.from, pose.blood.to};
-    static_assert(sizeof(Pose) == (numbers.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
-                  "a new number of the pose is missing in this list");
+    const std::array inks{pose.ink1, pose.ink2, pose.ink3, pose.ink4};
+    static_assert(
+        sizeof(Pose) == (numbers.size() + inks.size() - 1 + styles::Sized) * sizeof(float) + sizeof(PressedInLife),
+        "a new number of the pose is missing in these lists");
     sum.add(numbers.data(), sizeof numbers);
+    if (inks != std::array{0.0f, 0.0f, 0.0f, 0.0f}) sum.add(inks.data(), sizeof inks);
 }
 
 void add(Sum& sum, const Picture& picture)
