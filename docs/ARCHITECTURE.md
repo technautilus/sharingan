@@ -194,7 +194,7 @@ flowchart TD
     lids & habits & powers & ways & order --> fw(["one firmware"])
 ```
 
-The watch plays a file. `tools/eyes/write_packs.py` makes `pack.bin` from the names in the pack: its eyes, styles, characters, effects and changes. The build puts this file into the firmware as it is, and the app checks and reads it when it is first opened. [`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) describes it. If the file is older than what it was made from, the build stops and says what to run. The controls, `controls.h`, are still compiled, and so are the rules of the changes. Another pack still needs another build: loading one into a watch is [still to come](#the-roadmap).
+The watch plays a file. `tools/eyes/write_packs.py` makes `pack.bin` from the names in the pack: its eyes, styles, characters, effects and changes. The build puts this file into the firmware as it is, and the app checks and reads it when it is first opened. [`FORMAT.md`](../main/apps/app_eyes/engine/pack/FORMAT.md) describes it. If the file is older than what it was made from, the build stops and says what to run. What the keys and a finger do is still code (`app_eyes.cpp`), and so is the rule of each change that says for which two eyes it is. Another pack still needs another build: loading one into a watch is [still to come](#the-roadmap).
 
 The older way compiles the numbers of the pack into the engine. `-DSTOPWATCH_EYES_COMPILED=ON` builds a watch in this way, and so does a build that names a style or a character of its own (`-DEYES_STYLE`, `-DEYES_CHARACTER`). It will be removed ([issue 162](https://github.com/yunho7687/irisling/issues/162)).
 
