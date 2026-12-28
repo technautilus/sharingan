@@ -18,6 +18,7 @@
 #include <optional>
 #include <span>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace eyes::own {
@@ -96,6 +97,14 @@ void behave_as(int eye);
 void be_like(int guest);
 // Its character is that one, but for its number Turns: nothing turns its pattern.
 void stay();
+// And but for this number of it, by its number in the table of engine/kinds/habits.h.
+void behave(int number, double value);
+// A tap shows what is on the list of this guest and not what is on the one of its character: below zero nothing.
+void tap_shows(int guest);
+// Its character with all that was said of it here: that of the eye that is being made. And the first rule of the reader
+// that it breaks (engine/kinds/habit_limits.h), or nullptr.
+Habits behaviour();
+const char* behaviour_wrong();
 // Whether the character of an eye lets its pattern turn, stay() aside.
 bool could_turn(int eye);
 // It stands at this place of the list, whatever its place in the table is: of two eyes of one kind the one that stands
@@ -152,7 +161,14 @@ struct Made {
     int like       = -1;  // This guest.
     bool stays     = false;
     bool could     = false;  // What could_turn() says of it, once it has its place.
-    Habits habits{};         // Its own character, if it stays.
+    Habits habits{};         // Its own character, if anything of it is not that of the one it is like.
+    std::vector<std::pair<int, double>> numbers;  // Those that are others, in the order of the table.
+    std::optional<int> tap;                       // This guest has the list of what a tap shows.
+    bool own() const
+    {
+        return stays || !numbers.empty();
+    }
+    Habits applied(Habits to) const;  // Such a character with what is another here.
     int order = -1;          // Its place in the list, if it is not that in the table.
     std::optional<OwnChange> change;
 };

@@ -161,6 +161,15 @@ select { width: 100%; font: inherit; color: inherit; background: var(--raised); 
 .names button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; color: var(--quiet); }
 .names button:hover { color: var(--text); }
 .names button[aria-pressed=true] { background: var(--raised); border-color: var(--quiet); color: var(--text); }
+h3 { font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+.choice { display: grid; grid-template-columns: 112px 1fr; align-items: center; gap: 8px; margin-top: 6px; }
+.choice select { min-width: 0; }
+#acts p { margin: 4px 0 8px; font-size: 13px; }
+#acts p:empty { display: none; }
+#acts .slider { grid-template-columns: 116px 1fr 76px; }
+.wrong { color: #ffb454; }
+.step { padding: 5px 10px; line-height: 1; font-size: 17px; }
+.step:disabled { opacity: .35; cursor: default; }
 #change-text { margin: 8px 0 4px; font-size: 13px; }
 #change-notes p, #change-wrong { margin: 6px 0 0; font-size: 13px; }
 #change-wrong { color: #ffb454; }

@@ -14,6 +14,7 @@ const HardMs = 1500;       // it grows from
 const ShortMs = 300;       // here on.
 const ShakeMs = 1200;      // A click alone shakes the watch this long, and
 const ShakeMostMs = 8000;  // up to this long until the eye fights: it does not while its pattern still turns. From
+const OnceMs = 2600;       // Hard shaking that the editor shows takes this long.
 const FightMs = 900;       // then on it is shaken for this long, and not again: the eye finds you and glares.
 
 let engine = null;   // The module of the pack that is shown.
@@ -83,20 +84,22 @@ const isOwn = (item, eye) => item.own === eye;
 // An eye that was made here has the character of an eye of some pack. The engine that is shown takes it from the module of
 // that pack. Returns false if that one is not here yet: the eye is nobody until it comes, and then it is shown anew.
 function meet(own) {
-  const { character } = own;
-  if (visitor || Own.met(engine, character)) return true;
-  const from = ready[character.pack];
-  if (!from) {
-    load(character.pack).then(() => {
-      if (shown?.own !== own || own.character !== character || visitor) return;
+  if (visitor) return true;
+  const all = Own.guestsOf(own), left = all.filter((one) => !Own.met(engine, one));
+  if (!left.length) return true;
+  if (left.some(({ pack }) => !ready[pack])) {
+    Promise.all(left.map(({ pack }) => load(pack))).then(() => {
+      if (shown?.own !== own || visitor || !left.every((one) => Own.guestsOf(own).includes(one))) return;
       engine._eye_go(place(shown), 1), show(shown);
     }, console.error);
     return false;
   }
-  const bytes = Own.packed(from, character);
-  if (!bytes) return false;  // That pack has no such eye any more.
-  if (!Own.take(engine, character, bytes)) forgetAll(), Own.met(engine, character) || Own.take(engine, character, bytes);
-  return true;
+  const taken = (one) => {
+    const bytes = Own.met(engine, one) || Own.packed(ready[one.pack], one);
+    return bytes === true || !bytes || Own.take(engine, one, bytes);  // A pack may not have such an eye any more.
+  };
+  if (!left.every(taken)) forgetAll(), all.forEach(taken);
+  return all.every((one) => Own.met(engine, one));
 }
 // The engine has room for the powers of a few characters. When it is full it forgets them all, and the eye on the screen
 // begins anew.
@@ -106,7 +109,7 @@ function forgetAll() {
 }
 // All of these at once, for a file with all of them. Returns false if there is no room.
 async function meetAll(eyes) {
-  const its = eyes.map(({ character }) => character).filter(Boolean), now = engine;
+  const its = eyes.flatMap(Own.guestsOf), now = engine;
   await Promise.all(its.map(({ pack }) => load(pack)));
   if (now !== engine) return false;
   const all = () => its.every((one) => Own.met(engine, one) || Own.take(engine, one, Own.packed(ready[one.pack], one)));
@@ -146,8 +149,8 @@ async function open(name, wanted, file = null) {
   shown = null;
   list();
   const item = items.find((one) => own ? isOwn(one, own) : !one.own && one.file === wanted) ?? items[engine._eye_first()];
-  if (item.own?.character && !file) {
-    await load(item.own.character.pack).catch(console.error);
+  if (item.own && !file) {
+    await Promise.all(Own.guestsOf(item.own).map(({ pack }) => load(pack))).catch(console.error);
     if (pack !== name || visitor !== file) return;
   }
   engine._eye_open(place(item), crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -296,7 +299,7 @@ function touch(now) {
 }
 
 // from: the click, fight: the first of the fight after it. force: of the hand, in g. shown: how full the buttons are.
-const shake = { from: 0, held: false, on: false, fight: 0, force: 0, shown: 0 };
+const shake = { from: 0, once: 0, held: false, on: false, fight: 0, force: 0, shown: 0 };
 function hold(held) {
   if (held && !shake.held) shake.from = performance.now(), shake.fight = 0, shake.force = Weak;
   shake.held = held;
@@ -311,11 +314,17 @@ for (const end of ["pointerup", "pointercancel", "blur"]) window.addEventListene
 get("shake").addEventListener("click", (event) => {
   if (event.detail === 0) hold(true), hold(false);  // By the Enter key, or by a program that reads the page aloud.
 });
+// A hand that shakes it once, weakly or hard, until it has answered.
+function shakeOnce(hard) {
+  hold(true), hold(false);
+  shake.once = hard ? performance.now() + OnceMs : 0;
+}
 function shaking(now) {
-  const time = now - shake.from;
+  const time = now - shake.from, hard = now < shake.once;
   if (engine._eye_fights()) shake.fight ||= now;
   const more = shake.fight ? now - shake.fight < FightMs : time < ShakeMostMs;
-  const on = shake.held || (shake.from > 0 && (time < ShakeMs || more));
+  const on = shake.held || hard || (shake.from > 0 && (time < ShakeMs || more));
+  if (hard) shake.force = Hard;
   if (shake.held) shake.force = Weak + (Hard - Weak) * Math.min(Math.max((time - ShortMs) / (HardMs - ShortMs), 0), 1);
   engine._eye_shake(on ? shake.force : 0);
   if (on !== shake.on) get("watch").classList.toggle("shaken", shake.on = on);

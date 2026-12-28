@@ -372,6 +372,47 @@ void own_character(int guest)
 {
     own::be_like(guest);
 }
+void own_habit(int number, double value)
+{
+    own::behave(number, value);
+}
+void own_tap(int guest)
+{
+    own::tap_shows(guest);
+}
+const char* own_habits()
+{
+    static std::string text;
+    text = own::told_numbers(own::behaviour());
+    return text.c_str();
+}
+const char* own_habits_wrong()
+{
+    const char* const wrong = own::behaviour_wrong();
+    return wrong ? wrong : "";
+}
+const char* own_day()
+{
+    // As the test of a character counts it (tests/eye_character_test.cpp), without a picture.
+    constexpr float Minutes = 10.0f, Shut = 0.97f;
+    const int place = own::place_still();
+    Life life(1);
+    life.be(designs()[place]);
+    const float wide = std::max(styles::of(designs()[place]).look_wide, 0.01f);
+    int blinks = 0, asides = 0;
+    bool shut = false, aside = false;
+    for (int i = 0; i < int(Minutes * 60.0f / OnePicture); ++i) {
+        life.update(OnePicture, true);
+        const Pose pose = life.pose();
+        const Look home{characters::of(designs()[place]).home_x * wide, 0.0f};
+        const bool now = pose.upper >= Shut, off = std::fabs(pose.look.x - home.x) > 0.15f * wide;
+        blinks += now && !shut, asides += off && !aside;
+        shut = now, aside = off;
+    }
+    static std::string text;
+    text = "{\"blinks\": " + std::to_string(blinks) + ", \"asides\": " + std::to_string(asides) + "}";
+    return text.c_str();
+}
 void own_order(int place)
 {
     own::order(place);
@@ -485,6 +526,10 @@ const char* pack_effects(int eye)
     return text.c_str();
 }
 
+const char* pack_powers()
+{
+    return EYES_TEXT(EYES_EFFECTS);
+}
 const char* pack_order()
 {
     return EYES_TEXT(EYES_ORDER);
