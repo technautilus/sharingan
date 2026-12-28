@@ -260,9 +260,16 @@ const Editor = (() => {
         chip.replaceChildren();
         picture(row, chip, now);
       };
-      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => { now.times = value; }), String);
+      slider(controls, "timesAround", [1, most, 1], () => now.times, set((value) => {
+        now.times = value;
+        // One that goes around more than once is no pupil.
+        if (value > 1) delete now.pupil;
+        if (get("opens").hidden !== !Own.canOpen(engine, now)) opens(get("opens"), now);
+      }), String);
       slider(controls, "furtherOut", [-1, 1, 0.01], () => now.out, set((value) => { now.out = value; }), signed);
       slider(controls, "angle", [-180, 180, 1], () => now.turn, set((value) => { now.turn = value; }), (value) => `${value}°`);
+      const part = document.createElement("div");
+      part.id = "opens", controls.append(part), opens(part, now);
       const line = document.createElement("div");
       line.className = "line";
       const swap = button(line, "", () => { shelfFor = shelfFor === "swap" ? "" : "swap"; draw(); });
@@ -272,6 +279,21 @@ const Editor = (() => {
       controls.append(line);
     }
     drawShelf();
+  }
+
+  // The tick that says which of its shapes is the pupil. It is there for a shape that can be it, and one at most is.
+  function opens(part, now) {
+    const label = document.createElement("label"), tick = document.createElement("input");
+    const says = document.createElement("span"), note = document.createElement("p");
+    part.hidden = !Own.canOpen(engine, now), label.className = "tick", note.className = "quiet";
+    tick.type = "checkbox", tick.checked = !!now.pupil, note.hidden = !now.pupil;
+    write(says, Own.outlines(engine, now) > 1 ? "holeIsPupil" : "isPupil"), write(note, "pupilMoves");
+    tick.onchange = () => {
+      for (const one of eye.shapes) delete one.pupil;
+      if (tick.checked) now.pupil = true;
+      note.hidden = !now.pupil, change();
+    };
+    label.append(tick, " ", says), part.replaceChildren(label, note);
   }
 
   // Every black piece of every drawing of the repository, and of the file that is open, each once.
@@ -290,7 +312,7 @@ const Editor = (() => {
       });
     });
   }
-  function take(one) {
+  function take({ pupil, ...one }) {
     const room = Own.room(engine, eye, shelfFor === "swap" ? eye.shapes[shape] : undefined);
     const times = Math.min(one.times, Math.floor(room / Own.outlines(engine, one)));
     if (times < 1) return complain(["noRoom", { most: engine._own_most() }]);

@@ -289,9 +289,15 @@ const char* shelf_eye(int drawing)
     std::vector<Stop> stops(eye.stops.begin(), eye.stops.end());
     if (stops.empty()) stops = three;
     int piece = 0;
-    std::vector<std::pair<int, int>> shapes;  // The number of the piece, and how often it goes around.
-    for (const Contour& contour : eye.contours)
-        if (!contour.hole) shapes.push_back({piece++, contour.repeat});
+    struct Shape {
+        int piece, times;
+        bool pupil;  // It is the pupil, or its only hole is.
+    };
+    std::vector<Shape> shapes;
+    for (const Contour& contour : eye.contours) {
+        if (!contour.hole) shapes.push_back({piece++, contour.repeat, false});
+        if (contour.pupil && contour.repeat == 1 && !shapes.empty()) shapes.back().pupil = true;
+    }
     std::vector<int> tags;
     for (int i = 0; i < own_tags(); ++i)
         if (eye.tags >> i & 1) tags.push_back(i);
@@ -303,8 +309,9 @@ const char* shelf_eye(int drawing)
            listed(shapes,
                   [&](const auto& shape) {
                       return std::string("{\"from\": \"") + shelf_name(drawing) +
-                             "\", \"piece\": " + std::to_string(shape.first) +
-                             ", \"times\": " + std::to_string(shape.second) + ", \"out\": 0, \"turn\": 0}";
+                             "\", \"piece\": " + std::to_string(shape.piece) +
+                             ", \"times\": " + std::to_string(shape.times) + ", \"out\": 0, \"turn\": 0" +
+                             (shape.pupil ? ", \"pupil\": true}" : "}");
                   }) +
            ", \"rings\": " +
            listed(eye.rings,
@@ -351,9 +358,9 @@ void own_colour(float at, int red, int green, int blue)
 {
     own::colour(at, {uint8_t(red), uint8_t(green), uint8_t(blue)});
 }
-float own_shape(int drawing, int piece, int times, float out, float turn)
+float own_shape(int drawing, int piece, int times, float out, float turn, int pupil)
 {
-    return own::shape(drawing, piece, times, out, turn);
+    return own::shape(drawing, piece, times, out, turn, pupil != 0);
 }
 void own_ring(float radius, float width, float strength)
 {
@@ -468,7 +475,8 @@ const float* own_outlines(int eye)
     const auto contours = designs()[eye].contours;
     all                 = {float(contours.size())};
     for (const Contour& contour : contours) {
-        for (const float value : {contour.radius, contour.angle, float(contour.repeat), float(contour.hole)})
+        for (const float value :
+             {contour.radius, contour.angle, float(contour.repeat), float(contour.hole), float(contour.pupil)})
             all.push_back(value);
         all.insert(all.end(), contour.points, contour.points + 2 * PointsEach);
     }

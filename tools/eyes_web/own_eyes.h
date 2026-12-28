@@ -144,7 +144,7 @@ std::string changes_of(int eye);
 
 // A piece of the shelf, so many times around, moved outward from where it is drawn, and turned clockwise around the
 // middle. It never goes further beyond the rim than a fast turn can draw. Returns how far it was moved.
-float shape(int eye, int number, int times, float out, float turn);
+float shape(int eye, int number, int times, float out, float turn, bool pupil);
 // All shapes of an eye together have room for so many outlines, each counted as often as it goes around.
 inline constexpr int MostOutlines = EyeFigure::MaxShapes;
 

@@ -6,7 +6,8 @@
 //
 // Lengths are in radii of the iris, and `at` is a distance from its middle, 0, to its rim, 1. A shape is a black piece of
 // a drawing of the repository: the file of the drawing, the number of the piece, how often it goes around, how far it is
-// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. `kind`, `white`,
+// moved outward from where it is drawn, and how many degrees it is turned clockwise around the middle. One of them may have
+// `pupil: true`: it, or its only hole, is the pupil that an effect narrows and opens. `kind`, `white`,
 // `tags` and `upright` are those of a drawing: a kind and tags are words that the pack lists, and an eye without a kind has
 // "". `turns` is no line of a drawing: false says that nothing turns its pattern, and all else is as its
 // character says.
@@ -70,6 +71,9 @@ function makeOwn() {
   // The eye of a drawing, to begin with. With its place in the pack it also has the style that it has there.
   function from(engine, drawing, name, place = -1) {
     const eye = { name, ...JSON.parse(engine.UTF8ToString(engine._shelf_eye(shelf(engine).indexOf(drawing)))), turns: true, pack: "", style: {}, character: null, behaves: {}, change: null };
+    // The file of a visitor may say it of more shapes than an eye of the page has.
+    const opens = eye.shapes.find((shape) => shape.pupil && canOpen(engine, shape));
+    for (const shape of eye.shapes) if (shape !== opens) delete shape.pupil;
     restyle(engine, eye, Object.entries(JSON.parse(engine.UTF8ToString(engine._style_numbers(place)))));
     return eye;
   }
@@ -248,7 +252,7 @@ function makeOwn() {
     for (const [at, colour] of eye.colours)
       engine._own_colour(at, ...[1, 3, 5].map((i) => parseInt(colour.slice(i, i + 2), 16)));
     for (const shape of eye.shapes) {
-      const out = engine._own_shape(shelf(engine).indexOf(shape.from), shape.piece, shape.times, shape.out, shape.turn);
+      const out = engine._own_shape(shelf(engine).indexOf(shape.from), shape.piece, shape.times, shape.out, shape.turn, shape.pupil ? 1 : 0);
       if (Math.abs(out - shape.out) > 1e-4) shape.out = round(out, 3);
     }
     for (const ring of outward(eye.rings)) engine._own_ring(...ring);
@@ -268,6 +272,9 @@ function makeOwn() {
     const used = eye.shapes.reduce((sum, shape) => sum + (shape === except ? 0 : shape.times * outlines(engine, shape)), 0);
     return engine._own_most() - used;
   }
+
+  // Whether a shape can be the pupil: it stands once, and has one hole at most. Then the hole is it.
+  const canOpen = (engine, shape) => shape.times === 1 && outlines(engine, shape) <= 2;
 
   // ------------------------------------------------- Its file -----------------------------------------------------
 
@@ -315,6 +322,7 @@ function makeOwn() {
     try { file = JSON.parse(text); } catch { throw trouble("notSaved"); }
     need(file && typeof file === "object" && file.format === Format, "notSaved");
     need([0, 1, 2, 3, Version].includes(file.version), "otherVersion");
+    let pupils = 0;
     if (file.version === 0) {
       need(Levels.includes(file.level), "noLevel");
       file = { ...file, kind: file.level.toLowerCase(), white: file.level !== "Rinnegan", tags: [] };
@@ -346,8 +354,10 @@ function makeOwn() {
         need(Number.isInteger(shape.piece) && shape.piece >= 0 && shape.piece < engine._shelf_pieces(drawing),
              "noPiece", { drawing: shape.from });
         need(Number.isInteger(shape.times), "timesWhole");
-        return { from: shape.from, piece: shape.piece, times: number(shape.times, 1, engine._own_most(), "shapeTimes"),
+        const one = { from: shape.from, piece: shape.piece, times: number(shape.times, 1, engine._own_most(), "shapeTimes"),
                  out: number(shape.out, -2, 2, "shapeOut"), turn: number(shape.turn, -360, 360, "shapeAngle") };
+        need(!shape.pupil || shape.pupil === true && canOpen(engine, one) && !pupils++, "onePupil");
+        return shape.pupil ? { ...one, pupil: true } : one;
       }),
       rings: list(file.rings, 0, 36, "listRings").map((ring) => {
         list(ring, 3, 3, "listRings");
@@ -442,6 +452,8 @@ function makeOwn() {
       if (shape.turn) text = `turned(${text}, ${shape.turn})`;
       return `${names[i]} = ${text}\n`;
     });
+    const opens = eye.shapes.findIndex((shape) => shape.pupil), hole = opens >= 0 && outlines(engine, eye.shapes[opens]) > 1;
+    const slit = opens < 0 ? "" : `    slit=${hole ? `Polygon(${names[opens]}.interiors[0])` : names[opens]},\n`;
     const moved = shapes.some((text) => text.includes("affinity")), turns = shapes.some((text) => text.includes("turned"));
     const title = line(eye.name) || file;
     const what = (eye.kind ? `    kind="${eye.kind}",\n` : "") + (eye.white ? "" : "    white=False,\n") +
@@ -452,7 +464,7 @@ function makeOwn() {
 Its shapes are pieces of other eyes: ${used.map((name) => `${name}.py`).join(", ")}. Where one of those comes from
 somebody's drawing, its licence holds here too: see main/apps/app_eyes/CREDITS.md."""
 
-${moved ? "from shapely import affinity\n\n" : ""}from drawing import Eye${turns ? ", turned" : ""}
+${moved || hole ? `from shapely import ${[hole && "Polygon", moved && "affinity"].filter(Boolean).join(", ")}\n\n` : ""}from drawing import Eye${turns ? ", turned" : ""}
 from patterns import ${used.join(", ")}
 
 
@@ -470,7 +482,7 @@ ${what}    shapes=[${eye.shapes.map((shape, i) => `(${names[i]}, ${shape.times})
     colours=[${colours}],
 ${eye.rings.length ? `    rings=[${outward(eye.rings).map((ring) => `(${units(ring[0])}, ${units(ring[1])}, ${round(ring[2], 2)})`).join(", ")}],\n` : ""}` +
 `    pupil=${units(eye.pupil)},
-${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n` : ""}` +
+${slit}${eye.core[1] > 0 ? `    core=(${units(eye.core[0])}, ${units(eye.core[1])}),\n` : ""}` +
 `${eye.upright ? `    upright=${eye.upright},\n` : ""})
 `;
   }
@@ -593,7 +605,7 @@ ${tags(engine).length ? `#define EYES_TAGS ${tags(engine).join(", ")}
 `;
   }
 
-  return { shelf, forget, kinds, tags, from, give, room, outlines, table, whole, said, restyle, wrong, told, packed, met, take, guestsOf, Answers, habits, answer, behave, taps, day, changes, moves, move, lasts, ofPanel, save, packOf, read, trouble,
+  return { shelf, forget, kinds, tags, from, give, room, outlines, canOpen, table, whole, said, restyle, wrong, told, packed, met, take, guestsOf, Answers, habits, answer, behave, taps, day, changes, moves, move, lasts, ofPanel, save, packOf, read, trouble,
            fileName, badFile, pattern, style, character, powers, pack, round, MostUpright };
 }
 const Own = makeOwn();  // The worker of the cost sheet makes its own one.
