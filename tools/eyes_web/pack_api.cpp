@@ -368,6 +368,13 @@ const char* file_write(int first)
     // As tools/eyes_pack/compiled.h does it for a pack of the repository, whose style comes first. The characters are
     // those of the eyes: one for all that have the same.
     std::vector<Style> looks{styles::All[0]};
+    // An eye whose iris does not fit beside that style: then the pack has the style of the eye with the largest one.
+    const auto fits = [](const Written& one) {
+        return styles::size_of(styles::All[0], one.made.style) == styles::SizeOf::Fine;
+    };
+    if (!std::ranges::all_of(written, fits))
+        looks[0] =
+            std::ranges::max(written, {}, [](const Written& one) { return one.made.style.iris_size; }).made.style;
     const std::string kinds = own::with_spaces(KindWords), tags = own::with_spaces(TagWords);
     Behaviours behave;
     Changes changes;

@@ -277,6 +277,7 @@ def page():
         ("written_files", page, python),
         ("editor", page),
         ("old_files", page),
+        ("whole_style", page),
     )))
 
 

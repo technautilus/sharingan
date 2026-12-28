@@ -445,6 +445,12 @@ WORDS.zh = {
     glare_upper: ["上眼皮，怒视", "怒视时的上眼皮"],
     glare_lower: ["下眼皮，怒视", "怒视时的下眼皮"],
     shut: ["闭上", "闭上时的两片眼皮"],
+    smile_lower: ["下眼皮，微笑", "微笑时的下眼皮"],
+    smile_shut: ["眯眼笑", "闭着眼笑时的两片眼皮"],
+    worried_upper: ["上眼皮，担心", "担心时的上眼皮"],
+    angry_upper: ["上眼皮，生气", "生气时的上眼皮"],
+    smile_corners: ["眼角，微笑", "微笑时左右眼角各下移多少"],
+    worried_corners: ["眼角，担心", "担心时左右眼角各下移多少"],
     iris_size: ["虹膜大小", "虹膜的半径：它越大，眼睛越长"],
     upper_rest: ["上眼皮平时", "上眼皮平时停在哪里：0 是睁大，1 是闭上。停在那里时，它就是“平时”那条弧"],
     lower_rest: ["下眼皮平时", "下眼皮平时停在哪里"],
@@ -544,6 +550,8 @@ WORDS.zh = {
       "眼皮闭上时只能一直往下：现在走到 {a} 的地方又睁开了。让“闭上”和“平时”的弯度差不多。",
     "shut, no light is left between the lids.":
       "闭上时，两片眼皮之间不能漏光。",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "“虹膜大小”是 {a}。整个包的眼形可以是 {b} 到 {c}。",
     "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
       "“虹膜大小”是 {a}，而这个包的是 {b}。单只眼睛的虹膜可以比包的小，不能更大。",
     "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":

@@ -31,12 +31,18 @@ const need = (kept, words) => { if (!kept) console.log(words), ++faults; };
 
 // The first eye of a pack in another style: every number goes a part of the way to the middle of its range, and a colour to
 // a grey. What the build would refuse stays as it was. Every other pack changes what is on or off as well.
+// The pack with the smallest iris gets one that is too large for it: then the pack of the eye has the style of the eye.
 function dressed(engine, odd) {
-  const { fields } = Own.table(engine), eye = Own.from(engine, engine.UTF8ToString(engine._eye_name(0)), "Written", 0);
+  const { fields, none, pack } = Own.table(engine), eye = Own.from(engine, engine.UTF8ToString(engine._eye_name(0)), "Written", 0);
   // Its lengths are those of the drawing, which has 150 units from the middle to the rim, and not rounded as in a saved eye.
   const exact = (value) => Own.round(value * 150, 2) / 150;
   eye.pupil = exact(eye.pupil), eye.core = eye.core.map(exact);
   eye.rings = eye.rings.map(([radius, width, strength]) => [exact(radius), exact(width), strength]);
+  if (pack.iris_size === Math.min(...sizes)) {
+    Own.restyle(engine, eye, [...Object.entries(none), ["iris_size", 0.44], ["white", "#c0ccc8"], ["shadow_deep", 0.15]]);
+    need(!Own.fits(engine, eye) && Own.wrong(engine, eye) && !Own.wrong(engine, eye, true, true), "an iris that is too large fits, or cannot have a pack of its own");
+    return { eye, kept: 0, of: fields.length };
+  }
   let kept = 0;
   for (const { name, type, least, greatest, pull } of fields) {
     if (type === "flag" && !odd) { ++kept; continue; }
@@ -99,7 +105,8 @@ async function write(pack, i) {
   const style = Own.style(engine, eye, Name), text = Own.pack(engine, eye, Name, like), line = text.match(/^#define EYES_STYLES .*$/m)?.[0];
   const change = text.match(/^#define EYES_CHANGES .*$/m)?.[0], character = Own.character(engine, eye, Name, like);
   need(change?.split(" ").at(-1) === eye.change.like, `${pack}: the pack does not name the change ${eye.change.like}: ${change}`);
-  need(style && line === `#define EYES_STYLES (${Name}, ${Name})`, `${pack}: the pack does not name the style: ${line}`);
+  const alone = !Own.fits(engine, eye);
+  need(style && (alone ? !line && text.includes(`\n#define EYES_STYLE ${Name}\n`) : line === `#define EYES_STYLES (${Name}, ${Name})`), `${pack}: the pack does not name the style: ${line}`);
   // The eye itself is a drawing of the pack: what the drawing tool makes of a new one is looked at in written_files.mjs.
   const to = join(folder, pack), file = engine.UTF8ToString(engine._eye_name(0)), from = (at) => relative(at, to).replaceAll("\\", "/");
   rmSync(to, { recursive: true, force: true });
@@ -117,11 +124,12 @@ async function write(pack, i) {
 #undef EYES_CHARACTERS
 #undef EYES_EFFECTS
 #undef EYES_STYLES
+${alone ? "#undef EYES_STYLE" : ""}
 #undef EYES_CHANGES
 ${change}
 ${behaves.join("\n")}
 #define EYES_ORDER ${file}
-${line?.replace(`(${Name}, ${Name})`, `(${from(join(app, "styles"))}/${Name}, ${file})`)}
+${alone ? `#define EYES_STYLE ${from(join(app, "styles"))}/${Name}` : line?.replace(`(${Name}, ${Name})`, `(${from(join(app, "styles"))}/${Name}, ${file})`)}
 `);
   return `${pack}: ${of - kept} of ${of}`;
 }
@@ -254,13 +262,17 @@ async function look(pack, i) {
   const at = count + 1, live = scene(1, [...made, ["eye_open", at, Seed]], (step) => step ? ["eye_go", at, step] : ["eye_step", 0]);
   const { file, bytes } = PackFile.write(told, [eye], { title: "Written" }, 0, { licence: "", drawings: {} }), alive = here(engine, live.filter(([name]) => name !== "guest_take"));
   need(!file.fault, `${pack}: the file of the pack is refused: ${JSON.stringify(file.fault)}`);
+  const alone = !Own.fits(engine, eye);
   PackFile.read(engine, bytes), engine._file_show();
+  // Where its iris has no room it is drawn smaller: only the files have it as it is.
+  if (alone) return compare(`${pack} with an iris that is too large for it, as a pack file and as the files`, here(engine, scene(1)), await pictures(`written_${pack}`, scene(1)));
   compare(`${pack} with a style that is given, and with the pack file of it`, alive, here(engine, scene(1)));
   return compare(`${pack} with a style and a character that are given, and with the files of them`,
                  await pictures(`scene_${pack}`, live), await pictures(`written_${pack}`, scene(1)));
 }
 
 for (const pack of packs) homes[pack] = await engineOf(pack);
+const sizes = packs.map((pack) => Own.table(homes[pack]).pack.iris_size);
 if (what === "write") {
   const written = [];
   for (const [i, pack] of packs.entries()) written.push(await write(pack, i));

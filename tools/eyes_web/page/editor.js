@@ -364,7 +364,7 @@ const Editor = (() => {
     const before = eye.style;
     Own.restyle(engine, eye, numbers);
     const says = Own.wrong(engine, eye), taken = !says || !!refused;
-    if (taken) refused = says, posedOld = true, get("style-off").hidden = !Object.keys(eye.style).length;
+    if (taken) refused = says, posedOld = true, get("style-off").hidden = !Own.said(engine, eye).length;
     else eye.style = before;
     words(says);
     return taken;
@@ -395,7 +395,7 @@ const Editor = (() => {
   }
 
   function drawAround() {
-    const { fields } = Own.table(engine), now = (name) => Own.whole(engine, eye)[name];
+    const fields = Own.table(engine).fields.filter(({ face }) => !face), now = (name) => Own.whole(engine, eye)[name];
     const arcs = fields.filter(({ type }) => type === "arc"), parent = get("style");
     const known = Object.keys(Poses), order = (one) => known.includes(one) ? known.indexOf(one) : known.length;
     const poses = [...new Set(arcs.map(({ name }) => name.split("_")[0]))].sort((a, b) => order(a) - order(b));
@@ -494,9 +494,9 @@ const Editor = (() => {
     }
     const more = group("groupMore", true);
     left.forEach((field) => one(more, field));
-    const off = button(parent, "", () => { eye.style = {}; change(); drawAround(); });
+    const off = button(parent, "", () => { Own.restyle(engine, eye, Object.entries(Own.table(engine).pack)); change(); drawAround(); });
     off.id = "style-off", off.className = "small", write(off, "asInPack");
-    off.hidden = !Object.keys(eye.style).length;
+    off.hidden = !Own.said(engine, eye).length;
   }
 
   // The points on the picture: the two corners, and the middle of each lid. A lid is an arc that a point pulls and never
@@ -737,7 +737,7 @@ const Editor = (() => {
   }
 
   function drawTexts() {
-    const file = get("file-name").value, bad = Own.badFile(engine, file, PACKS) || Own.wrong(engine, eye), texts = get("texts");
+    const file = get("file-name").value, bad = Own.badFile(engine, file, PACKS) || Own.wrong(engine, eye, true, !Own.fits(engine, eye)), texts = get("texts");
     write(get("file-wrong"), bad || (() => ""));
     texts.replaceChildren();
     if (bad) return;
@@ -785,7 +785,7 @@ const Editor = (() => {
     if (!file) return;
     try {
       if (file.size > 100000) throw Own.trouble("notSaved");
-      // It is read by the pack in which it was made, and shown there: the rest of its style is that of this pack.
+      // It is read by the pack in which it was made, and shown there. In an old file the rest of its style is that of this pack.
       const text = await file.text(), home = PACKS.includes(Own.packOf(text)) ? Own.packOf(text) : pack, its = await load(home);
       const own = Own.read(its, text);  // One that breaks a rule of the build is opened: the editor says which, and has the way out.
       const { character } = own, from = character && PACKS.includes(character.pack) ? await load(character.pack) : null;

@@ -445,6 +445,12 @@ WORDS.ja = {
     glare_upper: ["上まぶた、にらむ", "にらんだときの上まぶた"],
     glare_lower: ["下まぶた、にらむ", "にらんだときの下まぶた"],
     shut: ["閉じる", "閉じたときの両方のまぶた"],
+    smile_lower: ["下まぶた、ほほえみ", "ほほえんだときの下まぶた"],
+    smile_shut: ["目を閉じた笑み", "目を閉じて笑うときの両方のまぶた"],
+    worried_upper: ["上まぶた、不安", "不安なときの上まぶた"],
+    angry_upper: ["上まぶた、怒り", "怒ったときの上まぶた"],
+    smile_corners: ["目の端、ほほえみ", "ほほえんだときに左右の端が下がる量"],
+    worried_corners: ["目の端、不安", "不安なときに左右の端が下がる量"],
     iris_size: ["虹彩の大きさ", "虹彩の半径。大きいほど目も長くなる"],
     upper_rest: ["上、ふだん", "ふだん上まぶたが止まる位置。0 は見開き、1 は閉じた状態。ここで「ふだん」の弧に重なる"],
     lower_rest: ["下、ふだん", "ふだん下まぶたが止まる位置"],
@@ -544,6 +550,8 @@ WORDS.ja = {
       "閉じるまぶたは一方向にだけ動きます。今は途中の {a} のところでまた開いてしまいます。「閉じる」と「ふだん」の弧の曲がりを同じくらいにしてください。",
     "shut, no light is left between the lids.":
       "閉じたとき、まぶたのあいだに光が残らないようにしてください。",
+    "IrisSize is {a}. The style of a pack may have {b} to {c}.":
+      "「虹彩の大きさ」は {a} です。パック全体の形では {b} から {c} までです。",
     "IrisSize is {a}, and the style of the pack has {b}. A single eye can be smaller than its pack, not larger.":
       "「虹彩の大きさ」は {a}、このパックは {b} です。目ごとの虹彩は、パックより小さくできますが、大きくはできません。",
     "IrisSize is {a}. A single eye can be as small as {b} in this pack, not smaller.":
