@@ -771,7 +771,7 @@ ELSEWHERE = {
     "a pupil gets narrow in the frame of its outline": ((PUPIL, " : 0.0f) - contour.angle};", " : 0.0f)};"), "eye_pupils_test", PUPILS),
     "a pupil opens inside out": ((PUPIL, "left_of ? -side : side", "left_of ? side : -side"), "eye_pupils_test", PUPILS),
     "the points of an open pupil lie as those of the drawing do": ((PUPIL, "half_sine(left_of ? k * each - 0.5f : 0.5f - (k - first) * back)", "at.y / half"), "eye_pupils_test", PUPILS),
-    "a fast turn draws the pupil as it is at rest": ((FIGURE, "return other ? pupil[k] : drawn(k);", "return drawn(k);"), "eye_pupils_test", PUPILS),
+    "a fast turn draws the pupil as it is at rest": ((FIGURE, "return pupil.moves ? pupil.at(k, drawn) : drawn(k);", "return drawn(k);"), "eye_pupils_test", PUPILS),
     "the next eye has the pupil of the last one": ((FIGURE, "                mark(shape.to, *place.contour);\n                lead", "                lead"), "eye_pupils_test", PUPILS),
     "a pupil that comes with a change does not know what it is": ((FIGURE, "        mark(shape.to, *place.contour);\n        take", "        take"), "eye_pupils_test", PUPILS),
     "a second key forgets how much of a shape is the pupil": ((PUPIL, "from.share += (to.share - from.share) * part;", ""), "eye_pupils_test", PUPILS),
