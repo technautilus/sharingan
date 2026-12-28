@@ -54,13 +54,11 @@ void pictures(int eye)
     Picture picture;
     uint64_t sum = 14695981039346656037ull;
     uint32_t now = 1000;
-    int slow     = 0;
     // An eye as the watch plays it: before every picture it hears that no finger is on the glass. Every fourth is
     // drawn, and all of them are prepared: the next one builds on that.
     const auto run = [&](int many, bool look = true) {
         for (int i = 0; i < many; ++i) {
             screen->touch(false, 0, 0, now), now += 17;
-            slow += look && screen->at30();
             if (!look || i % 4 != 0) {
                 screen->update(Refresh);
                 for (int half = 0; half < EyeScreen::Halves; ++half) screen->prepare(half);
@@ -80,7 +78,7 @@ void pictures(int eye)
     screen->step(1), run(5);
     screen->step(-1), run(130);
     need(screen->figure().resting(), "every change is over after two seconds");
-    std::printf("%s: pictures %016" PRIx64 ", %d at 30\n", designs()[eye].name, sum, slow);
+    std::printf("%s: pictures %016" PRIx64 "\n", designs()[eye].name, sum);
 }
 
 }  // namespace
