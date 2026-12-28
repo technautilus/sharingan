@@ -7,11 +7,15 @@ the colours of an iris are read, and how a pattern stands.
 
 import math
 from pathlib import Path
+import sys
 import tempfile
 
 from bake_eyes import bake, listed, load, strange_words
 from drawing import MIDDLE_AT, RED, Eye, Wrong, path, stops, three
 from words_for_levels import rewritten
+
+# A drawing that is written anew within a second, and just as long, would be taken from the copy that Python keeps.
+sys.dont_write_bytecode = True
 
 
 def same(a, b, apart=1e-9):
@@ -150,6 +154,35 @@ EYE = Eye(name="one", kind="tomoe", shapes=[(disc(150, 80, 20), 2)], colours=RED
                 raise AssertionError(f"the tool took {more}")
 
 
+def pupils():
+    """The shape that is the pupil is marked in the table, also where it is a hole, and an eye that says none gives the
+    lines that it always gave."""
+    text = """from drawing import RED, Eye, disc, path
+SLIT = path("M 150,56 C 172,122 172,178 150,244 C 128,178 128,122 150,56 z")
+EYE = Eye(name="one", kind="tomoe", shapes=[{}], colours=RED, {})
+"""
+    with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / "tests") as folder:
+        folder = Path(folder)
+
+        def line(shapes, more):
+            (folder / "one.py").write_text(text.format(shapes, more), encoding="utf-8")
+            return next(line for line in bake(["one"], folder)[0].splitlines() if "one_Shapes[]" in line)
+
+        dot, cap = "(disc(150, 80, 14), 2)", "(disc(150, 150, 120).difference(SLIT), 1)"
+        assert line(f"(SLIT, 1), {dot}", "").count("true") == 0
+        assert line(f"(SLIT, 1), {dot}", "slit=SLIT").endswith(", 1, false, true}, {one_P1, 108.7333f, -1.570802f, 2, false}};")
+        assert line(cap, "slit=SLIT").endswith(", 1, false}, {one_P1, 0.0000f, 0.000000f, 1, true, true}};")
+        for shapes, more, word in [(dot, "slit=SLIT", "there 0 times"), ("(SLIT, 2)", "slit=SLIT", "there 2 times"),
+                                   ("(SLIT, 1)", "slit=True", "in one piece"), ("(SLIT, 1)", "slit=disc(150, 150, 60)", "there 0 times")]:
+            (folder / "one.py").write_text(text.format(shapes, more), encoding="utf-8")
+            try:
+                load("one", folder)
+            except Wrong as wrong:
+                assert word in str(wrong), str(wrong)
+            else:
+                raise AssertionError(f"the tool took {shapes}, {more}")
+
+
 def words():
     """What an eye is goes into the table as words. The old form is refused with the tool that rewrites it."""
     text = """from drawing import RED, Eye, disc
@@ -209,6 +242,7 @@ if __name__ == "__main__":
     refused()
     colours()
     stands()
+    pupils()
     words()
     from_levels()
     print("ok")

@@ -8,12 +8,12 @@
                                                    the file of a pack that lies elsewhere, as EYES_PACK names it: a build
                                                    of such a pack asks for this by itself
 
-It is asked for after a change of a pack.h, of the page of a pack, or of a file of styles/, characters/ or effects/, which
-may be a part of several packs. After a change of a drawing bake_eyes.py makes the table and then calls this: so one command is
+It is asked for after a change of a pack.h, of the page of a pack, or of a file of styles/, characters/, effects/ or
+changes/, which may be a part of several packs. After a change of a drawing bake_eyes.py makes the table and then calls this: so one command is
 enough each time.
 
-The eyes are those of EYES_ORDER in pack.h, and the styles, the characters and the effects those that it names. The page
-of the pack, its README.md, gives the title, which is its heading, and under "Made by" the author and the licence. For an
+The eyes are those of EYES_ORDER in pack.h, and the styles, the characters, the effects and the changes those that it
+names. The page of the pack, its README.md, gives the title, which is its heading, and under "Made by" the author and the licence. For an
 eye that comes from somebody else's drawing the table in CREDITS.md says whose it is, and that goes into the file with
 the eye.
 

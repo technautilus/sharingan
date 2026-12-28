@@ -133,8 +133,8 @@ void tables_are_whole()
     whole(AnEye<Eye>, offsetof(Eye, design), design, name, kind, white, tags, contours, inner, middle, outer, rings,
           pupil, core_in, core_out, stops, upright);
     const Contour contour{};
-    const auto& [points, radius, angle, repeat, hole] = contour;
-    whole(AContour, 0, contour, points, radius, angle, repeat, hole);
+    const auto& [points, radius, angle, repeat, hole, pupil_shape] = contour;
+    whole(AContour, 0, contour, points, radius, angle, repeat, hole, pupil_shape);
     const Ring ring{};
     const auto& [ring_radius, width, strength] = ring;
     whole(ARing, 0, ring, ring_radius, width, strength);
@@ -173,6 +173,14 @@ void tables_are_whole()
     const play::Effect described{};
     const auto& [q1, q2, q3, q4, q5, q6] = described;
     static_cast<void>(std::tie(p1, p2, p3, p4, p5, p6, p7, p8, p9, q1, q2, q3, q4, q5, q6));
+    // Of a change.
+    const OwnChange change{};
+    const auto& [change_name, how, asked]                                                   = change;
+    const auto& [turn, spin_pace, bounce, pull, flare, morph, shutter, smear, all_rings, dissolve, swell, swollen,
+                 guests, swing, colours, spread, in_place, sink, dark, darkened, old_pupil] = how;
+    whole(AChange, 0, change, change_name, turn, spin_pace, bounce, pull, flare, morph, shutter, smear, all_rings,
+          dissolve, swell, swollen, guests, swing, colours, spread, in_place, sink, dark, darkened, old_pupil, asked);
+    need(!limits::wrong(how) && !limits::too_long(how), "a change that a file only names can be drawn");
     // What a file leaves out is what a description leaves out.
     begins_alike(AKey, key), begins_alike(AnOut, out), begins_alike(ATrack, track), begins_alike(AnEffect<Eye>, effect);
 
@@ -226,9 +234,9 @@ std::string type_in_words(const Field& field)
 }
 
 // The tables of FORMAT.md that begin with "| Field | Name | Type |": those of about, sizes, kinds, outlines, eyes, an
-// eye, a stop, a contour, a ring, looks, characters and effects with all that is in them, in this order. Each line is
-// as this engine has it, or its type is *kept* or *gone*: no field of this engine may have the number of such a line.
-// The page has no table of a look and of a character: it names the files that have them.
+// eye, a stop, a contour, a ring, looks, characters, effects and changes with all that is in them, in this order. Each
+// line is as this engine has it, or its type is *kept* or *gone*: no field of this engine may have the number of such a
+// line. The page has no table of a look and of a character: it names the files that have them.
 void page_says_the_same(const char* file)
 {
     std::ifstream page(file);
@@ -279,7 +287,9 @@ void page_says_the_same(const char* file)
                                             &AnEffect<Eye>,
                                             &ATrack,
                                             &AKey,
-                                            &AnOut};
+                                            &AnOut,
+                                            &records[8].values,
+                                            &AChange};
     need(tables.size() == all.size(), "FORMAT.md has a table for each value");
     for (std::size_t i = 0; i < all.size(); ++i) {
         std::size_t there = 0;
@@ -314,6 +324,7 @@ int main()
     page_says_the_same(PACK_PAGE);
     fields += int(EyeFields.size() + StopFields.size() + ContourFields.size() + RingFields.size() + LookFields.size() +
                   CharacterFields.size() + ListedFields.size() + NeverFields.size() + GestureFields.size() +
-                  NamedFields.size() + EffectFields.size() + TrackFields.size() + KeyFields.size() + OutFields.size());
+                  NamedFields.size() + EffectFields.size() + TrackFields.size() + KeyFields.size() + OutFields.size() +
+                  ChangeFields.size());
     std::printf("%zu records, %d fields\n", Records<Eye>.size(), fields);
 }

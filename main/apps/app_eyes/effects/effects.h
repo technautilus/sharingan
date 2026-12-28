@@ -78,6 +78,11 @@ template <typename Roster>
 inline constexpr bool one_dims = false;
 template <typename... Kinds>
 inline constexpr bool one_dims<std::tuple<Kinds...>> = (Kinds::Dims || ...);
+// And whether one narrows or opens the pupil.
+template <typename Roster>
+inline constexpr bool one_widens = false;
+template <typename... Kinds>
+inline constexpr bool one_widens<std::tuple<Kinds...>> = (Kinds::Widens || ...);
 
 /**
  * @brief All effects of the power, and the one place that knows them all. A new effect is its file in this folder
@@ -387,6 +392,8 @@ public:
     static constexpr bool Leans = characters::Live || one_leans<Roster>;
     // Whether one of them takes light from the iris: else the iris is not asked for it. One of a file may do that too.
     static constexpr bool Dims = characters::Live || one_dims<Roster>;
+    // Whether one of them narrows or opens the pupil: else the shapes of the eye do not know which of them it is.
+    static constexpr bool Widens = characters::Live || one_widens<Roster>;
     Lean lean() const
     {
         Lean lean;

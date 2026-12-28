@@ -25,7 +25,7 @@ Two eyes of Naruto that have no power of the eye, each close by, as the anime dr
 
 ## Profiles
 
-Who the two are, and how each eye should behave because of that. The characters follow it as far as the engine goes today: the habits and a small gesture, the lids and the look at a tap, the faces of the lids, and what they do at a finger and when they are shaken. Each has a list of effects of its own. **Not so yet:** the slit does not narrow, and Sakura does not squeeze her eyes shut before she is dizzy.
+Who the two are, and how each eye should behave because of that. The characters follow it as far as the engine goes today: the habits and a small gesture, the lids and the look at a tap, the faces of the lids, and what they do at a finger and when they are shaken. Each has a list of effects of its own. **Not so yet:** Sakura does not squeeze her eyes shut before she is dizzy.
 
 The sources were opened on 27 December 2026. They are articles about the chapters and episodes, and stills: no chapter was read and no episode watched. A time behind an episode is that of a still. The stills lie five to eight seconds apart, so they show how an eye looks, and not how it moves.
 
@@ -43,7 +43,7 @@ The sources were opened on 27 December 2026. They are articles about the chapter
 | Effects | `Strike`: the snake. A second one of his own, for his killing intent, which paralyses with fear [8]: he fixes you. The look does not move at all. The lids close in on the slit and the pattern draws together, very slowly, for about three seconds, until a narrow gap looks at you; it stands, and lets go. That the lids do it is a conclusion from his narrowed eyes in [5] and [7]. The eye does not come nearer: that is the way of Imu in the pack `grandline`. |
 | Never | Fast blinks, or two in a row. Trembling, hurry, a worried look, dizziness. No `Heartbeat`: it shows fear or love, and he shows neither. No `Glow` and no `Negative`: no source that was opened shows a light in his eyes, or a world turned into its negative. |
 | Not known | How he blinks: no source says it. Whether his slit gets narrower or wider: the stills show it narrow each time. |
-| Not possible yet | A slit that narrows. At weak shaking lids that narrow: he looks at you and they stay as they are. |
+| Not possible yet | At weak shaking lids that narrow: he looks at you and they stay as they are. |
 
 **Sources.** [1] [Orochimaru](https://naruto.fandom.com/wiki/Orochimaru), Narutopedia. [2] [Orochimaru](https://en.wikipedia.org/wiki/Orochimaru_(Naruto)), Wikipedia. [3] Chapter 47, [Predator!!](https://naruto.fandom.com/wiki/Predator!!). [4] Episode 30, [The Sharingan Revived: Dragon-Flame Jutsu!](https://naruto.fandom.com/wiki/The_Sharingan_Revived:_Dragon-Flame_Jutsu!). [5] Episode 72, [A Mistake from the Past: A Face Revealed!](https://naruto.fandom.com/wiki/A_Mistake_from_the_Past:_A_Face_Revealed!), 13:06; wide open and smiling at 07:57. [6] Episode 30, 06:03. [7] Episode 30, 09:20. [8] Chapter 47, pages 6 to 9, by [Killing Intent](https://naruto.fandom.com/wiki/Killing_Intent), Narutopedia; the paralysed Sasuke in episode 28, 12:11.
 

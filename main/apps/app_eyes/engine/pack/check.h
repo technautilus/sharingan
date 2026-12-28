@@ -157,7 +157,7 @@ inline constexpr uint16_t Major = 1, Minor = 0;
 // What the head says of the words that a pack needs: those of its effects, and 0 without that record.
 inline constexpr uint32_t Vocabulary   = play::Vocabulary;
 inline constexpr uint16_t Needed     = 1;  // The mark of a record.
-inline constexpr uint16_t EffectsKind  = 8;
+inline constexpr uint16_t EffectsKind = 8, ChangesKind = 9;
 inline constexpr std::size_t RoomAlign = alignof(Eye);
 
 // The size of the largest value that a pack has, of this kind or in its lists.
@@ -186,7 +186,7 @@ public:
         if (records(Records<Kept>, &pack) && as_many(6, pack.sizes.looks, pack.looks.looks.size()) &&
             as_many(7, pack.sizes.characters, pack.characters.characters.size())) {
             pack.effects.given = _has_effects;
-            effects(pack.effects.effects, pack.effects.given);
+            static_cast<void>(effects(pack.effects.effects, pack.effects.given) && changes(pack.changes));
         }
         return _fault;
     }
@@ -246,7 +246,7 @@ private:
         if (number(_at, 4) == 0)
             return wrong(Wrong::Vocabulary, "a pack with the record effects says in its head which words it needs");
         if (!_room) return true;
-        for (_at = HeadBytes; number(_at, 2) != EffectsKind;) _at += RecordBytes + (number(_at + 4, 4) + 3) / 4 * 4;
+        _at = begin_of(EffectsKind);
         for (std::size_t i = 0; i < all.size(); ++i) {
             _here = {.record = EffectsKind, .one = int(i), .value = "effect"};
             if constexpr (std::is_same_v<Own, OwnEffect>) {
@@ -303,6 +303,36 @@ private:
             return wrong(Wrong::Rule, "no effect is called \"every\" or \"none\"");
         // The eye waits for its power: so an effect that takes an hour would hold it for an hour.
         return play::longest(one) <= MostSeconds || wrong(Wrong::Rule, "an effect is over after 30 seconds at most");
+    }
+    // Where a record that is there begins.
+    std::size_t begin_of(uint16_t kind) const
+    {
+        std::size_t at = HeadBytes;
+        while (number(at, 2) != kind) at += RecordBytes + (number(at + 4, 4) + 3) / 4 * 4;
+        return at;
+    }
+    // What the changes of a pack must keep among themselves. It is asked where they lie in the room.
+    bool changes(const OwnChanges& own)
+    {
+        if (!own.said() || !_room) return true;
+        _at                = begin_of(ChangesKind);
+        const auto of_name = [&](std::string_view name) {
+            return std::find_if(own.changes.begin(), own.changes.end(),
+                                [&](const OwnChange& one) { return one.name == name; });
+        };
+        for (std::size_t i = 0; i < own.changes.size(); ++i) {
+            _here = {.record = ChangesKind, .one = int(i), .value = "change"};
+            if (of_name(own.changes[i].name) != own.changes.begin() + long(i))
+                return wrong(Wrong::Rule, "no two changes have one name");
+        }
+        _here = {.record = ChangesKind};
+        if (own.common.empty()) return true;
+        const auto common = of_name(own.common);
+        if (common == own.changes.end())
+            return wrong(Wrong::Rule, "the change for every two eyes is one that the pack has");
+        return needs_of(common->how) == Needs::Nothing ||
+               wrong(Wrong::Rule,
+                     "the change for every two eyes has no ripples and no guests: not every two can have it");
     }
     std::size_t left() const
     {
@@ -584,8 +614,8 @@ private:
     }
 };
 
-// Whether this is a sound pack, and how large a room its table needs. What its effects are as a whole is asked when
-// they lie in that room: read() in reader.h, or Table::fill(), may still refuse it for that.
+// Whether this is a sound pack, and how large a room its table needs. What its effects and its changes are as a whole
+// is asked when they lie in that room: read() in reader.h, or Table::fill(), may still refuse it for that.
 template <typename Kept = EyeDesign>
 Fault check(std::span<const uint8_t> bytes, std::size_t* room = nullptr)
 {
