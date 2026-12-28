@@ -1,3 +1,8 @@
+Closes #
+
+<!-- The number of the issue, in the first line. Write "Part of #" if something of it stays open. No issue yet? Search, and
+     open one that says what is wrong or wanted and when it is done. A repaired typing error needs none: delete the line. -->
+
 <!-- One subject for each pull request. Keep the part that is yours, and delete the other one and the lines that do not fit.
      If both are yours, please split it: the engine first, then the pack. CONTRIBUTING.md says more about the two kinds. -->
 

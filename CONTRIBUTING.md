@@ -3,8 +3,10 @@
 Irisling is a personal project, maintained by its owner. Everyone is welcome to open issues and pull requests.
 
 - **Something is broken:** open an issue. Say what you did, what you saw and what you expected. A short film of the watch often says more than a description.
-- **An idea:** open an issue first, before you spend much time on it.
-- **A change:** fork the repository, make a branch and open a pull request against `main`. One subject for each pull request. Say whether you tried it on a watch, and on which one (C152 or C152-V11).
+- **An idea:** open an issue.
+- **A change:** first an issue, then the work, as below. Then fork the repository, make a branch and open a pull request against `main`. One subject for each pull request. Say whether you tried it on a watch, and on which one (C152 or C152-V11).
+
+**First an issue, then the work.** This holds for everybody, also for the maintainer and for an AI agent. Search the [issues](https://github.com/yunho7687/irisling/issues?q=is%3Aissue) before you open one, the closed ones too. The issue says what is wrong or wanted, and when it is done. The first line of the pull request names it: `Closes #n`, or `Part of #n` if something of it stays open. Plans, questions and what stays open go into the issue as comments. If you find something else on the way, open another issue for it. A typing error that you repair needs none.
 
 By opening a pull request you agree that your work is published under the [MIT licence](LICENSE). Do not add pictures, fonts or sounds that may not be passed on, and name the source and licence of those that you add in [THIRD_PARTY.md](THIRD_PARTY.md).
 
@@ -44,7 +46,7 @@ Write the profile before you draw, and ask in an issue if you are not sure about
 You give packs something new to say: a field of an eye, a number of a style or of a character, a part of the drawing, a block of the player of effects.
 
 - **It may touch** `engine/`, its tests, the tools that write or show the new thing, and the guide.
-- **It does not** name an eye or a series, and does not change how the default looks. Please open an issue first.
+- **It does not** name an eye or a series, and does not change how the default looks.
 - **The rule:** a pack that does not use the new thing pays nothing for it, and stays the same picture for picture. So the new thing has a default that means "as before".
 - **What proves it:** the films of the default are the same before and after. The objects of the default firmware are compared. Deliberate faults in the new code are found by its tests. And a maintainer makes a measuring run on a watch: you do not need one, only say that it is open. [How a change is proven](docs/DEVELOPMENT.md#how-a-change-is-proven) has the commands.
 
@@ -58,7 +60,7 @@ Sooner or later your eye needs something that the engine cannot draw. Then do no
 
 ## Something of your own for the eye
 
-Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, please open an issue first.
+Six kinds of things can be added. Five are parts, each a file of its own: an eye, an effect of its power, a change from one eye to another, a shape of the eye, and a character. The sixth is a [pack](main/apps/app_eyes/packs/README.md): a small file of names that says which parts a watch has, so that people can build yours. [The guide of the app](main/apps/app_eyes/README.md#what-you-can-add) has the steps for each. For anything that these cannot do, open an issue and wait for an answer.
 
 **The quickest way to an eye** is the editor of the [living page](https://yunho7687.github.io/irisling/). Press *Copy and edit*, change the colours, the shapes and the pupil, and *For a pull request* gives you the drawing and a pack with this eye alone. [Its README](tools/eyes_web/README.md#make-an-eye) says what it can change. You still run the tool that adds the eye to the table: [Add an eye](main/apps/app_eyes/README.md#add-an-eye).
 
