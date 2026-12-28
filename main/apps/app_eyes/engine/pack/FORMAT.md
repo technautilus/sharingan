@@ -528,6 +528,6 @@ was built with.
 - **The rules of the changes.** They are still compiled. The words that they ask for are looked up in the file, so a file may
   list any words. A change by a name that the build does not have goes only to eyes that name it, and to all if it is
   `common`.
-- **The names.** The engine does not look up the name of an eye, but for two parts of the content, which still know their
-  eyes by it: `effects/blood.h` and `changes/kamui.h`.
+- **The names.** Nothing looks up an eye by its name. An effect or a change that is for some eyes only asks for a kind
+  or a tag: `effects/blood.h` for the tag `bleeds`, and `changes/kamui.h` for the tag `kamui`.
 - **The seed of the life** is not in the file: it belongs to the device.

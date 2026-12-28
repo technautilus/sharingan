@@ -130,6 +130,7 @@ build/eyes_preview/eye_pack_test_kimetsu                                        
 build/eyes_preview/eye_cost_pack_kimetsu                                         # its cost sheet, beside the default
 build/eyes_preview/gaze_preview_pack_kimetsu film build/out.rgb tanjiro 5        # five seconds of an eye, as a film
 python3 tools/eyes_preview/sheet.py build/out.png --every 0.25 build/out.rgb     # pictures of the film on one PNG: look at it
+build/eyes_preview/gaze_preview_file main/apps/app_eyes/packs/kimetsu/pack.bin film build/out.rgb 1 5    # the same from a pack.bin alone; its target is gaze_preview_file
 ```
 
 Every part and every pack has targets with its own name; [the guide has the table](main/apps/app_eyes/README.md#tests-and-previews). `ctest --test-dir build/eyes_preview -R _<name>` runs all tests with that name, and calls each one that you have not built *Not Run*, which counts as failed: name them behind `--target` first. Without `--target` everything is built, which takes minutes.
@@ -137,7 +138,7 @@ Every part and every pack has targets with its own name; [the guide has the tabl
 **The drawing tools** need an environment of their own:
 
 ```bash
-python3.12 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
+python3 -m venv build/eyes_tool && build/eyes_tool/bin/pip install -r tools/eyes/requirements.txt    # once; 3.12 or newer
 build/eyes_tool/bin/python tools/eyes/sketch.py example build/example.svg    # one drawing on its sheet
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py                           # writes packs/eye_designs.cpp from all drawings, and pack.bin of the packs
 build/eyes_tool/bin/python tools/eyes/bake_eyes.py --check                   # or only says whether it is up to date
@@ -165,7 +166,7 @@ If the component manager cannot find a component, unset `IDF_COMPONENT_LOCAL_STO
 
 1. **The default stays as it is**, unless the pull request says that it changes it. The same pictures, and for a change that should cost nothing the same machine code. *Everybody gets the default, and it is the only one that was measured with nothing late.* Do not touch `main/apps/app_eyes/packs/uchiha/pack.h`.
 2. **What a pack does not use costs it nothing.** A new number has a default that means "as before". *Else every new idea makes every watch slower.*
-3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
+3. **What a pack does not say is nobody's.** It comes from `main/apps/app_eyes/packs/left_out.h`, `styles/plain.h` and `characters/plain.h`: no trait, no effect, and nothing of `uchiha`. A file for single eyes takes what it leaves out from the style or the character of its pack. *Else an eye of another series behaves like an Uchiha, and nobody notices.*
 4. **The engine names no eye and no series,** and knows no chip. *It is for packs that nobody has thought of yet, and it has to run on a computer to be tested.*
 5. **Never edit `main/apps/app_eyes/packs/eye_designs.cpp` or a `pack.bin` by hand.** Change the drawing and run `tools/eyes/bake_eyes.py`. After a change of a `pack.h`, or of a style, a character, an effect or a change that a pack names, run `tools/eyes/write_packs.py`. *The next run of the tool would undo your edit. In a merge conflict take either side and run the tool.*
 6. **A number of a field is for ever.** In `engine/kinds/style.h` and `engine/kinds/habits.h` a new line goes to the end, with the next free number. The same for the words of a description in `engine/play/track.h`: channels, curves, motions and the like. *A pack file names the fields by these numbers, and the words of a description by theirs.*
