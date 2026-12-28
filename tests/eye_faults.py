@@ -963,11 +963,33 @@ ELSEWHERE.update({name: ((file, old, new), "eye_light_test", LIGHT) for name, fi
     ("the glow of every eye comes as fast", LIFE, "characters::number_of<&Habits::glow_in>(*_habits)", "characters::All[0].glow_in"),
     ("the glow of every eye goes as fast", LIFE, "characters::number_of<&Habits::glow_out>(*_habits)", "characters::All[0].glow_out"),
 )})
+# An opening without corners: its lids, the line that goes round its ends, and the skin and the shade there.
+ROUND_PEN = "engine/view/round_pen.h"
+ROUND_ENDS = ["-DEYES_PACK=../../../../tests/packs/round_ends"]
+ELSEWHERE.update({name: ((file, old, new), "eye_round_ends_test", ROUND_ENDS) for name, file, old, new in (
+    ("every round opening is as round", LIDS, "1.0f + _style->round * (inverse_root(room) - 1.0f)", "inverse_root(room)"),
+    ("a round opening is measured from its upper lid", LIDS, "middle = (top + bottom) / 2;", "middle = top;"),
+    ("the shadow ends at another place than a round lid", LIDS, "std::max(away(shade_line.at(u)) + over, lid)", "shade_line.at(u) + over"),
+    ("a round end is asked at every fourth column only", LIDS, "ask(_from, round_from()), ask(round_to(), _to);", ""),
+    ("round lids that move a little stand as they were at their ends", LIDS, "stand  = stand && now.upper == column.upper", "stand  = stand || now.upper == column.upper"),
+    ("an eye with corners keeps the round ends of the last eye", LINE, "if constexpr (styles::Rounded) _round.its.from = 0, _round.its.to = ScreenSize;", ""),
+    ("the line around a small round opening is that of the pattern", LINE, "iris_radius() * (1.0f + lids.larger()), low", "iris_radius(), low"),
+    ("at a round end the line of the lower lid is not asked", LINE, "std::max(style.upper_line_in * radius, style.lower_line_in * low)", "style.upper_line_in * radius"),
+    ("the line around a round opening keeps the lower one in a blink", LINE, "low = radius * share;", "low = radius;"),
+    ("a round pen paints straight up and down", ROUND_PEN, "return {-down * by, right * by};", "return {0.0f, away};"),
+    ("a round pen goes straight to the lid from the end", ROUND_PEN, "for (int turn = 1; turn <= Turns; ++turn)", "for (int turn = Turns; turn <= Turns; ++turn)"),
+    ("a round pen does not go over to the width at the end", ROUND_PEN, "(ends[side >= 0.0f] - near) * left * left", "0.0f * left"),
+    ("the skin goes straight through the pieces at a round end", SKIN, "if (lids.is_round(x)) {", "if (false) {"),
+    ("the shade of a round opening ends as that of one with corners", PAINT, "if (styles::is_round(s)) {", "if (false) {"),
+    ("the shade beyond a round end begins at the line", PAINT, "s.shade_out * radius - (ends[1].x - outer)", "s.shade_out * radius"),
+)})
 # And what a file may say of them.
 ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for name, file, old, new in (
     ("a file has a halo that goes on beyond the tables", PACK_FIELDS, "if (!styles::halo_fits(sizes.iris, one))", "if (false)"),
     ("a file has streaks of blood that touch each other", PACK_FIELDS, "if (!styles::blood_fits(one))", "if (false)"),
     ("the streaks of blood are counted from one to the next but one", STYLE_KIND, "/ float(one.blood_streaks - 1);", "/ float(one.blood_streaks);"),
+    ("a file has a round opening whose line has tips", PACK_FIELDS, "if (!styles::ends_fit(one))", "if (false)"),
+    ("only the tip at the left is asked", STYLE_KIND, "(style.tip_in == 0.0f && style.tip_out == 0.0f && style.tip_out_drop == 0.0f)", "(style.tip_in == 0.0f)"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
