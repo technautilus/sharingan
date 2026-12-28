@@ -12,6 +12,7 @@ firmware.
 It uses all cores. With CHECK_JOBS=3 in the environment, no build and no run of the tests has more than 3 jobs at a time.
 """
 
+from concurrent.futures import as_completed, ThreadPoolExecutor
 import json
 import os
 from pathlib import Path
@@ -46,6 +47,22 @@ if JOBS:
 def run(*command, **more):
     print("+", *command, flush=True)
     subprocess.run([str(part) for part in command], cwd=ROOT, check=True, **more)
+
+
+def side_by_side(*commands):
+    """Runs commands that do not depend on each other, the longest first in the list. Each one's lines come together when it is
+    done. All of them run to their end, also after a fault."""
+    wrong = []
+    with ThreadPoolExecutor(int(JOBS or os.cpu_count() or 4)) as pool:
+        runs = {pool.submit(subprocess.run, [str(part) for part in command], cwd=ROOT, text=True, encoding="utf-8",
+                            errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT): command for command in commands}
+        for one in as_completed(runs):
+            print("+", *runs[one], flush=True)
+            print(one.result().stdout, end="", flush=True)
+            if one.result().returncode:
+                wrong.append(" ".join(map(str, runs[one])))
+    if wrong:
+        sys.exit("\n".join(["Failed:", *wrong]))
 
 
 def configure_tests():
@@ -247,17 +264,20 @@ def page():
     run("node", "tools/eyes_web/test/styles.mjs", "write", OUT / "web/page", OUT / "written")
     run("cmake", "-S", "tools/eyes_web", "-B", OUT / "web_here", "-G", "Ninja", f"-DEYES_WEB_WRITTEN={OUT / 'written'}")
     run("cmake", "--build", OUT / "web_here")
-    run("node", "tools/eyes_web/test/same_pictures.mjs", OUT / "web/page", OUT / "web_here")
-    run("node", "tools/eyes_web/test/styles.mjs", "compare", OUT / "web/page", OUT / "web_here")
-    run("node", "tools/eyes_web/test/stands_upright.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/shaking.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/editor.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/characters.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/behaviour.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/old_files.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/written_files.mjs", OUT / "web/page", drawing_python())
-    run("node", "tools/eyes_web/test/pack_files.mjs", OUT / "web/page")
-    run("node", "tools/eyes_web/test/languages.mjs", OUT / "web/page")
+    page, here, python = OUT / "web/page", OUT / "web_here", drawing_python()
+    side_by_side(*(("node", f"tools/eyes_web/test/{name}.mjs", *what) for name, *what in (
+        ("pack_files", page),
+        ("styles", "compare", page, here),
+        ("languages", page),
+        ("characters", page),
+        ("behaviour", page),
+        ("same_pictures", page, here),
+        ("stands_upright", page),
+        ("shaking", page),
+        ("written_files", page, python),
+        ("editor", page),
+        ("old_files", page),
+    )))
 
 
 def idf_is_active():
