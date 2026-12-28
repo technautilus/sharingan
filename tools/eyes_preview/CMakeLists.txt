@@ -451,6 +451,10 @@ foreach(finds "\"light\", but it glows by itself" "\"light\", but it glows after
     math(EXPR never "${never} + 1")
     add_sheet_test(eye_sheet_test_never_${never} eye_sheet_own_lists "refused: [^\n]* says never ${finds}")
 endforeach()
+# So does a gesture with light, and it is told which one.
+add_sheet(eye_sheet_gestures eyes_gestures gestures)
+add_sheet_test(eye_sheet_test_never_gesture eye_sheet_gestures
+               "refused: [^\n]* says never \"light\", but it makes the gesture Glow, which glows")
 add_sheet_test(eye_sheet_test_signature eye_sheet_own_lists "shared: itachi [^\n]*, sarada [^\n]* have one signature, Glow")
 # A build that is given its characters has all that a character can ask for, whatever those of the pack ask for.
 add_sheet(eye_sheet_given_characters eyes_given_characters "${eyes_of_eyes}")
