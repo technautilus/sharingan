@@ -585,7 +585,8 @@ PUPILS = ["-UEYES_EFFECTS", "-UEYES_CHARACTER", "-DEYES_PACK=../../../../tests/p
 FIGURE_H, PUPIL = "engine/view/eye_figure.h", "engine/view/pupil.h"
 # These packs have their eyes in a table of their own.
 OWN_TABLES = {"-DEYES_PACK=../../../../tests/packs/standing": "tests/packs/standing/eye_designs.cpp",
-              "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp"}
+              "-DEYES_PACK=../../../../tests/packs/pupils": "tests/packs/pupils/eye_designs.cpp",
+              "-DEYES_PACK=../../../../tests/packs/inks": "tests/packs/inks/eye_designs.cpp"}
 # The pack of tests/CMakeLists.txt that is broken in every way.
 BROKEN_PACK = ["-DEYES_ORDER=itachi,nagato,orochimaru,makima,sasuke,sasuke_eternal", f"-I{ROOT}"]
 # An iris that meets its white without a line.
@@ -1047,6 +1048,28 @@ ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for 
     ("the streaks of blood are counted from one to the next but one", STYLE_KIND, "/ float(one.blood_streaks - 1);", "/ float(one.blood_streaks);"),
     ("a file has a round opening whose line has tips", PACK_FIELDS, "if (!styles::ends_fit(one))", "if (false)"),
     ("only the tip at the left is asked", STYLE_KIND, "(style.tip_in == 0.0f && style.tip_out == 0.0f && style.tip_out_drop == 0.0f)", "(style.tip_in == 0.0f)"),
+)})
+
+# Shapes in a colour. Their eyes stand in a table of their own.
+INKS = ["-DEYES_PACK=../../../../tests/packs/inks"]
+ELSEWHERE.update({name: ((file, old, new), "eye_inks_test", INKS) for name, file, old, new in (
+    ("an ink covers all of what lies below", RASTER, "std::clamp(cover, 0, 32) * tint.part >> 5", "std::clamp(cover, 0, 32)"),
+    ("the edges of an ink are those of the black shapes too", RASTER, "if (_layer[c] != layer) continue;", "if (layer > 0 && _layer[c] != layer) continue;"),
+    ("a hole in an ink is filled", FIGURE, "shape.hole         = place.contour->hole;", "shape.hole         = place.contour->hole && place.contour->ink == 0;"),
+    ("the light of the app is not that of the inks", SCREEN, "    float light = _light;\n    if constexpr", "    float light = 1.0f;\n    if constexpr"),
+    ("an ink stays light in an iris that gets dark", RASTER, "light * (1.0f - dim) * (1.0f - night)", "light * (1.0f - dim)"),
+    ("an ink stays light in an iris that is dimmed", RASTER, "light * (1.0f - dim) * (1.0f - night)", "light * (1.0f - night)"),
+    ("an ink gets dark before the dark has come to it", RASTER, "- figure.reach(ink)) *", ") *"),
+    ("the ink of the new eye is there at once", FIGURE, "_ink_count - before + 1), 0.0f, 1.0f};", "_ink_count - before + 1), 1.0f, 1.0f};"),
+    ("the ink of the old eye stays to the end", FIGURE, "(*_inks)[i].to = 0.0f;", "(*_inks)[i].to = 1.0f;"),
+    ("the shapes of the new eye have the inks of the old one", FIGURE, "shape.ink   = uint8_t(shape.ink + before);", ""),
+    ("an ink that has gone keeps its place", FIGURE, "(*_inks)[i].from > 0.0f && fainter(i) < MostInks", "fainter(i) < MostInks"),
+    ("after quick keys there are more inks than there is room for", FIGURE, "(*_inks)[i].from > 0.0f && fainter(i) < MostInks", "(*_inks)[i].from > 0.0f"),
+    ("the shapes of an ink that is gone stay", FIGURE, "if (_shapes[i].ink > 0 && now == 0) continue;", ""),
+    ("an ink is looked for in the table of a fast turn", RASTER, "(!_next_opening || _next_opening->wide()) && figure.inks() == 0", "(!_next_opening || _next_opening->wide())"),
+)})
+ELSEWHERE.update({name: ((file, old, new), "pack_broken_test", BROKEN_PACK) for name, file, old, new in (
+    ("a file has a shape with an ink that its eye does not have", PACK_CHECK, "if (contour.ink > design->inks.size())", "if (false)"),
 )})
 
 # In a build that is given its styles while it runs, and with them the size of the pattern.
